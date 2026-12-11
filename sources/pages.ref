@@ -1,4 +1,4 @@
 ; Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
 
 [Page:Graphics]
-PageContent=#INCLUDE(Backgrounds)
+PageContent=#INCLUDE(Graphics)

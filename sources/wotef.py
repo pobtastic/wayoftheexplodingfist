@@ -45,6 +45,21 @@ class WayOfTheExplodingFistHtmlWriter(HtmlWriter):
         frame = Frame(lambda: self.get_playarea_udgs(background), scale, 0, *crop_rect, name=frame)
         return end, self.handle_image(frame, fname, cwd, alt, 'PlayAreaImagePath')
 
+    def expand_fighter(self, text, index, cwd):
+        # #FIGHTERframe[,scale][{X,Y,W,H}](fname)
+        end, crop_rect, fname, frame_name, alt, (frame, scale) = parse_image_macro(text, index, (2,), ('frame', 'scale'))
+        if fname is None:
+            raise MacroParsingError('Filename missing: #FIGHTER{}'.format(text[index:end]))
+        if not 0 <= frame < 0x3B:
+            raise MacroParsingError('Fighter frame {} is out of range'.format(frame))
+        x, y, width, height = crop_rect
+        if width is None:
+            width = 56 * scale
+        if height is None:
+            height = 70 * scale
+        image = Frame(lambda: self.get_fighter_udgs(frame), scale, 0, x, y, width, height, name=frame_name)
+        return end, self.handle_image(image, fname, cwd, alt, 'FighterImagePath')
+
     def position_data(self, cwd, positioning, tiles, fname, scale=2):
         udgs = []
         for udg in self.get_playarea_udg(
@@ -140,6 +155,62 @@ class WayOfTheExplodingFistHtmlWriter(HtmlWriter):
                 pos += 1
 
         return playarea_udgs
+
+    def get_fighter_udgs(self, frame):
+        snapshot = self.snapshot
+        table = 0xC440 + frame * 2
+        address = (0x44CC + snapshot[table] + snapshot[table + 1] * 0x100) & 0xFFFF
+        width = 7
+        height = 0x46
+        rows = [bytearray(width) for _ in range(height)]
+        count = snapshot[address]
+        address += 3
+        for _ in range(count):
+            piece_y = snapshot[address + 1]
+            skip = snapshot[address + 2] + snapshot[address + 3] * 0x100
+            cursor = address + 5
+            scanlines = []
+            while snapshot[cursor]:
+                control = snapshot[cursor]
+                byte_count = control & 0x07
+                indent = ((control >> 3) & 0x07) if control & 0x40 else 0
+                cursor += 1
+                scanlines.append((indent, snapshot[cursor:cursor + byte_count]))
+                cursor += byte_count
+            if piece_y == 0xFF:
+                piece_y = height - len(scanlines)
+            for row_index, (indent, data) in enumerate(scanlines):
+                row = piece_y + row_index
+                if 0 <= row < height and data:
+                    self.plot_fighter_run(rows[row], indent, data)
+            address += 4 + skip
+        while len(rows) % 8:
+            rows.append(bytearray(width))
+        return [[
+            Udg(56, [rows[y + line][column] for line in range(8)])
+            for column in range(width)
+        ] for y in range(0, len(rows), 8)]
+
+    def plot_fighter_run(self, row, indent, data):
+        snapshot = self.snapshot
+        if len(data) == 1:
+            column = indent
+            if 0 <= column < len(row):
+                byte = data[0]
+                mask = snapshot[0xB500 + byte] | snapshot[0xB600 + byte]
+                row[column] = (row[column] & mask) | byte
+            return
+        last = len(data) - 1
+        for index, byte in enumerate(data):
+            column = indent + index
+            if not 0 <= column < len(row):
+                continue
+            if index == 0:
+                row[column] = (row[column] & snapshot[0xB500 + byte]) | byte
+            elif index == last:
+                row[column] = (row[column] & snapshot[0xB600 + byte]) | byte
+            else:
+                row[column] = byte
 
     def get_playarea_udg(self, tiles, udg_base_address):
         udg = []

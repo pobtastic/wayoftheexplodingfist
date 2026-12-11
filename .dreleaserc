@@ -1,0 +1,5 @@
+# Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
+GAME=wayoftheexplodingfist
+SRCFILES=$(echo wotef.skool {wotef,analytics,bases,changelog,facts,graphics,pages,pokes}.ref {dark,wide}.css)
+SKOOL2BINOPTS="-i 34816"
+WAVCONVERT=""

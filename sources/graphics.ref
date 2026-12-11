@@ -4,10 +4,20 @@
 PageContent=#INCLUDE(Graphics)
 
 [Graphics]
-<h3>Characters</h3>
-<table cellpadding="5">
-<tr>Placeholder</tr>
-</table>
+<h3>Fighter frames</h3>
+<p>The #N$3B frames looked up from #R$C440.</p>
+#UDGTABLE(default,centre,centre,centre,centre,centre,centre)
+{ #FIGHTER0,2(fighter_00|Frame 0)<br />0 | #FIGHTER1,2(fighter_01|Frame 1)<br />1 | #FIGHTER2,2(fighter_02|Frame 2)<br />2 | #FIGHTER3,2(fighter_03|Frame 3)<br />3 | #FIGHTER4,2(fighter_04|Frame 4)<br />4 | #FIGHTER5,2(fighter_05|Frame 5)<br />5 }
+{ #FIGHTER6,2(fighter_06|Frame 6)<br />6 | #FIGHTER7,2(fighter_07|Frame 7)<br />7 | #FIGHTER8,2(fighter_08|Frame 8)<br />8 | #FIGHTER9,2(fighter_09|Frame 9)<br />9 | #FIGHTER10,2(fighter_10|Frame 10)<br />10 | #FIGHTER11,2(fighter_11|Frame 11)<br />11 }
+{ #FIGHTER12,2(fighter_12|Frame 12)<br />12 | #FIGHTER13,2(fighter_13|Frame 13)<br />13 | #FIGHTER14,2(fighter_14|Frame 14)<br />14 | #FIGHTER15,2(fighter_15|Frame 15)<br />15 | #FIGHTER16,2(fighter_16|Frame 16)<br />16 | #FIGHTER17,2(fighter_17|Frame 17)<br />17 }
+{ #FIGHTER18,2(fighter_18|Frame 18)<br />18 | #FIGHTER19,2(fighter_19|Frame 19)<br />19 | #FIGHTER20,2(fighter_20|Frame 20)<br />20 | #FIGHTER21,2(fighter_21|Frame 21)<br />21 | #FIGHTER22,2(fighter_22|Frame 22)<br />22 | #FIGHTER23,2(fighter_23|Frame 23)<br />23 }
+{ #FIGHTER24,2(fighter_24|Frame 24)<br />24 | #FIGHTER25,2(fighter_25|Frame 25)<br />25 | #FIGHTER26,2(fighter_26|Frame 26)<br />26 | #FIGHTER27,2(fighter_27|Frame 27)<br />27 | #FIGHTER28,2(fighter_28|Frame 28)<br />28 | #FIGHTER29,2(fighter_29|Frame 29)<br />29 }
+{ #FIGHTER30,2(fighter_30|Frame 30)<br />30 | #FIGHTER31,2(fighter_31|Frame 31)<br />31 | #FIGHTER32,2(fighter_32|Frame 32)<br />32 | #FIGHTER33,2(fighter_33|Frame 33)<br />33 | #FIGHTER34,2(fighter_34|Frame 34)<br />34 | #FIGHTER35,2(fighter_35|Frame 35)<br />35 }
+{ #FIGHTER36,2(fighter_36|Frame 36)<br />36 | #FIGHTER37,2(fighter_37|Frame 37)<br />37 | #FIGHTER38,2(fighter_38|Frame 38)<br />38 | #FIGHTER39,2(fighter_39|Frame 39)<br />39 | #FIGHTER40,2(fighter_40|Frame 40)<br />40 | #FIGHTER41,2(fighter_41|Frame 41)<br />41 }
+{ #FIGHTER42,2(fighter_42|Frame 42)<br />42 | #FIGHTER43,2(fighter_43|Frame 43)<br />43 | #FIGHTER44,2(fighter_44|Frame 44)<br />44 | #FIGHTER45,2(fighter_45|Frame 45)<br />45 | #FIGHTER46,2(fighter_46|Frame 46)<br />46 | #FIGHTER47,2(fighter_47|Frame 47)<br />47 }
+{ #FIGHTER48,2(fighter_48|Frame 48)<br />48 | #FIGHTER49,2(fighter_49|Frame 49)<br />49 | #FIGHTER50,2(fighter_50|Frame 50)<br />50 | #FIGHTER51,2(fighter_51|Frame 51)<br />51 | #FIGHTER52,2(fighter_52|Frame 52)<br />52 | #FIGHTER53,2(fighter_53|Frame 53)<br />53 }
+{ #FIGHTER54,2(fighter_54|Frame 54)<br />54 | #FIGHTER55,2(fighter_55|Frame 55)<br />55 | #FIGHTER56,2(fighter_56|Frame 56)<br />56 | #FIGHTER57,2(fighter_57|Frame 57)<br />57 | #FIGHTER58,2(fighter_58|Frame 58)<br />58 }
+UDGTABLE#
 
 [Page:Backgrounds]
 PageContent=#INCLUDE(Backgrounds)
