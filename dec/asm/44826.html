@@ -99,7 +99,7 @@ Next: <a href="44839.html">44839</a>
 </td>
 </tr>
 </table>
-<div class="description">44826: Routine at AF1A</div>
+<div class="description">44826: Count Delay</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -107,13 +107,17 @@ Next: <a href="44839.html">44839</a>
 <div class="paragraph">
 Used by the routines at <a href="44094.html">Start_1UP_Game</a> and <a href="44582.html">44582</a>.
 </div>
+<div class="paragraph">
+Counts a delay up to zero. A delay of zero waits for 65536 steps.
+</div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Count_Delay</td>
 <td class="address-2"><span id="44826"></span>44826</td>
 <td class="instruction">LD BC,0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Start the delay from zero.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -122,38 +126,45 @@ Used by the routines at <a href="44094.html">Start_1UP_Game</a> and <a href="445
 <div class="paragraph">
 This entry point is used by the routine at <a href="44094.html">Start_1UP_Game</a>.
 </div>
+<div class="paragraph">
+The supplied delay is counted up from here.
+</div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Count_Delay_Loop</td>
 <td class="address-2"><span id="44829"></span>44829</td>
 <td class="instruction">LD A,(IX+0)</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Read one byte through <span class="register">IX</span> and ignore it.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44832"></span>44832</td>
 <td class="instruction">INC C</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Count the low byte up and repeat until it wraps.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44833"></span>44833</td>
-<td class="instruction">JR NZ,<a href="44826.html#44829">44829</a></td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">JR NZ,<a href="44826.html#44829">Count_Delay_Loop</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44835"></span>44835</td>
 <td class="instruction">INC B</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Count the high byte up and repeat until it wraps.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44836"></span>44836</td>
-<td class="instruction">JR NZ,<a href="44826.html#44829">44829</a></td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">JR NZ,<a href="44826.html#44829">Count_Delay_Loop</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44838"></span>44838</td>
 <td class="instruction">RET</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Return.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -169,9 +180,9 @@ Next: <a href="44839.html">44839</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House<br />&copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
-<div class="repository">Link to <a href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/AF1A.html">Switch to hexadecimal</a>.</div>
 </footer>
 </body>

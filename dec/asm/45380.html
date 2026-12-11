@@ -99,38 +99,175 @@ Next: <a href="45402.html">45402</a>
 </td>
 </tr>
 </table>
-<div class="description">45380: Data block at B144</div>
+<div class="description">45380: Sound Effects</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
+<div class="paragraph">
+The six effect addresses, then the bytes the effects share.
+</div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Sound_Effects</td>
 <td class="address-1"><span id="45380"></span>45380</td>
-<td class="instruction">DEFB 121,177,133,177,145,177,157,177</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFW <a href="45433.html">Play_Quick_Sweep</a></td>
+<td class="comment-1" rowspan="6">One address per effect. The first effect is first.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45382"></span>45382</td>
+<td class="instruction">DEFW <a href="45445.html">Play_Slow_Sweep</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45384"></span>45384</td>
+<td class="instruction">DEFW <a href="45457.html">Play_Short_Burst</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45386"></span>45386</td>
+<td class="instruction">DEFW <a href="45469.html">Play_Pulse</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="45388"></span>45388</td>
-<td class="instruction">DEFB 251,177,33,178,0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFW <a href="45563.html">Play_Two_Tones</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45390"></span>45390</td>
+<td class="instruction">DEFW <a href="45601.html">Play_Long_Burst</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="45392"></span>
+<div class="comments">
+<div class="paragraph">
+Cleared by <a href="45402.html">Dispatch_Sound</a> once the effect has been played.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Sound_Effect</td>
+<td class="address-1"><span id="45392"></span>45392</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Effect number still to play. 0 means none.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="45393"></span>
+<div class="comments">
+<div class="paragraph">
+Pause length. A copy is counted down by <a href="45808.html">Sound_Delay</a>, and <a href="45368.html">Game_Initialisation</a> leaves 65535 here.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Sound_Delay_Count</td>
 <td class="address-1"><span id="45393"></span>45393</td>
 <td class="instruction">DEFW 0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="45395"></span>
+<div class="comments">
+<div class="paragraph">
+Low byte of the pulse delay. <a href="45783.html">Shift_Sound_Bytes</a> shifts it right.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Sound_Shift</td>
 <td class="address-1"><span id="45395"></span>45395</td>
 <td class="instruction">DEFB 0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="45396"></span>
+<div class="comments">
+<div class="paragraph">
+Combined into that low byte. It is rotated with <a href="45380.html#45397">Sound_Shift_High</a> to build the bit shifted into <a href="45380.html#45395">Sound_Shift</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Sound_Shift_Middle</td>
 <td class="address-1"><span id="45396"></span>45396</td>
-<td class="instruction">DEFB 0,0,0,0,0,29</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="45397"></span>
+<div class="comments">
+<div class="paragraph">
+Mixed with <a href="45380.html#45396">Sound_Shift_Middle</a> when that bit is built.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Sound_Shift_High</td>
+<td class="address-1"><span id="45397"></span>45397</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="45398"></span>
+<div class="comments">
+<div class="paragraph">
+Where a tone stops reading delay bytes.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Sound_Tone_End</td>
+<td class="address-1"><span id="45398"></span>45398</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="45400"></span>
+<div class="comments">
+<div class="paragraph">
+Applied to each delay byte before it is used.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Sound_Tone_Mask</td>
+<td class="address-1"><span id="45400"></span>45400</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="45401"></span>
+<div class="comments">
+<div class="paragraph">
+Speaker and border bits, the same value as <a href="37072.html">37072</a>. Keeping bits 0-4 turns the speaker on. Keeping bits 0-2 turns the speaker off. The border colour stays put.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Sound_Speaker</td>
+<td class="address-1"><span id="45401"></span>45401</td>
+<td class="instruction">DEFB 29</td>
+<td class="comment-1" rowspan="1"></td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -146,9 +283,9 @@ Next: <a href="45402.html">45402</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House<br />&copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
-<div class="repository">Link to <a href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/B144.html">Switch to hexadecimal</a>.</div>
 </footer>
 </body>

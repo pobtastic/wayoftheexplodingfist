@@ -172,7 +172,7 @@ Used by the routine at <a href="44037.html">Main_Game</a>.
 <td class="instruction">INC A</td>
 <td class="comment-1" rowspan="3">Write 2 to; <ul class="">
 <li><a href="43526.html#43580">43580</a></li>
-<li><a href="44852.html">CurrentBackground</a></li>
+<li><a href="44852.html">Current_Background</a></li>
 </ul></td>
 </tr>
 <tr>
@@ -229,7 +229,7 @@ Used by the routine at <a href="44037.html">Main_Game</a>.
 <td class="asm-label"></td>
 <td class="address-1"><span id="44140"></span>44140</td>
 <td class="instruction">LD A,(44852)</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>=<a href="44852.html">CurrentBackground</a>.</td>
+<td class="comment-1" rowspan="1"><span class="register">A</span>=<a href="44852.html">Current_Background</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -252,8 +252,8 @@ Used by the routine at <a href="44037.html">Main_Game</a>.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44151"></span>44151</td>
-<td class="instruction">CALL <a href="38725.html#39103">Game_Over_13</a></td>
-<td class="comment-1" rowspan="1">Call <a href="38725.html#39103">Game_Over_13</a>.</td>
+<td class="instruction">CALL <a href="39103.html">Print_Player_Count</a></td>
+<td class="comment-1" rowspan="1">Call <a href="39103.html">Print_Player_Count</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -393,7 +393,7 @@ Used by the routine at <a href="44037.html">Main_Game</a>.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44212"></span>44212</td>
-<td class="instruction">CALL <a href="44839.html">44839</a></td>
+<td class="instruction">CALL <a href="44839.html">Advance_Background</a></td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
@@ -644,8 +644,8 @@ This entry point is used by the routine at <a href="44582.html">44582</a>.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44302"></span>44302</td>
-<td class="instruction">CALL <a href="48915.html">48915</a></td>
-<td class="comment-1" rowspan="1">Call <a href="48915.html">48915</a>.</td>
+<td class="instruction">CALL <a href="48915.html">Draw_Sprites</a></td>
+<td class="comment-1" rowspan="1">Call <a href="48915.html">Draw_Sprites</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -698,7 +698,7 @@ This entry point is used by the routine at <a href="44582.html">44582</a>.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44320"></span>44320</td>
-<td class="instruction">JR Z,<a href="44094.html#44343">Start_1UP_Game_10</a></td>
+<td class="instruction">JR Z,<a href="44094.html#44343">Start_1UP_Game_9</a></td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
@@ -726,19 +726,9 @@ This entry point is used by the routine at <a href="44582.html">44582</a>.
 <td class="comment-1" rowspan="1">Check if player 1 has 4 points.</td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="44333"></span>
-<div class="comments">
-<div class="paragraph">
-This entry point is used by the routine at <a href="45819.html">45819</a>.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Start_1UP_Game_9</td>
-<td class="address-2"><span id="44333"></span>44333</td>
-<td class="instruction">JR NC,<a href="44094.html#44383">Start_1UP_Game_12</a></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44333"></span>44333</td>
+<td class="instruction">JR NC,<a href="44094.html#44383">Start_1UP_Game_11</a></td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
@@ -756,11 +746,11 @@ This entry point is used by the routine at <a href="45819.html">45819</a>.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44340"></span>44340</td>
-<td class="instruction">JP NC,<a href="44094.html#44436">Start_1UP_Game_16</a></td>
+<td class="instruction">JP NC,<a href="44094.html#44436">Start_1UP_Game_15</a></td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
-<td class="asm-label">Start_1UP_Game_10</td>
+<td class="asm-label">Start_1UP_Game_9</td>
 <td class="address-2"><span id="44343"></span>44343</td>
 <td class="instruction">XOR A</td>
 <td class="comment-1" rowspan="1"></td>
@@ -816,23 +806,23 @@ This entry point is used by the routine at <a href="45819.html">45819</a>.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44363"></span>44363</td>
-<td class="instruction">JR C,<a href="44094.html#44436">Start_1UP_Game_16</a></td>
+<td class="instruction">JR C,<a href="44094.html#44436">Start_1UP_Game_15</a></td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44365"></span>44365</td>
-<td class="instruction">JR Z,<a href="44094.html#44369">Start_1UP_Game_11</a></td>
+<td class="instruction">JR Z,<a href="44094.html#44369">Start_1UP_Game_10</a></td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44367"></span>44367</td>
-<td class="instruction">JR <a href="44094.html#44383">Start_1UP_Game_12</a></td>
+<td class="instruction">JR <a href="44094.html#44383">Start_1UP_Game_11</a></td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
-<td class="asm-label">Start_1UP_Game_11</td>
+<td class="asm-label">Start_1UP_Game_10</td>
 <td class="address-2"><span id="44369"></span>44369</td>
 <td class="instruction">LD A,(43522)</td>
 <td class="comment-1" rowspan="1"></td>
@@ -852,13 +842,13 @@ This entry point is used by the routine at <a href="45819.html">45819</a>.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44376"></span>44376</td>
-<td class="instruction">JR C,<a href="44094.html#44433">Start_1UP_Game_15</a></td>
+<td class="instruction">JR C,<a href="44094.html#44433">Start_1UP_Game_14</a></td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44378"></span>44378</td>
-<td class="instruction">JR Z,<a href="44094.html#44441">Start_1UP_Game_17</a></td>
+<td class="instruction">JR Z,<a href="44094.html#44441">Start_1UP_Game_16</a></td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
@@ -868,7 +858,7 @@ This entry point is used by the routine at <a href="45819.html">45819</a>.
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
-<td class="asm-label">Start_1UP_Game_12</td>
+<td class="asm-label">Start_1UP_Game_11</td>
 <td class="address-2"><span id="44383"></span>44383</td>
 <td class="instruction">CALL <a href="44582.html#44666">44666</a></td>
 <td class="comment-1" rowspan="1"></td>
@@ -888,7 +878,7 @@ This entry point is used by the routine at <a href="45819.html">45819</a>.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44390"></span>44390</td>
-<td class="instruction">JR Z,<a href="44094.html#44427">Start_1UP_Game_14</a></td>
+<td class="instruction">JR Z,<a href="44094.html#44427">Start_1UP_Game_13</a></td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
@@ -900,11 +890,11 @@ This entry point is used by the routine at <a href="45819.html">45819</a>.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44395"></span>44395</td>
-<td class="instruction">CALL <a href="44826.html#44829">44829</a></td>
+<td class="instruction">CALL <a href="44826.html#44829">Count_Delay_Loop</a></td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
-<td class="asm-label">Start_1UP_Game_13</td>
+<td class="asm-label">Start_1UP_Game_12</td>
 <td class="address-2"><span id="44398"></span>44398</td>
 <td class="instruction">LD B,1</td>
 <td class="comment-1" rowspan="1"></td>
@@ -936,7 +926,7 @@ This entry point is used by the routine at <a href="45819.html">45819</a>.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44412"></span>44412</td>
-<td class="instruction">CALL <a href="44826.html#44829">44829</a></td>
+<td class="instruction">CALL <a href="44826.html#44829">Count_Delay_Loop</a></td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
@@ -954,7 +944,7 @@ This entry point is used by the routine at <a href="45819.html">45819</a>.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44419"></span>44419</td>
-<td class="instruction">JR NZ,<a href="44094.html#44398">Start_1UP_Game_13</a></td>
+<td class="instruction">JR NZ,<a href="44094.html#44398">Start_1UP_Game_12</a></td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
@@ -966,11 +956,11 @@ This entry point is used by the routine at <a href="45819.html">45819</a>.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44424"></span>44424</td>
-<td class="instruction">CALL <a href="44826.html">44826</a></td>
+<td class="instruction">CALL <a href="44826.html">Count_Delay</a></td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
-<td class="asm-label">Start_1UP_Game_14</td>
+<td class="asm-label">Start_1UP_Game_13</td>
 <td class="address-2"><span id="44427"></span>44427</td>
 <td class="instruction">CALL <a href="44792.html">Init_Time</a></td>
 <td class="comment-1" rowspan="1"></td>
@@ -988,13 +978,13 @@ This entry point is used by the routine at <a href="45819.html">45819</a>.
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
-<td class="asm-label">Start_1UP_Game_15</td>
+<td class="asm-label">Start_1UP_Game_14</td>
 <td class="address-2"><span id="44433"></span>44433</td>
 <td class="instruction">CALL <a href="44582.html#44699">44699</a></td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
-<td class="asm-label">Start_1UP_Game_16</td>
+<td class="asm-label">Start_1UP_Game_15</td>
 <td class="address-2"><span id="44436"></span>44436</td>
 <td class="instruction">CALL <a href="44582.html#44701">44701</a></td>
 <td class="comment-1" rowspan="1"></td>
@@ -1012,7 +1002,7 @@ This entry point is used by the routine at <a href="45819.html">45819</a>.
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
-<td class="asm-label">Start_1UP_Game_17</td>
+<td class="asm-label">Start_1UP_Game_16</td>
 <td class="address-2"><span id="44441"></span>44441</td>
 <td class="instruction">LD A,129</td>
 <td class="comment-1" rowspan="1"></td>
@@ -1037,9 +1027,9 @@ Next: <a href="44444.html">44444</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House<br />&copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
-<div class="repository">Link to <a href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/AC3E.html">Switch to hexadecimal</a>.</div>
 </footer>
 </body>

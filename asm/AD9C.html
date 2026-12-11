@@ -151,7 +151,7 @@ Used by the routine at <a href="AC05.html">Main_Game</a>.
 <td class="asm-label"></td>
 <td class="address-1"><span id="adac"></span>ADAC</td>
 <td class="instruction">LD A,$02</td>
-<td class="comment-1" rowspan="2">Write 02 to <a href="AF34.html">CurrentBackground</a>.</td>
+<td class="comment-1" rowspan="2">Write 02 to <a href="AF34.html">Current_Background</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -180,7 +180,7 @@ Used by the routine at <a href="AC05.html">Main_Game</a>.
 <td class="asm-label">Start_2UP_Game_0</td>
 <td class="address-2"><span id="adba"></span>ADBA</td>
 <td class="instruction">LD A,($AF34)</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>=<a href="AF34.html">CurrentBackground</a>.</td>
+<td class="comment-1" rowspan="1"><span class="register">A</span>=<a href="AF34.html">Current_Background</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -191,8 +191,8 @@ Used by the routine at <a href="AC05.html">Main_Game</a>.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="adc0"></span>ADC0</td>
-<td class="instruction">CALL <a href="9745.html#98bf">Game_Over_13</a></td>
-<td class="comment-1" rowspan="1">Call <a href="9745.html#98bf">Game_Over_13</a>.</td>
+<td class="instruction">CALL <a href="98BF.html">Print_Player_Count</a></td>
+<td class="comment-1" rowspan="1">Call <a href="98BF.html">Print_Player_Count</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -233,8 +233,8 @@ Used by the routine at <a href="AC05.html">Main_Game</a>.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="add3"></span>ADD3</td>
-<td class="instruction">CALL <a href="9745.html#98bf">Game_Over_13</a></td>
-<td class="comment-1" rowspan="1">Call <a href="9745.html#98bf">Game_Over_13</a>.</td>
+<td class="instruction">CALL <a href="98BF.html">Print_Player_Count</a></td>
+<td class="comment-1" rowspan="1">Call <a href="98BF.html">Print_Player_Count</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -274,7 +274,7 @@ Used by the routine at <a href="AC05.html">Main_Game</a>.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ade2"></span>ADE2</td>
-<td class="instruction">CALL <a href="AF27.html">$AF27</a></td>
+<td class="instruction">CALL <a href="AF27.html">Advance_Background</a></td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
@@ -477,9 +477,9 @@ Next: <a href="AE26.html">AE26</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House<br />&copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
-<div class="repository">Link to <a href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/44444.html">Switch to decimal</a>.</div>
 </footer>
 </body>

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Routine at 45659</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Routine at 45659. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Routine at 45659" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Routine at 45659. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/45659.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/45659.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Routine at 45659",
+"name": "The Way Of The Exploding Fist: Routine at 45659",
+"description": "The Way Of The Exploding Fist: Routine at 45659. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/45659.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Routine at 45659"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/45659.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-75RERFCHBG"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-75RERFCHBG');
+</script>
+</head>
+<body class="Asm-c">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Routines</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="45636.html">45636</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#45659">Map</a></td>
+<td class="next">
+Next: <a href="45719.html">45719</a>
+</td>
+</tr>
+</table>
+<div class="description">45659: Play Quick Tone</div>
+<table class="disassembly">
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="details">
+<div class="paragraph">
+Used by the routine at <a href="45433.html">Play_Quick_Sweep</a>.
+</div>
+<div class="paragraph">
+Turns the speaker on and off for each pair of delay bytes, from the first byte up to the end address. The mask cuts each byte down. Each hold is shorter than <a href="45719.html">Play_Slow_Tone</a>.
+</div>
+</div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">Mask for each delay byte</td>
+</tr>
+<tr>
+<td class="register">DE</td>
+<td class="register-desc">Address of the first delay byte</td>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of the first byte not played</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Quick_Tone</td>
+<td class="address-2"><span id="45659"></span>45659</td>
+<td class="instruction">LD (45398),HL</td>
+<td class="comment-1" rowspan="1">Remember the end address in <a href="45380.html#45398">Sound_Tone_End</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45662"></span>45662</td>
+<td class="instruction">LD (45400),A</td>
+<td class="comment-1" rowspan="1">Remember the mask in <a href="45380.html#45400">Sound_Tone_Mask</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="45665"></span>
+<div class="comments">
+<div class="paragraph">
+One pair of delay bytes: speaker on, then speaker off.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Quick_Tone_Pair</td>
+<td class="address-2"><span id="45665"></span>45665</td>
+<td class="instruction">LD A,(45400)</td>
+<td class="comment-1" rowspan="2">Fetch the mask for this pair.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45668"></span>45668</td>
+<td class="instruction">LD H,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45669"></span>45669</td>
+<td class="instruction">LD A,(DE)</td>
+<td class="comment-1" rowspan="3">Read the on-time, mask it, and advance to the off-time.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45670"></span>45670</td>
+<td class="instruction">INC DE</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45671"></span>45671</td>
+<td class="instruction">AND H</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45672"></span>45672</td>
+<td class="instruction">JR NZ,<a href="45659.html#45675">Play_Quick_Tone_0</a></td>
+<td class="comment-1" rowspan="2">Use 1 when the masked on-time is zero.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45674"></span>45674</td>
+<td class="instruction">INC A</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Quick_Tone_0</td>
+<td class="address-2"><span id="45675"></span>45675</td>
+<td class="instruction">LD B,A</td>
+<td class="comment-1" rowspan="1">That on-time is the hold count.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45676"></span>45676</td>
+<td class="instruction">LD A,(45401)</td>
+<td class="comment-1" rowspan="1">Read <a href="45380.html#45401">Sound_Speaker</a> for the speaker-on state.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45679"></span>45679</td>
+<td class="instruction">AND %00011111</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-4.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45681"></span>45681</td>
+<td class="instruction">OUT (254),A</td>
+<td class="comment-1" rowspan="1">Speaker on for this half of the pair.</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Quick_Tone_1</td>
+<td class="address-2"><span id="45683"></span>45683</td>
+<td class="instruction">NOP</td>
+<td class="comment-1" rowspan="4">Idle for 4 instructions while the speaker is on.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45684"></span>45684</td>
+<td class="instruction">NOP</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45685"></span>45685</td>
+<td class="instruction">NOP</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45686"></span>45686</td>
+<td class="instruction">NOP</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45687"></span>45687</td>
+<td class="instruction">DJNZ <a href="45659.html#45683">Play_Quick_Tone_1</a></td>
+<td class="comment-1" rowspan="1">Count that on-hold down to zero.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45689"></span>45689</td>
+<td class="instruction">LD A,(DE)</td>
+<td class="comment-1" rowspan="3">Read the off-time, mask it, and advance past the pair.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45690"></span>45690</td>
+<td class="instruction">INC DE</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45691"></span>45691</td>
+<td class="instruction">AND H</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45692"></span>45692</td>
+<td class="instruction">JR NZ,<a href="45659.html#45695">Play_Quick_Tone_2</a></td>
+<td class="comment-1" rowspan="2">Use 1 when the masked off-time is zero.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45694"></span>45694</td>
+<td class="instruction">INC A</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Quick_Tone_2</td>
+<td class="address-2"><span id="45695"></span>45695</td>
+<td class="instruction">LD B,A</td>
+<td class="comment-1" rowspan="1">That off-time is the next hold count.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45696"></span>45696</td>
+<td class="instruction">LD A,(45401)</td>
+<td class="comment-1" rowspan="1">Read <a href="45380.html#45401">Sound_Speaker</a> for the speaker-off state.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45699"></span>45699</td>
+<td class="instruction">AND %00000111</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-2.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45701"></span>45701</td>
+<td class="instruction">OUT (254),A</td>
+<td class="comment-1" rowspan="1">Speaker off for this half of the pair.</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Quick_Tone_3</td>
+<td class="address-2"><span id="45703"></span>45703</td>
+<td class="instruction">NOP</td>
+<td class="comment-1" rowspan="4">Idle for 4 instructions while the speaker is off.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45704"></span>45704</td>
+<td class="instruction">NOP</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45705"></span>45705</td>
+<td class="instruction">NOP</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45706"></span>45706</td>
+<td class="instruction">NOP</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45707"></span>45707</td>
+<td class="instruction">DJNZ <a href="45659.html#45703">Play_Quick_Tone_3</a></td>
+<td class="comment-1" rowspan="1">Count that off-hold down to zero.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45709"></span>45709</td>
+<td class="instruction">LD HL,(45398)</td>
+<td class="comment-1" rowspan="1">Fetch the end address.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45712"></span>45712</td>
+<td class="instruction">AND A</td>
+<td class="comment-1" rowspan="3">Return if the delay bytes have reached it.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45713"></span>45713</td>
+<td class="instruction">SBC HL,DE</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45715"></span>45715</td>
+<td class="instruction">RET Z</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45716"></span>45716</td>
+<td class="instruction">JR NC,<a href="45659.html#45665">Play_Quick_Tone_Pair</a></td>
+<td class="comment-1" rowspan="1">Play another pair while the end address is still ahead.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45718"></span>45718</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="45636.html">45636</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#45659">Map</a></td>
+<td class="next">
+Next: <a href="45719.html">45719</a>
+</td>
+</tr>
+</table>
+<footer>
+<div class="release"></div>
+<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../../asm/B25B.html">Switch to hexadecimal</a>.</div>
+</footer>
+</body>
+</html>

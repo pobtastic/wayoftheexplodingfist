@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<title>The Way Of The Exploding Fist: Data at C427</title>
+<title>The Way Of The Exploding Fist: Game status buffer entry at C427</title>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="The Way Of The Exploding Fist: Data at C427. Complete ZX Spectrum RAM disassembly." />
-<meta property="og:title" content="The Way Of The Exploding Fist: Data at C427" />
-<meta property="og:description" content="The Way Of The Exploding Fist: Data at C427. Complete ZX Spectrum RAM disassembly." />
+<meta name="description" content="The Way Of The Exploding Fist: Game status buffer entry at C427. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Game status buffer entry at C427" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Game status buffer entry at C427. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
 <link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C427.html" />
@@ -25,9 +25,9 @@
 },
 {
 "@type": "TechArticle",
-"headline": "The Way Of The Exploding Fist: Data at C427",
-"name": "The Way Of The Exploding Fist: Data at C427",
-"description": "The Way Of The Exploding Fist: Data at C427. Complete ZX Spectrum RAM disassembly.",
+"headline": "The Way Of The Exploding Fist: Game status buffer entry at C427",
+"name": "The Way Of The Exploding Fist: Game status buffer entry at C427",
+"description": "The Way Of The Exploding Fist: Game status buffer entry at C427. Complete ZX Spectrum RAM disassembly.",
 "inLanguage": "en",
 "isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
 "author": {
@@ -61,7 +61,7 @@
 ,{
 "@type": "ListItem",
 "position": 3,
-"name": "Data at C427"
+"name": "Game status buffer entry at C427"
 ,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C427.html"
 }
 ]
@@ -81,11 +81,11 @@ gtag('js', new Date());
 gtag('config', 'G-75RERFCHBG');
 </script>
 </head>
-<body class="Asm-b">
+<body class="Asm-g">
 <table class="header">
 <tr>
 <td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
-<td class="page-header">Data</td>
+<td class="page-header">Game status buffer</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -95,26 +95,25 @@ Prev: <a href="C425.html">C425</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#c427">Map</a></td>
 <td class="next">
-Next: <a href="C434.html">C434</a>
+Next: <a href="C428.html">C428</a>
 </td>
 </tr>
 </table>
-<div class="description">C427: Data block at C427</div>
+<div class="description">C427: Draw Order</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
+<div class="paragraph">
+Zero when <a href="BF13.html">Draw_Sprites</a> draws player 1 on top.
+</div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Draw_Order</td>
 <td class="address-1"><span id="c427"></span>C427</td>
-<td class="instruction">DEFB $00,$00,$00,$00,$00,$1E,$1E,$78</td>
-<td class="comment-0" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c42f"></span>C42F</td>
-<td class="instruction">DEFB $78,$50,$50,$78,$78</td>
+<td class="instruction">DEFB $00</td>
 <td class="comment-0" rowspan="1"></td>
 </tr>
 </table>
@@ -125,15 +124,15 @@ Prev: <a href="C425.html">C425</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#c427">Map</a></td>
 <td class="next">
-Next: <a href="C434.html">C434</a>
+Next: <a href="C428.html">C428</a>
 </td>
 </tr>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House<br />&copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
-<div class="repository">Link to <a href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/50215.html">Switch to decimal</a>.</div>
 </footer>
 </body>

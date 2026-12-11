@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Game status buffer entry at 50240</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Game status buffer entry at 50240. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Game status buffer entry at 50240" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Game status buffer entry at 50240. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/50240.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/50240.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Game status buffer entry at 50240",
+"name": "The Way Of The Exploding Fist: Game status buffer entry at 50240",
+"description": "The Way Of The Exploding Fist: Game status buffer entry at 50240. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/50240.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Game status buffer entry at 50240"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/50240.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-75RERFCHBG"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-75RERFCHBG');
+</script>
+</head>
+<body class="Asm-g">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Game status buffer</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="50236.html">50236</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#50240">Map</a></td>
+<td class="next">
+Next: <a href="50358.html">50358</a>
+</td>
+</tr>
+</table>
+<div class="description">50240: Frame Table</div>
+<table class="disassembly">
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="details">
+<div class="paragraph">
+59 words, one for each fighter frame. <a href="48915.html">Draw_Sprites</a> adds the word to a fixed base.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Frame_Table</td>
+<td class="address-1"><span id="50240"></span>50240</td>
+<td class="instruction">DEFW <a href="32768.html">Shadow_Buffer</a></td>
+<td class="comment-1" rowspan="1">0: <a href="50380.html">Frame_0</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50242"></span>50242</td>
+<td class="instruction">DEFW 33027</td>
+<td class="comment-1" rowspan="1">1: <a href="50380.html#50639">Frame_1</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50244"></span>50244</td>
+<td class="instruction">DEFW 33279</td>
+<td class="comment-1" rowspan="1">2: <a href="50380.html#50891">Frame_2</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50246"></span>50246</td>
+<td class="instruction">DEFW 33523</td>
+<td class="comment-1" rowspan="1">3: <a href="50380.html#51135">Frame_3</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50248"></span>50248</td>
+<td class="instruction">DEFW 33773</td>
+<td class="comment-1" rowspan="1">4: <a href="50380.html#51385">Frame_4</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50250"></span>50250</td>
+<td class="instruction">DEFW 33983</td>
+<td class="comment-1" rowspan="1">5: <a href="50380.html#51595">Frame_5</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50252"></span>50252</td>
+<td class="instruction">DEFW 34254</td>
+<td class="comment-1" rowspan="1">6: <a href="50380.html#51866">Frame_6</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50254"></span>50254</td>
+<td class="instruction">DEFW 34471</td>
+<td class="comment-1" rowspan="1">7: <a href="50380.html#52083">Frame_7</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50256"></span>50256</td>
+<td class="instruction">DEFW 34736</td>
+<td class="comment-1" rowspan="1">8: <a href="50380.html#52348">Frame_8</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50258"></span>50258</td>
+<td class="instruction">DEFW 34991</td>
+<td class="comment-1" rowspan="1">9: <a href="50380.html#52603">Frame_9</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50260"></span>50260</td>
+<td class="instruction">DEFW 35253</td>
+<td class="comment-1" rowspan="1">10: <a href="50380.html#52865">Frame_10</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50262"></span>50262</td>
+<td class="instruction">DEFW 35520</td>
+<td class="comment-1" rowspan="1">11: <a href="50380.html#53132">Frame_11</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50264"></span>50264</td>
+<td class="instruction">DEFW 35845</td>
+<td class="comment-1" rowspan="1">12: <a href="50380.html#53457">Frame_12</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50266"></span>50266</td>
+<td class="instruction">DEFW <a href="35924.html#36039">Game_Configs_Sound_Off</a></td>
+<td class="comment-1" rowspan="1">13: <a href="50380.html#53651">Frame_13</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50268"></span>50268</td>
+<td class="instruction">DEFW 36253</td>
+<td class="comment-1" rowspan="1">14: <a href="50380.html#53865">Frame_14</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50270"></span>50270</td>
+<td class="instruction">DEFW 36496</td>
+<td class="comment-1" rowspan="1">15: <a href="50380.html#54108">Frame_15</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50272"></span>50272</td>
+<td class="instruction">DEFW 36686</td>
+<td class="comment-1" rowspan="1">16: <a href="50380.html#54298">Frame_16</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50274"></span>50274</td>
+<td class="instruction">DEFW 36865</td>
+<td class="comment-1" rowspan="1">17: <a href="50380.html#54477">Frame_17</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50276"></span>50276</td>
+<td class="instruction">DEFW <a href="37072.html#37084">37084</a></td>
+<td class="comment-1" rowspan="1">18: <a href="50380.html#54696">Frame_18</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50278"></span>50278</td>
+<td class="instruction">DEFW 37361</td>
+<td class="comment-1" rowspan="1">19: <a href="50380.html#54973">Frame_19</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50280"></span>50280</td>
+<td class="instruction">DEFW <a href="37604.html">Print_String</a></td>
+<td class="comment-1" rowspan="1">20: <a href="50380.html#55216">Frame_20</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50282"></span>50282</td>
+<td class="instruction">DEFW 37846</td>
+<td class="comment-1" rowspan="1">21: <a href="50380.html#55458">Frame_21</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50284"></span>50284</td>
+<td class="instruction">DEFW <a href="37736.html#38019">38019</a></td>
+<td class="comment-1" rowspan="1">22: <a href="50380.html#55631">Frame_22</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50286"></span>50286</td>
+<td class="instruction">DEFW <a href="37736.html#38219">38219</a></td>
+<td class="comment-1" rowspan="1">23: <a href="50380.html#55831">Frame_23</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50288"></span>50288</td>
+<td class="instruction">DEFW <a href="38356.html#38420">38420</a></td>
+<td class="comment-1" rowspan="1">24: <a href="50380.html#56032">Frame_24</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50290"></span>50290</td>
+<td class="instruction">DEFW <a href="38356.html#38681">38681</a></td>
+<td class="comment-1" rowspan="1">25: <a href="50380.html#56293">Frame_25</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50292"></span>50292</td>
+<td class="instruction">DEFW <a href="38725.html#38897">38897</a></td>
+<td class="comment-1" rowspan="1">26: <a href="50380.html#56509">Frame_26</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50294"></span>50294</td>
+<td class="instruction">DEFW <a href="38725.html#39064">39064</a></td>
+<td class="comment-1" rowspan="1">27: <a href="50380.html#56676">Frame_27</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50296"></span>50296</td>
+<td class="instruction">DEFW <a href="39200.html#39287">39287</a></td>
+<td class="comment-1" rowspan="1">28: <a href="50380.html#56899">Frame_28</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50298"></span>50298</td>
+<td class="instruction">DEFW <a href="39200.html#39473">39473</a></td>
+<td class="comment-1" rowspan="1">29: <a href="50380.html#57085">Frame_29</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50300"></span>50300</td>
+<td class="instruction">DEFW 39730</td>
+<td class="comment-1" rowspan="1">30: <a href="50380.html#57342">Frame_30</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50302"></span>50302</td>
+<td class="instruction">DEFW 39968</td>
+<td class="comment-1" rowspan="1">31: <a href="50380.html#57580">Frame_31</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50304"></span>50304</td>
+<td class="instruction">DEFW 40196</td>
+<td class="comment-1" rowspan="1">32: <a href="50380.html#57808">Frame_32</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50306"></span>50306</td>
+<td class="instruction">DEFW 40391</td>
+<td class="comment-1" rowspan="1">33: <a href="50380.html#58003">Frame_33</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50308"></span>50308</td>
+<td class="instruction">DEFW <a href="40102.html#40557">40557</a></td>
+<td class="comment-1" rowspan="1">34: <a href="50380.html#58169">Frame_34</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50310"></span>50310</td>
+<td class="instruction">DEFW 40804</td>
+<td class="comment-1" rowspan="1">35: <a href="50380.html#58416">Frame_35</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50312"></span>50312</td>
+<td class="instruction">DEFW <a href="40658.html#41046">41046</a></td>
+<td class="comment-1" rowspan="1">36: <a href="50380.html#58658">Frame_36</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50314"></span>50314</td>
+<td class="instruction">DEFW <a href="40658.html#41295">41295</a></td>
+<td class="comment-1" rowspan="1">37: <a href="50380.html#58907">Frame_37</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50316"></span>50316</td>
+<td class="instruction">DEFW 41542</td>
+<td class="comment-1" rowspan="1">38: <a href="50380.html#59154">Frame_38</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50318"></span>50318</td>
+<td class="instruction">DEFW 41736</td>
+<td class="comment-1" rowspan="1">39: <a href="50380.html#59348">Frame_39</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50320"></span>50320</td>
+<td class="instruction">DEFW 41930</td>
+<td class="comment-1" rowspan="1">40: <a href="50380.html#59542">Frame_40</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50322"></span>50322</td>
+<td class="instruction">DEFW 42028</td>
+<td class="comment-1" rowspan="1">41: <a href="50380.html#59640">Frame_41</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50324"></span>50324</td>
+<td class="instruction">DEFW <a href="41986.html#42245">42245</a></td>
+<td class="comment-1" rowspan="1">42: <a href="50380.html#59857">Frame_42</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50326"></span>50326</td>
+<td class="instruction">DEFW 42466</td>
+<td class="comment-1" rowspan="1">43: <a href="50380.html#60078">Frame_43</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50328"></span>50328</td>
+<td class="instruction">DEFW <a href="42647.html#42656">Is_HighScore_Loop</a></td>
+<td class="comment-1" rowspan="1">44: <a href="50380.html#60268">Frame_44</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50330"></span>50330</td>
+<td class="instruction">DEFW <a href="42679.html#42775">42775</a></td>
+<td class="comment-1" rowspan="1">45: <a href="50380.html#60387">Frame_45</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50332"></span>50332</td>
+<td class="instruction">DEFW 42994</td>
+<td class="comment-1" rowspan="1">46: <a href="50380.html#60606">Frame_46</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50334"></span>50334</td>
+<td class="instruction">DEFW 43173</td>
+<td class="comment-1" rowspan="1">47: <a href="50380.html#60785">Frame_47</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50336"></span>50336</td>
+<td class="instruction">DEFW <a href="42679.html#43335">43335</a></td>
+<td class="comment-1" rowspan="1">48: <a href="50380.html#60947">Frame_48</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50338"></span>50338</td>
+<td class="instruction">DEFW <a href="43526.html#43544">43544</a></td>
+<td class="comment-1" rowspan="1">49: <a href="50380.html#61156">Frame_49</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50340"></span>50340</td>
+<td class="instruction">DEFW <a href="43740.html#43754">43754</a></td>
+<td class="comment-1" rowspan="1">50: <a href="50380.html#61366">Frame_50</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50342"></span>50342</td>
+<td class="instruction">DEFW 43982</td>
+<td class="comment-1" rowspan="1">51: <a href="50380.html#61594">Frame_51</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50344"></span>50344</td>
+<td class="instruction">DEFW 44182</td>
+<td class="comment-1" rowspan="1">52: <a href="50380.html#61794">Frame_52</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50346"></span>50346</td>
+<td class="instruction">DEFW <a href="44094.html#44389">44389</a></td>
+<td class="comment-1" rowspan="1">53: <a href="50380.html#62001">Frame_53</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50348"></span>50348</td>
+<td class="instruction">DEFW 44599</td>
+<td class="comment-1" rowspan="1">54: <a href="50380.html#62211">Frame_54</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50350"></span>50350</td>
+<td class="instruction">DEFW <a href="44801.html#44808">44808</a></td>
+<td class="comment-1" rowspan="1">55: <a href="50380.html#62420">Frame_55</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50352"></span>50352</td>
+<td class="instruction">DEFW <a href="45018.html#45030">45030</a></td>
+<td class="comment-1" rowspan="1">56: <a href="50380.html#62642">Frame_56</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50354"></span>50354</td>
+<td class="instruction">DEFW 45225</td>
+<td class="comment-1" rowspan="1">57: <a href="50380.html#62837">Frame_57</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50356"></span>50356</td>
+<td class="instruction">DEFW <a href="45380.html#45401">Sound_Speaker</a></td>
+<td class="comment-1" rowspan="1">58: <a href="50380.html#63013">Frame_58</a>.</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="50236.html">50236</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#50240">Map</a></td>
+<td class="next">
+Next: <a href="50358.html">50358</a>
+</td>
+</tr>
+</table>
+<footer>
+<div class="release"></div>
+<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../../asm/C440.html">Switch to hexadecimal</a>.</div>
+</footer>
+</body>
+</html>

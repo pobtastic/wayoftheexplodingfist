@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Data at 46848</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Data at 46848. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Data at 46848" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Data at 46848. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/46848.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/46848.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Data at 46848",
+"name": "The Way Of The Exploding Fist: Data at 46848",
+"description": "The Way Of The Exploding Fist: Data at 46848. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/46848.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Data at 46848"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/46848.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-75RERFCHBG"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-75RERFCHBG');
+</script>
+</head>
+<body class="Asm-b">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Data</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="46592.html">46592</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#46848">Map</a></td>
+<td class="next">
+Next: <a href="47104.html">47104</a>
+</td>
+</tr>
+</table>
+<div class="description">46848: Bit Reverse</div>
+<table class="disassembly">
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="details">
+<div class="paragraph">
+<a href="34968.html#34981">34981</a> reverses a pixel byte through this table when the fighter faces the other way.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Bit_Reverse</td>
+<td class="address-1"><span id="46848"></span>46848</td>
+<td class="instruction">DEFB 0,128,64,192,32,160,96,224</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46856"></span>46856</td>
+<td class="instruction">DEFB 16,144,80,208,48,176,112,240</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46864"></span>46864</td>
+<td class="instruction">DEFB 8,136,72,200,40,168,104,232</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46872"></span>46872</td>
+<td class="instruction">DEFB 24,152,88,216,56,184,120,248</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46880"></span>46880</td>
+<td class="instruction">DEFB 4,132,68,196,36,164,100,228</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46888"></span>46888</td>
+<td class="instruction">DEFB 20,148,84,212,52,180,116,244</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46896"></span>46896</td>
+<td class="instruction">DEFB 12,140,76,204,44,172,108,236</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46904"></span>46904</td>
+<td class="instruction">DEFB 28,156,92,220,60,188,124,252</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46912"></span>46912</td>
+<td class="instruction">DEFB 2,130,66,194,34,162,98,226</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46920"></span>46920</td>
+<td class="instruction">DEFB 18,146,82,210,50,178,114,242</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46928"></span>46928</td>
+<td class="instruction">DEFB 10,138,74,202,42,170,106,234</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46936"></span>46936</td>
+<td class="instruction">DEFB 26,154,90,218,58,186,122,250</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46944"></span>46944</td>
+<td class="instruction">DEFB 6,134,70,198,38,166,102,230</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46952"></span>46952</td>
+<td class="instruction">DEFB 22,150,86,214,54,182,118,246</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46960"></span>46960</td>
+<td class="instruction">DEFB 14,142,78,206,46,174,110,238</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46968"></span>46968</td>
+<td class="instruction">DEFB 30,158,94,222,62,190,126,254</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46976"></span>46976</td>
+<td class="instruction">DEFB 1,129,65,193,33,161,97,225</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46984"></span>46984</td>
+<td class="instruction">DEFB 17,145,81,209,49,177,113,241</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46992"></span>46992</td>
+<td class="instruction">DEFB 9,137,73,201,41,169,105,233</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="47000"></span>47000</td>
+<td class="instruction">DEFB 25,153,89,217,57,185,121,249</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="47008"></span>47008</td>
+<td class="instruction">DEFB 5,133,69,197,37,165,101,229</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="47016"></span>47016</td>
+<td class="instruction">DEFB 21,149,85,213,53,181,117,245</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="47024"></span>47024</td>
+<td class="instruction">DEFB 13,141,77,205,45,173,109,237</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="47032"></span>47032</td>
+<td class="instruction">DEFB 29,157,93,221,61,189,125,253</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="47040"></span>47040</td>
+<td class="instruction">DEFB 3,131,67,195,35,163,99,227</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="47048"></span>47048</td>
+<td class="instruction">DEFB 19,147,83,211,51,179,115,243</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="47056"></span>47056</td>
+<td class="instruction">DEFB 11,139,75,203,43,171,107,235</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="47064"></span>47064</td>
+<td class="instruction">DEFB 27,155,91,219,59,187,123,251</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="47072"></span>47072</td>
+<td class="instruction">DEFB 7,135,71,199,39,167,103,231</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="47080"></span>47080</td>
+<td class="instruction">DEFB 23,151,87,215,55,183,119,247</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="47088"></span>47088</td>
+<td class="instruction">DEFB 15,143,79,207,47,175,111,239</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="47096"></span>47096</td>
+<td class="instruction">DEFB 31,159,95,223,63,191,127,255</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="46592.html">46592</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#46848">Map</a></td>
+<td class="next">
+Next: <a href="47104.html">47104</a>
+</td>
+</tr>
+</table>
+<footer>
+<div class="release"></div>
+<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../../asm/B700.html">Switch to hexadecimal</a>.</div>
+</footer>
+</body>
+</html>

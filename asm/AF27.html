@@ -99,7 +99,7 @@ Next: <a href="AF33.html">AF33</a>
 </td>
 </tr>
 </table>
-<div class="description">AF27: Routine at AF27</div>
+<div class="description">AF27: Advance Background</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -107,48 +107,55 @@ Next: <a href="AF33.html">AF33</a>
 <div class="paragraph">
 Used by the routines at <a href="AB70.html">Demo_Mode</a>, <a href="AC3E.html">Start_1UP_Game</a> and <a href="AD9C.html">Start_2UP_Game</a>.
 </div>
+<div class="paragraph">
+Moves <a href="AF34.html">Current_Background</a> on by one, wrapping 04 back to 01.
+</div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Advance_Background</td>
 <td class="address-2"><span id="af27"></span>AF27</td>
 <td class="instruction">LD HL,$AF34</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Advance <a href="AF34.html">Current_Background</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="af2a"></span>AF2A</td>
 <td class="instruction">INC (HL)</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="af2b"></span>AF2B</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Return if the background has not reached 04.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="af2c"></span>AF2C</td>
 <td class="instruction">CP $04</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="af2e"></span>AF2E</td>
 <td class="instruction">RET NZ</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="af2f"></span>AF2F</td>
 <td class="instruction">LD A,$01</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Write 01 to <a href="AF34.html">Current_Background</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="af31"></span>AF31</td>
 <td class="instruction">LD (HL),A</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="af32"></span>AF32</td>
 <td class="instruction">RET</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Return.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -164,9 +171,9 @@ Next: <a href="AF33.html">AF33</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House<br />&copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
-<div class="repository">Link to <a href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/44839.html">Switch to decimal</a>.</div>
 </footer>
 </body>

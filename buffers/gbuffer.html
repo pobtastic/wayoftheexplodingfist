@@ -404,6 +404,9 @@ See <a href="../asm/8D99.html#8e3a">Key_Data</a> for key mappings.
 <td class="map-g-desc">
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/AF34.html">Current Background</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+The background drawn by <a href="../asm/9200.html">DrawBackground</a>. It is 01, 02 or 03, and <a href="../asm/AF27.html">Advance_Background</a> steps it on, wrapping 04 to 01.
+</div>
 </div>
 </td>
 </tr>
@@ -431,24 +434,54 @@ See <a href="../asm/8D99.html#8e3a">Key_Data</a> for key mappings.
 <td class="map-g-desc">
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/B2FA.html">Sound Flag</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Non-zero when sound is on. <a href="../asm/8C54.html">Game_Configs_Main</a> writes 01 for on and 00 for off.
+</div>
 </div>
 </td>
 </tr>
 <tr>
 <td class="map-g"><span id="c409"></span><a href="../asm/C409.html">C409</a></td>
-<td class="map-length">2</td>
+<td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C409.html">Player 1 Screen Position</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C409.html">Patch Height</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+The row count <a href="../asm/C3E4.html">C3E4</a> copies from the patch.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c40a"></span><a href="../asm/C40A.html">C40A</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C40A.html">Patch Width</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+The number of bytes <a href="../asm/C3E4.html">C3E4</a> copies on each row.
+</div>
 </div>
 </td>
 </tr>
 <tr>
 <td class="map-g"><span id="c40b"></span><a href="../asm/C40B.html">C40B</a></td>
-<td class="map-length">5</td>
+<td class="map-length">4</td>
 <td class="map-g-desc">
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C40B.html">Game status buffer entry at C40B</a></div>
 <div class="map-entry-desc">
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c40f"></span><a href="../asm/C40F.html">C40F</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C40F.html">Stamp Width</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+The same byte count as <a href="../asm/C40A.html">Patch_Width</a>. The frame stamp reads this copy.
+</div>
 </div>
 </td>
 </tr>
@@ -481,7 +514,7 @@ See <a href="../asm/8D99.html#8e3a">Key_Data</a> for key mappings.
 </tr>
 <tr>
 <td class="map-g"><span id="c414"></span><a href="../asm/C414.html">C414</a></td>
-<td class="map-length">7</td>
+<td class="map-length">6</td>
 <td class="map-g-desc">
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C414.html">Game status buffer entry at C414</a></div>
 <div class="map-entry-desc">
@@ -489,20 +522,86 @@ See <a href="../asm/8D99.html#8e3a">Key_Data</a> for key mappings.
 </td>
 </tr>
 <tr>
-<td class="map-g"><span id="c41b"></span><a href="../asm/C41B.html">C41B</a></td>
-<td class="map-length">4</td>
+<td class="map-g"><span id="c41a"></span><a href="../asm/C41A.html">C41A</a></td>
+<td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C41B.html">Game status buffer entry at C41B</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C41A.html">Patch Top</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+The upper edge of the rectangle being drawn.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c41b"></span><a href="../asm/C41B.html">C41B</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C41B.html">Player 1 Horizontal</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Player 1's horizontal position, copied from <a href="../asm/AA06.html#aa19">AA19</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c41c"></span><a href="../asm/C41C.html">C41C</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C41C.html">Player 1 Vertical</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Player 1's vertical position, copied from <a href="../asm/AA06.html#aa18">AA18</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c41d"></span><a href="../asm/C41D.html">C41D</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C41D.html">Player 2 Horizontal</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Player 2's horizontal position, copied from <a href="../asm/AA41.html#aa59">AA59</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c41e"></span><a href="../asm/C41E.html">C41E</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C41E.html">Player 2 Vertical</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Player 2's vertical position, copied from <a href="../asm/AA41.html#aa58">AA58</a>.
+</div>
 </div>
 </td>
 </tr>
 <tr>
 <td class="map-g"><span id="c41f"></span><a href="../asm/C41F.html">C41F</a></td>
-<td class="map-length">2</td>
+<td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C41F.html">Game status buffer entry at C41F</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C41F.html">Player 1 Stamp Byte</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Copied from <a href="../asm/AA06.html#aa17">AA17</a>. <a href="../asm/C1A2.html">C1A2</a> passes it to the stamp.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c420"></span><a href="../asm/C420.html">C420</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C420.html">Player 2 Stamp Byte</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Copied from <a href="../asm/AA41.html#aa57">AA57</a>. <a href="../asm/C1CC.html">C1CC</a> passes it to the stamp.
+</div>
 </div>
 </td>
 </tr>
@@ -519,8 +618,11 @@ See <a href="../asm/8D99.html#8e3a">Key_Data</a> for key mappings.
 <td class="map-g"><span id="c423"></span><a href="../asm/C423.html">C423</a></td>
 <td class="map-length">2</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C423.html">Game status buffer entry at C423</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C423.html">Player 1 Frame</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Player 1's frame number.
+</div>
 </div>
 </td>
 </tr>
@@ -528,17 +630,260 @@ See <a href="../asm/8D99.html#8e3a">Key_Data</a> for key mappings.
 <td class="map-g"><span id="c425"></span><a href="../asm/C425.html">C425</a></td>
 <td class="map-length">2</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C425.html">Game status buffer entry at C425</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C425.html">Player 2 Frame</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Player 2's frame number.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c427"></span><a href="../asm/C427.html">C427</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C427.html">Draw Order</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Zero when <a href="../asm/BF13.html">Draw_Sprites</a> draws player 1 on top.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c428"></span><a href="../asm/C428.html">C428</a></td>
+<td class="map-length">2</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C428.html">Player 1 Frame Address</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+The graphics <a href="../asm/C1A2.html">C1A2</a> stamps for player 1.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c42a"></span><a href="../asm/C42A.html">C42A</a></td>
+<td class="map-length">2</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C42A.html">Player 2 Frame Address</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+The graphics <a href="../asm/C1CC.html">C1CC</a> stamps for player 2.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c42c"></span><a href="../asm/C42C.html">C42C</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C42C.html">Player 1 Saved Left</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Player 1's horizontal position from the previous draw.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c42d"></span><a href="../asm/C42D.html">C42D</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C42D.html">Player 1 Saved Right</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Player 1's previous horizontal position plus offset 01.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c42e"></span><a href="../asm/C42E.html">C42E</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C42E.html">Player 1 Saved Top</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Player 1's vertical position from the previous draw.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c42f"></span><a href="../asm/C42F.html">C42F</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C42F.html">Player 1 Saved Bottom</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Player 1's previous vertical position plus offset 02.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c430"></span><a href="../asm/C430.html">C430</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C430.html">Player 2 Saved Left</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Player 2's horizontal position from the previous draw.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c431"></span><a href="../asm/C431.html">C431</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C431.html">Player 2 Saved Right</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Player 2's previous horizontal position plus offset 01.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c432"></span><a href="../asm/C432.html">C432</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C432.html">Player 2 Saved Top</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Player 2's vertical position from the previous draw.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c433"></span><a href="../asm/C433.html">C433</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C433.html">Player 2 Saved Bottom</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Player 2's previous vertical position plus offset 02.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c434"></span><a href="../asm/C434.html">C434</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C434.html">Player 1 Left</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Player 1's left edge, then the shared left edge.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c435"></span><a href="../asm/C435.html">C435</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C435.html">Player 1 Right</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Player 1's right edge, then the shared right edge.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c436"></span><a href="../asm/C436.html">C436</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C436.html">Player 1 Top</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Player 1's upper edge, then the shared upper edge.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c437"></span><a href="../asm/C437.html">C437</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C437.html">Player 1 Bottom</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Player 1's lower edge. <a href="../asm/BF13.html">Draw_Sprites</a> writes BE.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c438"></span><a href="../asm/C438.html">C438</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C438.html">Player 2 Left</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Player 2's left edge. The shared left edge is copied here for the stamp.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c439"></span><a href="../asm/C439.html">C439</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C439.html">Player 2 Right</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Player 2's right edge.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c43a"></span><a href="../asm/C43A.html">C43A</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C43A.html">Player 2 Top</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Player 2's upper edge. The shared upper edge is copied here for the stamp.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c43b"></span><a href="../asm/C43B.html">C43B</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C43B.html">Player 2 Bottom</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Player 2's lower edge. <a href="../asm/BF13.html">Draw_Sprites</a> writes BE.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c440"></span><a href="../asm/C440.html">C440</a></td>
+<td class="map-length">118</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C440.html">Frame Table</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+3B words, one for each fighter frame. <a href="../asm/BF13.html">Draw_Sprites</a> adds the word to a fixed base.
+</div>
 </div>
 </td>
 </tr>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House<br />&copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
-<div class="repository">Link to <a href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/buffers/gbuffer.html">Switch to decimal</a>.</div>
 </footer>
 </body>

@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Routine at B19D</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Routine at B19D. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Routine at B19D" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Routine at B19D. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/B19D.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/B19D.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Routine at B19D",
+"name": "The Way Of The Exploding Fist: Routine at B19D",
+"description": "The Way Of The Exploding Fist: Routine at B19D. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/B19D.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Routine at B19D"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/B19D.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-75RERFCHBG"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-75RERFCHBG');
+</script>
+</head>
+<body class="Asm-c">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Routines</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="B191.html">B191</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#b19d">Map</a></td>
+<td class="next">
+Next: <a href="B1FB.html">B1FB</a>
+</td>
+</tr>
+</table>
+<div class="description">B19D: Play Pulse</div>
+<table class="disassembly">
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="details">
+<div class="paragraph">
+Three bursts of pulses. The first burst is the quickest. Later bursts wait longer, and their delay can run for an extra 0100 counts.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Pulse</td>
+<td class="address-2"><span id="b19d"></span>B19D</td>
+<td class="instruction">LD DE,$0308</td>
+<td class="comment-1" rowspan="1">03 rounds of 08 pulses at the quickest gap.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="b1a0"></span>
+<div class="comments">
+<div class="paragraph">
+The round count and the pulse count survive the clicks.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Pulse_Round</td>
+<td class="address-2"><span id="b1a0"></span>B1A0</td>
+<td class="instruction">PUSH DE</td>
+<td class="comment-1" rowspan="1">Stash the round count and the pulse count on the stack.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="b1a1"></span>
+<div class="comments">
+<div class="paragraph">
+Speaker on, wait, speaker off, wait.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Pulse_Click</td>
+<td class="address-2"><span id="b1a1"></span>B1A1</td>
+<td class="instruction">CALL <a href="B22D.html">Output_Speaker</a></td>
+<td class="comment-1" rowspan="1">Speaker on, and collect a delay.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1a4"></span>B1A4</td>
+<td class="instruction">LD B,$00</td>
+<td class="comment-1" rowspan="1">Drop the high byte, so only the low byte is waited.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="b1a6"></span>
+<div class="comments">
+<div class="paragraph">
+Wait out the speaker-on time.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Pulse_On</td>
+<td class="address-2"><span id="b1a6"></span>B1A6</td>
+<td class="instruction">DEC BC</td>
+<td class="comment-1" rowspan="1">Decrease that time by one.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1a7"></span>B1A7</td>
+<td class="instruction">LD A,B</td>
+<td class="comment-1" rowspan="3">Jump back to <a href="B19D.html#b1a6">Play_Pulse_On</a> until the speaker-on time has run out.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1a8"></span>B1A8</td>
+<td class="instruction">OR C</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1a9"></span>B1A9</td>
+<td class="instruction">JR NZ,<a href="B19D.html#b1a6">Play_Pulse_On</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1ab"></span>B1AB</td>
+<td class="instruction">CALL <a href="B244.html">Mute_Speaker</a></td>
+<td class="comment-1" rowspan="1">Speaker off, and collect another delay.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1ae"></span>B1AE</td>
+<td class="instruction">LD B,$00</td>
+<td class="comment-1" rowspan="1">Drop the high byte of the speaker-off time too.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="b1b0"></span>
+<div class="comments">
+<div class="paragraph">
+Wait out the speaker-off time.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Pulse_Off</td>
+<td class="address-2"><span id="b1b0"></span>B1B0</td>
+<td class="instruction">DEC BC</td>
+<td class="comment-1" rowspan="1">Decrease the speaker-off time by one.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1b1"></span>B1B1</td>
+<td class="instruction">LD A,B</td>
+<td class="comment-1" rowspan="3">Jump back to <a href="B19D.html#b1b0">Play_Pulse_Off</a> until the speaker-off time has run out.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1b2"></span>B1B2</td>
+<td class="instruction">OR C</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1b3"></span>B1B3</td>
+<td class="instruction">JR NZ,<a href="B19D.html#b1b0">Play_Pulse_Off</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1b5"></span>B1B5</td>
+<td class="instruction">DEC E</td>
+<td class="comment-1" rowspan="2">Decrease the pulse count and repeat until none remain.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1b6"></span>B1B6</td>
+<td class="instruction">JR NZ,<a href="B19D.html#b1a1">Play_Pulse_Click</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1b8"></span>B1B8</td>
+<td class="instruction">POP DE</td>
+<td class="comment-1" rowspan="1">Restore the quickest burst's counts from the stack.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1b9"></span>B1B9</td>
+<td class="instruction">DEC D</td>
+<td class="comment-1" rowspan="2">Decrease the round count and repeat until none remain.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1ba"></span>B1BA</td>
+<td class="instruction">JR NZ,<a href="B19D.html#b1a0">Play_Pulse_Round</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="b1bc"></span>
+<div class="comments">
+<div class="paragraph">
+Same shape of burst, with a longer gap. The high byte of each delay is kept, so it may add 0100 counts.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1bc"></span>B1BC</td>
+<td class="instruction">LD DE,$0208</td>
+<td class="comment-1" rowspan="1">02 rounds of 08 pulses.</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Pulse_Slow_Round</td>
+<td class="address-2"><span id="b1bf"></span>B1BF</td>
+<td class="instruction">PUSH DE</td>
+<td class="comment-1" rowspan="1">Stash the middle burst's counts on the stack.</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Pulse_Slow_Click</td>
+<td class="address-2"><span id="b1c0"></span>B1C0</td>
+<td class="instruction">CALL <a href="B22D.html">Output_Speaker</a></td>
+<td class="comment-1" rowspan="1">Speaker on for the longer gap, and collect a delay.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="b1c3"></span>
+<div class="comments">
+<div class="paragraph">
+One idle instruction makes this gap longer than <a href="B19D.html#b1a6">Play_Pulse_On</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Pulse_Slow_On</td>
+<td class="address-2"><span id="b1c3"></span>B1C3</td>
+<td class="instruction">DEC BC</td>
+<td class="comment-1" rowspan="2">Decrease the speaker-on time, then idle once.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1c4"></span>B1C4</td>
+<td class="instruction">NOP</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1c5"></span>B1C5</td>
+<td class="instruction">LD A,B</td>
+<td class="comment-1" rowspan="3">Jump back to <a href="B19D.html#b1c3">Play_Pulse_Slow_On</a> until this longer on-time has run out.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1c6"></span>B1C6</td>
+<td class="instruction">OR C</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1c7"></span>B1C7</td>
+<td class="instruction">JR NZ,<a href="B19D.html#b1c3">Play_Pulse_Slow_On</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1c9"></span>B1C9</td>
+<td class="instruction">CALL <a href="B244.html">Mute_Speaker</a></td>
+<td class="comment-1" rowspan="1">Speaker off for the longer gap, and collect a delay.</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Pulse_Slow_Off</td>
+<td class="address-2"><span id="b1cc"></span>B1CC</td>
+<td class="instruction">DEC BC</td>
+<td class="comment-1" rowspan="2">Decrease the speaker-off time, then idle once.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1cd"></span>B1CD</td>
+<td class="instruction">NOP</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1ce"></span>B1CE</td>
+<td class="instruction">LD A,B</td>
+<td class="comment-1" rowspan="3">Jump back to <a href="B19D.html#b1cc">Play_Pulse_Slow_Off</a> until this longer off-time has run out.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1cf"></span>B1CF</td>
+<td class="instruction">OR C</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1d0"></span>B1D0</td>
+<td class="instruction">JR NZ,<a href="B19D.html#b1cc">Play_Pulse_Slow_Off</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1d2"></span>B1D2</td>
+<td class="instruction">DEC E</td>
+<td class="comment-1" rowspan="2">Decrease the pulse count and repeat the longer click.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1d3"></span>B1D3</td>
+<td class="instruction">JR NZ,<a href="B19D.html#b1c0">Play_Pulse_Slow_Click</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1d5"></span>B1D5</td>
+<td class="instruction">POP DE</td>
+<td class="comment-1" rowspan="1">Restore the middle burst's counts from the stack.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1d6"></span>B1D6</td>
+<td class="instruction">DEC D</td>
+<td class="comment-1" rowspan="2">Decrease the round count and repeat the longer round.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1d7"></span>B1D7</td>
+<td class="instruction">JR NZ,<a href="B19D.html#b1bf">Play_Pulse_Slow_Round</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="b1d9"></span>
+<div class="comments">
+<div class="paragraph">
+The last burst. Each wait idles for 03 instructions, the longest gap of the three.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1d9"></span>B1D9</td>
+<td class="instruction">LD DE,$0208</td>
+<td class="comment-1" rowspan="1">Another 02 rounds of 08 pulses.</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Pulse_Slowest_Round</td>
+<td class="address-2"><span id="b1dc"></span>B1DC</td>
+<td class="instruction">PUSH DE</td>
+<td class="comment-1" rowspan="1">Stash the slowest burst's counts on the stack.</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Pulse_Slowest_Click</td>
+<td class="address-2"><span id="b1dd"></span>B1DD</td>
+<td class="instruction">CALL <a href="B22D.html">Output_Speaker</a></td>
+<td class="comment-1" rowspan="1">Speaker on for the longest gap, and collect a delay.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="b1e0"></span>
+<div class="comments">
+<div class="paragraph">
+03 idle instructions make this the longest on-time.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Pulse_Slowest_On</td>
+<td class="address-2"><span id="b1e0"></span>B1E0</td>
+<td class="instruction">DEC BC</td>
+<td class="comment-1" rowspan="1">Decrease the longest speaker-on time by one.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1e1"></span>B1E1</td>
+<td class="instruction">NOP</td>
+<td class="comment-1" rowspan="3">Idle for 03 instructions while the speaker is on.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1e2"></span>B1E2</td>
+<td class="instruction">NOP</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1e3"></span>B1E3</td>
+<td class="instruction">NOP</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1e4"></span>B1E4</td>
+<td class="instruction">LD A,B</td>
+<td class="comment-1" rowspan="3">Jump back to <a href="B19D.html#b1e0">Play_Pulse_Slowest_On</a> until the longest on-time has run out.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1e5"></span>B1E5</td>
+<td class="instruction">OR C</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1e6"></span>B1E6</td>
+<td class="instruction">JR NZ,<a href="B19D.html#b1e0">Play_Pulse_Slowest_On</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1e8"></span>B1E8</td>
+<td class="instruction">CALL <a href="B244.html">Mute_Speaker</a></td>
+<td class="comment-1" rowspan="1">Speaker off for the longest gap, and collect a delay.</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Pulse_Slowest_Off</td>
+<td class="address-2"><span id="b1eb"></span>B1EB</td>
+<td class="instruction">DEC BC</td>
+<td class="comment-1" rowspan="1">Decrease the longest speaker-off time by one.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1ec"></span>B1EC</td>
+<td class="instruction">NOP</td>
+<td class="comment-1" rowspan="3">Idle for 03 instructions while the speaker is off.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1ed"></span>B1ED</td>
+<td class="instruction">NOP</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1ee"></span>B1EE</td>
+<td class="instruction">NOP</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1ef"></span>B1EF</td>
+<td class="instruction">LD A,B</td>
+<td class="comment-1" rowspan="3">Jump back to <a href="B19D.html#b1eb">Play_Pulse_Slowest_Off</a> until the longest off-time has run out.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1f0"></span>B1F0</td>
+<td class="instruction">OR C</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1f1"></span>B1F1</td>
+<td class="instruction">JR NZ,<a href="B19D.html#b1eb">Play_Pulse_Slowest_Off</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1f3"></span>B1F3</td>
+<td class="instruction">DEC E</td>
+<td class="comment-1" rowspan="2">Decrease the pulse count and repeat the longest click.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1f4"></span>B1F4</td>
+<td class="instruction">JR NZ,<a href="B19D.html#b1dd">Play_Pulse_Slowest_Click</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1f6"></span>B1F6</td>
+<td class="instruction">POP DE</td>
+<td class="comment-1" rowspan="1">Restore the slowest burst's counts from the stack.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1f7"></span>B1F7</td>
+<td class="instruction">DEC D</td>
+<td class="comment-1" rowspan="2">Decrease the round count and repeat the slowest round.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1f8"></span>B1F8</td>
+<td class="instruction">JR NZ,<a href="B19D.html#b1dc">Play_Pulse_Slowest_Round</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="b1fa"></span>B1FA</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="B191.html">B191</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#b19d">Map</a></td>
+<td class="next">
+Next: <a href="B1FB.html">B1FB</a>
+</td>
+</tr>
+</table>
+<footer>
+<div class="release"></div>
+<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../dec/asm/45469.html">Switch to decimal</a>.</div>
+</footer>
+</body>
+</html>

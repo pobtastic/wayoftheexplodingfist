@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Game status buffer entry at C440</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Game status buffer entry at C440. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Game status buffer entry at C440" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Game status buffer entry at C440. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C440.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C440.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Game status buffer entry at C440",
+"name": "The Way Of The Exploding Fist: Game status buffer entry at C440",
+"description": "The Way Of The Exploding Fist: Game status buffer entry at C440. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C440.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Game status buffer entry at C440"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C440.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-75RERFCHBG"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-75RERFCHBG');
+</script>
+</head>
+<body class="Asm-g">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Game status buffer</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="C43C.html">C43C</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#c440">Map</a></td>
+<td class="next">
+Next: <a href="C4B6.html">C4B6</a>
+</td>
+</tr>
+</table>
+<div class="description">C440: Frame Table</div>
+<table class="disassembly">
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="details">
+<div class="paragraph">
+3B words, one for each fighter frame. <a href="BF13.html">Draw_Sprites</a> adds the word to a fixed base.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Frame_Table</td>
+<td class="address-1"><span id="c440"></span>C440</td>
+<td class="instruction">DEFW <a href="8000.html">Shadow_Buffer</a></td>
+<td class="comment-1" rowspan="1">00: <a href="C4CC.html">Frame_0</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c442"></span>C442</td>
+<td class="instruction">DEFW $8103</td>
+<td class="comment-1" rowspan="1">01: <a href="C4CC.html#c5cf">Frame_1</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c444"></span>C444</td>
+<td class="instruction">DEFW $81FF</td>
+<td class="comment-1" rowspan="1">02: <a href="C4CC.html#c6cb">Frame_2</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c446"></span>C446</td>
+<td class="instruction">DEFW $82F3</td>
+<td class="comment-1" rowspan="1">03: <a href="C4CC.html#c7bf">Frame_3</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c448"></span>C448</td>
+<td class="instruction">DEFW $83ED</td>
+<td class="comment-1" rowspan="1">04: <a href="C4CC.html#c8b9">Frame_4</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c44a"></span>C44A</td>
+<td class="instruction">DEFW $84BF</td>
+<td class="comment-1" rowspan="1">05: <a href="C4CC.html#c98b">Frame_5</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c44c"></span>C44C</td>
+<td class="instruction">DEFW $85CE</td>
+<td class="comment-1" rowspan="1">06: <a href="C4CC.html#ca9a">Frame_6</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c44e"></span>C44E</td>
+<td class="instruction">DEFW $86A7</td>
+<td class="comment-1" rowspan="1">07: <a href="C4CC.html#cb73">Frame_7</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c450"></span>C450</td>
+<td class="instruction">DEFW $87B0</td>
+<td class="comment-1" rowspan="1">08: <a href="C4CC.html#cc7c">Frame_8</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c452"></span>C452</td>
+<td class="instruction">DEFW $88AF</td>
+<td class="comment-1" rowspan="1">09: <a href="C4CC.html#cd7b">Frame_9</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c454"></span>C454</td>
+<td class="instruction">DEFW $89B5</td>
+<td class="comment-1" rowspan="1">0A: <a href="C4CC.html#ce81">Frame_10</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c456"></span>C456</td>
+<td class="instruction">DEFW $8AC0</td>
+<td class="comment-1" rowspan="1">0B: <a href="C4CC.html#cf8c">Frame_11</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c458"></span>C458</td>
+<td class="instruction">DEFW $8C05</td>
+<td class="comment-1" rowspan="1">0C: <a href="C4CC.html#d0d1">Frame_12</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c45a"></span>C45A</td>
+<td class="instruction">DEFW <a href="8C54.html#8cc7">Game_Configs_Sound_Off</a></td>
+<td class="comment-1" rowspan="1">0D: <a href="C4CC.html#d193">Frame_13</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c45c"></span>C45C</td>
+<td class="instruction">DEFW $8D9D</td>
+<td class="comment-1" rowspan="1">0E: <a href="C4CC.html#d269">Frame_14</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c45e"></span>C45E</td>
+<td class="instruction">DEFW $8E90</td>
+<td class="comment-1" rowspan="1">0F: <a href="C4CC.html#d35c">Frame_15</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c460"></span>C460</td>
+<td class="instruction">DEFW $8F4E</td>
+<td class="comment-1" rowspan="1">10: <a href="C4CC.html#d41a">Frame_16</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c462"></span>C462</td>
+<td class="instruction">DEFW $9001</td>
+<td class="comment-1" rowspan="1">11: <a href="C4CC.html#d4cd">Frame_17</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c464"></span>C464</td>
+<td class="instruction">DEFW <a href="90D0.html#90dc">$90DC</a></td>
+<td class="comment-1" rowspan="1">12: <a href="C4CC.html#d5a8">Frame_18</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c466"></span>C466</td>
+<td class="instruction">DEFW $91F1</td>
+<td class="comment-1" rowspan="1">13: <a href="C4CC.html#d6bd">Frame_19</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c468"></span>C468</td>
+<td class="instruction">DEFW <a href="92E4.html">Print_String</a></td>
+<td class="comment-1" rowspan="1">14: <a href="C4CC.html#d7b0">Frame_20</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c46a"></span>C46A</td>
+<td class="instruction">DEFW $93D6</td>
+<td class="comment-1" rowspan="1">15: <a href="C4CC.html#d8a2">Frame_21</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c46c"></span>C46C</td>
+<td class="instruction">DEFW <a href="9368.html#9483">$9483</a></td>
+<td class="comment-1" rowspan="1">16: <a href="C4CC.html#d94f">Frame_22</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c46e"></span>C46E</td>
+<td class="instruction">DEFW <a href="9368.html#954b">$954B</a></td>
+<td class="comment-1" rowspan="1">17: <a href="C4CC.html#da17">Frame_23</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c470"></span>C470</td>
+<td class="instruction">DEFW <a href="95D4.html#9614">$9614</a></td>
+<td class="comment-1" rowspan="1">18: <a href="C4CC.html#dae0">Frame_24</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c472"></span>C472</td>
+<td class="instruction">DEFW <a href="95D4.html#9719">$9719</a></td>
+<td class="comment-1" rowspan="1">19: <a href="C4CC.html#dbe5">Frame_25</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c474"></span>C474</td>
+<td class="instruction">DEFW <a href="9745.html#97f1">$97F1</a></td>
+<td class="comment-1" rowspan="1">1A: <a href="C4CC.html#dcbd">Frame_26</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c476"></span>C476</td>
+<td class="instruction">DEFW <a href="9745.html#9898">$9898</a></td>
+<td class="comment-1" rowspan="1">1B: <a href="C4CC.html#dd64">Frame_27</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c478"></span>C478</td>
+<td class="instruction">DEFW <a href="9920.html#9977">$9977</a></td>
+<td class="comment-1" rowspan="1">1C: <a href="C4CC.html#de43">Frame_28</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c47a"></span>C47A</td>
+<td class="instruction">DEFW <a href="9920.html#9a31">$9A31</a></td>
+<td class="comment-1" rowspan="1">1D: <a href="C4CC.html#defd">Frame_29</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c47c"></span>C47C</td>
+<td class="instruction">DEFW $9B32</td>
+<td class="comment-1" rowspan="1">1E: <a href="C4CC.html#dffe">Frame_30</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c47e"></span>C47E</td>
+<td class="instruction">DEFW $9C20</td>
+<td class="comment-1" rowspan="1">1F: <a href="C4CC.html#e0ec">Frame_31</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c480"></span>C480</td>
+<td class="instruction">DEFW $9D04</td>
+<td class="comment-1" rowspan="1">20: <a href="C4CC.html#e1d0">Frame_32</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c482"></span>C482</td>
+<td class="instruction">DEFW $9DC7</td>
+<td class="comment-1" rowspan="1">21: <a href="C4CC.html#e293">Frame_33</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c484"></span>C484</td>
+<td class="instruction">DEFW <a href="9CA6.html#9e6d">$9E6D</a></td>
+<td class="comment-1" rowspan="1">22: <a href="C4CC.html#e339">Frame_34</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c486"></span>C486</td>
+<td class="instruction">DEFW $9F64</td>
+<td class="comment-1" rowspan="1">23: <a href="C4CC.html#e430">Frame_35</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c488"></span>C488</td>
+<td class="instruction">DEFW <a href="9ED2.html#a056">$A056</a></td>
+<td class="comment-1" rowspan="1">24: <a href="C4CC.html#e522">Frame_36</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c48a"></span>C48A</td>
+<td class="instruction">DEFW <a href="9ED2.html#a14f">$A14F</a></td>
+<td class="comment-1" rowspan="1">25: <a href="C4CC.html#e61b">Frame_37</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c48c"></span>C48C</td>
+<td class="instruction">DEFW $A246</td>
+<td class="comment-1" rowspan="1">26: <a href="C4CC.html#e712">Frame_38</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c48e"></span>C48E</td>
+<td class="instruction">DEFW $A308</td>
+<td class="comment-1" rowspan="1">27: <a href="C4CC.html#e7d4">Frame_39</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c490"></span>C490</td>
+<td class="instruction">DEFW $A3CA</td>
+<td class="comment-1" rowspan="1">28: <a href="C4CC.html#e896">Frame_40</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c492"></span>C492</td>
+<td class="instruction">DEFW $A42C</td>
+<td class="comment-1" rowspan="1">29: <a href="C4CC.html#e8f8">Frame_41</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c494"></span>C494</td>
+<td class="instruction">DEFW <a href="A402.html#a505">$A505</a></td>
+<td class="comment-1" rowspan="1">2A: <a href="C4CC.html#e9d1">Frame_42</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c496"></span>C496</td>
+<td class="instruction">DEFW $A5E2</td>
+<td class="comment-1" rowspan="1">2B: <a href="C4CC.html#eaae">Frame_43</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c498"></span>C498</td>
+<td class="instruction">DEFW <a href="A697.html#a6a0">Is_HighScore_Loop</a></td>
+<td class="comment-1" rowspan="1">2C: <a href="C4CC.html#eb6c">Frame_44</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c49a"></span>C49A</td>
+<td class="instruction">DEFW <a href="A6B7.html#a717">$A717</a></td>
+<td class="comment-1" rowspan="1">2D: <a href="C4CC.html#ebe3">Frame_45</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c49c"></span>C49C</td>
+<td class="instruction">DEFW $A7F2</td>
+<td class="comment-1" rowspan="1">2E: <a href="C4CC.html#ecbe">Frame_46</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c49e"></span>C49E</td>
+<td class="instruction">DEFW $A8A5</td>
+<td class="comment-1" rowspan="1">2F: <a href="C4CC.html#ed71">Frame_47</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c4a0"></span>C4A0</td>
+<td class="instruction">DEFW <a href="A6B7.html#a947">$A947</a></td>
+<td class="comment-1" rowspan="1">30: <a href="C4CC.html#ee13">Frame_48</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c4a2"></span>C4A2</td>
+<td class="instruction">DEFW <a href="AA06.html#aa18">$AA18</a></td>
+<td class="comment-1" rowspan="1">31: <a href="C4CC.html#eee4">Frame_49</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c4a4"></span>C4A4</td>
+<td class="instruction">DEFW <a href="AADC.html#aaea">$AAEA</a></td>
+<td class="comment-1" rowspan="1">32: <a href="C4CC.html#efb6">Frame_50</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c4a6"></span>C4A6</td>
+<td class="instruction">DEFW $ABCE</td>
+<td class="comment-1" rowspan="1">33: <a href="C4CC.html#f09a">Frame_51</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c4a8"></span>C4A8</td>
+<td class="instruction">DEFW $AC96</td>
+<td class="comment-1" rowspan="1">34: <a href="C4CC.html#f162">Frame_52</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c4aa"></span>C4AA</td>
+<td class="instruction">DEFW <a href="AC3E.html#ad65">$AD65</a></td>
+<td class="comment-1" rowspan="1">35: <a href="C4CC.html#f231">Frame_53</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c4ac"></span>C4AC</td>
+<td class="instruction">DEFW $AE37</td>
+<td class="comment-1" rowspan="1">36: <a href="C4CC.html#f303">Frame_54</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c4ae"></span>C4AE</td>
+<td class="instruction">DEFW <a href="AF01.html#af08">$AF08</a></td>
+<td class="comment-1" rowspan="1">37: <a href="C4CC.html#f3d4">Frame_55</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c4b0"></span>C4B0</td>
+<td class="instruction">DEFW <a href="AFDA.html#afe6">$AFE6</a></td>
+<td class="comment-1" rowspan="1">38: <a href="C4CC.html#f4b2">Frame_56</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c4b2"></span>C4B2</td>
+<td class="instruction">DEFW $B0A9</td>
+<td class="comment-1" rowspan="1">39: <a href="C4CC.html#f575">Frame_57</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c4b4"></span>C4B4</td>
+<td class="instruction">DEFW <a href="B144.html#b159">Sound_Speaker</a></td>
+<td class="comment-1" rowspan="1">3A: <a href="C4CC.html#f625">Frame_58</a>.</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="C43C.html">C43C</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#c440">Map</a></td>
+<td class="next">
+Next: <a href="C4B6.html">C4B6</a>
+</td>
+</tr>
+</table>
+<footer>
+<div class="release"></div>
+<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../dec/asm/50240.html">Switch to decimal</a>.</div>
+</footer>
+</body>
+</html>
