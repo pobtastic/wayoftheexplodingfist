@@ -792,6 +792,16 @@ Play a sound as the fighter lands.
 <td class="instruction">RET NZ</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="99cd"></span>
+<div class="comments">
+<div class="paragraph">
+The fighter is on the ground, so play the sound, but only once.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Update_Move_Landed</td>
 <td class="address-2"><span id="99cd"></span>99CD</td>
 <td class="instruction">LD A,($9CA7)</td>
@@ -2007,6 +2017,16 @@ This compares the fighter's position with <a href="AA06.html#aa36">1UP_Unused_Po
 <td class="asm-label"></td>
 <td class="address-1"><span id="9af2"></span>9AF2</td>
 <td class="instruction">JR Z,<a href="9920.html#9af4">Finish_Animation_Test</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9af4"></span>
+<div class="comments">
+<div class="paragraph">
+Every move continues here, walking or not.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Finish_Animation_Test</td>
@@ -3287,7 +3307,7 @@ Next: <a href="9C28.html">9C28</a>
 </tr>
 </table>
 <footer>
-<div class="release"></div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
 <div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>

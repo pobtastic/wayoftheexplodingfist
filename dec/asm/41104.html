@@ -753,6 +753,16 @@ Wait before responding. The highest bit of the count is set when a new count is 
 <td class="comment-1" rowspan="1">Write the result to *<a href="42476.html#42523">Computer_Response_Count</a>.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="41313"></span>
+<div class="comments">
+<div class="paragraph">
+Count down until it's time to respond.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Computer_Player_Respond_Wait</td>
 <td class="address-2"><span id="41313"></span>41313</td>
 <td class="instruction">LD HL,42523</td>
@@ -888,6 +898,16 @@ Nothing was set, so either kick low or somersault forwards.
 <td class="address-2"><span id="41356"></span>41356</td>
 <td class="instruction">LD A,9</td>
 <td class="comment-1" rowspan="1">Set <span class="register">A</span> to 9 (somersault forwards).</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="41358"></span>
+<div class="comments">
+<div class="paragraph">
+Make whichever move was chosen.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Computer_Player_Store_Response</td>
@@ -2702,6 +2722,16 @@ The opponent is behind. Sometimes move away or turn around instead of using the 
 <td class="comment-1" rowspan="1">Replace the attack with 8 (somersault backwards).</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="41967"></span>
+<div class="comments">
+<div class="paragraph">
+Make either the attack or the somersault.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Computer_Player_Store_Attack_Behind</td>
 <td class="address-2"><span id="41967"></span>41967</td>
 <td class="instruction">LD A,B</td>
@@ -2771,7 +2801,7 @@ Next: <a href="41983.html">41983</a>
 </tr>
 </table>
 <footer>
-<div class="release"></div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
 <div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>

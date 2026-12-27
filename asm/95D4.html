@@ -685,6 +685,16 @@ Set up the new step.
 <td class="instruction">LD A,B</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="965c"></span>
+<div class="comments">
+<div class="paragraph">
+The step counter is ready, so show the step's frame.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Advance_Animation_Set_Frame</td>
 <td class="address-2"><span id="965c"></span>965C</td>
 <td class="instruction">INC DE</td>
@@ -1093,6 +1103,16 @@ Keep the fighter on the screen.
 <td class="instruction">JR NC,<a href="95D4.html#96c1">Advance_Animation_Test_Right_Edge</a></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="96be"></span>
+<div class="comments">
+<div class="paragraph">
+<a href="95D4.html#96c1">Advance_Animation_Test_Right_Edge</a> jumps back here when the fighter has gone past the left edge.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Advance_Animation_Left_Edge</td>
 <td class="address-2"><span id="96be"></span>96BE</td>
 <td class="instruction">LD (HL),$00</td>
@@ -1359,6 +1379,16 @@ Start a new animation. <span class="register">HL</span> points to the next anima
 <td class="asm-label"></td>
 <td class="address-1"><span id="96fb"></span>96FB</td>
 <td class="instruction">LD B,H</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="96fc"></span>
+<div class="comments">
+<div class="paragraph">
+<span class="register">BC</span> now points at the first step to play, whichever the direction.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Start_Animation_Set_Step</td>
@@ -1688,7 +1718,7 @@ Next: <a href="9745.html">9745</a>
 </tr>
 </table>
 <footer>
-<div class="release"></div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
 <div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>

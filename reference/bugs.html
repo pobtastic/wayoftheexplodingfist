@@ -86,6 +86,7 @@
 <li><a href="#the_kick_behind">The Kick Behind</a></li>
 <li><a href="#the_stuck_random_bit">The Stuck Random Bit</a></li>
 <li><a href="#the_silent_punch">The Silent Punch</a></li>
+<li><a href="#the_unbeaten_high_score">The Unbeaten High Score</a></li>
 </ul>
 <div><span id="the_kick_behind"></span></div>
 <div class="box box-1">
@@ -166,8 +167,34 @@ This change gives the short punch the same sound as the low punch and kick:
 </code>
 </div>
 </div>
+<div><span id="the_unbeaten_high_score"></span></div>
+<div class="box box-2">
+<div class="box-title">The Unbeaten High Score</div>
+<div class="paragraph">
+A new high score isn't always recorded. For example, a score of 10,000 doesn't
+beat a high score of 9,900.
+</div>
+<div class="paragraph">
+Each score is three bytes, and <a href="../asm/A697.html">Is_HighScore</a> compares them one at a time, starting
+with the highest. If a byte of the new score is higher then it has won, and the
+comparison should stop. Instead, <a href="../asm/A697.html#a6a4">A6A4</a> jumps to <a href="../asm/A697.html#a6ad">Is_HighScore_Skip</a> to carry on with the
+next byte. If any of the bytes after it are lower, the new score loses.
+</div>
+<div class="paragraph">
+This also affects two player games, as <a href="../asm/A647.html">Check_HighScore</a> uses the same code to find the
+winner. If 1UP has 10,000 points and 2UP has 9,900, then 2UP wins the match.
+</div>
+<div class="paragraph">
+This change stops the comparison as soon as a byte is higher:
+</div>
+<div class="paragraph">
+<code>
+<div>POKE <a href="../asm/A697.html#a6a4">A6A5</a>,0B</div>
+</code>
+</div>
+</div>
 <footer>
-<div class="release"></div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
 <div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
