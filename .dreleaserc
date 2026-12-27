@@ -1,5 +1,7 @@
 # Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
 GAME=wef
 SRCFILES=$(echo wef.skool {wef,analytics,bases,bugs,changelog,data,facts,graphics,pages,pokes,sounds}.ref wef.py COPYING)
+DECCONFIG="-D -a --ini ListRefs=2 -T dark -T wide"
+HEXCONFIG="-H -a --ini ListRefs=2 -T dark -T wide"
 SKOOL2BINOPTS="-i -S 24320"
 WAVCONVERT="intro-music.wav long-burst.wav pulse.wav quick-sweep.wav short-burst.wav slow-sweep.wav two-tones.wav"
