@@ -109,7 +109,7 @@
 <link rel="stylesheet" type="text/css" href="{$css[href]}" />
 <# endfor #>
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 <# foreach($js,SkoolKit[javascripts]) #>
 <script type="text/javascript" src="{$js[src]}"></script>
 <# endfor #>

@@ -5,7 +5,7 @@ To give the fighters 255 seconds of time:
 
 POKE #R$AEF8(#N$AEF9),#N$FF
 
-This changes the value which is written to #R$9CA5 when a game begins.
+This changes the value which is written to #R$9CA5 at the start of every bout.
 
 <table>
   <tbody>
@@ -20,12 +20,12 @@ This changes the value which is written to #R$9CA5 when a game begins.
   </tbody>
 </table>
 
-[Poke:Points to win (P1)]
+[Poke:points_to_win_p1:Points to win (P1)]
 
 POKE #R$AD2B(#N$AD2C),<em>nn</em>
 
-This alters the check ("compare") for how many points 1UP has when a round finishes to determine whether the match is
-over.
+This changes how many yin-yangs 1UP needs to win a bout in a one player game. Each half yin-yang counts as one, so the
+usual #N$04 is two full yin-yangs.
 
 <table>
   <tbody>
@@ -36,12 +36,12 @@ over.
   </tbody>
 </table>
 
-[Poke:Points to win (P2)]
+[Poke:points_to_win_p2:Points to win (P2)]
 
 POKE #R$AD32(#N$AD33),<em>nn</em>
 
-This alters the check ("compare") for how many points 2UP has when a round finishes to determine whether the match is
-over.
+This changes how many yin-yangs 2UP needs to win a bout in a one player game. Each half yin-yang counts as one, so the
+usual #N$04 is two full yin-yangs.
 
 <table>
   <tbody>
@@ -52,9 +52,12 @@ over.
   </tbody>
 </table>
 
-[Poke:CPU doesn't score]
+[Poke:cpu_doesnt_score:CPU doesn't score]
 
 POKE #R$9057(#N$9057),#N$C9
+
+This stops 2UP from being given any yin-yangs. In a two player game that's player 2, so it's only meant for one player
+games.
 
 This changes the block of code which handles CPU scoring from:
 
@@ -90,6 +93,11 @@ To simply just return.
 
 POKE #R$AD4D(#N$AD4E),#N$10
 
+When time runs out in a one player game and both fighters have the same number of yin-yangs, this makes 1UP win the bout.
+Without it, the fighter who scored the most points wins, or the bout is a draw if those are the same too.
+
+This changes:
+
 <table>
   <tbody>
     <tr>
@@ -99,13 +107,32 @@ POKE #R$AD4D(#N$AD4E),#N$10
   </tbody>
 </table>
 
-TBC.
+To:
+
+<table>
+  <tbody>
+    <tr>
+      <td class="address-1">#R$AD4D</td>
+      <td class="instruction">JR Z,#R$AD5F(#N$AD5F)</td>
+    </tr>
+  </tbody>
+</table>
 
 [Poke:Combat without time]
 
 <div>POKE #R$AD82,#N$AF</div>
-<div>POKE #R$9CF5,#N$B6</div>
+<div>POKE #R$9C85,#N$B6</div>
 <div>POKE #R$9CA3,#N$B6</div>
+
+This stops the clock, so a bout only ends when a fighter has enough yin-yangs to win.
+
+This is only meant for one player games. The bouts in a two player game only end when the time runs out, so with the
+clock stopped the first one never finishes. Hold "G" and "H" to quit.
+
+The poke at #R$9C85 stops the counter which times each second, and the one at #R$9CA3 stops the seconds being taken off.
+
+At the end of a one player bout, 1UP gets 100 points for each second left as the clock counts down to zero. With the clock
+stopped that would go on forever, so the poke at #R$AD82 ends it after the first 100 points.
 
 This changes:
 
@@ -114,6 +141,14 @@ This changes:
     <tr>
       <td class="address-1">#R$AD82</td>
       <td class="instruction">AND #REGa</td>
+    </tr>
+    <tr>
+      <td class="address-1">#R$9C85</td>
+      <td class="instruction">DEC (#REGhl)</td>
+    </tr>
+    <tr>
+      <td class="address-1">#R$9CA3</td>
+      <td class="instruction">DEC (#REGhl)</td>
     </tr>
   </tbody>
 </table>
@@ -126,7 +161,13 @@ To:
       <td class="address-1">#R$AD82</td>
       <td class="instruction">XOR #REGa</td>
     </tr>
+    <tr>
+      <td class="address-1">#R$9C85</td>
+      <td class="instruction">OR (#REGhl)</td>
+    </tr>
+    <tr>
+      <td class="address-1">#R$9CA3</td>
+      <td class="instruction">OR (#REGhl)</td>
+    </tr>
   </tbody>
 </table>
-
-TBC.

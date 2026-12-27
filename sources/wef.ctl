@@ -1,584 +1,1029 @@
 ; Copyright Melbourne House 1985, 2026 ArcadeGeek LTD.
 ; NOTE: Disassembly is Work-In-Progress.
-; Label naming is loosely based on Action_ActionName_SubAction e.g. Print_HighScore_Loop.
-
+; Label naming is loosely based on Action_ActionName_SubAction e.g.
+; Print_HighScore_Loop.
 > $4000 @start
 > $4000 @expand=#DEF(#BUG()(anchor,text) #LINK(Bugs#$anchor)($text))
 > $4000 @expand=#DEF(#FACT()(anchor,text) #LINK(Facts#$anchor)($text))
 > $4000 @expand=#DEF(#POKE()(anchor,text) #LINK(Pokes#$anchor)($text))
 > $4000 @expand=#DEF(#COLOUR(id)#LET(ink=$id&$07)#IF({ink}>=$00)(INK:#MAP({ink})(UNKNOWN,0:BLACK,1:BLUE,2:RED,3:MAGENTA,4:GREEN,5:CYAN,6:YELLOW,7:WHITE)), #LET(paper=$id>>$03&$07)#IF({paper}>=$00)(PAPER:#MAP({paper})(UNKNOWN,0:BLACK,1:BLUE,2:RED,3:MAGENTA,4:GREEN,5:CYAN,6:YELLOW,7:WHITE))#LET(bright=$id&$40)#IF({bright}>$00)( (BRIGHT))#LET(flash=$id&$80)#IF({flash}>$00)( (FLASH: ON)))
 > $4000 @expand=#DEF(#INK(id)#LET(bright=$id&$40)#LET(flash=$id&$80)#LET(ink=$id&$07)#IF({ink}>=$00)(#MAP({ink})(UNKNOWN,0:BLACK,1:BLUE,2:RED,3:MAGENTA,4:GREEN,5:CYAN,6:YELLOW,7:WHITE))#IF({bright}>$00)( (BRIGHT))#IF({flash}>$00)( (FLASH: ON)))
+> $4000 @expand=#DEF1(#SKOOLKID(addr,anchor=0)(name)#HTML(<a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/#IF({{mode[base]}}==16)(hex/)asm/#IF({{mode[base]}}==16)(#EVAL({addr},16,4),#EVAL({addr})).html#IF({anchor})(#CHR(35)#IF({{mode[base]}}==16)(#EVAL({anchor},16,4),#EVAL({anchor})))">){name}#HTML(</a>))
 > $4000 @set-handle-unsupported-macros=1
-b $4000 Loading screen
-D $4000 #UDGTABLE { #SCR$02(loading) | The Way Of The Exploding Fist Loading Screen. } UDGTABLE#
+
+b $4000 Loading Screen
 @ $4000 org=$4000
 @ $4000 label=Loading
-  $4000,$1800,$20 Pixels
-  $5800,$0300,$20 Attributes
+N $4000 #UDGTABLE
+. { #SCR$02(loading) | The Way Of The Exploding Fist Loading Screen. }
+. UDGTABLE#
+  $4000,$1800,$20 Pixels.
+  $5800,$0300,$20 Attributes.
 
 s $5B00
+  $5B00,$0400
 
 g $5F00 Background Reference
 @ $5F00 label=Background_Reference
-D $5F00 Used by the routine at #R$5F3C. Can be either; #LIST { #N$01 } { #N$02 } { #N$03 } LIST#
-. This represents which background is shown.
+D $5F00 Which background is shown. This is #N($01), #N$02 or #N$03.
+  $5F00,$01
 
-g $5F01 Unused
-S $5F01
+u $5F01
 
-g $5F02 Background screen buffer
-W $5F02 Holds current screen location
+g $5F02 Background Variables
 @ $5F02 label=Background_Screen_Address
-W $5F04 Background UDG reference buffer.
-@ $5F04 label=Background_Current_UDG
-W $5F08 Holds currently processed UDG data block.
-@ $5F08 label=Background_UDG_Data
-N $5F0A Used with the indirect jump at #R$5F46/ #R$5F52.
-W $5F0A,$02 Location of code to copy background 1 reference data.
+D $5F02 Used by the routines at #R$5F22 and #R$5F80.
+W $5F02,$02 Screen address of the block being drawn.
+@ $5F04 label=Background_Current_Tile
+W $5F04,$02 Address of the tile being drawn.
+W $5F06,$02 Not used.
+@ $5F08 label=Background_Tiles
+W $5F08,$02 Address of the tiles for the block being drawn.
+N $5F0A The routine which sets up each background. #R$5F22 jumps to one of
+. these.
 @ $5F0A label=Copy_Background_1
-W $5F0C,$02 Location of code to copy background 2 reference data.
+W $5F0A,$02 Background #N$01: #R$5F53.
 @ $5F0C label=Copy_Background_2
-W $5F0E,$02 Location of code to copy background 3 reference data.
+W $5F0C,$02 Background #N$02: #R$5F62.
 @ $5F0E label=Copy_Background_3
+W $5F0E,$02 Background #N$03: #R$5F71.
 
-g $5F10 Background address buffer
+g $5F10 Background Address Buffer
 @ $5F10 label=Background_Data_Buffer
-D $5F10 Buffer that holds the currently processed background data depending on the background reference value.
-. #TABLE(default,centre,centre)
-. { =h #R$5F00 | =h Background Data }
-. { #N$01 | #R$602B }
-. { #N$02 | #R$603D }
-. { #N$03 | #R$604F }
-. TABLE#
-. Populated from one of #R$5F53, #R$5F62 or #R$5F71.
-W $5F10,$04 Block 1.
-W $5F14,$04 Block 2.
-W $5F18,$04 Block 3.
-W $5F1C,$04 Block 4.
-W $5F20 Attribute data.
+D $5F10 The addresses for the background being drawn, copied from #R$602B,
+. #R$603D or #R$604F. Each block has the address of its tiles, and then of its
+. positioning data.
+W $5F10,$04 Block #N$01.
+W $5F14,$04 Block #N$02.
+W $5F18,$04 Block #N$03.
+W $5F1C,$04 Block #N$04.
+W $5F20,$02 Attribute data.
 
 c $5F22 Change Background
 @ $5F22 label=Change_Background
-D $5F22 #HTML(Takes the background reference from #R$5F00 and executes the appropriate routine to copy the background data
-.       addresses to the buffer at #R$5F10.
-.       <div>Used by the routine at #R$9200.</div>)
-N $5F22 Blanks the screen.
-  $5F22,$0D Writes #N$3F to all #N$300 locations of the attributes buffer.
-. #TABLE(default,centre,centre,centre,centre)
-. { =h Value | =h Ink | =h Paper | =h Bright }
-. { #N$3F | #N$07 | #N$07 | #N$00 }
-. TABLE#
-. This is white ink on white paper.
-  $5F2F,$0D Writes #N$00 to all #N$1800 locations of the screen buffer.
-N $5F3C Fetch the background reference from #R$5F00 and use it to calculate the address for the copy-to-buffer routine.
-  $5F3C,$04 Loads #REGa with the contents of #R$5F00.
-  $5F40,$02 Decrease it by one, then double it.
-  $5F42,$03 Store it as the LSB of #REGbc (MSB is #N$00).
-  $5F45,$01 Write #N$00 to #R$5F00.
-  $5F46,$03 #REGhl=The beginning of three address references for the copy routines which populate #R$5F10 at
-.           #R$5F0A($5F0A).
-  $5F49,$01 Add #REGbc to #REGhl.
-  $5F4A,$03 #REGde=One of the three background address references;
-. #TABLE(default,centre,centre)
-. { =h #R$5F00 | =h Address Reference }
-. { #N$01 | #R$5F0A($5F0A) }
-. { #N$02 | #R$5F0C($5F0C) }
-. { #N$03 | #R$5F0E($5F0E) }
-. TABLE#
-  $5F4D,$01 Swap the #REGde and #REGhl registers.
+D $5F22 Clears the screen and draws the background chosen by *#R$5F00.
+N $5F22 Clear the screen.
+  $5F22,$0D Write #COLOUR$3F to all #N$0300 bytes of the attribute buffer.
+  $5F2F,$0D Write #N$00 to all #N$1800 bytes of the screen buffer.
+N $5F3C Find the routine for this background.
+  $5F3C,$04 Fetch *#R$5F00, keeping its address in #REGhl.
+  $5F40,$05 Subtract one as the backgrounds start from #N($01), and double it to
+. get an offset into a table of addresses.
+  $5F45,$01 Write #N$00 back to *#R$5F00.
+  $5F46,$04 Point #REGhl at the entry for this background in #R$5F0A.
+  $5F4A,$04 Fetch the address of the routine into #REGhl.
   $5F4E,$03 Call #R$5F52.
+@ $5F51 label=Change_Background_Return
   $5F51,$01 Return.
-N $5F52 Indirect jump to copy-to-buffer routine.
+N $5F52 The routine it jumps to returns to #R$5F51.
 @ $5F52 label=Indirect_Jump
-  $5F52,$01 Indirect jump to address held by #REGhl.
+  $5F52,$01 Jump to the routine for this background.
 . #TABLE(default,centre,centre)
-. { =h #R$5F00 | =h Jumps To... }
+. { =h Background | =h Routine }
 . { #N$01 | #R$5F53 }
 . { #N$02 | #R$5F62 }
 . { #N$03 | #R$5F71 }
 . TABLE#
-
-N $5F53 Set up background 1.
-  $5F53,$0B Copies #N$12 bytes of data from #R$602B to #R$5F10.
+N $5F53 Set up background #N$01.
+@ $5F53 label=Set_Up_Background_One
+  $5F53,$0B Copy the addresses for this background from #R$602B to #R$5F10.
   $5F5E,$03 Call #R$5F80.
   $5F61,$01 Return.
-
-N $5F62 Set up background 2.
-  $5F62,$0B Copies #N$12 bytes of data from #R$603D to #R$5F10.
+N $5F62 Set up background #N$02.
+@ $5F62 label=Set_Up_Background_Two
+  $5F62,$0B Copy the addresses for this background from #R$603D to #R$5F10.
   $5F6D,$03 Call #R$5F80.
   $5F70,$01 Return.
-
-N $5F71 Set up background 3.
-  $5F71,$0B Copies #N$12 bytes of data from #R$604F to #R$5F10.
+N $5F71 Set up background #N$03.
+@ $5F71 label=Set_Up_Background_Three
+  $5F71,$0B Copy the addresses for this background from #R$604F to #R$5F10.
   $5F7C,$03 Call #R$5F80.
   $5F7F,$01 Return.
 
-c $5F80 Creates Background Image
-N $5F80 Each background uses 4 sets of data "pairs" and a single reference for attribute data (handled separately at
-. #R$6010). For example, #R$602B(background 1) uses;
+c $5F80 Create Background Image
+@ $5F80 label=Create_Background
+D $5F80 Draws the background using the addresses in #R$5F10. The picture is
+. #N$10 characters tall, starting from the fifth row of the screen. It's made
+. from four blocks of four rows, and each block has its own tiles and
+. positioning data. For example, #R$602B(background 1) uses;
 . #TABLE(default,centre,centre,centre)
-. { =h Block | =h UDGs | =h Data }
+. { =h Block | =h Tiles | =h Positioning Data }
 . { #N$01 | #R$626A | #R$6102 }
 . { #N$02 | #R$648A | #R$6157 }
 . { #N$03 | #R$685A | #R$61D9 }
 . { #N$04 | #R$6AE2 | #R$624D }
 . { =h,c2 Attribute Data | #R$6061 }
 . TABLE#
-@ $5F80 label=Create_Background
-  $5F80,$06 The first screen address is #N$4080 which allows space for the "header". This is the top of character block 4.
-.           This is then stored in the buffer at #R$5F02.
-  $5F86,$03 #REGhl=#R$5F10(Background address data buffer).
-N $5F89 Each background has 4 "sets" of data, so set a counter of 4.
-  $5F89,$02 #REGb=Initialise block counter.
-N $5F8B The block processing loop.
-  $5F8B,$01 Push the counter onto the stack.
+N $5F80 The four rows above the picture are left clear for the scores.
+  $5F80,$06 Write #N$4080 (screen buffer) to *#R$5F02.
+  $5F86,$03 Point #REGhl at the addresses in #R$5F10.
+  $5F89,$02 Set a counter for the four blocks.
 @ $5F8B label=Create_Background_Loop
-N $5F8C Each block contains two address references, one is for UDG data, and one is for positioning data.
-  $5F8C,$08 Pick up the next background UDG data block and store it at #R$5F08.
-  $5F94,$04 Fetch the address of the next positioning data block and store it in #REGde.
-  $5F98,$01 Push the position of the address data buffer (pointing to the start of the next block) onto the stack.
-N $5F99 Set up the current screen position, the positioning data and the UDG data block.
-  $5F99,$03 #REGhl=The current screen address from #R$5F02.
-  $5F9C,$01 Switch #REGde and #REGhl so #REGde now holds the screen address and #REGhl holds the start of the
-.           positioning data block.
-  $5F9D,$03 Call #R$5FBE.
-  $5FB2,$02 Restores #REGhl and the counter from the stack.
-  $5FB4,$02 Decrease counter by one and loop back to #R$5F8B until counter is zero.
-N $5FB6 Finally, now write the attributes and return.
-  $5FB6,$07 Fetch the last address from the #R$5F10(Background address data buffer) which is the attributes data and
-.           call #R$6010 to process and display in the attributes buffer.
-  $5FBD,$01 Return.
-N $5FA0 fgg
-  $5FA0,$03 #REGhl=The current screen address from #R$5F02.
-  $5FA3,$04 Add #N$0080 to #REGhl.
-  $5FA7,$04 Set the zero flag if we're at a screen section boundary. Skip forward to #R$5FAF if not.
-  $5FAB,$04 Add #N$07 to the MSB of #REGhl to handle moving between screen sections.
+  $5F8B,$01 Stash the block counter on the stack.
+  $5F8C,$08 Write the address of this block's tiles to *#R$5F08.
+  $5F94,$04 Fetch the address of its positioning data into #REGde.
+  $5F98,$01 Stash the position in the address buffer on the stack.
+  $5F99,$04 Point #REGhl at the positioning data, and #REGde at *#R$5F02.
+  $5F9D,$03 Call #R$5FBE to draw the block.
+N $5FA0 Move the screen address down four rows, ready for the next block.
+  $5FA0,$07 Add #N($0080,$04,$04) to *#R$5F02.
+  $5FA7,$04 Jump to #R$5FAF if this is still in the same third of the screen.
+  $5FAB,$04 Add #N$07 to the high byte, to move to the next third.
 @ $5FAF label=Background_No_Boundary
-  $5FAF,$03 Stash #REGhl at #R$5F02.
-N $5FBE Fetch the next positioning data and check for the terminator.
+  $5FAF,$03 Write the new address to *#R$5F02.
+  $5FB2,$02 Restore the position in the address buffer and the block counter
+. from the stack.
+  $5FB4,$02 Repeat for all four blocks.
+N $5FB6 The picture is finished, so colour it in.
+  $5FB6,$04 Point #REGhl at the attribute data, which is the last address in the
+. buffer.
+  $5FBA,$03 Call #R$6010.
+  $5FBD,$01 Return.
+N $5FBE Draw one block. Each byte of the positioning data is a tile number. If
+. bit 7 is set, the byte after it is how many times to draw the tile.
 @ $5FBE label=Background_Fetch_Next
-  $5FBE,$01 Fetch the next positioning data byte.
-  $5FBF,$01 Increase #REGhl by one to point to the next byte.
-  $5FC0,$01 Check if this byte is the same as the previous positioning data byte value.
-  $5FC1,$02 Jump to #R$5FC6 if the values are different.
-  $5FC3,$03 Double zero is the terminator, so jump to #R$5FF3 to return if this is detected.
-N $5FC6 Process the UDG data.
+  $5FBE,$02 Fetch the next tile number.
+  $5FC0,$06 Jump to #R$5FF3 if this byte and the next one are both zero, as this
+. is the end of the data.
 @ $5FC6 label=Background_Process
-  $5FC6,$04 Check if d7 is set, reset it regardless.
-  $5FCA,$01 Push the new positioning data value onto the stack.
-  $5FCB,$01 Exchange the registers.
-N $5FCC Point #REGhl to the base address of the currently referenced UDG.
-  $5FCC,$03 Set the LSB of #REGbc to #REGa, and the MSB to #N$00.
-  $5FCF,$02 Copy the same value into #REGhl.
-  $5FD1,$03 * 8.
-  $5FD4,$04 #REGbc=Fetch the address of the start of the UDG data block from #R$5F08.
-  $5FD8,$04 Choose the referenced UDG and store this at #R$5F04.
-  $5FDC,$01 Restore the registers.
+  $5FC6,$04 Test bit 7 and then clear it, to leave the tile number.
+  $5FCA,$01 Stash the result of the test on the stack.
+N $5FCB Work out the address of the tile.
+  $5FCB,$01 Switch to the shadow registers.
+  $5FCC,$03 Copy the tile number to #REGbc.
+  $5FCF,$05 Multiply it by #N($08), the number of bytes in each tile.
+  $5FD4,$08 Add this to *#R$5F08 and write the result to *#R$5F04.
+  $5FDC,$01 Switch back to the normal registers.
   $5FDD,$03 Call #R$5FF4.
   $5FE0,$03 Call #R$6007.
-N $5FE3 Check if the flag for repetition is set, if so - action it. If not, jump and work on the next position.
-  $5FE3,$01 Fetch the position data off the stack, as this is #REGaf this also restores the d7 check flag.
-  $5FE4,$02 Jump back to #R$5FBE unless the bit was set.
-N $5FE6 Using the following position data byte as a counter, copy the current byte this number of times.
-  $5FE6,$01 Pick up the position data from #REGhl and store it in #REGb to use as a counter.
-  $5FE7,$01 Increment #REGhl to point to the next item of position data.
-  $5FE8,$01 Decrease the counter by one.
+  $5FE3,$03 Restore the result of the test from the stack, and jump back to
+. #R$5FBE if this tile isn't repeated.
+  $5FE6,$03 Fetch the number of times to draw it, and take off the one which has
+. already been drawn.
 @ $5FE9 label=Background_Repeat_Copy
   $5FE9,$03 Call #R$5FF4.
   $5FEC,$03 Call #R$6007.
-  $5FEF,$02 Decrease counter by one and loop back to #R$5FE9 until the counter is zero.
-  $5FF1,$02 Jump back round to #R$5FBE.
-N $5FF3 Used to "just return" after flag checking operations.
+  $5FEF,$02 Repeat for all of the copies.
+  $5FF1,$02 Jump to #R$5FBE.
+N $5FF3 The block is finished.
 @ $5FF3 label=Background_Return
   $5FF3,$01 Return.
-@ $5FF4 label=Copy_UDG
-N $5FF4 Copy a single UDG 8x8 block to the screen.
-  $5FF4,$02 Push #REGde (current screen location) and #REGhl (next position data location) onto the stack.
-  $5FF6,$02 Set a counter of #N$08 for the number of lines in a character block.
-  $5FF8,$03 #REGhl=#R$5F04(the currently targeted UDG address).
-@ $5FFB label=Copy_UDG_Loop
-  $5FFB,$01 Stash the counter for later.
-  $5FFC,$02 Copy the UDG data held by #REGhl into the screen buffer currently pointed to by #REGde.
-  $5FFE,$01 Increment #REGhl by one to point to the next line of the UDG data.
-  $5FFF,$01 Increment the MSB of #REGde by one to point to the line directly below in the screen buffer.
-  $6000,$01 Restore the counter.
-  $6001,$01 Decrease the counter by one.
-  $6002,$02 Loop back to #R$5FFB until the counter is zero.
-  $6004,$02 Restore the original #REGhl and #REGde values for screen location and position data from the stack.
+N $5FF4 Draw the tile at *#R$5F04.
+@ $5FF4 label=Copy_Tile
+  $5FF4,$02 Stash the screen address and the positioning data pointer on the
+. stack.
+  $5FF6,$05 Set a counter for #N$08 pixel rows, and point #REGhl at the tile.
+@ $5FFB label=Copy_Tile_Loop
+  $5FFB,$01 Keep the counter in the shadow #REGaf register.
+  $5FFC,$02 Copy one row of the tile to the screen.
+  $5FFE,$02 Move on to the next row of the tile, and down one pixel row on the
+. screen.
+  $6000,$04 Repeat for all of the rows.
+  $6004,$02 Restore the positioning data pointer and the screen address from the
+. stack.
   $6006,$01 Return.
-N $6007 Handles moving from one screen location block to the next.
-@ $6007 label=Background_Next_Screen_Block
-  $6007,$01 Increase #REGde by 1.
-  $6008,$03 Return if d0 is not set on the MSB of #REGde. This checks to see if we're at a screen boundary.
-  $600B,$04 Add #N$07 to #REGd, so that #REGde points to the next block down.
+N $6007 Move the screen address right by one character. This also moves down to
+. the start of the next row when it reaches the edge.
+@ $6007 label=Background_Next_Character
+  $6007,$04 Move right, and return if this is still in the same third of the
+. screen.
+  $600B,$04 Add #N$07 to the high byte, to move to the next third.
   $600F,$01 Return.
 
 c $6010 Unpack Background Attribute Data
 @ $6010 label=Background_Attributes
-N $6010 Unpacks the attribute data into the buffer. On entry #REGhl will contain one of the following background
-. reference memory locations;
-. #TABLE(default,centre,centre)
-. { =h Background reference | =h Background data }
-. { #N$01 | #R$6061 }
-. { #N$02 | #R$6B83 }
-. { #N$03 | #R$7766 }
+D $6010 Colours in the whole screen. The data is packed in the same way as the
+. positioning data. If bit 7 (FLASH) of an attribute is set, the byte after it
+. is how many times to use the attribute. For example, #R$6061 starts with;
+. #TABLE(default,centre,centre,centre)
+. { =h Value | =h Attribute | =h Times }
+. { #N(#PEEK($6061)) | #N(#PEEK($6061)&$7F) | #N(#PEEK($6062)) }
 . TABLE#
-. The idea here is to use bit 7 (flash) as a flag to signify to copy the attrbute byte a specified number of times. For
-. example;
-. #TABLE(default,centre,centre,centre,centre)
-. { =h Address | =h Value | =h Binary | =h Value After Reset }
-. { #N$6061 | #N(#PEEK($6061)) | #EVAL(#PEEK($6061),$02,$08) | #N(#EVAL(#PEEK$6061-128)) }
-. { #N$6062 | #N(#PEEK($6062)) |  |  }
-. TABLE#
-. So, in #N$6061 bit 7 is set - after a reset we take #N$6062 as a counter and hence copy #N(#EVAL(#PEEK$6061-128)) into
-. the following #PEEK($6062) memory locations.
-  $6010,$03 Begin at the start of the #R$5800.
-  $6013,$01 Pick up the attribute data from #REGhl.
+R $6010 HL The attribute data, either #R$6061, #R$6B83 or #R$7766
+  $6010,$03 Point #REGde at #N$5800 (attribute buffer).
 @ $6013 label=Background_Attributes_Loop
-  $6014,$01 Increase #REGhl by one.
-  $6015,$03 If the following byte is different to the current attribute byte jump to #R$601A.
-  $6018,$02 The data terminates with double zeroes, so if this occurs then return.
-  $601A,$04 Test if d7 is set in current attribute data. Reset bit to zero.
-N $601A Copy and loop back round to #R$6013 until bit 7 in the current attribute data is set.
-@ $601A label=Background_Attributes_Repeat_Copy
-  $601E,$01 Write the attribute data to #REGde.
-  $601F,$01 Increment #REGde by one.
-  $6020,$02 Jump back to #R$6013 unless the bit was set.
-N $6022 Using the following attribute data byte as a counter, copy the current byte this number of times.
-  $6022,$01 Pick up the attribute data from HL into #REGb to use as a counter.
-  $6023,$01 Increase #REGhl by one.
-  $6024,$01 Decrease the counter by one.
+  $6013,$02 Fetch the next attribute.
+  $6015,$05 Return if this byte and the next one are both zero, as this is the
+. end of the data.
+@ $601A label=Background_Attributes_Write
+  $601A,$04 Test bit 7 and then clear it, to leave the attribute.
+  $601E,$02 Write the attribute, and move on to the next character.
+  $6020,$02 Jump back to #R$6013 if this attribute isn't repeated.
+  $6022,$03 Fetch the number of times to use it, and take off the one which has
+. already been written.
 @ $6025 label=Background_Copy_Attribute_Repeat
-  $6025,$01 Write the same attribute data to #REGde.
-  $6026,$01 Increment #REGde by one.
-  $6027,$02 Decrease counter by one and loop back to #R$6025 until counter is zero.
-  $6029,$02 Jump back to #R$6013.
+  $6025,$02 Write the attribute, and move on to the next character.
+  $6027,$02 Repeat for all of the copies.
+  $6029,$02 Jump to #R$6013.
 
 w $602B Background 1 Address References
+@ $602B label=Background_1_Addresses
 D $602B The data blocks containing UDG, positioning and attribute data.
 N $602B #BACKGROUND1,$01(background_1)
-@ $602B label=Background_1_Addresses
   $602B,$04 Block #N$01.
   $602F,$04 Block #N$02.
   $6033,$04 Block #N$03.
   $6037,$04 Block #N$04.
 @ $603B label=Background_1_Attribute_Data
-  $603B Attribute data.
+  $603B,$02 Attribute data.
 
 w $603D Background 2 Address References
+@ $603D label=Background_2_Addresses
 D $603D The data blocks containing UDG, positioning and attribute data.
 N $603D #BACKGROUND2,$01(background_2)
-@ $603D label=Background_2_Addresses
   $603D,$04 Block #N$01.
   $6041,$04 Block #N$02.
   $6045,$04 Block #N$03.
   $6049,$04 Block #N$04.
 @ $604D label=Background_2_Attribute_Data
-  $604D Attribute data.
+  $604D,$02 Attribute data.
 
 w $604F Background 3 Address References
+@ $604F label=Background_3_Addresses
 D $604F The data blocks containing UDG, positioning and attribute data.
 N $604F #BACKGROUND3,$01(background_3)
-@ $604F label=Background_3_Addresses
   $604F,$04 Block #N$01.
   $6053,$04 Block #N$02.
   $6057,$04 Block #N$03.
   $605B,$04 Block #N$04.
 @ $605F label=Background_3_Attribute_Data
-  $605F Attribute data.
+  $605F,$02 Attribute data.
 
 b $6061 Background 1 Attribute Data
+@ $6061 label=Background_1_Attributes
 D $6061 See #R$6010 for usage.
+  $6061,$9F
   $6100,$02 Terminator.
 
-b $6102 Background 1 Positioning Data
+b $6102 Background 1 Positioning Data Block 1
+@ $6102 label=Background_1_Positioning_Block_1
 D $6102 See #R$5F80 for usage.
-  $6102 #CALL(position_data(#PC, $626A, position_1_1, 1))
+  $6102,$53 #CALL(position_data(#PC, $626A, position_1_1, 1))
   $6155,$02 Terminator.
 
-b $6157 Background 1 Positioning Data
+b $6157 Background 1 Positioning Data Block 2
+@ $6157 label=Background_1_Positioning_Block_2
 D $6157 See #R$5F80 for usage.
-  $6157 #CALL(position_data(#PC, $648A, position_1_2, 1))
+  $6157,$80 #CALL(position_data(#PC, $648A, position_1_2, 1))
   $61D7,$02 Terminator.
 
-b $61D9 Background 1 Positioning Data
+b $61D9 Background 1 Positioning Data Block 3
+@ $61D9 label=Background_1_Positioning_Block_3
 D $61D9 See #R$5F80 for usage.
-  $61D9 #CALL(position_data(#PC, $685A, position_1_3, 1))
+  $61D9,$72 #CALL(position_data(#PC, $685A, position_1_3, 1))
   $624B,$02 Terminator.
 
-b $624D Background 1 Positioning Data
+b $624D Background 1 Positioning Data Block 4
+@ $624D label=Background_1_Positioning_Block_4
 D $624D See #R$5F80 for usage.
-  $624D #CALL(position_data(#PC, $6AE2, position_1_4, 1))
+  $624D,$1B #CALL(position_data(#PC, $6AE2, position_1_4, 1))
   $6268,$02 Terminator.
 
-b $626A Background 1 Tile Data
+b $626A Graphics: Background 1 Tiles Block 1
+@ $626A label=Graphics_Background_1_Tiles_Block_1
+D $626A The tiles which are arranged by #R$6102.
   $626A,$08 #UDG(#PC,attr=56)
 L $626A,$08,$44
 
-b $648A Background 1 Tile Data
+b $648A Graphics: Background 1 Tiles Block 2
+@ $648A label=Graphics_Background_1_Tiles_Block_2
+D $648A The tiles which are arranged by #R$6157.
   $648A,$08 #UDG(#PC,attr=56)
 L $648A,$08,$7A
 
-b $685A Background 1 Tile Data
+b $685A Graphics: Background 1 Tiles Block 3
+@ $685A label=Graphics_Background_1_Tiles_Block_3
+D $685A The tiles which are arranged by #R$61D9.
   $685A,$08 #UDG(#PC,attr=56)
 L $685A,$08,$51
 
-b $6AE2 Background 1 Tile Data
+b $6AE2 Graphics: Background 1 Tiles Block 4
+@ $6AE2 label=Graphics_Background_1_Tiles_Block_4
+D $6AE2 The tiles which are arranged by #R$624D.
   $6AE2,$08 #UDG(#PC,attr=56)
 L $6AE2,$08,$14
 
 u $6B82
+  $6B82,$01
 
 b $6B83 Background 2 Attribute Data
+@ $6B83 label=Background_2_Attributes
 D $6B83 See #R$6010 for usage.
+  $6B83,$C6
   $6C49,$02 Terminator.
 
-b $6C4B Background 2 Positioning Data
+b $6C4B Background 2 Positioning Data Block 1
+@ $6C4B label=Background_2_Positioning_Block_1
 D $6C4B See #R$5F80 for usage.
-  $6C4B #CALL(position_data(#PC, $6DAE, position_2_1, 1))
+  $6C4B,$2C #CALL(position_data(#PC, $6DAE, position_2_1, 1))
   $6C77,$02 Terminator.
 
-b $6C79 Background 2 Positioning Data
+b $6C79 Background 2 Positioning Data Block 2
+@ $6C79 label=Background_2_Positioning_Block_2
 D $6C79 See #R$5F80 for usage.
-  $6C79 #CALL(position_data(#PC, $6E96, position_2_2, 1))
+  $6C79,$7C #CALL(position_data(#PC, $6E96, position_2_2, 1))
   $6CF5,$02 Terminator.
 
-b $6CF7 Background 2 Positioning Data
+b $6CF7 Background 2 Positioning Data Block 3
+@ $6CF7 label=Background_2_Positioning_Block_3
 D $6CF7 See #R$5F80 for usage.
-  $6CF7 #CALL(position_data(#PC, $720E, position_2_3, 1))
+  $6CF7,$80 #CALL(position_data(#PC, $720E, position_2_3, 1))
   $6D77,$02 Terminator.
 
-b $6D79 Background 2 Positioning Data
+b $6D79 Background 2 Positioning Data Block 4
+@ $6D79 label=Background_2_Positioning_Block_4
 D $6D79 See #R$5F80 for usage.
-  $6D79 #CALL(position_data(#PC, $7606, position_2_4, 1))
+  $6D79,$33 #CALL(position_data(#PC, $7606, position_2_4, 1))
   $6DAC,$02 Terminator.
 
-b $6DAE Background 2 Tile Data
+b $6DAE Graphics: Background 2 Tiles Block 1
+@ $6DAE label=Graphics_Background_2_Tiles_Block_1
+D $6DAE The tiles which are arranged by #R$6C4B.
   $6DAE,$08 #UDG(#PC,attr=56)
 L $6DAE,$08,$1D
 
-b $6E96 Background 2 Tile Data
+b $6E96 Graphics: Background 2 Tiles Block 2
+@ $6E96 label=Graphics_Background_2_Tiles_Block_2
+D $6E96 The tiles which are arranged by #R$6C79.
   $6E96,$08 #UDG(#PC,attr=56)
 L $6E96,$08,$6F
 
-b $720E Background 2 Tile Data
+b $720E Graphics: Background 2 Tiles Block 3
+@ $720E label=Graphics_Background_2_Tiles_Block_3
+D $720E The tiles which are arranged by #R$6CF7.
   $720E,$08 #UDG(#PC,attr=56)
 L $720E,$08,$7F
 
-b $7606 Background 2 Tile Data
+b $7606 Graphics: Background 2 Tiles Block 4
+@ $7606 label=Graphics_Background_2_Tiles_Block_4
+D $7606 The tiles which are arranged by #R$6D79.
   $7606,$08 #UDG(#PC,attr=56)
 L $7606,$08,$2C
 
 b $7766 Background 3 Attribute Data
+@ $7766 label=Background_3_Attributes
 D $7766 See #R$6010 for usage.
+  $7766,$E7
   $784D,$02 Terminator.
 
-b $784F Background 3 Positioning Data
+b $784F Background 3 Positioning Data Block 1
+@ $784F label=Background_3_Positioning_Block_1
 D $784F See #R$5F80 for usage.
-  $784F #CALL(position_data(#PC, $79B1, position_3_1, 1))
+  $784F,$42 #CALL(position_data(#PC, $79B1, position_3_1, 1))
   $7891,$02 Terminator.
 
-b $7893 Background 3 Positioning Data
+b $7893 Background 3 Positioning Data Block 2
+@ $7893 label=Background_3_Positioning_Block_2
 D $7893 See #R$5F80 for usage.
-  $7893 #CALL(position_data(#PC, $7BB1, position_3_2, 1))
+  $7893,$7B #CALL(position_data(#PC, $7BB1, position_3_2, 1))
   $790E,$02 Terminator.
 
-b $7910 Background 3 Positioning Data
+b $7910 Background 3 Positioning Data Block 3
+@ $7910 label=Background_3_Positioning_Block_3
 D $7910 See #R$5F80 for usage.
-  $7910 #CALL(position_data(#PC, $7D09, position_3_3, 1))
+  $7910,$7F #CALL(position_data(#PC, $7D09, position_3_3, 1))
   $798F,$02 Terminator.
 
-b $7991 Background 3 Positioning Data
+b $7991 Background 3 Positioning Data Block 4
+@ $7991 label=Background_3_Positioning_Block_4
 D $7991 See #R$5F80 for usage.
-  $7991 #CALL(position_data(#PC, $7F39, position_3_4, 1))
+  $7991,$1E #CALL(position_data(#PC, $7F39, position_3_4, 1))
   $79AF,$02 Terminator.
 
-b $79B1 Background 3 Tile Data
+b $79B1 Graphics: Background 3 Tiles Block 1
+@ $79B1 label=Graphics_Background_3_Tiles_Block_1
+D $79B1 The tiles which are arranged by #R$784F.
   $79B1,$08 #UDG(#PC,attr=56)
 L $79B1,$08,$40
 
-b $7BB1 Background 3 Tile Data
+b $7BB1 Graphics: Background 3 Tiles Block 2
+@ $7BB1 label=Graphics_Background_3_Tiles_Block_2
+D $7BB1 The tiles which are arranged by #R$7893.
   $7BB1,$08 #UDG(#PC,attr=56)
 L $7BB1,$08,$2B
 
-b $7D09 Background 3 Tile Data
+b $7D09 Graphics: Background 3 Tiles Block 3
+@ $7D09 label=Graphics_Background_3_Tiles_Block_3
+D $7D09 The tiles which are arranged by #R$7910.
   $7D09,$08 #UDG(#PC,attr=56)
 L $7D09,$08,$46
 
-b $7F39 Background 3 Tile Data
+b $7F39 Graphics: Background 3 Tiles Block 4
+@ $7F39 label=Graphics_Background_3_Tiles_Block_4
+D $7F39 The tiles which are arranged by #R$7991.
   $7F39,$08 #UDG(#PC,attr=56)
 L $7F39,$08,$0E
 
+u $7FA9
+  $7FA9,$57
+
 b $8000 Shadow Buffer
 @ $8000 label=Shadow_Buffer
-D $8000 Once a background is unpacked and displayed, #N$4820-#N$5020 are copied to this shadow buffer to
-.       allow the background layer to be drawn quickly (without rerunning the unpacking routines at #R$5F80).
-D $8000 #UDGTABLE
+D $8000 Once a background is unpacked and displayed, #N$4820-#N$5020 (screen
+. buffer) are copied to this shadow buffer to allow the background layer to be
+. drawn quickly (without rerunning the unpacking routines at #R$5F80).
+N $8000 #UDGTABLE
 . { #SHADOWBUFF1,$02{y=$50}(shadow-screen-1) }
 . { #SHADOWBUFF2,$02{y=$50}(shadow-screen-2) }
 . { #SHADOWBUFF3,$02{y=$50}(shadow-screen-3) }
 . UDGTABLE#
-D $8000 Used by the routine at #R$9200.
-  $8000,$800,$20 Pixels
+  $8000,$0800,$20
 
 c $8800 Game Entry Point
+@ $8800 label=GameEntryPoint
+D $8800 Jumps to the start of the game.
   $8800,$03 Jump to #R$9C2E.
 
-c $8803
-  $8803,$03 #REGa=#N$C40E.
+c $8803 Draw Graphic
+@ $8803 label=Draw_Graphic
+D $8803 Draws one graphic into the fighter buffer at #R$F730, which already
+. holds a copy of the background. The masks at #R$B500 and #R$B600 keep the
+. background showing beside the left and right edges of the graphic. #R$C40E
+. says if it's mirrored, and how far it's shifted right.
+R $8803 DE Where to draw it
+R $8803 HL Graphic
+  $8803,$03 Fetch *#R$C40E.
   $8806,$02,b$01 Keep only bits 1-7.
+  $8808,$03 Jump to #R$8813 if the graphic isn't shifted.
+  $880B,$05 Write #N$01 to *#R$8B0A.
+  $8810,$03 Jump to #R$8817.
+N $8813 The graphic isn't shifted.
+@ $8813 label=Draw_Graphic_Not_Shifted
+  $8813,$04 Write #N$00 to *#R$8B0A.
+@ $8817 label=Draw_Graphic_Width
+  $8817,$05 Write #N$00 to *#R$8AF3.
+  $881C,$08 Write the graphic's width in bytes to *#R$8B1C and *#R$8B1B.
+  $8824,$07 Jump to #R$8832 if *#R$8B0A is zero.
+  $882B,$07 Add one to *#R$8B1C, as a shifted graphic can spread into another
+. byte.
+@ $8832 label=Draw_Graphic_First_Scanline
+  $8832,$01 Point to the first scanline.
+E $8803 Continue on to #R$8833.
 
-c $8833
-
-c $8898
-  $889C
-
-c $8A30
+c $8833 Draw Scanlines
+@ $8833 label=Draw_Scanline
+D $8833 Draws each scanline of a graphic, until a control byte of #N$00. See
+. #R$C4CC for the format.
+R $8833 DE Where to draw it
+R $8833 HL Scanline
+N $8833 Swap between the two shading tables on each scanline.
+M $8833,$08 Flip bit 0 of *#R$8AF3.
+  $8833,$03 Fetch *#R$8AF3.
+  $8836,$02,b$01 Flip bit 0.
+  $8838,$03 Write it back to *#R$8AF3.
+  $883B,$07 Write #N$00 to *#R$8AFF and *#R$8AFE.
+  $8842,$05 Jump to #R$8AD0 if this is the end of the graphic.
+  $8847,$0C Work out where the next scanline is drawn, using the fighter
+. buffer width in *#R$C408, and write it to *#R$8B16.
+  $8853,$05 Jump to #R$8875 if the control byte has bit 7 set.
+N $8858 Without bit 7 there's no control byte, only a full row of pixels. None
+. of the fighter frames use this.
+  $8858,$06 Set #REGbc to the graphic's width from *#R$8B1B.
+  $885E,$06 Write the address of the scanline after this one to *#R$8B14.
+  $8864,$04 Stash the drawing address on the stack, and point #REGde at #R$8AE9.
+  $8868,$02,b$01 Set bit 7, to make a control byte from the width.
+  $886A,$04 Write the control byte to the buffer, followed by the pixels.
+  $886E,$04 Point #REGhl at #R$8AE9, and restore the drawing address from the
+. stack.
+  $8872,$03 Jump to #R$8882.
+N $8875 Find the scanline after this one.
+@ $8875 label=Draw_Scanline_Control_Byte
+  $8875,$01 Restore the control byte.
+  $8876,$02,b$01 Keep only bits 0-2, the number of pixel bytes.
+  $8878,$04 Add one for the control byte itself, and store the result in #REGbc.
+  $887C,$06 Write the address of the scanline after this one to *#R$8B14.
+N $8882 2UP's clothes are shaded, to tell the fighters apart.
+@ $8882 label=Draw_Scanline_Test_Shading
+  $8882,$07 Jump to #R$88A5 if *#R$C407 is zero.
+  $8889,$01 Stash the drawing address on the stack.
+  $888A,$07 Copy the control byte to #R$8AF4.
+  $8891,$02,b$01 Keep only bits 0-2, the number of pixel bytes.
+  $8893,$05 Jump to #R$88A1 if there aren't any.
+@ $8898 label=Draw_Scanline_Shade_Loop
+  $8898,$07 Copy a pixel byte to the buffer, using #R$8AD1 to shade it.
+  $889F,$02 Repeat for all of the pixel bytes.
+@ $88A1 label=Draw_Scanline_Shaded
+  $88A1,$03 Point #REGhl at #R$8AF4.
+  $88A4,$01 Restore the drawing address from the stack.
+N $88A5 The graphics all face right, so mirror them for a fighter who's facing
+. left.
+@ $88A5 label=Draw_Scanline_Test_Mirror
+  $88A5,$08 Jump to #R$88F7 if bit 0 of *#R$C40E isn't set.
+  $88AD,$04 Stash the drawing address on the stack, and point #REGde at #R$8B0B.
+  $88B1,$01 Fetch the control byte.
+  $88B2,$02,b$01 Keep only bits 0-2, the number of pixel bytes.
+  $88B4,$01 Store it in #REGc.
+  $88B5,$04 Move the indent into bits 0-2.
+  $88B9,$02,b$01 Keep only bits 0-2.
+  $88BB,$01 Store the indent in #REGb.
+N $88BC The new indent is whatever was left on the other side.
+  $88BC,$05 Subtract the indent and the number of pixel bytes from *#R$8B1B.
+  $88C1,$06 Move the new indent into bits 3-5.
+  $88C7,$04 Jump to #R$88CD if it's zero.
+  $88CB,$02,b$01 Set bit 6, as there's an indent.
+@ $88CD label=Draw_Scanline_Mirror_Control_Byte
+  $88CD,$02,b$01 Set bit 7.
+  $88CF,$02 Store this in #REGb, and fetch the old control byte.
+  $88D1,$02,b$01 Keep only bits 0-2, the number of pixel bytes.
+  $88D3,$03 Merge in the new bits, and write the new control byte to the buffer.
+  $88D6,$01 Fetch the old control byte again.
+  $88D7,$02,b$01 Keep only bits 0-2, the number of pixel bytes.
+  $88D9,$08 Point #REGhl at the first pixel byte, and #REGde at the last one in
+. the buffer.
+  $88E1,$06 Jump to #R$88F3 if there aren't any pixel bytes.
+@ $88E7 label=Draw_Scanline_Mirror_Loop
+  $88E7,$07 Fetch a pixel byte, and reverse it using #R$B700.
+  $88EE,$05 Write it to the buffer, and repeat from right to left for all of the
+. pixel bytes.
+@ $88F3 label=Draw_Scanline_Mirrored
+  $88F3,$04 Restore the drawing address from the stack, and point #REGhl at
+. #R$8B0B.
+N $88F7 Positions are in units of two pixels, so a scanline may need to be
+. shifted right by two, four or six pixels.
+@ $88F7 label=Draw_Scanline_Test_Shift_Two
+  $88F7,$08 Jump to #R$8965 if bit 1 of *#R$C40E isn't set.
+N $88FF Shift the scanline right by two pixels.
+  $88FF,$08 Copy the control byte to #R$8B01.
+  $8907,$02,b$01 Keep only bits 0-2, the number of pixel bytes.
+  $8909,$03 Jump to #R$895F if there aren't any.
+  $890C,$03 Write the number to *#R$8B00.
+  $890F,$07 Stash the drawing address on the stack, point #REGde at #R$8B02 and
+. set #REGbc to the number.
+  $8916,$06 Jump to #R$8921 unless the first byte will be empty after the shift.
+  $891C,$05 Write #N$01 to *#R$8AFE.
+@ $8921 label=Draw_Scanline_Shift_Two_Copy
+  $8921,$06 Stash the buffer address on the stack. The jump to #R$895A is never
+. taken, as the number isn't zero.
+  $8927,$02 Copy the pixel bytes to the buffer.
+  $8929,$04 Restore both addresses from the stack, and add an empty byte to the
+. end of the buffer.
+  $892D,$06 Set both #REGb and #REGc to the number of bytes, including the extra
+. one.
+  $8933,$06 Clear the carry flag. The jump to #R$8954 is never taken, as the
+. number isn't zero.
+  $8939,$01 Stash the buffer address on the stack.
+@ $893A label=Draw_Scanline_Shift_Two_First_Loop
+  $893A,$06 Shift the whole row right by one pixel.
+  $8940,$03 Restore the buffer address from the stack, reset the counter and
+. clear the carry flag.
+@ $8943 label=Draw_Scanline_Shift_Two_Second_Loop
+  $8943,$06 Shift the whole row right by one more pixel.
+  $8949,$06 Jump to #R$8954 if the last byte isn't empty.
+  $894F,$05 Write #N$01 to *#R$8AFF.
+@ $8954 label=Draw_Scanline_Shift_Two_Done
+  $8954,$03 Point #REGhl at #R$8B01.
+  $8957,$03 Jump to #R$8A30.
+N $895A This is never used, as there's always at least one byte here.
+@ $895A label=Draw_Scanline_Shift_Unused
+  $895A,$02 Restore the stack.
+  $895C,$03 Jump to #R$8A30.
+N $895F There aren't any pixel bytes to shift.
+@ $895F label=Draw_Scanline_Shift_Empty
+  $895F,$03 Point #REGhl at #R$8B01.
+  $8962,$03 Jump to #R$8A30.
+N $8965 Not two pixels, so try four.
+@ $8965 label=Draw_Scanline_Test_Shift_Four
+  $8965,$08 Jump to #R$89C2 if bit 2 of *#R$C40E isn't set.
+N $896D Shift the scanline right by four pixels.
+  $896D,$08 Copy the control byte to #R$8B01.
+  $8975,$02,b$01 Keep only bits 0-2, the number of pixel bytes.
+  $8977,$03 Jump to #R$89BC if there aren't any.
+  $897A,$03 Write the number to *#R$8B00.
+  $897D,$07 Stash the drawing address on the stack, point #REGde at #R$8B02 and
+. set #REGbc to the number.
+  $8984,$06 Jump to #R$898F unless the first byte will be empty after the shift.
+  $898A,$05 Write #N$01 to *#R$8AFE.
+@ $898F label=Draw_Scanline_Shift_Four_Copy
+  $898F,$06 Stash the buffer address on the stack. The jump to #R$89B7 is never
+. taken, as the number isn't zero.
+  $8995,$02 Copy the pixel bytes to the buffer.
+  $8997,$04 Restore both addresses from the stack, and add an empty byte to the
+. end of the buffer.
+  $899B,$06 Set #REGb to the number of bytes, including the extra one, and clear
+. #REGa.
+@ $89A1 label=Draw_Scanline_Shift_Four_Loop
+  $89A1,$05 Shift the whole row right by four pixels.
+  $89A6,$06 Jump to #R$89B1 if the last byte isn't empty.
+  $89AC,$05 Write #N$01 to *#R$8AFF.
+@ $89B1 label=Draw_Scanline_Shift_Four_Done
+  $89B1,$03 Point #REGhl at #R$8B01.
+  $89B4,$03 Jump to #R$8A30.
+N $89B7 This is never used, as there's always at least one byte here.
+@ $89B7 label=Draw_Scanline_Shift_Four_Unused
+  $89B7,$02 Restore the stack.
+  $89B9,$03 Jump to #R$8A30.
+N $89BC There aren't any pixel bytes to shift.
+@ $89BC label=Draw_Scanline_Shift_Four_Empty
+  $89BC,$03 Point #REGhl at #R$8B01.
+  $89BF,$03 Jump to #R$8A30.
+N $89C2 Not four pixels either, so try six.
+@ $89C2 label=Draw_Scanline_Test_Shift_Six
+  $89C2,$08 Jump to #R$8A30 if bit 3 of *#R$C40E isn't set.
+N $89CA Move the scanline right by a whole byte and then shift it left by two
+. pixels, which is the same as shifting it right by six.
+  $89CA,$08 Copy the control byte to #R$8B01.
+  $89D2,$02,b$01 Keep only bits 0-2, the number of pixel bytes.
+  $89D4,$03 Jump to #R$895F if there aren't any.
+  $89D7,$03 Write the number to *#R$8B00.
+  $89DA,$07 Stash the drawing address on the stack, point #REGde at #R$8B02 and
+. set #REGbc to the number.
+  $89E1,$04 Stash the buffer address on the stack, and add an empty byte to the
+. start of the buffer.
+  $89E5,$06 Jump to #R$89F0 unless the first byte will be empty after the shift.
+  $89EB,$05 Write #N$01 to *#R$8AFE.
+@ $89F0 label=Draw_Scanline_Shift_Six_Copy
+  $89F0,$05 The jump to #R$895A is never taken, as the number isn't zero.
+  $89F5,$02 Copy the pixel bytes to the buffer.
+  $89F7,$02 Restore both addresses from the stack.
+  $89F9,$06 Set both #REGb and #REGc to the number of bytes, including the extra
+. one.
+  $89FF,$05 The jump to #R$8A2A is never taken, as the number isn't zero.
+  $8A04,$09 Point #REGhl at the last byte in the buffer.
+  $8A0D,$03 Stash this address on the stack twice, and clear the carry flag.
+@ $8A10 label=Draw_Scanline_Shift_Six_First_Loop
+  $8A10,$06 Shift the whole row left by one pixel.
+  $8A16,$03 Restore the address from the stack, reset the counter and clear the
+. carry flag.
+@ $8A19 label=Draw_Scanline_Shift_Six_Second_Loop
+  $8A19,$06 Shift the whole row left by one more pixel.
+  $8A1F,$01 Restore the address of the last byte from the stack.
+  $8A20,$05 Jump to #R$8A2A if the last byte isn't empty.
+  $8A25,$05 Write #N$01 to *#R$8AFF.
+@ $8A2A label=Draw_Scanline_Shift_Six_Done
+  $8A2A,$03 Point #REGhl at #R$8B01.
+  $8A2D,$03 Jump to #R$8A30.
+N $8A30 The scanline is ready to draw. Start with the indent.
+@ $8A30 label=Draw_Scanline_Merge
+  $8A30,$04 Fetch *#R$8B1C into #REGb, although nothing uses it.
+  $8A34,$06 Jump to #R$8A4B if bit 6 of the control byte isn't set, as there's
+. no indent.
+  $8A3A,$05 Move the indent into bits 0-2.
+  $8A3F,$02,b$01 Keep only bits 0-2.
+  $8A41,$07 Move the drawing address right by the indent.
+  $8A48,$03 Fetch the control byte again.
+@ $8A4B label=Draw_Scanline_Merge_Count
+  $8A4B,$02 Put the control byte back as it was.
+  $8A4D,$02,b$01 Keep only bits 0-2, the number of pixel bytes.
+  $8A4F,$03 Jump to #R$8AC6 if there aren't any.
+  $8A52,$08 Store the number in #REGb, and jump to #R$8A5B if *#R$8B0A shows the
+. scanline wasn't shifted.
+  $8A5A,$01 Count the extra byte too.
+@ $8A5B label=Draw_Scanline_Merge_Skip_Empty
+  $8A5B,$02 Point to the first pixel byte, and leave it out of the count.
+  $8A5D,$07 Jump to #R$8A65 if *#R$8AFF shows the last byte isn't empty.
+  $8A64,$01 Leave the last byte out.
+@ $8A65 label=Draw_Scanline_Merge_Skip_First
+  $8A65,$07 Jump to #R$8A6F if *#R$8AFE shows the first byte isn't empty.
+  $8A6C,$03 Skip the first byte.
+@ $8A6F label=Draw_Scanline_Merge_Test_Single
+  $8A6F,$05 Jump to #R$8AA5 if there's only one byte to draw.
+N $8A74 The first and last bytes keep whatever is already in the fighter
+. buffer beside the fighter. The bytes between them replace it.
+  $8A74,$0E Mask the byte in the fighter buffer using #R$B500, and merge in
+. the first pixel byte.
+  $8A82,$02 Move on to the next byte.
+  $8A84,$04 Jump to #R$8A8D if this is the last byte.
+  $8A88,$05 Copy all of the bytes between the first and the last.
+@ $8A8D label=Draw_Scanline_Merge_Last
+  $8A8D,$0E Mask the byte in the fighter buffer using #R$B600, and merge in
+. the last pixel byte.
+  $8A9B,$07 Fetch the addresses for the next scanline from *#R$8B14 and
+. *#R$8B16.
   $8AA2,$03 Jump to #R$8833.
+N $8AA5 There's only one byte, so it needs both masks.
+@ $8AA5 label=Draw_Scanline_Merge_Single
+  $8AA5,$16 Combine the masks from #R$B500 and #R$B600, use them on the byte
+. in the fighter buffer and merge in the pixel byte.
+  $8ABB,$01 Switch back to the main accumulator.
+  $8ABC,$07 Fetch the addresses for the next scanline from *#R$8B14 and
+. *#R$8B16.
+  $8AC3,$03 Jump to #R$8833.
+N $8AC6 This scanline is empty.
+@ $8AC6 label=Draw_Scanline_Merge_Empty
+  $8AC6,$07 Fetch the addresses for the next scanline from *#R$8B14 and
+. *#R$8B16.
+  $8ACD,$03 Jump to #R$8833.
+N $8AD0 The whole graphic has been drawn.
+@ $8AD0 label=Draw_Scanline_Finished
+  $8AD0,$01 Return.
 
-c $8AD1
+c $8AD1 Shade Pixels
+@ $8AD1 label=Shade_Pixels
+D $8AD1 Shades one byte of 2UP's clothes, using a different table for alternate
+. scanlines.
+R $8AD1 A Pixel byte
+R $8AD1 O:A Shaded pixel byte
+  $8AD1,$08 Stash the pixel byte on the stack, and jump to #R$8AE1 if *#R$8AF3
+. is zero.
+  $8AD9,$07 Restore the pixel byte from the stack, and look it up in #R$B800.
+  $8AE0,$01 Return.
+N $8AE1 Use the other table.
+@ $8AE1 label=Shade_Pixels_Second_Table
+  $8AE1,$07 Restore the pixel byte from the stack, and look it up in #R$B900.
   $8AE8,$01 Return.
 
+g $8AE9 Sprite Drawing Variables
+@ $8AE9 label=Sprite_Drawing_Variables
+D $8AE9 Buffers and variables used by #R$8803 and #R$8833.
+N $8AE9 Receives a control byte and the pixel bytes which follow it.
+  $8AE9,$0A
+N $8AF3 Flipped by #R$8833 on each scanline. #R$8AD1 looks up #R$B800 when it's
+. set and #R$B900 when it's zero.
+@ $8AF3 label=Shading_Table_Flag
+  $8AF3,$01
+N $8AF4 A copy of the scanline after it's been shaded.
+@ $8AF4 label=Shaded_Scanline
+  $8AF4,$0A
+@ $8AFE label=First_Byte_Empty
+  $8AFE,$01 Set when a shift leaves the first byte empty.
+@ $8AFF label=Last_Byte_Empty
+  $8AFF,$01 Set when a shift leaves the last byte empty.
+@ $8B00 label=Shifted_Byte_Count
+  $8B00,$01 Number of pixel bytes being shifted.
+N $8B01 A copy of the scanline after it's been shifted.
+@ $8B01 label=Shifted_Scanline
+  $8B01,$01 Control byte.
+@ $8B02 label=Shifted_Scanline_Pixels
+  $8B02,$08 Pixel bytes.
+@ $8B0A label=Graphic_Shifted
+  $8B0A,$01 Set when the graphic is shifted.
+N $8B0B A copy of the scanline after it's been mirrored.
+@ $8B0B label=Mirrored_Scanline
+  $8B0B,$09
+@ $8B14 label=Next_Scanline_Address
+W $8B14,$02 Address of the next scanline.
+@ $8B16 label=Next_Drawing_Address
+W $8B16,$02 Where to draw the next scanline.
+  $8B18,$03
+@ $8B1B label=Graphic_Width
+  $8B1B,$01 Width of the graphic in bytes.
+@ $8B1C label=Shifted_Graphic_Width
+  $8B1C,$01 The same, plus one if it's shifted.
+  $8B1D,$02
+
+c $8B1F Read Controls
+@ $8B1F label=Read_Controls
+D $8B1F Reads the keys or joystick a player is using.
+R $8B1F A Player number
+R $8B1F O:A Controls being pressed (bit 0 is up, bit 1 is down, bit 2 is left, bit 3 is right and bit 4 is fire)
+  $8B1F,$05 Jump to #R$8B2A if this is for player 2.
+  $8B24,$03 Point #REGhl at player 1's controls, using *#R$8BD2.
+  $8B27,$03 Jump to #R$8B2D.
+N $8B2A Player 2 has their own controls.
+@ $8B2A label=Read_Controls_Player_Two
+  $8B2A,$03 Point #REGhl at player 2's controls, using *#R$8BE6.
+N $8B2D A Kempston joystick is read differently to the keyboard, so find out if
+. this is one.
+@ $8B2D label=Read_Controls_Test_Kempston
+  $8B2D,$05 Write #N$00 to *#R$900D.
+  $8B32,$02 Stash #REGde and the controls pointer on the stack.
+  $8B34,$09 Jump to #R$8B42 if the controls aren't #R$8C42.
+  $8B3D,$05 Write #N$01 to *#R$900D.
+N $8B42 Test each control in turn. The diagonals have their own keys, which set
+. two bits at once.
+@ $8B42 label=Read_Controls_Start
+  $8B42,$02 Restore the controls pointer and #REGde from the stack.
+  $8B44,$02 Start with nothing pressed in #REGc.
+  $8B46,$06 Jump to #R$8B4E if "up" isn't pressed.
+  $8B4C,$02 Set bit 0.
+@ $8B4E label=Read_Controls_Up_Right
+  $8B4E,$08 Move on to the next control. Jump to #R$8B5A if "up and right" isn't
+. pressed.
+  $8B56,$04 Set bits 0 and 3.
+@ $8B5A label=Read_Controls_Right
+  $8B5A,$08 Move on to the next control. Jump to #R$8B64 if "right" isn't
+. pressed.
+  $8B62,$02 Set bit 3.
+@ $8B64 label=Read_Controls_Down_Right
+  $8B64,$08 Move on to the next control. Jump to #R$8B70 if "down and right"
+. isn't pressed.
+  $8B6C,$04 Set bits 1 and 3.
+@ $8B70 label=Read_Controls_Down
+  $8B70,$08 Move on to the next control. Jump to #R$8B7A if "down" isn't
+. pressed.
+  $8B78,$02 Set bit 1.
+@ $8B7A label=Read_Controls_Down_Left
+  $8B7A,$08 Move on to the next control. Jump to #R$8B86 if "down and left"
+. isn't pressed.
+  $8B82,$04 Set bits 1 and 2.
+@ $8B86 label=Read_Controls_Left
+  $8B86,$08 Move on to the next control. Jump to #R$8B90 if "left" isn't
+. pressed.
+  $8B8E,$02 Set bit 2.
+@ $8B90 label=Read_Controls_Up_Left
+  $8B90,$08 Move on to the next control. Jump to #R$8B9C if "up and left" isn't
+. pressed.
+  $8B98,$04 Set bits 0 and 2.
+@ $8B9C label=Read_Controls_Fire
+  $8B9C,$08 Move on to the next control. Jump to #R$8BA6 if "fire" isn't
+. pressed.
+  $8BA4,$02 Set bit 4.
+@ $8BA6 label=Read_Controls_Return
+  $8BA6,$01 Copy the result to #REGa.
+  $8BA7,$01 Return.
+N $8BA8 Tests one control. The first byte is the bit to test, and the second is
+. the high byte of the keyboard port. The zero flag is set if the control isn't
+. pressed.
+@ $8BA8 label=Test_Control
+  $8BA8,$03 Stash the controls pointer, the result and #REGde on the stack.
+  $8BAB,$03 Fetch the bit into #REGd, and the port into #REGb.
+  $8BAE,$0C Jump to #R$8BBF if *#R$900D is set, keeping the port in #REGa.
+  $8BBA,$02 Read from the keyboard.
+  $8BBC,$03 Jump to #R$8BC3.
+N $8BBF Read the joystick instead.
+@ $8BBF label=Test_Control_Kempston
+  $8BBF,$04 Read from the Kempston joystick.
+@ $8BC3 label=Test_Control_Check
+  $8BC3,$09 Jump to #R$8BCD if *#R$900D is set, keeping the reading in #REGa.
+  $8BCC,$01 Flip all of the bits, as a pressed key reads as zero.
+@ $8BCD label=Test_Control_Return
+  $8BCD,$01 Keep only the bit for this control.
+  $8BCE,$03 Restore #REGde, the result and the controls pointer from the stack.
+  $8BD1,$01 Return.
+
 g $8BD2 Player 1 Controls
-D $8BD2 Points to the address containing the player 1 control address mappings.
-W $8BD2 Player 2 control address mappings.
 @ $8BD2 label=Player_1_Controls
+D $8BD2 Points to the address containing the player 1 control address mappings.
+W $8BD2,$02 Player 1 control address mappings.
 
 g $8BD4 Player 1 Redefined Keys
-D $8BD4 When player 1 is using the keyboard, these byte pairs will be populated with the corresponding keys.
-N $8BD4 #TABLE(default,centre,centre) { =h MSB | =h LSB } { Port | Bits } TABLE#
-.       See #R$8E3A.
-B $8BD4,$02 Player 1 - "up" key.
 @ $8BD4 label=Player_1_Up
-B $8BD6,$02 Player 1 - "up/ right" key.
+D $8BD4 When player 1 is using the keyboard, these byte pairs will be populated
+. with the corresponding keys.
+N $8BD4 #TABLE(default,centre,centre)
+. { =h MSB | =h LSB }
+. { Port | Bits }
+. TABLE#
+. See #R$8E3A.
+B $8BD4,$02 Player 1 - "up" key.
 @ $8BD6 label=Player_1_Up_Right
-B $8BD8,$02 Player 1 - "right" key.
+B $8BD6,$02 Player 1 - "up and right" key.
 @ $8BD8 label=Player_1_Right
-B $8BDA,$02 Player 1 - "down/ right" key.
+B $8BD8,$02 Player 1 - "right" key.
 @ $8BDA label=Player_1_Down_Right
-B $8BDC,$02 Player 1 - "down" key.
+B $8BDA,$02 Player 1 - "down and right" key.
 @ $8BDC label=Player_1_Down
-B $8BDE,$02 Player 1 - "down/ left" key.
+B $8BDC,$02 Player 1 - "down" key.
 @ $8BDE label=Player_1_Down_Left
-B $8BE0,$02 Player 1 - "left" key.
+B $8BDE,$02 Player 1 - "down and left" key.
 @ $8BE0 label=Player_1_Left
-B $8BE2,$02 Player 1 - "up/ left" key.
+B $8BE0,$02 Player 1 - "left" key.
 @ $8BE2 label=Player_1_Up_Left
-B $8BE4,$02 Player 1 - "fire" key.
+B $8BE2,$02 Player 1 - "up and left" key.
 @ $8BE4 label=Player_1_Fire
+B $8BE4,$02 Player 1 - "fire" key.
 
 g $8BE6 Player 2 Controls
-D $8BE6 Points to the address containing the player 2 control address mappings.
-W $8BE6 Player 2 control address mappings.
 @ $8BE6 label=Player_2_Controls
+D $8BE6 Points to the address containing the player 2 control address mappings.
+W $8BE6,$02 Player 2 control address mappings.
 
 g $8BE8 Player 2 Redefined Keys
-D $8BE8 When player 2 is using the keyboard, these byte pairs will be populated with the corresponding keys.
-N $8BE8 #TABLE(default,centre,centre) { =h MSB | =h LSB } { Port | Bits } TABLE#
-.       See #R$8E3A.
-B $8BE8,$02 Player 2 - "up" key.
 @ $8BE8 label=Player_2_Up
-B $8BEA,$02 Player 2 - "up/ right" key.
+D $8BE8 When player 2 is using the keyboard, these byte pairs will be populated
+. with the corresponding keys.
+N $8BE8 #TABLE(default,centre,centre)
+. { =h MSB | =h LSB }
+. { Port | Bits }
+. TABLE#
+. See #R$8E3A.
+B $8BE8,$02 Player 2 - "up" key.
 @ $8BEA label=Player_2_Up_Right
-B $8BEC,$02 Player 2 - "right" key.
+B $8BEA,$02 Player 2 - "up and right" key.
 @ $8BEC label=Player_2_Right
-B $8BEE,$02 Player 2 - "down/ right" key.
+B $8BEC,$02 Player 2 - "right" key.
 @ $8BEE label=Player_2_Down_Right
-B $8BF0,$02 Player 2 - "down" key.
+B $8BEE,$02 Player 2 - "down and right" key.
 @ $8BF0 label=Player_2_Down
-B $8BF2,$02 Player 2 - "down/ left" key.
+B $8BF0,$02 Player 2 - "down" key.
 @ $8BF2 label=Player_2_Down_Left
-B $8BF4,$02 Player 2 - "left" key.
+B $8BF2,$02 Player 2 - "down and left" key.
 @ $8BF4 label=Player_2_Left
-B $8BF6,$02 Player 2 - "up/ left" key.
+B $8BF4,$02 Player 2 - "left" key.
 @ $8BF6 label=Player_2_Up_Left
-B $8BF8,$02 Player 2 - "fire" key.
+B $8BF6,$02 Player 2 - "up and left" key.
 @ $8BF8 label=Player_2_Fire
+B $8BF8,$02 Player 2 - "fire" key.
 
 g $8BFA Player 1 Default Keys
+@ $8BFA label=1UP_Default_Keys
 D $8BFA See #R$8E3A for key mappings.
 B $8BFA,$12,$02 #TABLE(default,centre,centre,centre,centre)
 . { =h Port Number | =h Bit | =h Action | =h Key }
-. { #N(#PEEK($8BFB)) | #EVAL(#PEEK($8BFA),$02,$08) | Up | "#CALL(get_key(#PEEK($8BFB), #PEEK($8BFA)))" }
-. { #N(#PEEK($8BFD)) | #EVAL(#PEEK($8BFC),$02,$08) | Up-Right | "#CALL(get_key(#PEEK($8BFD), #PEEK($8BFC)))" }
-. { #N(#PEEK($8BFF)) | #EVAL(#PEEK($8BFE),$02,$08) | Right | "#CALL(get_key(#PEEK($8BFF), #PEEK($8BFE)))" }
-. { #N(#PEEK($8C01)) | #EVAL(#PEEK($8C00),$02,$08) | Down-Right | "#CALL(get_key(#PEEK($8C01), #PEEK($8C00)))" }
-. { #N(#PEEK($8C03)) | #EVAL(#PEEK($8C02),$02,$08) | Down | "#CALL(get_key(#PEEK($8C03), #PEEK($8C02)))" }
-. { #N(#PEEK($8C05)) | #EVAL(#PEEK($8C04),$02,$08) | Down-Left | "#CALL(get_key(#PEEK($8C05), #PEEK($8C04)))" }
-. { #N(#PEEK($8C07)) | #EVAL(#PEEK($8C06),$02,$08) | Left | "#CALL(get_key(#PEEK($8C07), #PEEK($8C06)))" }
-. { #N(#PEEK($8C09)) | #EVAL(#PEEK($8C08),$02,$08) | Up-Left | "#CALL(get_key(#PEEK($8C09), #PEEK($8C08)))" }
-. { #N(#PEEK($8C0B)) | #EVAL(#PEEK($8C0A),$02,$08) | Fire | "#CALL(get_key(#PEEK($8C0B), #PEEK($8C0A)))" }
+. { #N(#PEEK($8BFB)) | #EVAL(#PEEK($8BFA),$02,$08) | Up
+. | "#CALL(get_key(#PEEK($8BFB), #PEEK($8BFA)))" }
+. { #N(#PEEK($8BFD)) | #EVAL(#PEEK($8BFC),$02,$08) | Up-Right
+. | "#CALL(get_key(#PEEK($8BFD), #PEEK($8BFC)))" }
+. { #N(#PEEK($8BFF)) | #EVAL(#PEEK($8BFE),$02,$08) | Right
+. | "#CALL(get_key(#PEEK($8BFF), #PEEK($8BFE)))" }
+. { #N(#PEEK($8C01)) | #EVAL(#PEEK($8C00),$02,$08) | Down-Right
+. | "#CALL(get_key(#PEEK($8C01), #PEEK($8C00)))" }
+. { #N(#PEEK($8C03)) | #EVAL(#PEEK($8C02),$02,$08) | Down
+. | "#CALL(get_key(#PEEK($8C03), #PEEK($8C02)))" }
+. { #N(#PEEK($8C05)) | #EVAL(#PEEK($8C04),$02,$08) | Down-Left
+. | "#CALL(get_key(#PEEK($8C05), #PEEK($8C04)))" }
+. { #N(#PEEK($8C07)) | #EVAL(#PEEK($8C06),$02,$08) | Left
+. | "#CALL(get_key(#PEEK($8C07), #PEEK($8C06)))" }
+. { #N(#PEEK($8C09)) | #EVAL(#PEEK($8C08),$02,$08) | Up-Left
+. | "#CALL(get_key(#PEEK($8C09), #PEEK($8C08)))" }
+. { #N(#PEEK($8C0B)) | #EVAL(#PEEK($8C0A),$02,$08) | Fire
+. | "#CALL(get_key(#PEEK($8C0B), #PEEK($8C0A)))" }
 . TABLE#
-@ $8BFA label=P1_Default_Keys
 
 g $8C0C Player 2 Default Keys
+@ $8C0C label=2UP_Default_Keys
 D $8C0C See #R$8E3A for key mappings.
 B $8C0C,$12,$02 #TABLE(default,centre,centre,centre,centre)
 . { =h Port Number | =h Bit | =h Action | =h Key }
-. { #N(#PEEK($8C0D)) | #EVAL(#PEEK($8C0C),$02,$08) | Up | "#CALL(get_key(#PEEK($8C0D), #PEEK($8C0C)))" }
-. { #N(#PEEK($8C0F)) | #EVAL(#PEEK($8C0E),$02,$08) | Up-Right | "#CALL(get_key(#PEEK($8C0F), #PEEK($8C0E)))" }
-. { #N(#PEEK($8C11)) | #EVAL(#PEEK($8C10),$02,$08) | Right | "#CALL(get_key(#PEEK($8C11), #PEEK($8C10)))" }
-. { #N(#PEEK($8C13)) | #EVAL(#PEEK($8C12),$02,$08) | Down-Right | "#CALL(get_key(#PEEK($8C13), #PEEK($8C12)))" }
-. { #N(#PEEK($8C15)) | #EVAL(#PEEK($8C14),$02,$08) | Down | "#CALL(get_key(#PEEK($8C15), #PEEK($8C14)))" }
-. { #N(#PEEK($8C17)) | #EVAL(#PEEK($8C16),$02,$08) | Down-Left | "#CALL(get_key(#PEEK($8C17), #PEEK($8C16)))" }
-. { #N(#PEEK($8C19)) | #EVAL(#PEEK($8C18),$02,$08) | Left | "#CALL(get_key(#PEEK($8C19), #PEEK($8C18)))" }
-. { #N(#PEEK($8C1B)) | #EVAL(#PEEK($8C1A),$02,$08) | Up-Left | "#CALL(get_key(#PEEK($8C1B), #PEEK($8C1A)))" }
-. { #N(#PEEK($8C1D)) | #EVAL(#PEEK($8C1C),$02,$08) | Fire | "#CALL(get_key(#PEEK($8C1D), #PEEK($8C1C)))" }
+. { #N(#PEEK($8C0D)) | #EVAL(#PEEK($8C0C),$02,$08) | Up
+. | "#CALL(get_key(#PEEK($8C0D), #PEEK($8C0C)))" }
+. { #N(#PEEK($8C0F)) | #EVAL(#PEEK($8C0E),$02,$08) | Up-Right
+. | "#CALL(get_key(#PEEK($8C0F), #PEEK($8C0E)))" }
+. { #N(#PEEK($8C11)) | #EVAL(#PEEK($8C10),$02,$08) | Right
+. | "#CALL(get_key(#PEEK($8C11), #PEEK($8C10)))" }
+. { #N(#PEEK($8C13)) | #EVAL(#PEEK($8C12),$02,$08) | Down-Right
+. | "#CALL(get_key(#PEEK($8C13), #PEEK($8C12)))" }
+. { #N(#PEEK($8C15)) | #EVAL(#PEEK($8C14),$02,$08) | Down
+. | "#CALL(get_key(#PEEK($8C15), #PEEK($8C14)))" }
+. { #N(#PEEK($8C17)) | #EVAL(#PEEK($8C16),$02,$08) | Down-Left
+. | "#CALL(get_key(#PEEK($8C17), #PEEK($8C16)))" }
+. { #N(#PEEK($8C19)) | #EVAL(#PEEK($8C18),$02,$08) | Left
+. | "#CALL(get_key(#PEEK($8C19), #PEEK($8C18)))" }
+. { #N(#PEEK($8C1B)) | #EVAL(#PEEK($8C1A),$02,$08) | Up-Left
+. | "#CALL(get_key(#PEEK($8C1B), #PEEK($8C1A)))" }
+. { #N(#PEEK($8C1D)) | #EVAL(#PEEK($8C1C),$02,$08) | Fire
+. | "#CALL(get_key(#PEEK($8C1D), #PEEK($8C1C)))" }
 . TABLE#
-@ $8C0C label=P2_Default_Keys
 
 g $8C1E Sinclair Joystick #2
+@ $8C1E label=Sinclair_2
 D $8C1E See #R$8E3A for key mappings.
 N $8C1E Note the Sinclair joystick maps directional movements and fire to keys.
-B $8C1E,$12,$02  #TABLE(default,centre,centre,centre,centre)
+B $8C1E,$12,$02 #TABLE(default,centre,centre,centre,centre)
 . { =h Port Number | =h Bit | =h Action | =h Key }
-. { #N(#PEEK($8C1F)) | #EVAL(#PEEK($8C1E),$02,$08) | Up | "#CALL(get_key(#PEEK($8C1F), #PEEK($8C1E)))" }
+. { #N(#PEEK($8C1F)) | #EVAL(#PEEK($8C1E),$02,$08) | Up
+. | "#CALL(get_key(#PEEK($8C1F), #PEEK($8C1E)))" }
 . { #N(#PEEK($8C21)) | #EVAL(#PEEK($8C20),$02,$08) | Up-Right | - }
-. { #N(#PEEK($8C23)) | #EVAL(#PEEK($8C22),$02,$08) | Right | "#CALL(get_key(#PEEK($8C23), #PEEK($8C22)))" }
+. { #N(#PEEK($8C23)) | #EVAL(#PEEK($8C22),$02,$08) | Right
+. | "#CALL(get_key(#PEEK($8C23), #PEEK($8C22)))" }
 . { #N(#PEEK($8C25)) | #EVAL(#PEEK($8C24),$02,$08) | Down-Right | - }
-. { #N(#PEEK($8C27)) | #EVAL(#PEEK($8C26),$02,$08) | Down | "#CALL(get_key(#PEEK($8C27), #PEEK($8C26)))" }
+. { #N(#PEEK($8C27)) | #EVAL(#PEEK($8C26),$02,$08) | Down
+. | "#CALL(get_key(#PEEK($8C27), #PEEK($8C26)))" }
 . { #N(#PEEK($8C29)) | #EVAL(#PEEK($8C28),$02,$08) | Down-Left | - }
-. { #N(#PEEK($8C2B)) | #EVAL(#PEEK($8C2A),$02,$08) | Left | "#CALL(get_key(#PEEK($8C2B), #PEEK($8C2A)))" }
+. { #N(#PEEK($8C2B)) | #EVAL(#PEEK($8C2A),$02,$08) | Left
+. | "#CALL(get_key(#PEEK($8C2B), #PEEK($8C2A)))" }
 . { #N(#PEEK($8C2D)) | #EVAL(#PEEK($8C2C),$02,$08) | Up-Left | - }
-. { #N(#PEEK($8C2F)) | #EVAL(#PEEK($8C2E),$02,$08) | Fire | "#CALL(get_key(#PEEK($8C2F), #PEEK($8C2E)))" }
+. { #N(#PEEK($8C2F)) | #EVAL(#PEEK($8C2E),$02,$08) | Fire
+. | "#CALL(get_key(#PEEK($8C2F), #PEEK($8C2E)))" }
 . TABLE#
-@ $8C1E label=Sinclair_2
 
 g $8C30 Sinclair Joystick #1
+@ $8C30 label=Sinclair_1
 D $8C30 See #R$8E3A for key mappings.
 N $8C30 Note the Sinclair joystick maps directional movements and fire to keys.
-B $8C30,$12,$02  #TABLE(default,centre,centre,centre,centre)
+B $8C30,$12,$02 #TABLE(default,centre,centre,centre,centre)
 . { =h Port Number | =h Bit | =h Action | =h Key }
-. { #N(#PEEK($8C31)) | #EVAL(#PEEK($8C30),$02,$08) | Up | "#CALL(get_key(#PEEK($8C31), #PEEK($8C30)))" }
+. { #N(#PEEK($8C31)) | #EVAL(#PEEK($8C30),$02,$08) | Up
+. | "#CALL(get_key(#PEEK($8C31), #PEEK($8C30)))" }
 . { #N(#PEEK($8C33)) | #EVAL(#PEEK($8C32),$02,$08) | Up-Right | - }
-. { #N(#PEEK($8C35)) | #EVAL(#PEEK($8C34),$02,$08) | Right | "#CALL(get_key(#PEEK($8C35), #PEEK($8C34)))" }
+. { #N(#PEEK($8C35)) | #EVAL(#PEEK($8C34),$02,$08) | Right
+. | "#CALL(get_key(#PEEK($8C35), #PEEK($8C34)))" }
 . { #N(#PEEK($8C37)) | #EVAL(#PEEK($8C36),$02,$08) | Down-Right | - }
-. { #N(#PEEK($8C39)) | #EVAL(#PEEK($8C38),$02,$08) | Down | "#CALL(get_key(#PEEK($8C39), #PEEK($8C38)))" }
+. { #N(#PEEK($8C39)) | #EVAL(#PEEK($8C38),$02,$08) | Down
+. | "#CALL(get_key(#PEEK($8C39), #PEEK($8C38)))" }
 . { #N(#PEEK($8C3B)) | #EVAL(#PEEK($8C3A),$02,$08) | Down-Left | - }
-. { #N(#PEEK($8C3D)) | #EVAL(#PEEK($8C3C),$02,$08) | Left | "#CALL(get_key(#PEEK($8C3D), #PEEK($8C3C)))" }
+. { #N(#PEEK($8C3D)) | #EVAL(#PEEK($8C3C),$02,$08) | Left
+. | "#CALL(get_key(#PEEK($8C3D), #PEEK($8C3C)))" }
 . { #N(#PEEK($8C3F)) | #EVAL(#PEEK($8C3E),$02,$08) | Up-Left | - }
-. { #N(#PEEK($8C41)) | #EVAL(#PEEK($8C40),$02,$08) | Fire | "#CALL(get_key(#PEEK($8C41), #PEEK($8C40)))" }
+. { #N(#PEEK($8C41)) | #EVAL(#PEEK($8C40),$02,$08) | Fire
+. | "#CALL(get_key(#PEEK($8C41), #PEEK($8C40)))" }
 . TABLE#
-@ $8C30 label=Sinclair_1
 
 g $8C42 Kempston Joystick
-B $8C42,$12,$02  #TABLE(default,centre,centre,centre,centre)
-. { =h Port Number | =h Bit | =h Action | =h Joystick }
-. { #N(#PEEK($8C43)) | #EVAL(#PEEK($8C42),$02,$08) | Up | "#CALL(get_kempston(#PEEK($8C43), #PEEK($8C42)))" }
-. { #N(#PEEK($8C45)) | #EVAL(#PEEK($8C44),$02,$08) | Up-Right | - }
-. { #N(#PEEK($8C47)) | #EVAL(#PEEK($8C46),$02,$08) | Right | "#CALL(get_kempston(#PEEK($8C47), #PEEK($8C46)))" }
-. { #N(#PEEK($8C49)) | #EVAL(#PEEK($8C48),$02,$08) | Down-Right | - }
-. { #N(#PEEK($8C4B)) | #EVAL(#PEEK($8C4A),$02,$08) | Down | "#CALL(get_kempston(#PEEK($8C4B), #PEEK($8C4A)))" }
-. { #N(#PEEK($8C4D)) | #EVAL(#PEEK($8C4C),$02,$08) | Down-Left | - }
-. { #N(#PEEK($8C4F)) | #EVAL(#PEEK($8C4E),$02,$08) | Left | "#CALL(get_kempston(#PEEK($8C4F), #PEEK($8C4E)))" }
-. { #N(#PEEK($8C51)) | #EVAL(#PEEK($8C50),$02,$08) | Up-Left | - }
-. { #N(#PEEK($8C53)) | #EVAL(#PEEK($8C52),$02,$08) | Fire | "#CALL(get_kempston(#PEEK($8C53), #PEEK($8C52)))" }
-. TABLE#
 @ $8C42 label=Kempston
+D $8C42 Used by the routines at #R$8B1F and #R$8CDB.
+B $8C42,$12,$02 #TABLE(default,centre,centre,centre,centre)
+. { =h Port Number | =h Bit | =h Action | =h Joystick }
+. { #N(#PEEK($8C43)) | #EVAL(#PEEK($8C42),$02,$08) | Up
+. | "#CALL(get_kempston(#PEEK($8C43), #PEEK($8C42)))" }
+. { #N(#PEEK($8C45)) | #EVAL(#PEEK($8C44),$02,$08) | Up-Right | - }
+. { #N(#PEEK($8C47)) | #EVAL(#PEEK($8C46),$02,$08) | Right
+. | "#CALL(get_kempston(#PEEK($8C47), #PEEK($8C46)))" }
+. { #N(#PEEK($8C49)) | #EVAL(#PEEK($8C48),$02,$08) | Down-Right | - }
+. { #N(#PEEK($8C4B)) | #EVAL(#PEEK($8C4A),$02,$08) | Down
+. | "#CALL(get_kempston(#PEEK($8C4B), #PEEK($8C4A)))" }
+. { #N(#PEEK($8C4D)) | #EVAL(#PEEK($8C4C),$02,$08) | Down-Left | - }
+. { #N(#PEEK($8C4F)) | #EVAL(#PEEK($8C4E),$02,$08) | Left
+. | "#CALL(get_kempston(#PEEK($8C4F), #PEEK($8C4E)))" }
+. { #N(#PEEK($8C51)) | #EVAL(#PEEK($8C50),$02,$08) | Up-Left | - }
+. { #N(#PEEK($8C53)) | #EVAL(#PEEK($8C52),$02,$08) | Fire
+. | "#CALL(get_kempston(#PEEK($8C53), #PEEK($8C52)))" }
+. TABLE#
 
 c $8C54 Game Settings
-N $8C54 The main settings page, used for directing to the controls for P1/ P2 and turning the sound on or off.
-@ $8C54 label=Game_Configs_Main
+@ $8C54 label=Game_Settings_Main
+D $8C54 The main settings page, used for directing to the controls for 1UP and
+. 2UP, and turning the sound on or off.
   $8C54,$03 Call #R$8E4C.
   $8C57,$09 Point to #R$8E6B and call #R$92E4.
   $8C60,$09 Point to #R$8E8C and call #R$92E4.
@@ -586,42 +1031,46 @@ N $8C54 The main settings page, used for directing to the controls for P1/ P2 an
   $8C72,$09 Point to #R$8EA6 and call #R$92E4.
   $8C7B,$09 Point to #R$8EB3 and call #R$92E4.
   $8C84,$09 Point to #R$8EC6 and call #R$92E4.
-N $8C8D Does the user want to change Player 1 input method?
+N $8C8D Does the player want to change Player 1 input method?
+@ $8C8D label=Game_Settings_1UP
   $8C8D,$05 Check if "1" key is pressed.
-@ $8C8D label=Game_Configs_P1
-  $8C92,$03 No keys were pressed, continue on to #R$8C9E.
-  $8C95,$06 Write #R$8BD2 to #R$8E69.
+  $8C92,$03 Jump to #R$8C9E if it isn't.
+  $8C95,$06 Write #R$8BD2 to *#R$8E69.
   $8C9B,$03 Jump to #R$8CDB.
-N $8C9E Does the user want to change Player 2 input method?
+N $8C9E Does the player want to change Player 2 input method?
+@ $8C9E label=Game_Settings_2UP
   $8C9E,$05 Check if "2" key is pressed.
-@ $8C9E label=Game_Configs_P2
-  $8CA3,$03 No keys were pressed, continue on to #R$8CAF.
-  $8CA6,$06 Write #R$8BE6 to #R$8E69.
+  $8CA3,$03 Jump to #R$8CAF if it isn't.
+  $8CA6,$06 Write #R$8BE6 to *#R$8E69.
   $8CAC,$03 Jump to #R$8CDB.
-N $8CAF Does the user want to exit this config screen and go back to the demo mode?
+N $8CAF Does the player want to exit the settings page and go back to the demo
+. mode?
+@ $8CAF label=Game_Settings_Exit
   $8CAF,$05 Check if "E" key is pressed.
-@ $8CAF label=Game_Configs_Exit
-  $8CB4,$03 Jump to #R$8CDA (just returns).
-N $8CB7 Does the user want to toggle the sound flag to be "ON".
+  $8CB4,$03 Jump to #R$8CDA if it is.
+N $8CB7 Does the player want to turn the sound on?
+@ $8CB7 label=Game_Settings_Sound_On
   $8CB7,$05 Check if "3" key is pressed.
-@ $8CB7 label=Game_Configs_Sound_On
-  $8CBC,$03 No keys were pressed, continue on to #R$8CC7.
-  $8CBF,$05 Write #N$01 to #R$B2FA.
-  $8CC4,$03 Jump to #R$8CDA (just returns).
-N $8CC7 Does the user want to toggle the sound flag to be "OFF".
+  $8CBC,$03 Jump to #R$8CC7 if it isn't.
+  $8CBF,$05 Write #N$01 to *#R$B2FA.
+  $8CC4,$03 Jump to #R$8CDA.
+N $8CC7 Does the player want to turn the sound off?
+@ $8CC7 label=Game_Settings_Sound_Off
   $8CC7,$05 Check if "4" key is pressed.
-@ $8CC7 label=Game_Configs_Sound_Off
-  $8CCC,$03 No keys were pressed, continue on to #R$8CD7.
-  $8CCF,$05 Write #N$00 to #R$B2FA.
-  $8CD7,$03 Loop back round to #R$8C8D.
-@ $8CD7 label=Game_Configs_End
-  $8CD4,$03 Jump to #R$8CDA (just returns).
+  $8CCC,$03 Jump to #R$8CD7 if it isn't.
+  $8CCF,$05 Write #N$00 to *#R$B2FA.
+  $8CD4,$03 Jump to #R$8CDA.
+N $8CD7 None of the option keys were pressed, so keep checking.
+@ $8CD7 label=Game_Settings_End
+  $8CD7,$03 Jump to #R$8C8D.
+N $8CDA An option has been dealt with, so leave the settings page.
+@ $8CDA label=Game_Settings_Return
   $8CDA,$01 Return.
-@ $8CDA label=Game_Configs_Return
 
 c $8CDB Game Control Settings
-N $8CDB The player controls menu.  Used for either player, references the currently targetted player at #R$8E69.
-@ $8CDB label=Game_Configs_Controls
+@ $8CDB label=Game_Settings_Controls
+D $8CDB The player controls menu. Used for either player, references the
+. currently targeted player at #R$8E69.
   $8CDB,$03 Call #R$8E4C.
   $8CDE,$09 Point to #R$8ED6 and call #R$92E4.
   $8CE7,$09 Point to #R$8EF4 and call #R$92E4.
@@ -629,73 +1078,76 @@ N $8CDB The player controls menu.  Used for either player, references the curren
   $8CF9,$09 Point to #R$8F2A and call #R$92E4.
   $8D02,$09 Point to #R$8F41 and call #R$92E4.
   $8D0B,$09 Point to #R$8F59 and call #R$92E4.
-  $8D14,$06 Adds a delay for keyboard debounce.
-N $8D1A Does the user want to revert to the default control method?
-  $8D1A,$05 Check if "1" key is pressed.
+  $8D14,$06 Call #R$8E42 twice, so one key press isn't read as two.
+N $8D1A Does the player want to revert to the default control method?
 @ $8D1A label=Game_Controls_Defaults
-  $8D1F,$03 No keys were pressed, continue on to #R$8D25.
+  $8D1A,$05 Check if "1" key is pressed.
+  $8D1F,$03 Jump to #R$8D25 if it isn't.
   $8D22,$03 Jump to #R$8D57.
 N $8D25 Change player to use "Sinclair Joystick #1"?
-  $8D25,$05 Check if "2" key is pressed.
 @ $8D25 label=Game_Controls_Sinclair_1
-  $8D2A,$03 No keys were pressed, continue on to #R$8D30.
+  $8D25,$05 Check if "2" key is pressed.
+  $8D2A,$03 Jump to #R$8D30 if it isn't.
   $8D2D,$03 Jump to #R$8D75.
 N $8D30 Change player to use "Sinclair Joystick #2"?
-  $8D30,$05 Check if "3" key is pressed.
 @ $8D30 label=Game_Controls_Sinclair_2
-  $8D35,$03 No keys were pressed, continue on to #R$8D3B.
+  $8D30,$05 Check if "3" key is pressed.
+  $8D35,$03 Jump to #R$8D3B if it isn't.
   $8D38,$03 Jump to #R$8D81.
 N $8D3B Change player to use "Kempston" joystick?
-  $8D3B,$05 Check if "5" key is pressed.
 @ $8D3B label=Game_Controls_Kempston
-  $8D40,$03 No keys were pressed, continue on to #R$8D46.
+  $8D3B,$05 Check if "5" key is pressed.
+  $8D40,$03 Jump to #R$8D46 if it isn't.
   $8D43,$03 Jump to #R$8D8D.
 N $8D46 Redefine keys for player.
-  $8D46,$05 Check if "4" key is pressed.
 @ $8D46 label=Game_Controls_Keyboard
-  $8D4B,$03 No keys were pressed, loop back round to #R$8D1A.
-  $8D4E,$06 Adds a delay for keyboard debounce.
+  $8D46,$05 Check if "4" key is pressed.
+  $8D4B,$03 Jump to #R$8D1A if it isn't.
+  $8D4E,$06 Call #R$8E42 twice, so one key press isn't read as two.
   $8D54,$03 Jump to #R$8D99.
-N $8D57 Actions setting keyboard controls for player back to defaults.
-  $8D57,$09 Check if #R$8E69 is equal to #R$8BD2.
+N $8D57 Set the keyboard controls for the player back to the defaults.
 @ $8D57 label=Game_Controls_Set_Default
-  $8D60,$03 Jump to #R$8D6C if we are working with player 2.
-  $8D63,$06 Store #R$8BFA at #R$8BD2.
-  $8D69,$03 Jump to #R$8CDA (just returns).
-  $8D6C,$06 Store #R$8C0C at #R$8BE6.
-@ $8D6C label=Game_Controls_Set_Default_P2
-  $8D72,$03 Jump to #R$8CDA (just returns).
+  $8D57,$09 Compare *#R$8E69 with #R$8BD2.
+  $8D60,$03 Jump to #R$8D6C if this is for player 2.
+  $8D63,$06 Write #R$8BFA to *#R$8BD2.
+  $8D69,$03 Jump to #R$8CDA.
+N $8D6C Player 2 is being altered, so restore their default keys instead.
+@ $8D6C label=Game_Controls_Set_Default_2UP
+  $8D6C,$06 Write #R$8C0C to *#R$8BE6.
+  $8D72,$03 Jump to #R$8CDA.
 
-N $8D75 Actions setting player to use Sinclair Joystick #1.
-  $8D75,$03 Fetch the current player from #R$8E69.
+N $8D75 Set the player to use Sinclair Joystick #1.
 @ $8D75 label=Game_Controls_Set_Sinclair_1
-  $8D78,$06 Pushes #R$8C30 for the current player.
-  $8D7E,$03 Jump to #R$8CDA (just returns).
+  $8D75,$03 Point #REGhl at the current player's controls, using *#R$8E69.
+  $8D78,$06 Set their controls to #R$8C30.
+  $8D7E,$03 Jump to #R$8CDA.
 
-N $8D81 Actions setting player to use Sinclair Joystick #2.
-  $8D81,$03 Fetch the current player from #R$8E69.
+N $8D81 Set the player to use Sinclair Joystick #2.
 @ $8D81 label=Game_Controls_Set_Sinclair_2
-  $8D84,$06 Pushes #R$8C1E for the current player.
-  $8D8A,$03 Jump to #R$8CDA (just returns).
+  $8D81,$03 Point #REGhl at the current player's controls, using *#R$8E69.
+  $8D84,$06 Set their controls to #R$8C1E.
+  $8D8A,$03 Jump to #R$8CDA.
 
-N $8D8D Actions setting player to use Kempston Joystick.
-  $8D8D,$03 Fetch the current player from #R$8E69.
+N $8D8D Set the player to use Kempston Joystick.
 @ $8D8D label=Game_Controls_Set_Kempston
-  $8D90,$06 Pushes #R$8C42 for the current player.
-  $8D96,$03 Jump to #R$8CDA (just returns).
+  $8D8D,$03 Point #REGhl at the current player's controls, using *#R$8E69.
+  $8D90,$06 Set their controls to #R$8C42.
+  $8D96,$03 Jump to #R$8CDA.
 
 c $8D99 Game Settings - Redefine Keys
-@ $8D99 label=Game_Configs_Keys
+@ $8D99 label=Game_Settings_Keys
+D $8D99 Asks the player for a key for each direction and for fire.
   $8D99,$03 Call #R$8E4C.
-N $8D9C Displays the "for each direction ... press key" banner.
+N $8D9C Print the instructions.
   $8D9C,$09 Point to #R$8F6B and call #R$92E4.
   $8DA5,$09 Point to #R$8F89 and call #R$92E4.
   $8DAE,$09 Point to #R$8FA7 and call #R$92E4.
 N $8DB7 Set that this player should use the "redefined keys" for their input.
-  $8DB7,$07 Fetch the current player from #R$8E69, and set it in both #REGde and #REGhl.
-  $8DBE,$02 Increase #REGde by two to point to the beginning of that players redefined keys map.
-  $8DC0,$03 Stores either #R$8BD4 or #R$8BE8 at the address for the player control method.
-N $8DC3 Go through each key and process.
+  $8DB7,$07 Point #REGhl and #REGde at the current player's controls, using
+. *#R$8E69.
+  $8DBE,$02 Point #REGde at their redefined keys, which come next.
+  $8DC0,$03 Set their controls to #R$8BD4 or #R$8BE8.
+N $8DC3 Ask for each key in turn.
   $8DC3,$06 Point to #R$8FBB and call #R$8DFC.
   $8DC9,$06 Point to #R$8FBE and call #R$8DFC.
   $8DCF,$06 Point to #R$8FC7 and call #R$8DFC.
@@ -706,326 +1158,362 @@ N $8DC3 Go through each key and process.
   $8DED,$06 Point to #R$8FEC and call #R$8DFC.
   $8DF3,$06 Point to #R$8FF4 and call #R$8DFC.
   $8DF9,$03 Jump to #R$8CDA.
-N $8DFC Print the message, get the key and write it to the mapping buffer for this player.
-  $8DFC,$01 Stash the current key mapping address on the stack.
-C $8DFD,$07 Use #R$92E4 to show the message for which key to press.
-  $8E04,$01 Fetch the current key mapping address from the stack.
-  $8E05,$01 Stash it again for later.
-  $8E06,$03 Call #R$8E22.
-  $8E09,$01 Fetch the current key mapping address from the stack.
-  $8E0A,$06 Writes the port number and key byte to the current key mapping address.
-  $8E10,$01 Stash the next key mapping address on the stack.
+N $8DFC Ask for one key, and write it to the player's redefined keys.
 @ $8DFC label=Print_Key_Loop
-  $8E11,$09 Blank out the "press key" message with whitespace.
-  $8E1A,$06 Delay (for debounce) twice #R$8E42.
-  $8E20,$01 Restores the current key location off the stack.
+  $8DFC,$01 Stash the address for this key on the stack.
+  $8DFD,$07 Call #R$92E4 to print which key to press.
+  $8E04,$02 Restore the address from the stack, but leave it there.
+  $8E06,$03 Call #R$8E22.
+  $8E09,$01 Restore the address from the stack.
+  $8E0A,$06 Write the key's bit and port, and move on to the next key.
+  $8E10,$01 Stash the address for the next key on the stack.
+  $8E11,$09 Print spaces over the message.
+  $8E1A,$06 Call #R$8E42 twice, so one key press isn't read as two.
+  $8E20,$01 Restore the address for the next key from the stack.
   $8E21,$01 Return.
-N $8E22 Detect the key press.
+N $8E22 Wait for a key to be pressed.
 @ $8E22 label=Get_Key
-  $8E22,$03 #REGde=#R$8E3A.
-  $8E25,$02 Set a counter #REGb=#N$08.
-  $8E27,$03 Using the current port, read the keyboard.
+  $8E22,$03 Point #REGde at the ports in #R$8E3A.
+  $8E25,$02 Set a counter for the #N$08 half rows of the keyboard.
 @ $8E27 label=Get_Key_Loop
-  $8E2A,$03 Is a key being pressed?
-  $8E2D,$03 Yes - jump to #R$8E36.
-  $8E30,$01 Increase #REGde by one.
-  $8E31,$02 Decrease counter by one and loop back to #R$8E27 until counter is zero.
-  $8E33,$03 Jump to #R$8E22.
-N $8E36 Stores the port number as the MSB of #REGhl, and the key byte as the LSB.
+  $8E27,$03 Read this half row of the keyboard.
+M $8E2A,$03 Find out which keys are being pressed.
+  $8E2A,$01 Flip the bits so that a pressed key is set.
+  $8E2B,$02,b$01 Keep only bits 0-4.
+  $8E2D,$03 Jump to #R$8E36 if there are any.
+  $8E30,$01 Move on to the next half row.
+  $8E31,$02 Repeat for all of the half rows.
+  $8E33,$03 Nothing is being pressed, so jump to #R$8E22 to try again.
+N $8E36 Return the bit in #REGl and the port in #REGh.
 @ $8E36 label=Store_Key
-  $8E36,$01 Store the key byte as the LSB of #REGhl.
-  $8E37,$02 Store the port number from #REGde as the MSB of #REGhl.
+  $8E36,$01 Store the bit in #REGl.
+  $8E37,$02 Store the port in #REGh.
   $8E39,$01 Return.
 
-N $8E3A The keyboard is split into 8 sections - 4 'half rows' on each side, and each with a unique port number.
+N $8E3A The keyboard is split into 8 sections - 4 'half rows' on each side, and
+. each with a unique port number.
 . #TABLE(default,centre,centre,centre,centre,centre,centre)
 . { =h,r2 Port Number | =h,c5 Bit }
 . { =h 0 | =h 1 | =h 2 | =h 3 | =h 4 }
-. { v$FE | SHIFT | Z | X | C | V }
+. { #N$FE | CAPS SHIFT | Z | X | C | V }
 . { #N$FD | A | S | D | F | G }
 . { #N$FB | Q | W | E | R | T }
 . { #N$F7 | 1 | 2 | 3 | 4 | 5 }
 . { #N$EF | 0 | 9 | 8 | 7 | 6 }
 . { #N$DF | P | O | I | U | Y }
 . { #N$BF | ENTER | L | K | J | H }
-. { #N$7F | SPACE | FULL-STOP | M | N | B }
+. { #N$7F | SPACE | SYMBOL SHIFT | M | N | B }
 . TABLE#
-B $8E3A,$08 Key Data
 @ $8E3A label=Key_Data
+B $8E3A,$08 Key data.
 
 c $8E42 Short Delay
-@ $8E42 label=Configs_Delay
-  $8E42,$03 Set #REGbc=#N$EA60
-@ $8E45 label=Configs_Delay_Loop
-  $8E45,$06 Countdown #REGbc until #0000.
+@ $8E42 label=Settings_Delay
+D $8E42 Pauses briefly, so one key press isn't read twice.
+  $8E42,$03 Set a counter of #N$EA60.
+@ $8E45 label=Settings_Delay_Loop
+  $8E45,$06 Count down to zero.
   $8E4B,$01 Return.
 
 c $8E4C Clear Screen Buffer
 @ $8E4C label=Clear_Screen
-  $8E4C,$0E Clears the screen buffer by writing #N$00 to 6143 memory locations.
-  $8E5A,$0E Clears the attribute buffer by writing #N$0D to 767 memory locations.
+D $8E4C Blanks the screen buffer and resets the attribute buffer.
+  $8E4C,$0E Write #N$00 to all #N$1800 bytes of the screen buffer.
+  $8E5A,$0E Write #COLOUR$0D to all #N$0300 bytes of the attribute buffer.
   $8E68,$01 Return.
 
 w $8E69 Current Player Being Altered
+@ $8E69 label=Current_Player_Settings
 D $8E69 Will hold either;
 . #TABLE(default,centre,centre)
 . { =h #R$8BD2 | #N$8BD2 }
 . { =h #R$8BE6 | #N$8BE6 }
 . TABLE#
-@ $8E69 label=Temp_Player
+  $8E69,$02
 
 t $8E6B Messaging: "Player 1 Controls"
-@ $8E6B label=Text_P1_Controls
-  $8E6B,$21,$20:$01 "#STR(#PC)" text.
+@ $8E6B label=Text_1UP_Controls
+  $8E6B,$21,$20:$01 "#STR(#PC)".
 
 t $8E8C Messaging: "Player 2 Controls"
-@ $8E8C label=Text_P2_Controls
-  $8E8C,$0D,$0C:$01 "#STR(#PC)" text.
+@ $8E8C label=Text_2UP_Controls
+  $8E8C,$0D,$0C:$01 "#STR(#PC)".
 
 t $8E99 Messaging: "Sound On"
 @ $8E99 label=Text_Sound_On
-  $8E99,$0D,$0C:$01 "#STR(#PC)" text.
+  $8E99,$0D,$0C:$01 "#STR(#PC)".
 
 t $8EA6 Messaging: "Sound Off"
 @ $8EA6 label=Text_Sound_Off
-  $8EA6,$0D,$0C:$01 "#STR(#PC)" text.
+  $8EA6,$0D,$0C:$01 "#STR(#PC)".
 
 t $8EB3 Messaging: "Options Type"
-@ $8EB3 label=Text_Type_1
-  $8EB3,$13,$12:$01 "#STR(#PC)" text.
+@ $8EB3 label=Text_Options_Type
+  $8EB3,$13,$12:$01 "#STR(#PC)".
 
 t $8EC6 Messaging: "Exit"
 @ $8EC6 label=Text_Exit
-  $8EC6,$10,$0F:$01 "#STR(#PC)" text.
+  $8EC6,$10,$0F:$01 "#STR(#PC)".
 
 t $8ED6 Messaging: "Default Keyboard"
 @ $8ED6 label=Text_Default_Layout
-  $8ED6,$1E,$1D:$01 "#STR(#PC)" text.
+  $8ED6,$1E,$1D:$01 "#STR(#PC)".
 
 t $8EF4 Messaging: "Port 1 Sinclair"
-@ $8EF4 label=Text_Sinclair_P1
-  $8EF4,$1B,$1A:$01 "#STR(#PC)" text.
+@ $8EF4 label=Text_Port_1_Sinclair
+  $8EF4,$1B,$1A:$01 "#STR(#PC)".
 
 t $8F0F Messaging: "Port 2 Sinclair"
-@ $8F0F label=Text_Sinclair_P2
-  $8F0F,$1B,$1A:$01 "#STR(#PC)" text.
+@ $8F0F label=Text_Port_2_Sinclair
+  $8F0F,$1B,$1A:$01 "#STR(#PC)".
 
 t $8F2A Messaging: "Reconfigure Keyboard"
-@ $8F2A label=Text_Keyboard_Reconfig
-  $8F2A,$17,$16:$01 "#STR(#PC)" text.
+@ $8F2A label=Text_Reconfigure_Keyboard
+  $8F2A,$17,$16:$01 "#STR(#PC)".
 
 t $8F41 Messaging: "Kempston"
 @ $8F41 label=Text_Kempston
-  $8F41,$18,$17:$01 "#STR(#PC)" text.
+  $8F41,$18,$17:$01 "#STR(#PC)".
 
 t $8F59 Messaging: "Choose Control Type"
-@ $8F59 label=Text_Type_2
-  $8F59,$12,$11:$01 "#STR(#PC)" text.
+@ $8F59 label=Text_Choose_Control_Type
+  $8F59,$12,$11:$01 "#STR(#PC)".
 
 t $8F6B Messaging: "Change Keys" Line 1
-@ $8F6B label=Text_Change_1
-  $8F6B,$1E,$1D:$01 "#STR(#PC)" text.
+@ $8F6B label=Text_Change_Keys_Line_1
+  $8F6B,$1E,$1D:$01 "#STR(#PC)".
 
 t $8F89 Messaging: "Change Keys" Line 2
-@ $8F89 label=Text_Change_2
-  $8F89,$1E,$1D:$01 "#STR(#PC)" text.
+@ $8F89 label=Text_Change_Keys_Line_2
+  $8F89,$1E,$1D:$01 "#STR(#PC)".
 
 t $8FA7 Messaging: "Change Keys" Line 3
-@ $8FA7 label=Text_Change_3
-  $8FA7,$14,$13:$01 "#STR(#PC)" text.
+@ $8FA7 label=Text_Change_Keys_Line_3
+  $8FA7,$14,$13:$01 "#STR(#PC)".
 
 t $8FBB Messaging: "Up"
 @ $8FBB label=Text_Up
-  $8FBB,$03,$02:$01 "#STR(#PC)" text.
+  $8FBB,$03,$02:$01 "#STR(#PC)".
 
 t $8FBE Messaging: "Up-Right"
 @ $8FBE label=Text_Up_Right
-  $8FBE,$09,$08:$01 "#STR(#PC)" text.
+  $8FBE,$09,$08:$01 "#STR(#PC)".
 
-t $8FC7 Messaging: "Right
+t $8FC7 Messaging: "Right"
 @ $8FC7 label=Text_Right
-  $8FC7,$06,$05:$01 "#STR(#PC)" text.
+  $8FC7,$06,$05:$01 "#STR(#PC)".
 
 t $8FCD Messaging: "Down-Right"
 @ $8FCD label=Text_Down_Right
-  $8FCD,$0B,$0A:$01 "#STR(#PC)" text.
+  $8FCD,$0B,$0A:$01 "#STR(#PC)".
 
 t $8FD8 Messaging: "Down"
 @ $8FD8 label=Text_Down
-  $8FD8,$05,$04:$01 "#STR(#PC)" text.
+  $8FD8,$05,$04:$01 "#STR(#PC)".
 
 t $8FDD Messaging: "Down-Left"
 @ $8FDD label=Text_Down_Left
-  $8FDD,$0A,$09:$01 "#STR(#PC)" text.
+  $8FDD,$0A,$09:$01 "#STR(#PC)".
 
 t $8FE7 Messaging: "Left"
 @ $8FE7 label=Text_Left
-  $8FE7,$05,$04:$01 "#STR(#PC)" text.
+  $8FE7,$05,$04:$01 "#STR(#PC)".
 
 t $8FEC Messaging: "Up-Left"
 @ $8FEC label=Text_Up_Left
-  $8FEC,$08,$07:$01 "#STR(#PC)" text.
+  $8FEC,$08,$07:$01 "#STR(#PC)".
 
 t $8FF4 Messaging: "Fire"
 @ $8FF4 label=Text_Fire
-  $8FF4,$0C,$0B:$01 "#STR(#PC)" text.
+  $8FF4,$0C,$0B:$01 "#STR(#PC)".
 
 t $9000 Messaging: "Blank" Text
-@ $9000 label=Text_Whitespace_12
-  $9000,$0D,$0C:$01 "#STR(#PC)" text.
+@ $9000 label=Text_Blank_Key
+  $9000,$0D,$0C:$01 "#STR(#PC)".
 
-i $900D
+g $900D Kempston Flag
+@ $900D label=Flag_Kempston
+D $900D Set by #R$8B1F when the controls being read are a Kempston joystick.
+  $900D,$01
 
-c $900E Yin-yang Controller
-N $900E Player 1 yin-yang functionality.
+c $900E Update Yin-Yangs
 @ $900E label=Yin_Yang_1UP
-  $900E,$07 If #R$AA08 is #N$00 then no point was awarded for 1UP. Jump forward to #R$9057.
-N $9015 Update 1UP yin-yang total.
-  $9015,$05 Add #R$AA08 to #R$AA01 and update the new total at #R$AA01.
-N $901A Check if 1UP yin-yang total is now #N$01.
-  $901A,$04 #HTML(If the total is not <strong>#N$01</strong> then skip forward to #R$9028.)
-  $901E,$09 Call #R$9255 using #R$92AA.
+D $900E Adds any points just awarded to each player's total, and draws the
+. yin-yangs for it.
+N $900E Update 1UP.
+  $900E,$07 Jump to #R$9057 if *#R$AA08 is zero, as 1UP has no points to add.
+N $9015 Each half yin-yang counts as one.
+  $9015,$05 Add this to *#R$AA01.
+N $901A One half yin-yang.
+  $901A,$04 Jump to #R$9028 if the total isn't #N$01.
+  $901E,$09 Call #R$9255 to print #R$92AA.
   $9027,$01 Return.
-N $9028 Check if 1UP yin-yang total is now #N$02.
-@ $9028 label=Yin_Yang_1UP_2
-  $9028,$04 #HTML(If the total is not <strong>#N$02</strong> then skip forward to #R$9036.)
-  $902C,$09 Call #R$9255 using #R$928A.
+N $9028 One full yin-yang.
+@ $9028 label=Yin_Yang_1UP_Test_Two
+  $9028,$04 Jump to #R$9036 if the total isn't #N$02.
+  $902C,$09 Call #R$9255 to print #R$928A.
   $9035,$01 Return.
-N $9036 Check if 1UP yin-yang total is now #N$03.
-@ $9036 label=Yin_Yang_1UP_3
-  $9036,$04 #HTML(If the total is not <strong>#N$03</strong> then skip forward to #R$904D.)
-  $903A,$09 Call #R$9255 using #R$928A.
-  $9043,$09 Call #R$9255 using #R$92AA.
+N $9036 One full yin-yang, and one half.
+@ $9036 label=Yin_Yang_1UP_Test_Three
+  $9036,$04 Jump to #R$904D if the total isn't #N$03.
+  $903A,$09 Call #R$9255 to print #R$928A.
+  $9043,$09 Call #R$9255 to print #R$92AA next to it.
   $904C,$01 Return.
-N $904D 1UP yin-yang total is #N$04.
-@ $904D label=Yin_Yang_1UP_4
-  $904D,$09 Call #R$9255 using #R$928A.
+N $904D Two full yin-yangs. The first one is already on the screen.
+@ $904D label=Yin_Yang_1UP_Four
+  $904D,$09 Call #R$9255 to print #R$928A.
   $9056,$01 Return.
-N $9057 Player 2 yin-yang functionality.
+N $9057 Now do the same for 2UP.
+N $9057 See #POKE(cpu_doesnt_score,CPU doesn't score).
 @ $9057 label=Yin_Yang_2UP
-  $9057,$05 #HTML(If #R$AA48 is <strong>#N$00</strong> then no point was awarded for 2UP, if so then return.)
-N $905C Update 2UP yin-yang total.
-  $905C,$05 Add #R$AA48 to #R$AA41 and update the new total at #R$AA41.
-N $9061 Check if 2UP yin-yang total is now #N$01.
-  $9061,$04 #HTML(If the total is not <strong>#N$01</strong> then skip forward to #R$906F.)
-  $9065,$09 Call #R$9255 using #R$92AA.
+  $9057,$05 Return if *#R$AA48 is zero, as 2UP has no points to add.
+N $905C Each half yin-yang counts as one.
+  $905C,$05 Add this to *#R$AA41.
+N $9061 One half yin-yang.
+  $9061,$04 Jump to #R$906F if the total isn't #N$01.
+  $9065,$09 Call #R$9255 to print #R$92AA.
   $906E,$01 Return.
-N $906F Check if 2UP yin-yang total is now #N$02.
-@ $906F label=Yin_Yang_2UP_2
-  $906F,$04 #HTML(If the total is not <strong>#N$02</strong> then skip forward to #R$907D.)
-  $9073,$09 Call #R$9255 using #R$928A.
+N $906F One full yin-yang.
+@ $906F label=Yin_Yang_2UP_Test_Two
+  $906F,$04 Jump to #R$907D if the total isn't #N$02.
+  $9073,$09 Call #R$9255 to print #R$928A.
   $907C,$01 Return.
-N $907D Check if 2UP yin-yang total is now #N$03.
-@ $907D label=Yin_Yang_2UP_3
-  $907D,$04 #HTML(If the total is not <strong>#N$03</strong> then skip forward to #R$9094.)
-  $9081,$09 Call #R$9255 using #R$928A.
-  $908A,$09 Call #R$9255 using #R$92AA.
+N $907D One full yin-yang, and one half.
+@ $907D label=Yin_Yang_2UP_Test_Three
+  $907D,$04 Jump to #R$9094 if the total isn't #N$03.
+  $9081,$09 Call #R$9255 to print #R$928A.
+  $908A,$09 Call #R$9255 to print #R$92AA next to it.
   $9093,$01 Return.
-N $9094 2UP yin-yang total is #N$04.
-@ $9094 label=Yin_Yang_2UP_4
-  $9094,$09 Call #R$9255 using #R$928A.
+N $9094 Two full yin-yangs. The first one is already on the screen.
+@ $9094 label=Yin_Yang_2UP_Four
+  $9094,$09 Call #R$9255 to print #R$928A.
   $909D,$01 Return.
 
 c $909E New Round
 @ $909E label=New_Round
-  $909E,$0D Write #N$00 to; #LIST { #R$AA01 } { #R$AA41 } { #R$AA02 } { #R$AA42 } LIST#
-  $90AB,$09 Point to #R$B060($B064) and call #R$92E4.
-  $90B4,$09 Point to #R$B060($B064) and call #R$92E4.
-  $90BD,$09 Point to #R$B060($B064) and call #R$92E4.
-  $90C6,$09 Point to #R$B060($B064) and call #R$92E4.
+D $909E Clears both players' yin-yangs, ready for a new round.
+  $909E,$0D Write #N$00 to;
+. #LIST
+. { *#R$AA01 }
+. { *#R$AA41 }
+. { *#R$AA02 }
+. { *#R$AA42 }
+. LIST#
+N $90AB Print spaces over all of the yin-yangs. Each one is two rows tall.
+  $90AB,$09 Clear the top row for 1UP, using #R$B060($B064).
+  $90B4,$09 Clear the bottom row for 1UP.
+  $90BD,$09 Clear the top row for 2UP.
+  $90C6,$09 Clear the bottom row for 2UP.
   $90CF,$01 Return.
 
 c $90D0 Intro Music
-B $90D0,b$01
+@ $90D0 label=Intro_Music_Port
+D $90D0 Plays the intro music, unless the sound is turned off.
+B $90D0,b$01 The border is #INK$05. Bits 3 and 4 are set for the sound.
+N $90D1 #HTML(#AUDIO0(intro-music.wav)(#INCLUDE(IntroMusic)))
 @ $90D1 label=Intro_Music
   $90D1,$01 Disable interrupts.
-  $90D2,$05 If #R$B2FA is zero then return.
-  $90D7,$03 #REGa=#R$90D0.
+  $90D2,$05 Return if *#R$B2FA shows the sound is turned off.
+  $90D7,$03 Fetch *#R$90D0.
   $90DA,$02,b$01 Keep only bits 0-4.
-  $90DC,$01 #REGh=#REGa.
-  $90DD,$02,b$01 Keep only bits 0-2.
-  $90DF,$01 #REGl=#REGa.
-  $90E0,$04 #REGix=#R$9128
-N $90E4 The
+  $90DC,$01 Store this in #REGh, for turning the speaker on.
+  $90DD,$02,b$01 Keep only bits 0-2, the border colour.
+  $90DF,$01 Store this in #REGl, for turning the speaker off.
+  $90E0,$04 Point #REGix at #R$9128.
+N $90E4 Fetch the next note. The first two bytes are its pitch delay and the
+. last two are its length.
 @ $90E4 label=Intro_Music_Loop
-  $90E4,$03 #REGc=the next note byte from #REGix+#N$00.
-  $90E7,$03 If the current note is #N$00 then return.
-  $90EA,$02 Move the index onto the next note.
-  $90EC,$03 #REGb=the next note byte from #REGix+#N$00.
-  $90EF,$02 Move the index onto the next note.
-  $90F1,$03 #REGe=the next note byte from #REGix+#N$00.
-  $90F4,$02 Move the index onto the next note.
-  $90F6,$03 #REGd=the next note byte from #REGix+#N$00.
-  $90F9,$02 Move the index onto the next note.
-  $90FB
-N $9103 Introduce a small delay.
-  $9103,$03 #REGbc=#N$0AF4.
+  $90E4,$06 Fetch the low byte of the pitch, and return if it's zero as the
+. music has finished.
+  $90EA,$07 Fetch the high byte of the pitch, so it's all in #REGbc.
+  $90F1,$0A Fetch the length into #REGde, and move on to the next note.
+  $90FB,$04 Jump to #R$910D if the high byte of the pitch isn't zero.
+  $90FF,$04 Jump to #R$910D unless the pitch is #N($0001,$04,$04), which is a
+. rest.
+N $9103 This is a rest, so wait without making a sound.
+  $9103,$03 Set a counter of #N$0AF4.
 @ $9106 label=Intro_Music_Delay
-  $9106,$01 Decrease #REGbc by one.
-  $9107,$04 Jump back to #R$9106 until #REGbc is zero.
-N $910B Jump back to continue playing the music.
+  $9106,$05 Count down to zero.
   $910B,$02 Jump to #R$90E4.
-N $910D Process the note data and create the sounds.
+N $910D Play the note, by turning the speaker on and off. The pitch is how long
+. to wait each time.
 @ $910D label=Intro_Music_Play
-  $910D,$01 Stash #REGbc on the stack.
-  $910E
-@ $9111 label=Intro_Music_Delay_1
-  $9111,$01 Decrease #REGbc by one.
-  $9112,$04 Jump back to #R$9111 until #REGbc is zero.
-  $9119,$01 Restore #REGbc from the stack.
-  $911A,$01 But stash a copy of it back on the stack for the next loop.
-@ $911B label=Intro_Music_Delay_2
-  $911B,$01 Decrease #REGbc by one.
-  $911C,$04 Jump back to #R$911B until #REGbc is zero.
-  $9120,$01 Restore #REGbc from the stack again.
-  $9121,$01 Decrease #REGde by one.
-  $9122,$04 Jump back to #R$910D until #REGde is zero.
+  $910D,$01 Stash the pitch on the stack.
+  $910E,$03 Turn the speaker on, using #REGh.
+@ $9111 label=Intro_Music_On_Delay
+  $9111,$05 Count the pitch down to zero.
+  $9116,$03 Turn the speaker off, using #REGl.
+  $9119,$02 Restore the pitch from the stack, but leave it there.
+@ $911B label=Intro_Music_Off_Delay
+  $911B,$05 Count the pitch down to zero again.
+  $9120,$01 Restore the pitch from the stack.
+  $9121,$05 Take one off the length, and jump to #R$910D until the note has
+. finished.
   $9126,$02 Jump to #R$90E4.
-B $9128,$D8,$04
+N $9128 Four bytes for each note, ending with #N$00.
 @ $9128 label=Intro_Music_Data
+B $9128,$A8,$04
+B $91D0,$01 Terminator.
+N $91D1 A copy of part of #R$685A(#N$68D1), which nothing uses.
+B $91D1,$2F
 
 c $9200 Draw Background
-@ $9200 label=DrawBackground
+@ $9200 label=Draw_Background
+D $9200 Draws a background and copies the play area to #R$8000.
 R $9200 A Background to display
-  $9200,$03 Write #REGa to #R$5F00.
-  $9203,$03 Call #R$5F22.
-  $9206,$05 Call #R$C203 using #N$48. On return #REGhl=#N$4820.
-  $920B,$02 Set a counter of #N$40.
-  $920D,$03 #REGde=#R$8000.
-@ $9210 label=DrawBackground_Loop
-  $9210,$01 Push #REGhl onto the stack.
-  $9211,$01 Push #REGde onto the stack.
-  $9212,$01 Push #REGbc onto the stack.
-  $9213,$05 Copy #N$20 bytes of data from #REGhl to #REGde.
-  $9218,$03 Restore #REGbc, #REGde and #REGhl from the stack.
-  $921B,$03 Call #R$9229.
-  $921E,$01 Stash the counter on the stack.
-  $921F,$03 #REGbc=#N($0020,$04,$04).
-  $9222,$03 #REGde+=#REGbc.
-  $9225,$01 Restore the counter from the stack.
-  $9226,$02 Decrease counter by one and loop back to #R$9210 until counter is zero.
+  $9200,$06 Write the background to *#R$5F00, and call #R$5F22 to draw it.
+N $9206 Copy the play area to the shadow buffer.
+  $9206,$05 Call #R$C203 to point #REGhl at pixel row #N($48), which is #N$4820
+. (screen buffer).
+  $920B,$02 Set a counter for #N$40 pixel rows.
+  $920D,$03 Point #REGde at #R$8000.
+@ $9210 label=Draw_Background_Loop
+  $9210,$03 Stash the screen address, the shadow buffer address and the counter
+. on the stack.
+  $9213,$05 Copy one pixel row, which is #N$20 bytes.
+  $9218,$03 Restore the counter, the shadow buffer address and the screen
+. address from the stack.
+  $921B,$03 Call #R$9229 to move down one pixel row on the screen.
+  $921E,$08 Move down one row in the shadow buffer too.
+  $9226,$02 Repeat for all of the rows.
   $9228,$01 Return.
 
 c $9229 Screen Address One Pixel Below
-@ $9229 label=ScreenPos1PixelBelow
-R $9229 HL Current position
-R $9229 O:HL Address for new position
-N $9229 Calculates the new address for writing a sprite pixel, in a downward direction, taking into consideration the screen memory layout.
-  $9229,$01 Increment #REGh by one to move down one pixel on screen.
-  $922A,$01 Stash #REGh in #REGa temporarily.
+@ $9229 label=Screen_Address_One_Pixel_Below
+D $9229 Moves a screen buffer address down by one pixel row.
+R $9229 HL Screen buffer address
+R $9229 O:HL Screen buffer address one pixel row below
+  $9229,$02 Move down one pixel row, and copy the high byte to #REGa.
   $922B,$02,b$01 Keep only bits 0-2.
-  $922D,$02 If a character line has not been crossed then jump to #R$9239 to return.
-  $922F,$04 #REGl+=#N$20.
-  $9233,$02 If a new section of the screen has not been crossed, jump to #R$9239 to return.
-  $9235,$04 #REGh-=#N$08.
-@ $9239 label=ScreenPos1PixelBelow_Return
+  $922D,$02 Jump to #R$9239 if this is still the same character row.
+  $922F,$04 Add #N$20 to the low byte, to move to the next character row.
+  $9233,$02 Jump to #R$9239 if that's in the next third of the screen.
+  $9235,$04 Subtract #N$08 from the high byte, to stay in the same third.
+@ $9239 label=Screen_Address_One_Pixel_Below_Return
   $9239,$01 Return.
 
-c $923A
+c $923A Print Character
+@ $923A label=Print_Character
+D $923A Prints one character, using the font in the ROM at
+. #SKOOLKID$3D00(CHARSET).
+R $923A A Character
+R $923A HL Screen buffer address
+  $923A,$01 Stash the screen address on the stack.
+  $923B,$02 Subtract #N($20), as the font starts with a space.
+  $923D,$06 Multiply this by #N($08), the number of bytes in each character.
+  $9243,$04 Add the start of the font, to point #REGhl at the character.
+  $9247,$01 Restore the screen address from the stack.
+  $9248,$02 Set a counter for #N$08 pixel rows.
+@ $924A label=Print_Character_Loop
+  $924A,$02 Copy one row to the screen.
+  $924C,$01 Move on to the next row of the character.
+  $924D,$05 Move the screen address down one pixel row, using #R$9229.
+  $9252,$02 Repeat for all of the rows.
   $9254,$01 Return.
 
-c $9255 Print Yin-Yang To Screen
-N $9255 On entry #REGde points to a yin-yang UDG and #REGhl to screen coordinates;
+c $9255 Print Yin-Yang
+@ $9255 label=Yin_Yang_Copy
+D $9255 Prints a yin-yang, which is two tiles wide and two tiles tall.
 . #TABLE(default,centre,centre,centre)
 . { =h #REGde | =h,c2 Yin-yang UDG }
 . { #R$92AA($92AA) | =c2 Half }
@@ -1036,18 +1524,22 @@ N $9255 On entry #REGde points to a yin-yang UDG and #REGhl to screen coordinate
 . { #N$1A08 | 26 | 8 }
 . { #N$1D08 | 29 | 8 }
 . TABLE#
-@ $9255 label=Yin_Yang_Copy
-  $9255,$02 Stash yin-yang UDG and screen coordinates on the stack.
-  $9257,$03 Call #R$92CA.
-  $925A,$02 Restore yin-yang UDG and screen coordinates from the stack.
-  $925C,$01 Keep a reference to #REGhl on the stack as we'll need to refer to it again later.
-  $925D,$01 Increase the LSB of #REGhl by one.
-  $925E,$07 Add #N($0008,$04,$04) to #REGde and stash it on the stack.
-  $9265,$03 Call #R$92CA.
-  $926F,$07 Add #N($0008,$04,$04) to #REGde and stash it on the stack.
-  $9276,$03 Call #R$92CA.
-  $9280,$06 Add #N($0008,$04,$04) to #REGde.
-  $9286,$03 Call #R$92CA.
+R $9255 DE Yin-yang UDG
+R $9255 HL Screen coordinates
+  $9255,$05 Stash the UDG address and the screen coordinates on the stack, and
+. call #R$92CA to print the top left tile.
+  $925A,$03 Restore both from the stack, but leave the coordinates there.
+  $925D,$01 Move right by one character.
+  $925E,$07 Move on to the next tile, and stash its address on the stack.
+  $9265,$03 Call #R$92CA to print the top right tile.
+  $9268,$03 Restore both from the stack, but leave the coordinates there.
+  $926B,$04 Move down by #N$08 pixel rows.
+  $926F,$07 Move on to the next tile, and stash its address on the stack.
+  $9276,$03 Call #R$92CA to print the bottom left tile.
+  $9279,$02 Restore both from the stack.
+  $927B,$05 Move right by one character, and down by #N$08 pixel rows.
+  $9280,$06 Move on to the last tile.
+  $9286,$03 Call #R$92CA to print the bottom right tile.
   $9289,$01 Return.
 N $928A Full yin-yang UDG.
 @ $928A label=Yin_Yang_UDG_Full
@@ -1055,209 +1547,892 @@ B $928A,$20,$08 #UDGARRAY2,scale=4((#PC)-(#PC+28)-8)(full-yin-yang)
 N $92AA Half yin-yang UDG.
 @ $92AA label=Yin_Yang_UDG_Half
 B $92AA,$20,$08 #UDGARRAY2,scale=4((#PC)-(#PC+28)-8)(half-yin-yang)
-N $92CA fff
+N $92CA Print one tile.
 @ $92CA label=Yin_Yang_Copy_Line
-  $92CA,$02 Stash #REGde and #REGhl on the stack.
-  $92CD,$03 Call #R$C203.
-  $92D0,$01 Restore #REGde from the stack.
-  $92D7,$02 Set a counter of #N$08.
+  $92CA,$02 Stash the tile address and the screen coordinates on the stack.
+  $92CC,$04 Turn the pixel row into a screen address.
+  $92D0,$05 Restore the coordinates from the stack, and add the column to the
+. screen address.
+  $92D5,$02 Restore the tile address from the stack into #REGhl, with the screen
+. address in #REGde.
+  $92D7,$02 Set a counter for #N$08 pixel rows.
 @ $92D9 label=Yin_Yang_Copy_Loop
-  $92D9,$02 Copy a byte from #REGhl to #REGde.
-  $92DB,$01 Increase #REGhl by one.
-  $92DC,$05 Call #R$9229.
-  $92E1,$02 Decrease counter by one and loop back to #R$92D9 until counter is zero.
+  $92D9,$03 Copy one row to the screen, and move on to the next one.
+  $92DC,$05 Call #R$9229 to move the screen address down one pixel row.
+  $92E1,$02 Repeat for all of the rows.
   $92E3,$01 Return.
 
 c $92E4 Print String
 @ $92E4 label=Print_String
-N $92E4 #TABLE(default,centre,centre)
-.       { =h REGde | =h REGhl }
-.       { Memory location of string | X/Y position on screen }
-.       TABLE#
+D $92E4 Prints a string which ends with #N$00.
+R $92E4 DE Memory location of the string
+R $92E4 HL X/Y position on screen
+  $92E4,$02 Stash the string pointer and the position on the stack.
+  $92E6,$04 Turn the pixel row into a screen address.
+  $92EA,$05 Restore the position from the stack, and add the column to the
+. screen address.
+  $92EF,$01 Restore the string pointer from the stack.
 @ $92F0 label=Print_String_Loop
+  $92F0,$03 Fetch a character, and return if it's the end of the string.
+  $92F3,$02 Stash the screen address and the string pointer on the stack.
+  $92F5,$03 Call #R$923A.
+  $92F8,$02 Restore the string pointer and the screen address from the stack.
+  $92FA,$02 Move right by one character, and on to the next one in the string.
+  $92FC,$03 Jump to #R$92F0.
 
 c $92FF Expand Time Byte To ASCII
 @ $92FF label=Time_Counter
-B $92FF,$08,$02 Guessing at the length.
-B $9307,$02 Terminator.
-N $9309 On entry #REGhl contains the time as the LSB, e.g. for 30s #REGhl will be #N($001E,$04,$04).
+D $92FF Turns the remaining time into five ASCII digits. The data here is the
+. amount to take off for each digit. These are negative numbers, so that they
+. can be added.
+W $92FF,$02 Minus #N($2710), for the first digit.
+W $9301,$02 Minus #N($03E8), for the second digit.
+W $9303,$02 Minus #N($0064,$04,$04), for the third digit.
+W $9305,$02 Minus #N($000A,$04,$04), for the fourth digit.
+W $9307,$02 Minus #N($0001,$04,$04), for the last digit. This is the only one
+. with a low byte of #N($FF), which ends the loop.
+N $9309 Convert the time in #REGhl, and write the digits to the buffer at
+. #REGix.
 @ $9309 label=Process_Time
-  $9309,$03 Pushes #REGhl, #REGde and #REGbc onto the stack.
-  $930C,$03 Point to #R$92FF.
+  $9309,$03 Stash #REGhl, #REGde and #REGbc on the stack.
+  $930C,$03 Point #REGde at #R$92FF.
 @ $930F label=Process_Time_Loop
-  $930F,$05 Load the next byte pair from the address pointer into #REGbc.
-  $9314,$02 Increase the address pointer by one and stash it on the stack for later.
-  $9316,$02 Store #N$2F in #REGa.
-N $9318 Count "up" from ASCII "0" until the correct representation is reached.
-@ $9318 label=Process_Time_Char
-  $9318,$01 Increment #REGa by one (so on the first pass #REGa will now contain ASCII "0").
-  $9319,$02 Copy the remaining time into #REGde.
-  $931B,$01 Adds the remaining time to the 16-bit number held in #REGbc.
-  $931C,$02 If the carry flag is set loop back to #R$9318.
-  $931E,$01 Swap the #REGde and #REGhl registers.
-  $931F,$03 Write the processed ASCII number character to the time print buffer.
-  $9322,$02 Increment #REGix by one to process the next character in the time buffer once looped around.
-  $9324,$01 Restore the byte pair address pointer from the stack.
-  $9325,$03 Loop back to #R$930F until the terminator is reached (#N$FF+#N$01 will set the zero flag).
-  $9328,$03 Restores #REGbc, #REGde and #REGhl from the stack.
+  $930F,$07 Fetch the amount for this digit into #REGbc, and stash the position
+. in the table on the stack.
+  $9316,$02 Start from the character before "0".
+@ $9318 label=Process_Time_Character
+  $9318,$01 Move on to the next character.
+  $9319,$02 Keep a copy of the time in #REGde.
+  $931B,$03 Take the amount off, and jump to #R$9318 if there was enough time
+. left.
+  $931E,$01 Go back to the time before it went below zero.
+  $931F,$05 Write the digit to the buffer, and move on to the next one.
+  $9324,$01 Restore the position in the table from the stack.
+  $9325,$03 Jump to #R$930F until the last digit is done.
+  $9328,$03 Restore #REGbc, #REGde and #REGhl from the stack.
   $932B,$01 Return.
 
-c $932C Processes The Remaining Time String
-N $932C Buffer for processing text output.
+c $932C Process Remaining Time
 @ $932C label=Time_Buffer
-T $932C,$06,$05:$01 Guessing at the length.
-S $9332,$04 Maybe unused?
-  $9336,$01 Push #REGde containing the screen position for printing onto the stack for later.
+D $932C Prints the remaining time without any leading zeroes.
+R $932C DE Where to print it
+R $932C HL Remaining time
+N $932C The time is written here before it's printed.
+T $932C,$06,$05:$01 Five digits, and a terminator.
+S $9332,$04 Not used, as the buffer only needs six bytes.
 @ $9336 label=Process_Print_Time
-  $9337,$04 Point #REGix at the first character of the time display buffer at #R$932C.
-  $933B,$03 Call #R$9309.
-  $933E,$06 #REGix points to one byte off the end of the time buffer, write #N$00 as a terminator for the print routine.
-  $9344,$01 Fetch the screen position off the stack and store it in #REGhl.
-N $9345 The time isn't printed as "00005" so this routine replaces the zeroes with spaces in the time print buffer.
-  $9345,$03 Store #R$932C in #REGde.
+  $9336,$01 Stash the screen position on the stack.
+  $9337,$07 Call #R$9309 to write the digits to #R$932C.
+  $933E,$06 Write a terminator after the last digit.
+  $9344,$01 Restore the screen position from the stack.
+N $9345 Replace the leading zeroes with spaces.
+  $9345,$03 Point #REGde at #R$932C.
 @ $9348 label=Time_Zero_To_Spaces
-  $9348,$01 Grab the next character from the time buffer.
-  $9349,$05 If it is not ASCII "0" then jump to #R$9355.
-  $934E,$03 Write ASCII "space" (#N$20) to the time buffer location.
-  $9351,$01 Move onto the next character.
-  $9352,$03 Jump back to #R$9348.
-N $9355 If time has run out, show at least an ASCII "0".
+  $9348,$06 Jump to #R$9355 if this character isn't "0".
+  $934E,$03 Replace it with a space.
+  $9351,$01 Move on to the next character.
+  $9352,$03 Jump to #R$9348.
+N $9355 If there's no time left then every digit is now a space, so put the last
+. "0" back.
 @ $9355 label=Time_Check_Last
-  $9355,$03 Point to the last digit of the time buffer #R$932C(#N$9330).
-  $9358,$06 If it is not an ASCII "space" (#N$20) then jump to #R$9361.
-  $935E,$03 Time has run out, so write ASCII "0" to this last character.
-N $9361 Send the time buffer to #R$92E4.
+  $9355,$09 Jump to #R$9361 if the last digit at #R$932C(#N$9330) isn't a space.
+  $935E,$03 Write "0" to the last digit.
+N $9361 The time is ready to print.
 @ $9361 label=Print_Time_Screen
   $9361,$06 Point to #R$932C and call #R$92E4.
   $9367,$01 Return.
 
-b $9368
-  $9413
+b $9368 Animation Data
+@ $9368 label=Animation_Data
+D $9368 The animation for each move, used by #R$95D4.
+N $9368 Pointers to each animation. Entry #N$00 isn't used, and the last one
+. marks the end of animation #N$1C.
+W $9368,$02
+W $936A,$38,$02 Animation #N((#PC-$9368)/$02):
+. #R(#PEEK(#PC)+#PEEK(#PC+$01)*$0100).
+W $93A2,$02 End of the last animation.
+N $93A4 Each step of an animation is four bytes.
+. #TABLE(default,centre,centre)
+. { =h Byte | =h Meaning }
+. { #N$01 | How long to show the step for }
+. { #N$02 | Frame }
+. { #N$03 | Vertical movement }
+. { #N$04 | Horizontal movement }
+. TABLE#
+@ $93A4 label=Animation_Stand
+  $93A4,$04,$04 Animation #N$01: stand.
+@ $93A8 label=Animation_Walk_Forwards
+  $93A8,$54,$04 Animation #N$02: walk forwards.
+@ $93FC label=Animation_Walk_Backwards
+  $93FC,$54,$04 Animation #N$03: walk backwards.
+@ $9450 label=Animation_Crouch
+  $9450,$04,$04 Animation #N$04: crouch.
+@ $9454 label=Animation_Jump
+  $9454,$24,$04 Animation #N$05: jump.
+@ $9478 label=Animation_Punch
+  $9478,$0C,$04 Animation #N$06: punch.
+@ $9484 label=Animation_Low_Punch
+  $9484,$04,$04 Animation #N$07: low punch.
+@ $9488 label=Animation_Somersault_Backwards
+  $9488,$24,$04 Animation #N$08: somersault backwards.
+@ $94AC label=Animation_Somersault_Forwards
+  $94AC,$24,$04 Animation #N$09: somersault forwards.
+@ $94D0 label=Animation_Low_Sweep
+  $94D0,$08,$04 Animation #N$0A: low sweep.
+@ $94D8 label=Animation_Low_Kick
+  $94D8,$08,$04 Animation #N$0B: low kick.
+@ $94E0 label=Animation_Kick
+  $94E0,$0C,$04 Animation #N$0C: kick.
+@ $94EC label=Animation_High_Kick
+  $94EC,$0C,$04 Animation #N$0D: high kick.
+@ $94F8 label=Animation_Flying_Kick
+  $94F8,$28,$04 Animation #N$0E: flying kick.
+@ $9520 label=Animation_Kick_Behind
+  $9520,$0C,$04 Animation #N$0F: kick behind.
+@ $952C label=Animation_Low_Sweep_Behind
+  $952C,$10,$04 Animation #N$10: low sweep behind.
+@ $953C label=Animation_Turning_Kick
+  $953C,$10,$04 Animation #N$11: turning kick.
+@ $954C label=Animation_Turn
+  $954C,$04,$04 Animation #N$12: turn.
+@ $9550 label=Animation_Low_Block
+  $9550,$04,$04 Animation #N$13: low block.
+@ $9554 label=Animation_High_Block
+  $9554,$04,$04 Animation #N$14: high block.
+@ $9558 label=Animation_End_Of_A_Turning_Kick
+  $9558,$08,$04 Animation #N$15: end of a turning kick.
+@ $9560 label=Animation_Fall_Backwards
+  $9560,$20,$04 Animation #N$16: fall backwards.
+@ $9580 label=Animation_Bow
+  $9580,$14,$04 Animation #N$17: bow.
+@ $9594 label=Animation_Short_Punch
+  $9594,$0C,$04 Animation #N$18: short punch.
+@ $95A0 label=Animation_Win_Or_Draw
+  $95A0,$14,$04 Animation #N$19: win or draw.
+@ $95B4 label=Animation_Fall_Forwards
+  $95B4,$10,$04 Animation #N$1A: fall forwards.
+@ $95C4 label=Animation_Double_Over
+  $95C4,$0C,$04 Animation #N$1B: double over.
+@ $95D0 label=Animation_Stand_Facing_The_Front
+  $95D0,$04,$04 Animation #N$1C: stand facing the front.
 
-c $95D4
+c $95D4 Advance Animations
+@ $95D4 label=Advance_Animations
+D $95D4 Moves both fighters on to the next part of their animation.
   $95D4,$06 Call #R$95E1 using #R$AA16.
   $95DA,$06 Call #R$95E1 using #R$AA56.
   $95E0,$01 Return.
-N $95E1 fffff
-  $95E1,$01
+N $95E1 Advance one fighter's animation. #REGhl points to their "playing
+. backwards" flag. The comments below give the 1UP addresses, but 2UP's are used
+. in the same way.
+@ $95E1 label=Advance_Animation
+  $95E1,$04 Copy the flag to *#R$9743.
+  $95E5,$06 Point #REGhl at the next animation (see #R$AA0C).
+  $95EB,$03 Return if there isn't one.
+  $95EE,$07 Jump to #R$96CE to start it if there's no current animation (see
+. #R$AA0B).
+N $95F5 The animation is already running, so see if it's time for the next step.
+  $95F5,$06 Point #REGhl and #REGde at the step counter (see #R$AA10).
+  $95FB,$07 Jump to #R$961A if the animation is playing backwards.
+N $9602 Forwards, both counters count down to zero.
+  $9602,$03 Jump to #R$9609 if this step has finished.
+  $9605,$01 Decrease the step counter by one.
+  $9606,$03 Jump to #R$9698.
+N $9609 The step has finished, so move on to the next one.
+@ $9609 label=Advance_Animation_Next_Step
+  $9609,$06 Jump to #R$9613 if there are no steps left (see #R$AA0E).
+  $960F,$01 Decrease the number of steps left by one.
+  $9610,$03 Jump to #R$962B.
+N $9613 That was the last step.
+@ $9613 label=Advance_Animation_Finished
+  $9613,$03 Set the "finished" flag (see #R$AA0D).
+  $9616,$03 Clear the next animation (see #R$AA0C).
+  $9619,$01 Return.
+N $961A Backwards, both counters count up instead.
+@ $961A label=Advance_Animation_Backwards
+  $961A,$05 Jump to #R$9623 if the step counter has reached this step's full
+. time (see #R$AA11).
+  $961F,$01 Increase the step counter by one.
+  $9620,$03 Jump to #R$9698.
+N $9623 The step has finished, so move on to the previous one.
+@ $9623 label=Advance_Animation_Previous_Step
+  $9623,$07 Jump to #R$9613 if this was the animation's first step (see #R$AA0E
+. and #R$AA0F).
+  $962A,$01 Increase the number of steps left by one.
+N $962B Point to the new step.
+@ $962B label=Advance_Animation_Change_Step
+  $962B,$06 Clear the copy of the current frame (see #R$AA13).
+  $9631,$08 Fetch the low byte of the step pointer (see #R$AA14), and jump to
+. #R$9642 if the animation is playing forwards.
+  $9639,$09 Move the pointer back by four bytes and jump to #R$9649.
+N $9642 The animation is playing forwards.
+@ $9642 label=Advance_Animation_Change_Step_Forwards
+  $9642,$07 Move the pointer on by four bytes.
+N $9649 Set up the new step.
+@ $9649 label=Advance_Animation_Start_Step
+  $9649,$01 Stash the address of the step counter on the stack.
+  $964A,$04 Fetch the step pointer into #REGhl.
+  $964E,$03 Set the step counter to #N($01), for playing backwards.
+  $9651,$07 Fetch how long to show the step for, and jump to #R$965C if the
+. animation is playing backwards.
+  $9658,$04 Set the step counter to one less than this instead.
+@ $965C label=Advance_Animation_Set_Frame
+  $965C,$02 Store the step's full time (see #R$AA11).
+  $965E,$06 Store the step's frame as both the current frame (see #R$AA12) and
+. its copy (see #R$AA13).
+N $9664 Copy nine pairs of bytes for this frame to #R$AA1A. The addresses are in
+. the ROM, so the values are meaningless, but nothing else uses them.
+  $9664,$08 Point #REGde at #R$AA1A, and #REGhl at #N$3100 plus the frame.
+  $966C,$05 Write #N$09 to *#R$9744.
+@ $9671 label=Advance_Animation_Copy_Loop
+  $9671,$03 Point #REGbc at #N$3900 plus the byte at #REGhl.
+  $9674,$07 Copy the byte at #REGbc, and the one #N$0100 bytes after it.
+  $967B,$09 Decrease *#R$9744 by one, and jump to #R$968B once it reaches zero.
+  $9684,$07 Move #REGhl on by #N$3B bytes and jump to #R$9671.
+N $968B Swap some of the pairs over if the fighter is facing left.
+@ $968B label=Advance_Animation_Copy_Done
+  $968B,$02 Fetch the address of the step counter from the stack, but leave it
+. there.
+  $968D,$0A Call #R$971E if the fighter is facing left (see #R$AA17).
+  $9697,$01 Restore the address of the step counter from the stack.
+N $9698 Move the fighter. This happens every time, not just when the step
+. changes.
+@ $9698 label=Advance_Animation_Move
+  $9698,$08 Fetch the step pointer into #REGde (see #R$AA14).
+  $96A0,$06 Combine the "playing backwards" flag with the direction (see
+. #R$AA17), and write the result to *#R$9743. It's #N$01 if the horizontal
+. movement needs to be reversed.
+  $96A6,$06 Add the step's vertical movement to the vertical position (see
+. #R$AA18).
+  $96AC,$0B Fetch the horizontal movement into #REGb and the horizontal position
+. into #REGa (see #R$AA19). Jump to #R$96BA if the movement isn't reversed.
+  $96B7,$03 Subtract the movement and jump to #R$96BB.
+N $96BA The movement isn't reversed.
+@ $96BA label=Advance_Animation_Move_Right
+  $96BA,$01 Add the movement.
+N $96BB Keep the fighter on the screen.
+@ $96BB label=Advance_Animation_Test_Edges
+  $96BB,$03 Jump to #R$96C1. The carry flag is always clear here.
+@ $96BE label=Advance_Animation_Left_Edge
+  $96BE,$02 Write #N$00 to the horizontal position.
+  $96C0,$01 Return.
+N $96C1 Check both edges.
+@ $96C1 label=Advance_Animation_Test_Right_Edge
+  $96C1,$04 Jump to #R$96CC if the position is less than #N$5F.
+  $96C5,$04 Jump to #R$96BE if it's #N$C8 or more, as the fighter has gone past
+. the left edge.
+  $96C9,$02 Write #N$5F to the horizontal position, as they've reached the right
+. edge.
+  $96CB,$01 Return.
+N $96CC The position is fine as it is.
+@ $96CC label=Advance_Animation_Store_Position
+  $96CC,$01 Store the horizontal position.
+  $96CD,$01 Return.
+N $96CE Start a new animation. #REGhl points to the next animation (see
+. #R$AA0C).
+@ $96CE label=Start_Animation
+  $96CE,$03 Make it the current animation too (see #R$AA0B).
+  $96D1,$04 Clear the "finished" flag (see #R$AA0D).
+  $96D5,$02 Stash the address of the number of steps left on the stack (see
+. #R$AA0E).
+  $96D7,$05 Point #REGde at the step pointer (see #R$AA14).
+  $96DC,$05 Point #REGhl at the animation's entry in #R$9368.
+  $96E1,$04 Fetch the address of its first step into #REGbc.
+  $96E5,$04 Fetch the address of the animation after it into #REGhl.
+  $96E9,$04 Work out the animation's length, and stash it on the stack.
+  $96ED,$06 Jump to #R$96FC if the animation is playing forwards.
+  $96F3,$09 Point #REGbc at the last step instead of the first.
+@ $96FC label=Start_Animation_Set_Step
+  $96FC,$05 Store the step pointer.
+  $9701,$0A Divide the length by four, to get the number of steps in #REGb.
+  $970B,$01 Restore the address of the number of steps left from the stack.
+  $970C,$02 Set the number of steps left to #N($00), for playing backwards.
+  $970E,$06 Jump to #R$9717 if the animation is playing backwards.
+  $9714,$03 Set the number of steps left to one less than the total.
+@ $9717 label=Start_Animation_Set_Total
+  $9717,$02 Store the total number of steps (see #R$AA0F).
+  $9719,$02 Point #REGhl at the high byte of the step pointer, and #REGde at the
+. step counter (see #R$AA10).
+  $971B,$03 Jump to #R$9649.
+N $971E The nine pairs are in three groups. Swap the first and last pair of each
+. group. #REGhl points to the fighter's direction (see #R$AA17).
+@ $971E label=Swap_Pairs
+  $971E,$02 Point #REGhl just before #R$AA1A.
+  $9720,$05 Write #N$03 to *#R$9744.
+  $9725,$02 The last pair of each group is #N$04 bytes after the first.
+@ $9727 label=Swap_Pairs_Loop
+  $9727,$06 Point #REGde at the first pair, and #REGhl at the last pair.
+  $972D,$05 Swap the first byte of each pair.
+  $9732,$02 Move on to the second bytes.
+  $9734,$05 Swap them too.
+  $9739,$09 Decrease *#R$9744 by one, and jump to #R$9727 until it reaches zero.
+  $9742,$01 Return.
+N $9743 Set when the animation is playing backwards, and later when the
+. horizontal movement needs to be reversed.
+@ $9743 label=Animation_Reverse
 B $9743,$01
+N $9744 Counts the pairs being copied or swapped.
+@ $9744 label=Animation_Pair_Counter
 B $9744,$01
 
-c $9745
-@ $9745 label=Game_Over
+c $9745 Update Fight
+@ $9745 label=Update_Fight
+D $9745 Runs one pass of the fight, for both the game and the demo.
+R $9745 O:F Sign flag set if a game was started or stopped, or the settings were opened
   $9745,$03 Call #R$9C6F.
   $9748,$03 Call #R$9ED2.
   $974B,$03 Call #R$9D29.
-
-  $975C,$05 Write #N$40 to #R$9C29.
-
-  $9768,$04 Write #N$00 to #R$9C29.
-
-  $977C,$0A Clear the yin-yang images by writing #N$00 to #R$AA08 and #R$AA48 and calling #R$900E.
-  $9786,$0A Clear the yin-yang images by writing #N$00 to #R$AA01 and #R$AA41 and calling #R$95D4, #R$BF13.
-
-  $9795,$05 Write #N$40 to #R$9C29.
-
+N $974E The sound effect is fetched twice, but the second one isn't needed.
+  $974E,$09 Call #R$B15A with *#R$B150.
+  $9757,$05 Call #R$97CB and return if a game was started or stopped.
+N $975C Update 1UP, with 2UP as the opponent.
+  $975C,$05 Write #N$40 to *#R$9C29.
+  $9761,$05 Call #R$97BB with #REGc set to #N$00.
+N $9766 Update 2UP, with 1UP as the opponent.
+  $9766,$02 Set #REGc to #N$40.
+  $9768,$04 Write #N$00 to *#R$9C29.
+  $976C,$03 Call #R$97BB.
+N $976F In a two player game the yin-yangs only show the points for the latest
+. hit.
+  $976F,$07 Jump to #R$978D if *#R$9C2C isn't #N$02.
+  $9776,$06 Call #R$AF01 and jump to #R$9783 if one fighter has been hit.
+  $977C,$07 Write #N$00 to;
+. #LIST
+. { *#R$AA08 }
+. { *#R$AA48 }
+. LIST#
+@ $9783 label=Update_Fight_Yin_Yang
+  $9783,$03 Call #R$900E.
+  $9786,$07 Write #N$00 to;
+. #LIST
+. { *#R$AA01 }
+. { *#R$AA41 }
+. LIST#
+N $978D Animate and draw both fighters.
+@ $978D label=Update_Fight_Draw
+  $978D,$03 Call #R$95D4.
+  $9790,$03 Call #R$BF13.
+N $9793 Deal with any animation which has just finished, first for 1UP.
+  $9793,$02 Set #REGc to #N$00.
+  $9795,$05 Write #N$40 to *#R$9C29.
+  $979A,$03 Call #R$9AD7.
+  $979D,$03 Call #R$9B9D.
+N $97A0 Now do the same for 2UP.
+  $97A0,$02 Set #REGc to #N$40.
+  $97A2,$04 Write #N$00 to *#R$9C29.
+  $97A6,$03 Call #R$9AD7.
+  $97A9,$03 Call #R$9B9D.
+  $97AC,$01 Return.
+N $97AD Nothing uses this. It copies the positions of both fighters to where
+. #R$9AD7 looks for them.
+@ $97AD label=Unused_Copy_Positions
+  $97AD,$06 Write *#R$AA19 to *#R$AA36.
+  $97B3,$06 Write *#R$AA59 to *#R$AA76.
+  $97B9,$01 Set #REGa to #N$00.
   $97BA,$01 Return.
-
+N $97BB Updates one fighter. #REGc is #N$00 for player 1 or #N$40 for player 2.
+@ $97BB label=Update_Fighter
+  $97BB,$03 Call #R$9B93.
+  $97BE,$03 Call #R$9920.
+  $97C1,$03 Call #R$9994.
+  $97C4,$03 Call #R$9AA1.
+  $97C7,$03 Call #R$9B9D.
   $97CA,$01 Return.
-  $97CB,$07 If #R$9C2C is not #N$00 then jump to #R$9827.
-  $97D4,$08 Write #N$01 to; #LIST { #R$AA46 } { #R$AA06 } LIST#
+N $97CB Checks the keys for starting a game, or for quitting one.
+@ $97CB label=Check_Game_Keys
+  $97CB,$07 Jump to #R$9827 if *#R$9C2C shows a game is being played.
+  $97D2,$02 Fetch a random number, which isn't used.
+  $97D4,$08 Write #N$01 to;
+. #LIST
+. { *#R$AA46 }
+. { *#R$AA06 }
+. LIST#
 
-N $97DC Should we start a 1 player game?
+N $97DC Does the player want to start a 1 player game?
   $97DC,$05 Check if "1" key is pressed.
-  $97E1,$02 If it is, jump to #R$97EF.
-  $97E3,$02 Take a reading from the kempston joystick port.
-  $97E5,$05 If the fire button is not being pressed, jump to #R$9801.
-  $97EA,$05 Keep only bit 4 (fire), if it's not being pressed, jump to #R$9801.
+  $97E1,$02 Jump to #R$97EF if it is.
+  $97E3,$02 Read from the Kempston joystick.
+  $97E5,$05 Jump to #R$9801 if bit 5 is set, as a Kempston joystick never sets
+. it.
+M $97EA,$05 Jump to #R$9801 if the fire button isn't being pressed.
+  $97EA,$02,b$01 Keep only bit 4.
+  $97EC,$03 Jump to #R$9801 if it's not set.
 N $97EF Starts a 1 player game.
 @ $97EF label=Start_1UP
-  $97EF,$08 Write #N$01 to; #LIST { #R$9C2C } { #R$AA46 } LIST#
-  $97F7,$04 Write #N$00 to; #LIST { #R$AA06 } LIST#
+  $97EF,$08 Write #N$01 to;
+. #LIST
+. { *#R$9C2C }
+. { *#R$AA46 }
+. LIST#
+  $97F7,$04 Write #N$00 to *#R$AA06.
   $97FB,$03 Call #R$909E.
-  $97FE,$02 #REGa=#N$80.
+  $97FE,$02 Set #REGa to #N($80), to show that a game was started.
   $9800,$01 Return.
 
-N $9801 Should we start a 2 player game?
+N $9801 Does the player want to start a 2 player game?
+@ $9801 label=Check_Start_2UP
   $9801,$05 Check if "2" key is pressed.
-  $9806,$02 No keys were pressed, continue on to #R$981A.
+  $9806,$02 Jump to #R$981A if it isn't.
 N $9808 Starts a 2 player game.
 @ $9808 label=Start_2UP
-  $9808,$05 Write #N$02 to; #LIST { #R$9C2C } LIST#
-  $980D,$07 Write #N$00 to; #LIST { #R$AA06 } { #R$AA46 } LIST#
+  $9808,$05 Write #N$02 to *#R$9C2C.
+  $980D,$07 Write #N$00 to;
+. #LIST
+. { *#R$AA06 }
+. { *#R$AA46 }
+. LIST#
   $9814,$03 Call #R$909E.
-  $9817,$02 #REGa=#N$80.
+  $9817,$02 Set #REGa to #N($80), to show that a game was started.
   $9819,$01 Return.
 
-N $981A Should we go to the config page?
-@ $981A label=Demo_Configs_Main
+N $981A Does the player want to open the settings page?
+@ $981A label=Check_Open_Settings
   $981A,$05 Check if "0" key is pressed.
-  $981F,$02 No keys were pressed, continue on to #R$983D.
+  $981F,$02 Jump to #R$983D if it isn't.
   $9821,$03 Call #R$8C54.
-  $9824,$02 #REGa=#N$80.
+  $9824,$02 Set #REGa to #N$80.
   $9826,$01 Return.
 
 N $9827 Checks if "G" and "H" are being held to quit a game.
 @ $9827 label=Check_Quit_Game
   $9827,$05 Check if "H" key is pressed.
-  $982C,$02 No keys were pressed, continue on to #R$983D.
+  $982C,$02 Jump to #R$983D if it isn't.
   $982E,$05 Check if "G" key is pressed.
-  $9833,$02 No keys were pressed, continue on to #R$983D.
-  $9835,$04 Write #N$00 to; #LIST { #R$9C2C } LIST#
-  $9839,$02 #REGa=#N$80.
+  $9833,$02 Jump to #R$983D if it isn't.
+  $9835,$04 Write #N$00 to *#R$9C2C.
+  $9839,$03 Set #REGa to #N($80), and set the sign flag to match.
   $983C,$01 Return.
+N $983D No game is being started or stopped, so find out which move each fighter
+. wants to make. Being hit comes before everything else.
+@ $983D label=Request_1UP_Move
+  $983D,$06 Jump to #R$9849 if *#R$AA03 is zero.
+  $9843,$03 Write the fall to *#R$AA05.
+  $9846,$03 Jump to #R$986E.
+N $9849 1UP hasn't been hit.
+@ $9849 label=Request_1UP_Move_Test_Computer
+  $9849,$06 Jump to #R$9860 if *#R$AA06 shows a player is controlling 1UP.
+N $984F Let the computer choose 1UP's move.
+  $984F,$03 Call #R$AADC.
+  $9852,$03 Call #R$AB0A.
+  $9855,$03 Call #R$A090.
+  $9858,$03 Call #R$AAF3.
+  $985B,$03 Call #R$AB16.
+  $985E,$02 Jump to #R$986E.
+N $9860 Read 1UP's controls.
+@ $9860 label=Request_1UP_Move_Controls
+  $9860,$05 Call #R$8B1F with #REGa set to #N$01.
+  $9865,$05 Call #R$98A0 with #REGc set to #N$00.
+  $986A,$04 Write the move to *#R$AA05.
+N $986E Now do the same for 2UP.
+@ $986E label=Request_2UP_Move
+  $986E,$06 Jump to #R$987A if *#R$AA43 is zero.
+  $9874,$03 Write the fall to *#R$AA45.
+  $9877,$02 Set #REGa to #N$01.
+  $9879,$01 Return.
+N $987A 2UP hasn't been hit.
+@ $987A label=Request_2UP_Move_Test_Computer
+  $987A,$06 Jump to #R$9891 if *#R$AA46 shows a player is controlling 2UP.
+N $9880 Let the computer choose 2UP's move.
+  $9880,$03 Call #R$AB22.
+  $9883,$03 Call #R$AB50.
+  $9886,$03 Call #R$A090.
+  $9889,$03 Call #R$AB39.
+  $988C,$03 Call #R$AB5C.
+  $988F,$01 Set #REGa to #N$00.
+  $9890,$01 Return.
+N $9891 Read 2UP's controls.
+@ $9891 label=Request_2UP_Move_Controls
+  $9891,$05 Call #R$8B1F with #REGa set to #N$02.
+  $9896,$05 Call #R$98A0 with #REGc set to #N$40.
+  $989B,$04 Write the move to *#R$AA45.
+  $989F,$01 Return.
+N $98A0 Turn the controls in #REGa into a move. #REGhl is left pointing at the
+. move.
+@ $98A0 label=Controls_To_Move
+  $98A0,$04 Jump to #R$98A6 if bit 5 isn't set.
+  $98A4,$02 Set bit 4 (fire). #R$8B1F never sets bit 5, so this isn't used.
+@ $98A6 label=Controls_To_Move_Fetch
+  $98A6,$02,b$01 Keep only bits 0-4.
+  $98A8,$07 Point #REGhl at the entry for these controls in #R$98DD.
+  $98AF,$01 Stash it on the stack.
+  $98B0,$0A Restore it from the stack, and return if the fighter is facing right
+. (see #R$AA17).
+  $98BA,$04 Use the entry from #R$98FE instead.
+  $98BE,$01 Return.
 
 c $98BF Print Player Count
 @ $98BF label=Print_Player_Count
-D $98BF Prints the player count from #R$9C2C, then the text
-. at #R$B03E.
+D $98BF Prints the player count from #R$9C2C, then the text at #R$B03E.
   $98BF,$08 Format one byte of the player count into the score buffer.
   $98C7,$03 Terminate the digit and turn a leading zero into a space.
   $98CA,$09 Print that digit at #N($0019,$04,$04).
   $98D3,$09 Print #R$B03E at #N$0319.
   $98DC,$01 Return.
 
-b $98DD
-D $98DD Read by #R$98A0. The index runs from #N$00 to #N($1F),
-. and the same index is also used #N$21 bytes further on.
-  $98DD,$43
-
-c $9920
-  $9920,$01
-
-g $9C28
-
-g $9C29
-
-g $9C2A
-
-g $9C2B
-
-g $9C2C Number of players.
-@ $9C2C label=Num_Players
-
-g $9C2D
-
-c $9C2E Game Entry Point
-@ $9C2E label=Game_Start
-  $9C2E,$01 Disable interrupts.
-  $9C2F,$04 Set border colour to #COLOUR$05.
-. #TABLE(default,centre,centre,centre,centre)
-. { =h Value | =h Ink | =h Paper | =h Bright }
-. { #N$05 | #N$05 | #N$00 | #N$00 }
+b $98DD Control Moves
+@ $98DD label=Control_Moves_Facing_Right
+D $98DD The move for each combination of controls, used by #R$98A0. Bits 0-4 of
+. the index are up, down, left, right and fire.
+N $98DD When the fighter is facing right.
+. #TABLE(default,centre,centre,centre)
+. { =h Direction | =h Move | =h Move with fire }
+. { None | Stand | Stand }
+. { Up | Jump | Flying kick }
+. { Up and right | Punch | High kick }
+. { Right | Walk forwards | Kick }
+. { Down and right | Low punch | Low kick }
+. { Down | Crouch | Low sweep }
+. { Down and left | Somersault backwards | Low sweep behind }
+. { Left | Walk backwards | Turning kick }
+. { Up and left | Somersault forwards | Kick behind }
 . TABLE#
+  $98DD,$21
+N $98FE When the fighter is facing left.
+. #TABLE(default,centre,centre,centre)
+. { =h Direction | =h Move | =h Move with fire }
+. { None | Stand | Stand }
+. { Up | Jump | Flying kick }
+. { Up and right | Somersault forwards | Kick behind }
+. { Right | Walk backwards | Turning kick }
+. { Down and right | Somersault backwards | Low sweep behind }
+. { Down | Crouch | Low sweep }
+. { Down and left | Low punch | Low kick }
+. { Left | Walk forwards | Kick }
+. { Up and left | Punch | High kick }
+. TABLE#
+@ $98FE label=Control_Moves_Facing_Left
+  $98FE,$21
+  $991F,$01
+
+c $9920 Handler: Fighter Moves
+@ $9920 label=Handler_FighterMoves
+D $9920 The first of a set of routines which turn the move a player asks for
+. into the move their fighter makes. #R$97BB calls them for each fighter in
+. turn.
+R $9920 C Offset of the fighter's data (#N$00 for 1UP, #N$40 for 2UP)
+R $9920 D Current move
+R $9920 E Requested move
+R $9920 O:D Current move
+R $9920 O:E Requested move
+N $9920 Walking backwards also blocks. *#R$9C29 is the offset of the opponent's
+. data.
+  $9920,$05 Jump to #R$9986 if the requested move isn't #N$03 (walk backwards).
+  $9925,$09 Jump to #R$9930 if the fighter isn't already making a block (#N$13
+. or #N$14).
+N $992E Carry on with the same block for as long as the player holds it.
+@ $992E label=Keep_Blocking
+  $992E,$01 Request the current move again.
+  $992F,$01 Return.
+N $9930 See if there's an attack to block.
+@ $9930 label=Check_Block
+  $9930,$0B Return if the opponent's attack is being pulled back (see #R$AA16).
+  $993B,$0B Return if the opponent's attack is already at full stretch (see
+. #R$AA09).
+  $9946,$09 Fetch the opponent's current move (see #R$AA04).
+  $994F,$06 Return if it's one of the low sweeps (#N$10 or #N$0A), as they can't
+. be blocked.
+  $9955,$08 Return if it isn't an attack, according to #R$A90D.
+  $995D,$07 Call #R$9BA7 and return if the opponent isn't in range.
+N $9964 Swap walking backwards for the block which stops this attack.
+  $9964,$0F Request the block for the opponent's move from #R$A926.
+  $9973,$08 Clear the fighter's "held" flag (see #R$AA09).
+  $997B,$0A Clear the opponent's "pulling back" flag (see #R$AA16). It's always
+. clear already, as it was checked at #R$9930.
+  $9985,$01 Return.
+N $9986 The low punch can only be made from a crouch.
+@ $9986 label=Check_Low_Punch
+  $9986,$04 Return if the requested move isn't #N$07 (low punch).
+  $998A,$07 Return if the current move is #N$04 (crouch) or #N$07.
+  $9991,$02 Request move #N$18 (short punch) instead.
+  $9993,$01 Return.
+N $9994 Decide the fighter's next move. Being hit overrides everything else.
+@ $9994 label=Update_Move
+  $9994,$0D Jump to #R$99DD unless the requested move is a fall (#N($1A), #N$1B
+. or #N$16).
+@ $99A1 label=Update_Move_Fall
+  $99A1,$01 Make the fall the current move.
+  $99A2,$08 Put the fighter back on the ground, by writing #N$7A to their
+. vertical position (see #R$AA18).
+  $99AA,$04 Clear the fighter's "pulling back" flag (see #R$AA16).
+  $99AE,$08 Clear the fighter's "held" flag (see #R$AA09).
+N $99B6 Play a sound as the fighter lands.
+  $99B6,$09 Return if the fighter's frame is zero (see #R$AA13).
+  $99BF,$07 Fetch the fighter's current frame (see #R$AA12).
+  $99C6,$07 Return unless they're lying down, in frame #N$2C or #N$28.
+@ $99CD label=Update_Move_Landed
+  $99CD,$05 Return if *#R$9CA7 shows the sound has already been played.
+  $99D2,$05 Write #N$01 to *#R$9CA7.
+N $99D7 #HTML(#AUDIO0(two-tones.wav)(#INCLUDE(TwoTones)))
+  $99D7,$05 Write #N$05 to *#R$B150.
+  $99DC,$01 Return.
+N $99DD The fighter hasn't been hit.
+@ $99DD label=Update_Move_Test_Change
+  $99DD,$03 Return if the requested move is the same as the current move.
+  $99E0,$04 Jump to #R$99FD if the fighter isn't standing (move #N$01).
+N $99E4 Any move can be started from standing, but some have to go through
+. another move first.
+  $99E4,$05 Jump to #R$99EC if the requested move isn't #N$11 (turning kick).
+  $99E9,$02 Start with move #N$12 (turn).
+  $99EB,$01 Return.
+N $99EC The low punch and both sweeps start with a crouch.
+@ $99EC label=Update_Move_Test_Low
+  $99EC,$0C Jump to #R$99FB unless the requested move is #N($07), #N$10 or
+. #N$0A.
+@ $99F8 label=Update_Move_Crouch
+  $99F8,$02 Start with move #N$04 (crouch).
+  $99FA,$01 Return.
+N $99FB Everything else can start straight away.
+@ $99FB label=Update_Move_Start
+  $99FB,$01 Make the requested move the current move.
+  $99FC,$01 Return.
+N $99FD The fighter is already in the middle of a move.
+@ $99FD label=Update_Move_Interrupt
+  $99FD,$0D Jump to #R$9A27 unless the requested move is #N($07), #N$10 or
+. #N$0A.
+@ $9A0A label=Update_Move_Low
+  $9A0A,$05 Jump to #R$9A1B if the fighter isn't crouching (move #N$04).
+  $9A0F,$0A Return if they haven't finished crouching (see #R$AA09).
+  $9A19,$01 Make the requested move the current move.
+  $9A1A,$01 Return.
+N $9A1B A low move can't be made from a turn, so undo the turn first.
+@ $9A1B label=Update_Move_Undo_Turn
+  $9A1B,$03 Return if the fighter isn't turning (move #N$12).
+  $9A1E,$08 Set the fighter's "pulling back" flag (see #R$AA16).
+  $9A26,$01 Return.
+N $9A27 See if this is the second part of a turning kick.
+@ $9A27 label=Update_Move_Test_Turning_Kick
+  $9A27,$0A Jump to #R$9A3D unless the fighter is turning (move #N$12) and the
+. turning kick (move #N$11) is requested.
+  $9A31,$0A Return if they haven't finished turning (see #R$AA09).
+  $9A3B,$01 Make the turning kick the current move.
+  $9A3C,$01 Return.
+N $9A3D See if a turning kick has been let go.
+@ $9A3D label=Update_Move_End_Turning_Kick
+  $9A3D,$05 Jump to #R$9A70 if the current move isn't #N$11 (turning kick).
+  $9A42,$0B Jump to #R$9A70 if the kick isn't at full stretch (see #R$AA09).
+N $9A4D A completed turning kick isn't played backwards like the other attacks.
+. It ends with move #N$15 instead, which is.
+  $9A4D,$02 Make #N$15 the current move.
+  $9A4F,$08 Set the fighter's "pulling back" flag (see #R$AA16).
+  $9A57,$08 Write #N$00 to the fighter's copy of #R$AA07.
+  $9A5F,$08 Clear the fighter's current animation (see #R$AA0B).
+  $9A67,$08 Clear the fighter's "held" flag (see #R$AA09).
+  $9A6F,$01 Return.
+N $9A70 What happens next depends on the type of the current move.
+@ $9A70 label=Update_Move_By_Type
+  $9A70,$07 Fetch the type of the current move from #R$B462.
+  $9A77,$04 Jump to #R$9A8D if it isn't #N$80 (walking).
+N $9A7B Walking can be interrupted at any time.
+  $9A7B,$08 Clear the fighter's "held" flag (see #R$AA09).
+  $9A83,$05 Jump to #R$9A8B if the requested move isn't #N$11 (turning kick).
+  $9A88,$02 Start with move #N$12 (turn).
+  $9A8A,$01 Return.
+N $9A8B Any other move can start straight away.
+@ $9A8B label=Update_Move_From_Walking
+  $9A8B,$01 Make the requested move the current move.
+  $9A8C,$01 Return.
+N $9A8D Moves of type #N$01 play through to the end, but the rest are pulled
+. back as soon as something else is requested.
+@ $9A8D label=Update_Move_Pull_Back
+  $9A8D,$03 Jump to #R$9A98 if the type isn't #N$00.
+  $9A90,$08 Set the fighter's "pulling back" flag (see #R$AA16).
+@ $9A98 label=Update_Move_Clear_Held
+  $9A98,$08 Clear the fighter's "held" flag (see #R$AA09).
+  $9AA0,$01 Return.
+N $9AA1 Set the animation to match the current move.
+@ $9AA1 label=Update_Animation
+  $9AA1,$0A Jump to #R$9AB9 if the current move is already being animated (see
+. #R$AA0B).
+N $9AAB This is a new move, so play its animation from the start.
+  $9AAB,$05 Make this the next animation (see #R$AA0C), and clear the current
+. one.
+  $9AB0,$08 Clear the fighter's "held" flag (see #R$AA09).
+  $9AB8,$01 Return.
+N $9AB9 The animation is already playing.
+@ $9AB9 label=Update_Animation_Test_Held
+  $9AB9,$0B Jump to #R$9ACD if the move isn't being held (see #R$AA09).
+  $9AC4,$08 Clear the next animation (see #R$AA0C), so the fighter stays in the
+. last frame.
+  $9ACC,$01 Return.
+N $9ACD Keep the animation going.
+@ $9ACD label=Update_Animation_Continue
+  $9ACD,$09 Copy the current animation (see #R$AA0B) to the next one (see
+. #R$AA0C).
+  $9AD6,$01 Return.
+N $9AD7 Deal with an animation which has finished.
+@ $9AD7 label=Finish_Animation
+  $9AD7,$03 Call #R$9B93.
+N $9ADA This compares the fighter's position with #R$AA36 when they're walking,
+. but does nothing with the result.
+  $9ADA,$09 Jump to #R$9AF4 unless the current move is #N$03 or #N$02 (walking).
+@ $9AE3 label=Finish_Animation_Unused_Test
+  $9AE3,$07 Fetch the fighter's horizontal position (see #R$AA19).
+  $9AEA,$0A Subtract it from the other value. #R$9AF4 is next either way.
+@ $9AF4 label=Finish_Animation_Test
+  $9AF4,$09 Return if the animation hasn't finished (see #R$AA0D).
+  $9AFD,$02 Clear the "finished" flag.
+  $9AFF,$0A Jump to #R$9B0E if the fighter hasn't been hit (see #R$AA03).
+N $9B09 The fighter has finished falling, so end the round.
+  $9B09,$04 Write the fall to *#R$9C28, and make it the requested move.
+  $9B0D,$01 Return.
+N $9B0E See if the fighter has finished pulling back.
+@ $9B0E label=Finish_Animation_Test_Pull_Back
+  $9B0E,$0B Jump to #R$9B67 if the fighter isn't pulling back (see #R$AA16).
+N $9B19 A turning kick which is let go early leaves the fighter facing the other
+. way.
+  $9B19,$05 Jump to #R$9B23 if the current move isn't #N$11 (turning kick).
+M $9B1E,$05 Flip the fighter's direction (see #R$AA17).
+  $9B1E,$02 Fetch the fighter's direction.
+  $9B20,$02,b$01 Flip bit 0.
+  $9B22,$01 Write it back.
+N $9B23 Go back to standing.
+@ $9B23 label=Finish_Animation_Stand
+  $9B23,$08 Write #N$00 to the fighter's copy of #R$AA07.
+  $9B2B,$04 Clear the fighter's "held" flag (see #R$AA09).
+  $9B2F,$04 Clear the fighter's current animation (see #R$AA0B).
+  $9B33,$02 Make #N$01 (stand) the current move.
+  $9B35,$03 Make it the next animation too (see #R$AA0C).
+  $9B38,$08 Clear the fighter's "pulling back" flag (see #R$AA16).
+  $9B40,$01 Return.
+N $9B41 Nothing uses this. It would send the low punch and both sweeps back to a
+. crouch, instead of straight back to standing.
+@ $9B41 label=Unused_Finish_Animation
+  $9B41,$0D Jump to #R$9B51 if the current move is #N($0A), #N$10 or #N$07.
+  $9B4E,$02 Make #N$01 (stand) the current move.
+  $9B50,$01 Return.
+N $9B51 This is also unused.
+@ $9B51 label=Unused_Finish_Animation_Crouch
+  $9B51,$02 Make #N$04 (crouch) the current move.
+  $9B53,$08 Set the fighter's "pulling back" flag (see #R$AA16).
+  $9B5B,$08 Make the crouch the next animation (see #R$AA0C).
+  $9B63,$03 Clear the fighter's current animation (see #R$AA0B).
+  $9B66,$01 Return.
+N $9B67 The animation reached its last frame while playing forwards.
+@ $9B67 label=Finish_Animation_Forwards
+  $9B67,$0A Jump to #R$9B8A if the type of the current move from #R$B462 is
+. #N$00.
+N $9B71 The move is over, so go back to standing.
+  $9B71,$03 Make #N$01 (stand) the current move.
+  $9B74,$07 Write it to the computer player's last choice too (see #R$AA00).
+  $9B7B,$08 Write #N$00 to the fighter's copy of #R$AA07.
+  $9B83,$06 Clear the fighter's current animation (see #R$AA0B).
+  $9B89,$01 Return.
+N $9B8A Hold the last frame until the player asks for something else.
+@ $9B8A label=Finish_Animation_Hold
+  $9B8A,$08 Set the fighter's "held" flag (see #R$AA09).
+  $9B92,$01 Return.
+N $9B93 Fetch a fighter's moves.
+@ $9B93 label=Fetch_Moves
+  $9B93,$07 Fetch the requested move into #REGe (see #R$AA05).
+  $9B9A,$02 Fetch the current move into #REGd (see #R$AA04).
+  $9B9C,$01 Return.
+N $9B9D Store a fighter's moves.
+@ $9B9D label=Store_Moves
+  $9B9D,$07 Store the current move from #REGd (see #R$AA04).
+  $9BA4,$02 Store the requested move from #REGe (see #R$AA05).
+  $9BA6,$01 Return.
+N $9BA7 Check if the opponent is close enough for their attack to be blocked.
+. This returns #N$01 in #REGa if so, or #N$00 if not.
+@ $9BA7 label=Is_Opponent_In_Range
+  $9BA7,$07 Fetch the fighter's horizontal position into #REGd (see #R$AA19).
+  $9BAE,$09 Fetch the opponent's horizontal position into #REGe.
+  $9BB7,$09 Jump to #R$9BF5 if *#R$AA17 is the same as *#R$AA57.
+N $9BC0 The fighters are facing in opposite directions. Work out how far the
+. opponent is in front.
+  $9BC0,$0A Jump to #R$9BCE if the fighter is facing left (see #R$AA17).
+  $9BCA,$02 Subtract the fighter's position from the opponent's position.
+  $9BCC,$02 Jump to #R$9BD0.
+N $9BCE The fighter is facing left, so the distance is the other way around.
+@ $9BCE label=Is_Opponent_In_Range_Opposite_Left
+  $9BCE,$02 Subtract the opponent's position from the fighter's position.
+N $9BD0 Test the distance.
+@ $9BD0 label=Is_Opponent_In_Range_Opposite_Test
+  $9BD0,$03 Write the distance to *#R$9C2D.
+  $9BD3,$12 Jump to #R$9BF0 if #R$B47E shows the opponent's move strikes behind.
+  $9BE5,$0B Jump to #R$9BF2 if the distance is at least minus #N$11 but less
+. than #N$16.
+N $9BF0 The opponent isn't in range.
+@ $9BF0 label=Is_Opponent_In_Range_No
+  $9BF0,$01 Set #REGa to #N$00.
+  $9BF1,$01 Return.
+N $9BF2 The opponent is in range.
+@ $9BF2 label=Is_Opponent_In_Range_Yes
+  $9BF2,$02 Set #REGa to #N$01.
+  $9BF4,$01 Return.
+N $9BF5 Both fighters are facing the same way. Work out how far the opponent is
+. in front.
+@ $9BF5 label=Is_Opponent_In_Range_Same
+  $9BF5,$0A Jump to #R$9C03 if the fighter is facing right (see #R$AA17).
+  $9BFF,$02 Subtract the opponent's position from the fighter's position.
+  $9C01,$02 Jump to #R$9C05.
+N $9C03 The fighter is facing right, so the distance is the other way around.
+@ $9C03 label=Is_Opponent_In_Range_Same_Right
+  $9C03,$02 Subtract the fighter's position from the opponent's position.
+N $9C05 The opponent has their back to the fighter, so only a move which strikes
+. behind can be blocked.
+@ $9C05 label=Is_Opponent_In_Range_Same_Test
+  $9C05,$03 Write the distance to *#R$9C2D.
+  $9C08,$12 Jump to #R$9BF0 unless #R$B47E shows the opponent's move strikes
+. behind.
+  $9C1A,$0B Jump to #R$9BF0 unless the distance is at least #N$03 but less than
+. #N$10.
+  $9C25,$02 Set #REGa to #N$01.
+  $9C27,$01 Return.
+
+g $9C28 Round Over
+@ $9C28 label=Round_Over
+D $9C28 Used by the routines at #R$9920, #R$9CA8 and #R$AE26.
+  $9C28,$01
+
+g $9C29 Opponent Offset
+@ $9C29 label=Opponent_Offset
+D $9C29 Used by the routines at #R$9745 and #R$9920.
+  $9C29,$01
+
+u $9C2A
+
+g $9C2B Time Up
+@ $9C2B label=Time_Up
+D $9C2B Used by the routines at #R$9C6F, #R$9CA8, #R$AB70, #R$ABC8, #R$AD18,
+. #R$AD9C, #R$AE14 and #R$AE26.
+  $9C2B,$01
+
+g $9C2C Number Of Players
+@ $9C2C label=Number_Of_Players
+D $9C2C Used by the routines at #R$9745, #R$98BF, #R$A647, #R$AB70, #R$AC05 and
+. #R$AF36.
+  $9C2C,$01
+
+g $9C2D Opponent Distance
+@ $9C2D label=Opponent_Distance
+D $9C2D Used by the routine at #R$9920.
+  $9C2D,$01
+
+c $9C2E Start Game
+@ $9C2E label=Start_Game
+D $9C2E Sets the game up and starts the main loop.
+  $9C2E,$01 Disable interrupts.
+  $9C2F,$04 Set the border colour to #INK$05.
   $9C33,$04 Set the stack pointer to #N$5BFF.
   $9C37,$03 Call #R$B138.
 
-  $9C3A,$0B Copies a large chunk of code from #N$6000 to #N$5F00. See the .t2s file.
-  $9C45,$0B Write #N($0000,$04,$04) to; #LIST { #R$C423 } { #R$C425 } LIST#
+N $9C3A The snapshot used for this disassembly already has this data in place.
+  $9C3A,$0B Copy #N$2100 bytes from #N$6000 down to #R$5F00.
+  $9C45,$0B Write #N($0000,$04,$04) to;
+. #LIST
+. { *#R$C423 }
+. { *#R$C425 }
+. LIST#
   $9C50,$03 Jump to #R$AC05.
 
 c $9C53 Read Key Input
-N $9C53 Annotated by Stephen Jones; Spectrum Discovery Club.
 @ $9C53 label=Keyboard_Test
+D $9C53 Tests a single key.
+R $9C53 A Key to test
+R $9C53 O:F Carry flag reset if the key is being pressed
+N $9C53 Annotated by Stephen Jones; Spectrum Discovery Club.
   $9C53,$01 Key to test in #REGc.
-  $9C54,$02 Mask bits d0-d2 for row.
+  $9C54,$02,b$01 Keep only bits 0-2, for the row.
   $9C56,$01 In range 1-8.
   $9C57,$01 Place in #REGb.
   $9C58,$06 Divide #REGc by #N$08 to find position within row.
@@ -1265,130 +2440,1117 @@ N $9C53 Annotated by Stephen Jones; Spectrum Discovery Club.
   $9C60,$01 Subtract position.
   $9C61,$01 Put into #REGc.
   $9C62,$02 High byte of port to read.
-  $9C64,$01 Rotate into position.
 @ $9C64 label=Keyboard_Find_Row
+  $9C64,$01 Rotate into position.
   $9C65,$02 Repeat until we've found the relevant row.
   $9C67,$02 Read port (#REGa=high, 254=low).
-  $9C69,$01 Rotate bit out of result.
 @ $9C69 label=Keyboard_Rotate_Loop
+  $9C69,$01 Rotate bit out of result.
   $9C6A,$01 Loop counter.
   $9C6B,$02 Repeat until bit for position in carry flag.
   $9C6D,$01 Return.
 
 u $9C6E
 
-c $9C6F
-  $9C6F,$05 Return if #R$9C2B is not zero.
-  $9C74,$08 Return if #R$AA03 or #R$AA43 is not zero.
-  $9C7C,$06 Return if #R$AA04 is #N$17.
-  $9C82,$05 Decrease #R$9CA6 by one, return if it is not zero.
-  $9C87,$02 Write #N$0D to; #LIST { #R$9CA6 } LIST#
-  $9C89,$05 Call #R$9CA0 and jump to #R$9C93 if it is not zero.
-  $9C8E,$05 Write #N$01 to; #LIST { #R$9C2B } LIST#
+c $9C6F Update Time
+@ $9C6F label=Update_Time
+D $9C6F Takes one off the time whenever #R$9CA6 runs out, unless the clock is
+. stopped.
+  $9C6F,$05 Return if *#R$9C2B shows the clock is stopped.
+  $9C74,$08 Return if *#R$AA03 or *#R$AA43 shows a fighter has been hit.
+  $9C7C,$06 Return if *#R$AA04 is #N$17 (bow).
+N $9C82 See #POKE(combat_without_time,Combat without time).
+  $9C82,$05 Take one off *#R$9CA6, and return if it isn't zero yet.
+  $9C87,$02 Write #N$0D to *#R$9CA6, to start the count again.
+  $9C89,$05 Call #R$9CA0, and jump to #R$9C93 if there's still time left.
+  $9C8E,$05 Write #N$01 to *#R$9C2B, as the time has run out.
+E $9C6F Continue on to #R$9C93.
 
 c $9C93 Print Remaining Time
 @ $9C93 label=Print_Time
-  $9C93,$06 Stores #R$9CA5 as the LSB in #REGhl.
-  $9C99,$03 Store #N$0B00 in #REGde for the screen position.
+D $9C93 Prints the time held at #R$9CA5.
+  $9C93,$06 Fetch *#R$9CA5 into #REGhl.
+  $9C99,$03 Set the screen position to #N$0B00.
   $9C9C,$03 Call #R$9336.
   $9C9F,$01 Return.
 
 c $9CA0 Countdown Time
 @ $9CA0 label=Time_Tick
-  $9CA0,$05 Decrease #R$9CA5 by 1 and return.
+D $9CA0 Takes one off the time held at #R$9CA5.
+N $9CA0 See #POKE(combat_without_time,Combat without time).
+  $9CA0,$04 Take one off *#R$9CA5.
+  $9CA4,$01 Return.
 
 g $9CA5 Time
 @ $9CA5 label=Time
+D $9CA5 Used by the routines at #R$9C93, #R$9CA0, #R$AD18 and #R$AEF8.
+  $9CA5,$01
 
-c $9CA6
-  $9CAD,$2B Write #N$00 to; #LIST
-. { #R$9C2B }
-. { #R$9CA7 }
-. { #R$AA4D }
-. { #R$AA0D }
-. { #R$AA03 }
-. { #R$AA43 }
-. { #R$AA16 }
-. { #R$AA56 }
-. { #R$AA17 }
-. { #R$AA0B }
-. { #R$AA4B }
-. { #R$AA09 }
-. { #R$AA49 }
-. { #R$9C28 }
+g $9CA6 Time Countdown
+@ $9CA6 label=Time_Countdown
+D $9CA6 Counts down from #N$0D. #R$9C6F takes one off #R$9CA5 each time this
+. reaches zero.
+  $9CA6,$01
+N $9CA7 Set by #R$9920 once the sound of a fighter landing has been played, so
+. it only plays once. Cleared by #R$9CA8.
+@ $9CA7 label=Landing_Sound_Played
+  $9CA7,$01
+
+c $9CA8 Initialise Round
+@ $9CA8 label=Initialise_Round
+D $9CA8 Puts both fighters back at their starting positions, ready to bow.
+  $9CA8,$05 Write a value from the memory refresh register to *#R$A645.
+  $9CAD,$2B Write #N$00 to;
+. #LIST
+. { *#R$9C2B }
+. { *#R$9CA7 }
+. { *#R$AA4D }
+. { *#R$AA0D }
+. { *#R$AA03 }
+. { *#R$AA43 }
+. { *#R$AA16 }
+. { *#R$AA56 }
+. { *#R$AA17 }
+. { *#R$AA0B }
+. { *#R$AA4B }
+. { *#R$AA09 }
+. { *#R$AA49 }
+. { *#R$9C28 }
 . LIST#
-  $9CD8,$05 Write #N$20 to; #LIST { #R$AA19 } LIST#
-  $9CDD,$05 Write #N$3C to; #LIST { #R$AA59 } LIST#
-  $9CE2,$08 Write #N$7A to; #LIST { #R$AA18 } { #R$AA58 } LIST#
-  $9CEA,$14 Write #N$17 to; #LIST
-. { #R$AA0C }
-. { #R$AA4C }
-. { #R$AA05 }
-. { #R$AA45 }
-. { #R$AA04 }
-. { #R$AA44 }
+N $9CD8 1UP starts on the left and 2UP on the right, at the same height.
+  $9CD8,$05 Write #N$20 to *#R$AA19.
+  $9CDD,$05 Write #N$3C to *#R$AA59.
+  $9CE2,$08 Write #N$7A to;
+. #LIST
+. { *#R$AA18 }
+. { *#R$AA58 }
 . LIST#
-  $9CFE,$08 Write #N$01 to; #LIST { #R$AA0A } { #R$AA4A } LIST#
-  $9D06,$05 Write #N$01 to #R$AA57.
+N $9CEA Move #N$17 is the bow. The clock doesn't run until 1UP has finished it.
+  $9CEA,$14 Write #N$17 to;
+. #LIST
+. { *#R$AA0C }
+. { *#R$AA4C }
+. { *#R$AA05 }
+. { *#R$AA45 }
+. { *#R$AA04 }
+. { *#R$AA44 }
+. LIST#
+  $9CFE,$08 Write #N$01 to;
+. #LIST
+. { *#R$AA0A }
+. { *#R$AA4A }
+. LIST#
+N $9D06 1UP is already facing right, so turn 2UP to face left.
+  $9D06,$05 Write #N$01 to *#R$AA57.
+N $9D0B Prepare the settings used when the computer controls 1UP.
   $9D0B,$03 Call #R$AADC.
   $9D0E,$03 Call #R$AB0A.
   $9D11,$03 Call #R$A402.
   $9D14,$03 Call #R$AAF3.
   $9D17,$03 Call #R$AB16.
+N $9D1A Do the same for 2UP.
   $9D1A,$03 Call #R$AB22.
   $9D1D,$03 Call #R$AB50.
   $9D20,$03 Call #R$A402.
   $9D23,$03 Call #R$AB39.
   $9D26,$03 Call #R$AB5C.
+E $9CA8 Continue on to #R$9D29.
 
-c $9ED2
+c $9D29 Check 1UP Attack
+@ $9D29 label=Check_1UP_Attack
+D $9D29 Checks if 1UP's attack has hit 2UP, and if so awards the points and
+. chooses how 2UP falls.
+N $9D29 Both this routine and #R$9ED2 use these copies of the positions. #R$9745
+. calls #R$9ED2 first, so 2UP's attack is checked with the positions from the
+. previous pass.
+  $9D29,$06 Write *#R$AA19 to *#R$A071.
+  $9D2F,$06 Write *#R$AA59 to *#R$A072.
+N $9D35 Rule out everything which can't be a hit.
+@ $9D35 label=1UP_Attack_Test_Move
+  $9D35,$0D Return if *#R$AA04 isn't an attack, according to #R$A90D.
+  $9D42,$05 Return if *#R$AA13 is zero.
+  $9D47,$05 Return if *#R$AA16 is set, as the attack is being pulled back.
+  $9D4C,$05 Return if *#R$AA09 is set, as the attack has already had its chance
+. to land.
+N $9D51 An attack can only land on the frame where it's fully extended.
+  $9D51,$0C Return if *#R$AA12 isn't this move's frame from #R$A971.
+N $9D5D The reach depends on whether 1UP is facing 2UP or both are facing the
+. same way.
+  $9D5D,$09 Jump to #R$9D7C if *#R$AA17 is the same as *#R$AA57.
+  $9D66,$14 Write this move's reach table from #R$A98A to *#R$A06F.
+  $9D7A,$02 Jump to #R$9D93.
+N $9D7C Both fighters are facing the same way.
+@ $9D7C label=1UP_Attack_Same_Direction
+  $9D7C,$14 Write this move's reach table from #R$A9BC to *#R$A06F.
+  $9D90,$03 Jump to #R$9E12.
+N $9D93 The fighters are facing in opposite directions. How far the attack
+. reaches depends on what 2UP is doing.
+@ $9D93 label=1UP_Attack_Opposite_Directions
+  $9D93,$0C Fetch the reach for 2UP's frame (*#R$AA52) from the table at
+. *#R$A06F.
+  $9D9F,$03 Return if this is #N($80), as 2UP can't be hit in this frame.
+  $9DA2,$03 Add #N$80 to the reach so negative distances compare correctly, and
+. store it in #REGe.
+N $9DA5 Work out how far 2UP is in front of 1UP.
+  $9DA5,$06 Jump to #R$9DB4 if *#R$AA17 shows 1UP is facing left.
+  $9DAB,$07 Subtract 1UP's position from 2UP's position.
+  $9DB2,$02 Jump to #R$9DBB.
+N $9DB4 1UP is facing left, so the distance is the other way around.
+@ $9DB4 label=1UP_Attack_Opposite_Facing_Left
+  $9DB4,$07 Subtract 2UP's position from 1UP's position.
+N $9DBB Compare the distance with the reach.
+@ $9DBB label=1UP_Attack_Opposite_Compare
+  $9DBB,$03 Add #N$80 to the distance as well, and store it in #REGc.
+  $9DBE,$0A Jump to #R$9DE6 if #R$B47E shows this move strikes behind.
+  $9DC8,$04 Jump to #R$9DCF if the distance is less than the reach.
+  $9DCC,$02 Jump to #R$9E02 if the distance is exactly right.
+  $9DCE,$01 Return, as 2UP is too far away.
+N $9DCF 2UP is closer than the full reach, so see if they're too close.
+@ $9DCF label=1UP_Attack_Opposite_Front
+  $9DCF,$0B Jump to #R$9E02 if the difference is within this move's limit from
+. #R$A93F.
+  $9DDA,$0B Jump to #R$9E0A if the difference is within this move's limit from
+. #R$A958.
+  $9DE5,$01 Return, as the attack missed.
+N $9DE6 The move strikes behind, so everything is compared the other way around.
+@ $9DE6 label=1UP_Attack_Opposite_Behind
+  $9DE6,$04 Jump to #R$9E02 if the distance is exactly right.
+  $9DEA,$01 Return if 2UP is too far away.
+  $9DEB,$0B Jump to #R$9E02 if the difference is less than this move's limit
+. from #R$A93F.
+  $9DF6,$0B Jump to #R$9E0A if the difference is less than this move's limit
+. from #R$A958.
+  $9E01,$01 Return, as the attack missed.
+N $9E02 A clean hit is worth a full yin-yang.
+@ $9E02 label=1UP_Attack_Award_Full_Point
+  $9E02,$05 Write #N$02 to *#R$AA08.
+  $9E07,$03 Jump to #R$9E7F.
+N $9E0A A less accurate hit is worth half a yin-yang.
+@ $9E0A label=1UP_Attack_Award_Half_Point
+  $9E0A,$05 Write #N$01 to *#R$AA08.
+  $9E0F,$03 Jump to #R$9E7F.
+N $9E12 Both fighters are facing the same way.
+@ $9E12 label=1UP_Attack_Same_Direction_Reach
+  $9E12,$0C Fetch the reach for 2UP's frame (*#R$AA52) from the table at
+. *#R$A06F.
+  $9E1E,$03 Return if this is #N($80), as 2UP can't be hit in this frame.
+  $9E21,$03 Add #N$80 to the reach so negative distances compare correctly, and
+. store it in #REGe.
+N $9E24 Work out how far 1UP is ahead of 2UP. It's negative when 2UP is the one
+. in front.
+  $9E24,$06 Jump to #R$9E33 if *#R$AA17 shows 1UP is facing right.
+  $9E2A,$07 Subtract 1UP's position from 2UP's position.
+  $9E31,$02 Jump to #R$9E3A.
+N $9E33 1UP is facing right, so the distance is the other way around.
+@ $9E33 label=1UP_Attack_Same_Facing_Right
+  $9E33,$07 Subtract 2UP's position from 1UP's position.
+N $9E3A Compare the distance with the reach.
+@ $9E3A label=1UP_Attack_Same_Compare
+  $9E3A,$03 Add #N$80 to the distance as well, and store it in #REGc.
+  $9E3D,$0A Jump to #R$9E63 if #R$B47E shows this move strikes behind.
+  $9E47,$04 Jump to #R$9E02 if the distance is exactly right.
+  $9E4B,$01 Return if 2UP is too far away.
+  $9E4C,$0B Jump to #R$9E02 if the difference is less than this move's limit
+. from #R$A93F.
+  $9E57,$0B Jump to #R$9E0A if the difference is less than this move's limit
+. from #R$A958.
+  $9E62,$01 Return, as the attack missed.
+N $9E63 The move strikes behind, so everything is compared the other way around.
+@ $9E63 label=1UP_Attack_Same_Behind
+  $9E63,$04 Jump to #R$9E02 if the distance is exactly right.
+  $9E67,$01 Return if 2UP is too far away.
+  $9E68,$0B Jump to #R$9E02 if the difference is within this move's limit from
+. #R$A93F.
+  $9E73,$0B Jump to #R$9E0A if the difference is within this move's limit from
+. #R$A958.
+  $9E7E,$01 Return, as the attack missed.
+N $9E7F The attack landed.
+@ $9E7F label=1UP_Attack_Landed
+  $9E7F,$04 Write the move to *#R$AA3F, which #R$AF36 uses to look up its score.
+  $9E83,$0B Write this move's sound effect from #R$A073 to *#R$B150.
+N $9E8E Choose how 2UP falls. It depends on which side they were hit from.
+  $9E8E,$09 Jump to #R$9EC5 if *#R$AA17 is the same as *#R$AA57.
+  $9E97,$0A Jump to #R$9EBF if #R$B47E shows this move strikes behind.
+N $9EA1 2UP was hit from the front. Some moves make them double over instead of
+. knocking them backwards.
+  $9EA1,$0D Jump to #R$9EB9 unless this is move #N($18), #N$07 or #N$0C.
+@ $9EAE label=1UP_Attack_Double_Over
+  $9EAE,$05 Write #N$1B to *#R$AA43.
+N $9EB3 #HTML(#AUDIO0(pulse.wav)(#INCLUDE(Pulse)))
+  $9EB3,$05 Write #N$04 to *#R$B150, replacing the move's own sound effect.
+  $9EB8,$01 Return.
+N $9EB9 Knock 2UP onto their back.
+@ $9EB9 label=1UP_Attack_Fall_Backwards
+  $9EB9,$05 Write #N$16 to *#R$AA43.
+  $9EBE,$01 Return.
+N $9EBF 2UP was hit from behind, so knock them onto their front.
+@ $9EBF label=1UP_Attack_Fall_Forwards
+  $9EBF,$05 Write #N$1A to *#R$AA43.
+  $9EC4,$01 Return.
+N $9EC5 Both fighters are facing the same way, so a normal move hits 2UP from
+. behind and one which strikes behind hits them from the front.
+@ $9EC5 label=1UP_Attack_Fall_Same_Direction
+  $9EC5,$0A Jump to #R$9EBF unless #R$B47E shows this move strikes behind.
+  $9ECF,$03 Jump to #R$9EB9.
+
+c $9ED2 Check 2UP Attack
+@ $9ED2 label=Check_2UP_Attack
+D $9ED2 Checks if 2UP's attack has hit 1UP, and if so awards the points and
+. chooses how 1UP falls. This is the same as #R$9D29 with the fighters swapped.
+N $9ED2 Rule out everything which can't be a hit.
+  $9ED2,$0D Return if *#R$AA44 isn't an attack, according to #R$A90D.
+  $9EDF,$05 Return if *#R$AA53 is zero.
+  $9EE4,$05 Return if *#R$AA56 is set, as the attack is being pulled back.
+  $9EE9,$05 Return if *#R$AA49 is set, as the attack has already had its chance
+. to land.
+N $9EEE An attack can only land on the frame where it's fully extended.
+  $9EEE,$0C Return if *#R$AA52 isn't this move's frame from #R$A971.
+N $9EFA The reach depends on whether 2UP is facing 1UP or both are facing the
+. same way.
+  $9EFA,$09 Jump to #R$9F19 if *#R$AA57 is the same as *#R$AA17.
+  $9F03,$14 Write this move's reach table from #R$A98A to *#R$A06F.
+  $9F17,$02 Jump to #R$9F30.
+N $9F19 Both fighters are facing the same way.
+@ $9F19 label=2UP_Attack_Same_Direction
+  $9F19,$14 Write this move's reach table from #R$A9BC to *#R$A06F.
+  $9F2D,$03 Jump to #R$9FAF.
+N $9F30 The fighters are facing in opposite directions. How far the attack
+. reaches depends on what 1UP is doing.
+@ $9F30 label=2UP_Attack_Opposite_Directions
+  $9F30,$0C Fetch the reach for 1UP's frame (*#R$AA12) from the table at
+. *#R$A06F.
+  $9F3C,$03 Return if this is #N($80), as 1UP can't be hit in this frame.
+  $9F3F,$03 Add #N$80 to the reach so negative distances compare correctly, and
+. store it in #REGe.
+N $9F42 Work out how far 1UP is in front of 2UP.
+  $9F42,$06 Jump to #R$9F51 if *#R$AA57 shows 2UP is facing left.
+  $9F48,$07 Subtract 2UP's position from 1UP's position.
+  $9F4F,$02 Jump to #R$9F58.
+N $9F51 2UP is facing left, so the distance is the other way around.
+@ $9F51 label=2UP_Attack_Opposite_Facing_Left
+  $9F51,$07 Subtract 1UP's position from 2UP's position.
+N $9F58 Compare the distance with the reach.
+@ $9F58 label=2UP_Attack_Opposite_Compare
+  $9F58,$03 Add #N$80 to the distance as well, and store it in #REGc.
+  $9F5B,$0A Jump to #R$9F83 if #R$B47E shows this move strikes behind.
+  $9F65,$04 Jump to #R$9F6C if the distance is less than the reach.
+  $9F69,$02 Jump to #R$9F9F if the distance is exactly right.
+  $9F6B,$01 Return, as 1UP is too far away.
+N $9F6C 1UP is closer than the full reach, so see if they're too close.
+@ $9F6C label=2UP_Attack_Opposite_Front
+  $9F6C,$0B Jump to #R$9F9F if the difference is within this move's limit from
+. #R$A93F.
+  $9F77,$0B Jump to #R$9FA7 if the difference is within this move's limit from
+. #R$A958.
+  $9F82,$01 Return, as the attack missed.
+N $9F83 The move strikes behind, so everything is compared the other way around.
+@ $9F83 label=2UP_Attack_Opposite_Behind
+  $9F83,$04 Jump to #R$9F9F if the distance is exactly right.
+  $9F87,$01 Return if 1UP is too far away.
+  $9F88,$0B Jump to #R$9F9F if the difference is less than this move's limit
+. from #R$A93F.
+  $9F93,$0B Jump to #R$9FA7 if the difference is less than this move's limit
+. from #R$A958.
+  $9F9E,$01 Return, as the attack missed.
+N $9F9F A clean hit is worth a full yin-yang.
+@ $9F9F label=2UP_Attack_Award_Full_Point
+  $9F9F,$05 Write #N$02 to *#R$AA48.
+  $9FA4,$03 Jump to #R$A01C.
+N $9FA7 A less accurate hit is worth half a yin-yang.
+@ $9FA7 label=2UP_Attack_Award_Half_Point
+  $9FA7,$05 Write #N$01 to *#R$AA48.
+  $9FAC,$03 Jump to #R$A01C.
+N $9FAF Both fighters are facing the same way.
+@ $9FAF label=2UP_Attack_Same_Direction_Reach
+  $9FAF,$0C Fetch the reach for 1UP's frame (*#R$AA12) from the table at
+. *#R$A06F.
+  $9FBB,$03 Return if this is #N($80), as 1UP can't be hit in this frame.
+  $9FBE,$03 Add #N$80 to the reach so negative distances compare correctly, and
+. store it in #REGe.
+N $9FC1 Work out how far 2UP is ahead of 1UP. It's negative when 1UP is the one
+. in front.
+  $9FC1,$06 Jump to #R$9FD0 if *#R$AA57 shows 2UP is facing right.
+  $9FC7,$07 Subtract 2UP's position from 1UP's position.
+  $9FCE,$02 Jump to #R$9FD7.
+N $9FD0 2UP is facing right, so the distance is the other way around.
+@ $9FD0 label=2UP_Attack_Same_Facing_Right
+  $9FD0,$07 Subtract 1UP's position from 2UP's position.
+N $9FD7 Compare the distance with the reach.
+@ $9FD7 label=2UP_Attack_Same_Compare
+  $9FD7,$03 Add #N$80 to the distance as well, and store it in #REGc.
+  $9FDA,$0A Jump to #R$A000 if #R$B47E shows this move strikes behind.
+  $9FE4,$04 Jump to #R$9F9F if the distance is exactly right.
+  $9FE8,$01 Return if 1UP is too far away.
+  $9FE9,$0B Jump to #R$9F9F if the difference is less than this move's limit
+. from #R$A93F.
+  $9FF4,$0B Jump to #R$9FA7 if the difference is less than this move's limit
+. from #R$A958.
+  $9FFF,$01 Return, as the attack missed.
+N $A000 The move strikes behind, so everything is compared the other way around.
+@ $A000 label=2UP_Attack_Same_Behind
+  $A000,$04 Jump to #R$9F9F if the distance is exactly right.
+  $A004,$01 Return if 1UP is too far away.
+  $A005,$0B Jump to #R$9F9F if the difference is within this move's limit from
+. #R$A93F.
+  $A010,$0B Jump to #R$9FA7 if the difference is within this move's limit from
+. #R$A958.
+  $A01B,$01 Return, as the attack missed.
+N $A01C The attack landed.
+@ $A01C label=2UP_Attack_Landed
+  $A01C,$04 Write the move to *#R$AA3F, which #R$AF36 uses to look up its score.
+  $A020,$0B Write this move's sound effect from #R$A073 to *#R$B150.
+N $A02B Choose how 1UP falls. It depends on which side they were hit from.
+  $A02B,$09 Jump to #R$A062 if *#R$AA57 is the same as *#R$AA17.
+  $A034,$0A Jump to #R$A05C if #R$B47E shows this move strikes behind.
+N $A03E 1UP was hit from the front. Some moves make them double over instead of
+. knocking them backwards.
+  $A03E,$0D Jump to #R$A056 unless this is move #N($18), #N$07 or #N$0C.
+@ $A04B label=2UP_Attack_Double_Over
+  $A04B,$05 Write #N$1B to *#R$AA03.
+N $A050 #HTML(#AUDIO0(pulse.wav)(#INCLUDE(Pulse)))
+  $A050,$05 Write #N$04 to *#R$B150, replacing the move's own sound effect.
+  $A055,$01 Return.
+N $A056 Knock 1UP onto their back.
+@ $A056 label=2UP_Attack_Fall_Backwards
+  $A056,$05 Write #N$16 to *#R$AA03.
+  $A05B,$01 Return.
+N $A05C 1UP was hit from behind, so knock them onto their front.
+@ $A05C label=2UP_Attack_Fall_Forwards
+  $A05C,$05 Write #N$1A to *#R$AA03.
+  $A061,$01 Return.
+N $A062 Both fighters are facing the same way, so a normal move hits 1UP from
+. behind and one which strikes behind hits them from the front.
+@ $A062 label=2UP_Attack_Fall_Same_Direction
+  $A062,$0A Jump to #R$A05C unless #R$B47E shows this move strikes behind.
+  $A06C,$03 Jump to #R$A056.
+
+g $A06F Working Variables
+@ $A06F label=Working_Variables
+D $A06F Used by the routines at #R$9D29 and #R$9ED2.
+W $A06F,$02 Pointer to the reach table for the current attack.
+@ $A071 label=1UP_Working_Position
+  $A071,$01 1UP's horizontal position.
+@ $A072 label=2UP_Working_Position
+  $A072,$01 2UP's horizontal position.
+N $A073 The sound effect for each move when it lands (see #R$B150).
+@ $A073 label=Move_Sound_Effects
+  $A073,$18
+N $A08B The short punch has no sound of its own, and the #N$06 after it isn't
+. for an attack. See #BUG(the_silent_punch,The Silent Punch).
+  $A08B,$05
+
+c $A090 Handler: Computer Player
+@ $A090 label=Handler_ComputerPlayer
+D $A090 Chooses the next move for a fighter controlled by the computer. The
+. fighter's data is at #R$A5F1, and their opponent's data is at #R$A62B.
+N $A090 If the fighter has been hit then all they can do is fall.
+  $A090,$06 Jump to #R$A09A if *#R$A5F4 is zero.
+  $A096,$03 Write the fall to *#R$A5F6.
+  $A099,$01 Return.
+N $A09A Store both positions, for working out distances.
+@ $A09A label=Computer_Player_Positions
+  $A09A,$06 Write *#R$A60A to *#R$A5EC.
+  $A0A0,$06 Write *#R$A644 to *#R$A5ED.
+  $A0A6,$06 Jump to #R$A0BE if *#R$A62E shows the opponent hasn't been hit.
+N $A0AC The opponent has been hit, so wait a moment and then stand. A flying
+. kick is ended straight away.
+  $A0AC,$07 Jump to #R$A0B8 if *#R$A5F5 is #N$0E (flying kick).
+  $A0B3,$05 Decrease *#R$A616 by one, and return until it reaches zero.
+@ $A0B8 label=Computer_Player_Opponent_Hit
+  $A0B8,$05 Write #N$01 (stand) to *#R$A5F6.
+  $A0BD,$01 Return.
+N $A0BE Carry on with a plan, if there is one.
+@ $A0BE label=Computer_Player_Test_Plan
+  $A0BE,$07 Jump to #R$A553 if *#R$A618 isn't zero.
+N $A0C5 See if the opponent is attacking.
+  $A0C5,$07 Jump to #R$A1B5 if *#R$A641 shows the opponent is pulling back.
+  $A0CC,$0D Jump to #R$A1B5 if *#R$A62F isn't an attack, according to #R$A90D.
+N $A0D9 The opponent is attacking. If the fighter is blocking, check it's the
+. right block.
+  $A0D9,$0B Jump to #R$A0FC if *#R$A5F5 isn't a block (#N$13 or #N$14).
+@ $A0E4 label=Computer_Player_Check_Block
+  $A0E4,$0F Jump to #R$A13E if #R$A926 shows this block stops the opponent's
+. move.
+N $A0F3 Stop whatever the fighter is doing.
+@ $A0F3 label=Computer_Player_Stand
+  $A0F3,$08 Write #N$01 (stand) to *#R$A5F6 and *#R$A5F1.
+  $A0FB,$01 Return.
+N $A0FC The fighter isn't blocking.
+@ $A0FC label=Computer_Player_Not_Blocking
+  $A0FC,$08 Jump to #R$A1B5 if *#R$A5F5 is #N$12 (turn).
+  $A104,$0C Jump to #R$A145 if it's #N$01 (stand), #N$03 or #N$02 (walk).
+N $A110 The fighter is in the middle of another move, so decide whether to carry
+. on.
+  $A110,$06 Jump to #R$A0F3 if *#R$A5FA shows the move is being held.
+  $A116,$06 Jump to #R$A0F3 if *#R$A607 shows the fighter is pulling back.
+  $A11C,$0B Jump to #R$A13E if *#R$A62F isn't a low sweep (#N$0A or #N$10).
+N $A127 Against a sweep, only carry on with a sweep, a crouch, a low punch or a
+. low kick.
+@ $A127 label=Computer_Player_Against_Sweep
+  $A127,$17 Jump to #R$A0F3 unless *#R$A5F5 is #N($0A), #N($10), #N($04), #N$07
+. or #N$0B.
+N $A13E Carry on with the last move which was chosen.
+@ $A13E label=Computer_Player_Repeat_Move
+  $A13E,$06 Write *#R$A5F1 to *#R$A5F6.
+  $A144,$01 Return.
+N $A145 The fighter is free to respond to the attack.
+@ $A145 label=Computer_Player_Respond
+  $A145,$07 Call #R$A583 and jump to #R$A1B5 if the opponent isn't in range.
+N $A14C Wait before responding. The highest bit of the count is set when a new
+. count is needed.
+  $A14C,$06 Jump to #R$A16D if *#R$A61B is zero.
+  $A152,$03 Jump to #R$A161 if the count has already started.
+  $A155,$09 Call #R$A3FF, keep only the bits set in *#R$A60B, and jump to
+. #R$A16D if the result is zero.
+  $A15E,$03 Write the result to *#R$A61B.
+@ $A161 label=Computer_Player_Respond_Wait
+  $A161,$07 Decrease *#R$A61B by one, and jump to #R$A1B5 until it reaches zero.
+  $A168,$05 Write #N$80 to *#R$A61B, so the next response starts a new count.
+N $A16D Choose the response at random. #R$A646 sets how likely each one is.
+@ $A16D label=Computer_Player_Choose_Response
+  $A16D,$0A Call #R$A3FF, keep only the bits set in *#R$A646, and jump to
+. #R$A2E7 if bit 7 is set.
+  $A177,$01 Store the result in #REGb.
+  $A178,$02,b$01 Keep only bits 4-6.
+  $A17A,$02 Jump to #R$A1A5 if any of them are set.
+  $A17C,$01 Restore the result from #REGb.
+  $A17D,$02,b$01 Keep only bits 0-3.
+  $A17F,$02 Jump to #R$A195 if any of them are set.
+N $A181 Nothing was set, so either kick low or somersault forwards.
+  $A181,$07 Call #R$A3FF and jump to #R$A18C if bit 7 is set.
+  $A188,$04 Jump to #R$A18E with #N$0B (low kick) unless the random number is
+. zero.
+@ $A18C label=Computer_Player_Choose_Somersault
+  $A18C,$02 Set #REGa to #N$09 (somersault forwards).
+@ $A18E label=Computer_Player_Store_Response
+  $A18E,$06 Write #REGa to *#R$A5F6 and *#R$A5F1.
+  $A194,$01 Return.
+N $A195 Start a plan to counter the opponent's move.
+@ $A195 label=Computer_Player_Choose_Counter
+  $A195,$0C Jump to #R$A1A5 if the opponent's move doesn't have a plan in
+. #R$B3BD.
+  $A1A1,$03 Write the plan to *#R$A618.
+  $A1A4,$01 Return.
+N $A1A5 Block the opponent's move.
+@ $A1A5 label=Computer_Player_Block
+  $A1A5,$09 Fetch the block for *#R$A62F from #R$A926.
+  $A1AE,$06 Write it to *#R$A5F6 and *#R$A5F1.
+  $A1B4,$01 Return.
+N $A1B5 There's no attack to respond to. See if the fighter is already doing
+. something.
+@ $A1B5 label=Computer_Player_No_Threat
+  $A1B5,$06 Jump to #R$A22A if *#R$A607 shows the fighter is pulling back.
+  $A1BB,$06 Jump to #R$A21B if *#R$A5FA shows they aren't holding a move.
+  $A1C1,$07 Jump to #R$A22A if *#R$A5F5 is #N$04 (crouch).
+  $A1C8,$04 Jump to #R$A1F4 if it isn't #N$12 (turn).
+  $A1CC,$06 Jump to #R$A22A if *#R$A60E shows this is only the start of a
+. turning kick.
+N $A1D2 The turn has finished, so the fighter stands facing the other way.
+  $A1D2,$0E Write #N$01 (stand) to;
+. #LIST
+. { *#R$A5F1 }
+. { *#R$A5F6 }
+. { *#R$A5F5 }
+. { *#R$A5FD }
+. LIST#
+M $A1E0,$08 Flip the direction at *#R$A608.
+  $A1E0,$03 Fetch *#R$A608.
+  $A1E3,$02,b$01 Flip bit 0.
+  $A1E5,$03 Write it back to *#R$A608.
+  $A1E8,$0B Write #N$00 to;
+. #LIST
+. { *#R$A5FA }
+. { *#R$A60E }
+. { *#R$A5FC }
+. LIST#
+  $A1F3,$01 Return.
+N $A1F4 The fighter is holding an attack or a block. Decide how long for.
+@ $A1F4 label=Computer_Player_Hold_Move
+  $A1F4,$07 Jump to #R$A207 if *#R$A61C shows the count has already started.
+  $A1FB,$0A Call #R$A3FF, keep only the bits set in *#R$A60F, and write the
+. result to *#R$A61C.
+  $A205,$02 Jump to #R$A22A.
+N $A207 Count down until it's time to let go.
+@ $A207 label=Computer_Player_Hold_Move_Wait
+  $A207,$06 Decrease *#R$A61C by one, and jump to #R$A22A until it reaches zero.
+  $A20D,$08 Write #N$01 (stand) to *#R$A5F6 and *#R$A5F1.
+  $A215,$05 Write #N$80 to *#R$A61C, so the next move starts a new count.
+  $A21A,$01 Return.
+N $A21B Only a fighter who is standing or walking can choose something new.
+@ $A21B label=Computer_Player_Test_Free
+  $A21B,$0F Jump to #R$A231 if *#R$A5F5 is #N$01 (stand), #N$03 or #N$02 (walk).
+N $A22A Carry on with the last move which was chosen.
+@ $A22A label=Computer_Player_Keep_Move
+  $A22A,$06 Write *#R$A5F1 to *#R$A5F6.
+  $A230,$01 Return.
+N $A231 Decide whether to attack, walk or turn around. It depends on how far
+. away the opponent is.
+@ $A231 label=Computer_Player_Test_Distance
+  $A231,$09 Jump to #R$A2A0 if *#R$A608 is the same as *#R$A642.
+N $A23A The fighters are facing in opposite directions. Work out how far the
+. opponent is in front.
+  $A23A,$04 Jump to #R$A247 if the fighter is facing left.
+  $A23E,$07 Subtract *#R$A5EC from *#R$A5ED.
+  $A245,$02 Jump to #R$A24E.
+N $A247 The fighter is facing left, so the distance is the other way around.
+@ $A247 label=Computer_Player_Opposite_Left
+  $A247,$07 Subtract *#R$A5ED from *#R$A5EC.
+N $A24E Test the distance.
+@ $A24E label=Computer_Player_Opposite_Test
+  $A24E,$03 Write the distance to *#R$A5EE.
+  $A251,$08 Jump to #R$A2C7 if the opponent is less than #N$15 in front or no
+. more than #N$2B behind.
+  $A259,$04 Jump to #R$A292 if the opponent is further behind than that.
+N $A25D The opponent is too far in front, so walk towards them. Change between
+. walking and standing each time the count runs out.
+@ $A25D label=Computer_Player_Approach
+  $A25D,$06 Decrease *#R$A610 by one, and jump to #R$A22A until it reaches zero.
+  $A263,$07 Jump to #R$A27F if *#R$A5F5 isn't #N$02 (walk forwards).
+  $A26A,$09 Call #R$A3FF, keep only the bits set in *#R$A61A, and jump to
+. #R$A27F if the result is zero.
+  $A273,$03 Write the result to *#R$A610.
+  $A276,$08 Write #N$01 (stand) to *#R$A5F6 and *#R$A5F1.
+  $A27E,$01 Return.
+N $A27F Walk for a while.
+@ $A27F label=Computer_Player_Walk_Forwards
+  $A27F,$0A Call #R$A3FF, keep only the bits set in *#R$A619, and write the
+. result to *#R$A610.
+  $A289,$08 Write #N$02 (walk forwards) to *#R$A5F6 and *#R$A5F1.
+  $A291,$01 Return.
+N $A292 The opponent is a long way behind, so turn around.
+@ $A292 label=Computer_Player_Turn_Around
+  $A292,$08 Write #N$12 (turn) to *#R$A5F6 and *#R$A5F1.
+  $A29A,$05 Write #N$01 to *#R$A60E.
+  $A29F,$01 Return.
+N $A2A0 Both fighters are facing the same way. Work out how far the fighter is
+. ahead of their opponent.
+@ $A2A0 label=Computer_Player_Same_Direction
+  $A2A0,$06 Jump to #R$A2AF if *#R$A608 shows the fighter is facing right.
+  $A2A6,$07 Subtract *#R$A5EC from *#R$A5ED.
+  $A2AD,$02 Jump to #R$A2B6.
+N $A2AF The fighter is facing right, so the distance is the other way around.
+@ $A2AF label=Computer_Player_Same_Right
+  $A2AF,$07 Subtract *#R$A5ED from *#R$A5EC.
+N $A2B6 Test the distance.
+@ $A2B6 label=Computer_Player_Same_Test
+  $A2B6,$03 Write the distance to *#R$A5EE.
+  $A2B9,$08 Jump to #R$A2C7 if the opponent is less than #N$1F behind or no more
+. than #N$21 in front.
+  $A2C1,$04 Jump to #R$A25D if the opponent is further in front than that.
+  $A2C5,$02 Jump to #R$A292, as the opponent is further behind than that.
+N $A2C7 The opponent is close enough to attack. Wait before starting.
+@ $A2C7 label=Computer_Player_Attack_Delay
+  $A2C7,$07 Jump to #R$A2DB if *#R$A611 shows the count has already started.
+  $A2CE,$0A Call #R$A3FF, keep only the bits set in *#R$A617, and write the
+. result to *#R$A611.
+  $A2D8,$03 Jump to #R$A35F.
+N $A2DB Count down until it's time to attack.
+@ $A2DB label=Computer_Player_Attack_Delay_Wait
+  $A2DB,$07 Decrease *#R$A611 by one, and jump to #R$A35F until it reaches zero.
+  $A2E2,$05 Write #N$80 to *#R$A611, so the next attack starts a new count.
+N $A2E7 Choose an attack.
+@ $A2E7 label=Computer_Player_Attack
+  $A2E7,$0A Jump to #R$A3AF if *#R$A608 is the same as *#R$A642.
+N $A2F1 If the opponent is blocking then use an attack which their block doesn't
+. stop.
+  $A2F1,$0B Jump to #R$A313 if *#R$A62F is #N($13), or to #R$A325 if it isn't
+. #N$14 either.
+  $A2FC,$03 Call #R$A3FF.
+  $A2FF,$02,b$01 Keep only bits 0-1.
+  $A301,$06 Fetch an attack from #R$A904.
+  $A307,$05 Jump to #R$A3A1 if it's #N$07 (low punch), as that needs a crouch
+. first.
+  $A30C,$06 Write the attack to *#R$A5F6 and *#R$A5F1.
+  $A312,$01 Return.
+N $A313 The opponent is using block #N$13.
+@ $A313 label=Computer_Player_Attack_Block
+  $A313,$03 Call #R$A3FF.
+  $A316,$02,b$01 Keep only bits 0-1.
+  $A318,$06 Fetch an attack from #R$A900.
+  $A31E,$06 Write the attack to *#R$A5F6 and *#R$A5F1.
+  $A324,$01 Return.
+N $A325 The opponent isn't blocking, so choose an attack to suit the distance.
+@ $A325 label=Computer_Player_Attack_By_Distance
+  $A325,$08 Add #N$33 to *#R$A5EE and write the result to *#R$A613.
+  $A32D,$07 Call #R$A3FF and keep only the bits set in *#R$A612.
+  $A334,$0A Add *#R$A613, and use the result to fetch a move from #R$B300.
+  $A33E,$04 Jump to #R$A383 if it's #N$0E (flying kick).
+  $A342,$03 Call #R$A47C.
+  $A345,$04 Jump to #R$A390 if it's now #N$0A (low sweep).
+  $A349,$05 Jump to #R$A3A1 if it's #N$07 (low punch), as that needs a crouch
+. first.
+  $A34E,$0A Jump to #R$A3DA if it's #N$0F or #N($10), which both strike behind.
+@ $A358 label=Computer_Player_Store_Attack
+  $A358,$06 Write the move to *#R$A5F6 and *#R$A5F1.
+  $A35E,$01 Return.
+N $A35F The fighter is still waiting to attack. Stand still if the opponent has
+. just started an attack.
+@ $A35F label=Computer_Player_Attack_Waiting
+  $A35F,$07 Jump to #R$A22A if *#R$A641 shows the opponent is pulling back.
+  $A366,$07 Jump to #R$A22A if *#R$A634 shows the opponent is holding a move.
+  $A36D,$0D Jump to #R$A22A if *#R$A62F isn't an attack, according to #R$A90D.
+  $A37A,$08 Write #N$01 (stand) to *#R$A5F6 and *#R$A5F1.
+  $A382,$01 Return.
+N $A383 Better computer players don't use the flying kick.
+@ $A383 label=Computer_Player_Test_Flying_Kick
+  $A383,$09 Jump to #R$A358 to use it if *#R$A614 is less than #N$07.
+  $A38C,$04 Jump to #R$A358 with #N$02 (walk forwards) if it's more than #N$07.
+. A level of exactly #N$07 uses the low sweep below.
+N $A390 The two worst computer players don't use the low sweep.
+@ $A390 label=Computer_Player_Test_Sweep
+  $A390,$07 Jump to #R$A398 if *#R$A614 is #N$02 or more.
+  $A397,$01 Return.
+N $A398 Use the low sweep.
+@ $A398 label=Computer_Player_Sweep
+  $A398,$08 Write #N$0A (low sweep) to *#R$A5F6 and *#R$A5F1.
+  $A3A0,$01 Return.
+N $A3A1 Plan a low punch, starting with a crouch.
+@ $A3A1 label=Computer_Player_Plan_Low_Punch
+  $A3A1,$05 Write #N$05 to *#R$A618, which is the plan at #R$A4E2.
+  $A3A6,$08 Write #N$04 (crouch) to *#R$A5F6 and *#R$A5F1.
+  $A3AE,$01 Return.
+N $A3AF Both fighters are facing the same way, so choose from a different set of
+. moves.
+@ $A3AF label=Computer_Player_Attack_Same_Direction
+  $A3AF,$08 Add #N$29 to *#R$A5EE and write the result to *#R$A613.
+  $A3B7,$07 Call #R$A3FF and keep only the bits set in *#R$A612.
+  $A3BE,$0A Add *#R$A613, and use the result to fetch a move from #R$B352.
+  $A3C8,$03 Call #R$A47C.
+  $A3CB,$08 Jump to #R$A3DA if it's #N$0F or #N($10), which both strike behind.
+  $A3D3,$06 Write the move to *#R$A5F6 and *#R$A5F1.
+  $A3D9,$01 Return.
+N $A3DA The opponent is behind. Sometimes move away or turn around instead of
+. using the attack.
+@ $A3DA label=Computer_Player_Attack_Behind
+  $A3DA,$0B Call #R$A3FF, keep only the bits set in *#R$A615, and jump to
+. #R$A292 if bit 7 is set. The attack is kept in #REGb.
+  $A3E5,$04 Jump to #R$A3F7 if the result is #N$40 or more.
+  $A3E9,$04 Jump to #R$A3EF if it's less than #N$20.
+  $A3ED,$02 Replace the attack with #N$08 (somersault backwards).
+@ $A3EF label=Computer_Player_Store_Attack_Behind
+  $A3EF,$07 Write the move to *#R$A5F6 and *#R$A5F1.
+  $A3F6,$01 Return.
+N $A3F7 Walk backwards instead.
+@ $A3F7 label=Computer_Player_Walk_Backwards
+  $A3F7,$08 Write #N$03 (walk backwards) to *#R$A5F6 and *#R$A5F1.
+E $A090 Continue on to #R$A3FF.
 
 c $A3FF Random Number
-D $A3FF Semi-random number generator using the refresh register.
 @ $A3FF label=Random_Number
-  $A3FF #REGa=0-127 (the contents of the refresh register).
+D $A3FF Semi-random number generator using the refresh register.
+N $A3FF Nothing in the game writes to the refresh register, so bit 7 never
+. changes. Any test of bit 7 will always go the same way. See
+. #BUG(the_stuck_random_bit,The Stuck Random Bit).
+  $A3FF,$02 Fetch the refresh register.
   $A401,$01 Return.
 
-c $A402
+c $A402 Initialise Computer Player
+@ $A402 label=Initialise_ComputerPlayer
+D $A402 Sets how a fighter behaves when the computer controls them. Most of the
+. settings come from tables with one entry for each skill level.
+  $A402,$04 Fetch the skill level from *#R$A614 into #REGb.
+  $A406,$09 Write this level's entry from #R$B3D6 to *#R$A60F.
+  $A40F,$05 Write #N$02 to *#R$A616.
+  $A414,$0A Write this level's entry from #R$B3EC to *#R$A612.
+  $A41E,$0A Write this level's entry from #R$B426 to *#R$A615.
+  $A428,$05 Write #N$80 to *#R$A61C.
+  $A42D,$05 Write #N$01 (stand) to *#R$A5F1.
+  $A432,$0A Write this level's entry from #R$B401 to *#R$A617.
+  $A43C,$05 Write #N$80 to *#R$A611.
+  $A441,$08 Write #N$00 to;
+. #LIST
+. { *#R$A60E }
+. { *#R$A618 }
+. LIST#
+  $A449,$0A Write this level's entry from #R$B432 to *#R$A646.
+  $A453,$0A Write this level's entry from #R$B40D to *#R$A619.
+  $A45D,$0A Write this level's entry from #R$B41A to *#R$A61A.
+  $A467,$05 Write #N$01 to *#R$A610.
+  $A46C,$05 Write #N$80 to *#R$A61B.
+  $A471,$0A Write this level's entry from #R$B43E to *#R$A60B.
+  $A47B,$01 Return.
 
-c $A647 New High Score?
-N $A647 Check if either player has broken the high score.
+c $A47C Change Attack For Low Opponent
+@ $A47C label=Change_Attack_Low_Opponent
+D $A47C Swaps a move for a lower one if the opponent is close to the ground.
+R $A47C A Move
+R $A47C O:A Move to use
+  $A47C,$01 Store the move in #REGb.
+  $A47D,$13 Jump to #R$A492 if *#R$A62F is #N($0A), #N($10), #N$04 or #N$07.
+  $A490,$01 Restore the move from #REGb.
+  $A491,$01 Return.
+N $A492 The opponent is low.
+@ $A492 label=Change_Attack_Low_Opponent_Fetch
+  $A492,$07 Fetch the replacement move from #R$B449.
+  $A499,$01 Return.
+
+c $A49A Plan: Wait Then Sweep
+@ $A49A label=Plan_Wait_Then_Sweep
+D $A49A Plan #N$01. Crouches until the opponent lands or stands, then sweeps
+. them.
+  $A49A,$07 Jump to #R$A4BE if *#R$A614 is less than #N$07.
+  $A4A1,$07 Jump to #R$A4B1 if *#R$A63D is frame #N($19), which jumps and
+. somersaults start and end with.
+N $A4A8 It's too soon, so stay in the crouch.
+@ $A4A8 label=Plan_Wait_Then_Sweep_Crouch
+  $A4A8,$08 Write #N$04 (crouch) to *#R$A5F6 and *#R$A5F1.
+  $A4B0,$01 Return.
+N $A4B1 Now sweep.
+@ $A4B1 label=Plan_Wait_Then_Sweep_Attack
+  $A4B1,$08 Write #N$0A (low sweep) to *#R$A5F6 and *#R$A5F1.
+  $A4B9,$04 Write #N$00 to *#R$A618, as the plan is finished.
+  $A4BD,$01 Return.
+N $A4BE Lower levels react more slowly, by waiting for the opponent to stand.
+@ $A4BE label=Plan_Wait_Then_Sweep_Slow
+  $A4BE,$07 Jump to #R$A4A8 if *#R$A62F isn't #N$01 (stand).
+  $A4C5,$03 Jump to #R$A4B1.
+
+c $A4C8 Plan: Flying Kick
+@ $A4C8 label=Plan_Flying_Kick
+D $A4C8 Plan #N$03.
+  $A4C8,$08 Write #N$0E (flying kick) to *#R$A5F6 and *#R$A5F1.
+  $A4D0,$04 Write #N$00 to *#R$A618, as the plan is finished.
+  $A4D4,$01 Return.
+
+c $A4D5 Plan: Somersault
+@ $A4D5 label=Plan_Somersault
+D $A4D5 Plan #N$04.
+  $A4D5,$08 Write #N$09 (somersault forwards) to *#R$A5F6 and *#R$A5F1.
+  $A4DD,$04 Write #N$00 to *#R$A618, as the plan is finished.
+  $A4E1,$01 Return.
+
+c $A4E2 Plan: Low Punch
+@ $A4E2 label=Plan_Low_Punch
+D $A4E2 Plan #N$05. Crouches first, as the low punch can only be made from
+. there.
+  $A4E2,$06 Jump to #R$A4F5 if *#R$A5FA shows the fighter hasn't finished
+. crouching.
+  $A4E8,$08 Write #N$07 (low punch) to *#R$A5F6 and *#R$A5F1.
+  $A4F0,$04 Write #N$00 to *#R$A618, as the plan is finished.
+  $A4F4,$01 Return.
+N $A4F5 Keep crouching.
+@ $A4F5 label=Plan_Low_Punch_Crouch
+  $A4F5,$08 Write #N$04 (crouch) to *#R$A5F6 and *#R$A5F1.
+  $A4FD,$01 Return.
+
+c $A4FE Plan: Punch
+@ $A4FE label=Plan_Punch
+D $A4FE Plan #N$08. Chooses between the low punch and the short punch.
+  $A4FE,$07 Call #R$A3FF and jump to #R$A50C if the random number is less than
+. #N$80.
+  $A505,$05 Write #N$05 to *#R$A618.
+  $A50A,$02 Jump to #R$A4E2.
+N $A50C Plan #N$06 starts here.
+@ $A50C label=Plan_Short_Punch
+  $A50C,$07 Call #R$A3FF but ignore the random number, and jump to #R$A517.
+N $A513 This is never reached. It would sometimes use the other punch.
+  $A513,$04 Jump to #R$A519 with #N$06 (punch) if the random number isn't zero.
+N $A517 Use the short punch.
+@ $A517 label=Plan_Short_Punch_Choose
+  $A517,$02 Set #REGa to #N$18 (short punch).
+@ $A519 label=Plan_Short_Punch_Store
+  $A519,$06 Write #REGa to *#R$A5F6 and *#R$A5F1.
+  $A51F,$04 Write #N$00 to *#R$A618, as the plan is finished.
+  $A523,$01 Return.
+
+c $A524 Plan: Sweep Either Way
+@ $A524 label=Plan_Sweep_Either_Way
+D $A524 Plan #N$07. Sweeps in front or behind, depending on where the opponent
+. is.
+  $A524,$09 Jump to #R$A531 if *#R$A608 is the same as *#R$A642.
+  $A52D,$04 Jump to #R$A533 with #N$10 (low sweep behind).
+N $A531 Both fighters are facing the same way.
+@ $A531 label=Plan_Sweep_Forwards
+  $A531,$02 Set #REGa to #N$0A (low sweep).
+@ $A533 label=Plan_Sweep_Store
+  $A533,$06 Write #REGa to *#R$A5F6 and *#R$A5F1.
+  $A539,$04 Write #N$00 to *#R$A618, as the plan is finished.
+  $A53D,$01 Return.
+
+c $A53E Plan: Sweep
+@ $A53E label=Plan_Sweep
+D $A53E Plan #N$02. Keeps asking for the low sweep until the fighter starts it.
+  $A53E,$07 Jump to #R$A54E if *#R$A5F5 is #N$0A (low sweep).
+  $A545,$08 Write #N$0A (low sweep) to *#R$A5F6 and *#R$A5F1.
+  $A54D,$01 Return.
+N $A54E The sweep has started.
+@ $A54E label=Plan_Sweep_Finished
+  $A54E,$04 Write #N$00 to *#R$A618, as the plan is finished.
+  $A552,$01 Return.
+
+c $A553 Run Plan
+@ $A553 label=Run_Plan
+D $A553 Jumps to the routine for the current plan.
+R $A553 A Plan number
+  $A553,$07 Point #REGde at this plan's entry in #R$B3A9.
+  $A55A,$05 Fetch the routine's address into #REGhl.
+  $A55F,$01 Jump to the routine.
+
+c $A560 Plan: Counter Flying Kick
+@ $A560 label=Plan_Counter_Flying_Kick
+D $A560 Plan #N$09. Better players sometimes kick straight away, but otherwise
+. this waits for the opponent to land.
+  $A560,$07 Jump to #R$A57B if *#R$A614 is less than #N$07.
+@ $A567 label=Plan_Counter_Flying_Kick_Choose
+  $A567,$07 Call #R$A3FF and jump to #R$A57B if bit 7 is set.
+  $A56E,$04 Write #N$00 to *#R$A618, as the plan is finished.
+  $A572,$08 Write #N$0B (low kick) to *#R$A5F6 and *#R$A5F1.
+  $A57A,$01 Return.
+N $A57B Change to plan #N$01.
+@ $A57B label=Plan_Counter_Flying_Kick_Wait
+  $A57B,$05 Write #N$01 to *#R$A618.
+  $A580,$03 Jump to #R$A49A.
+
+c $A583 Check Threat Range
+@ $A583 label=Check_Threat_Range
+D $A583 Checks if the opponent is close enough for their attack to matter. This
+. works like #R$9BA7, but both positions are doubled first, so the opponent has
+. to be about twice as close.
+R $A583 O:A #N$01 if the opponent is in range, or #N$00 if not
+  $A583,$04 Fetch the fighter's position from *#R$A60A into #REGd.
+  $A587,$04 Fetch the opponent's position from *#R$A644 into #REGe.
+  $A58B,$04 Double both positions.
+  $A58F,$09 Jump to #R$A5C3 if *#R$A608 is the same as *#R$A642.
+N $A598 The fighters are facing in opposite directions. Work out how far the
+. opponent is in front.
+  $A598,$06 Jump to #R$A5A2 if *#R$A608 shows the fighter is facing left.
+  $A59E,$02 Subtract the fighter's position from the opponent's position.
+  $A5A0,$02 Jump to #R$A5A4.
+N $A5A2 The fighter is facing left, so the distance is the other way around.
+@ $A5A2 label=Check_Threat_Range_Opposite_Left
+  $A5A2,$02 Subtract the opponent's position from the fighter's position.
+N $A5A4 Test the distance.
+@ $A5A4 label=Check_Threat_Range_Opposite_Test
+  $A5A4,$03 Write the distance to *#R$A5EE.
+  $A5A7,$0C Jump to #R$A5BE if #R$B47E shows the opponent's move strikes behind.
+  $A5B3,$0B Jump to #R$A5C0 if the distance is at least minus #N$11 but less
+. than #N$16.
+N $A5BE The opponent isn't in range.
+@ $A5BE label=Check_Threat_Range_No
+  $A5BE,$01 Set #REGa to #N$00.
+  $A5BF,$01 Return.
+N $A5C0 The opponent is in range.
+@ $A5C0 label=Check_Threat_Range_Yes
+  $A5C0,$02 Set #REGa to #N$01.
+  $A5C2,$01 Return.
+N $A5C3 Both fighters are facing the same way. Work out how far the opponent is
+. in front.
+@ $A5C3 label=Check_Threat_Range_Same
+  $A5C3,$06 Jump to #R$A5CD if *#R$A608 shows the fighter is facing right.
+  $A5C9,$02 Subtract the opponent's position from the fighter's position.
+  $A5CB,$02 Jump to #R$A5CF.
+N $A5CD The fighter is facing right, so the distance is the other way around.
+@ $A5CD label=Check_Threat_Range_Same_Right
+  $A5CD,$02 Subtract the fighter's position from the opponent's position.
+N $A5CF The opponent has their back to the fighter, so only a move which strikes
+. behind is a threat.
+@ $A5CF label=Check_Threat_Range_Same_Test
+  $A5CF,$03 Write the distance to *#R$A5EE.
+  $A5D2,$0C Jump to #R$A5BE unless #R$B47E shows the opponent's move strikes
+. behind.
+  $A5DE,$0B Jump to #R$A5BE unless the distance is at least #N$03 but less than
+. #N$10.
+  $A5E9,$02 Set #REGa to #N$01.
+  $A5EB,$01 Return.
+
+g $A5EC Fighter Workspace
+@ $A5EC label=Fighter_Workspace
+D $A5EC Copies of both fighters' data, along with the variables #R$A090 and
+. #R$A402 use to work on them.
+  $A5EC,$01 The fighter's horizontal position.
+@ $A5ED label=Workspace_Opponent_Position
+  $A5ED,$01 The opponent's horizontal position.
+@ $A5EE label=Workspace_Distance
+  $A5EE,$01 Distance between the fighters.
+  $A5EF,$02 Not used.
+N $A5F1 The fighter. Copied from #R$AA00 by #R$AADC, or from #R$AA40 by #R$AB22.
+@ $A5F1 label=Fighter_Last_Computer_Move
+  $A5F1,$01 Last move the computer chose.
+@ $A5F2 label=Fighter_Yin_Yang
+  $A5F2,$01 Yin-yang count.
+@ $A5F3 label=Fighter_Bout_Points
+  $A5F3,$01 Points scored in this bout.
+@ $A5F4 label=Fighter_Forced_Move
+  $A5F4,$01 Move forced by being hit, or #N$00 if not hit.
+@ $A5F5 label=Fighter_Current_Move
+  $A5F5,$01 Current move.
+@ $A5F6 label=Fighter_Requested_Move
+  $A5F6,$01 Requested move.
+@ $A5F7 label=Fighter_Computer_Controlled
+  $A5F7,$01 Set when the computer is controlling the fighter.
+  $A5F8,$01 Not used.
+@ $A5F9 label=Fighter_Points_Awarded
+  $A5F9,$01 Points just awarded.
+@ $A5FA label=Fighter_Move_Held
+  $A5FA,$01 Set when the move is being held on its last frame.
+  $A5FB,$01 Not used.
+@ $A5FC label=Fighter_Current_Animation
+  $A5FC,$01 Animation being played.
+@ $A5FD label=Fighter_Next_Animation
+  $A5FD,$01 Animation to play next.
+@ $A5FE label=Fighter_Animation_Finished
+  $A5FE,$01 Set when the animation has finished.
+@ $A5FF label=Fighter_Steps_Left
+  $A5FF,$01 Number of steps left in the animation.
+@ $A600 label=Fighter_Total_Steps
+  $A600,$01 Total number of steps in the animation.
+@ $A601 label=Fighter_Step_Counter
+  $A601,$01 Step counter.
+@ $A602 label=Fighter_Step_Time
+  $A602,$01 How long to show the current step for.
+@ $A603 label=Fighter_Current_Frame
+  $A603,$01 Current frame.
+@ $A604 label=Fighter_Copied_Frame
+  $A604,$01 Copy of the current frame.
+@ $A605 label=Fighter_Step_Pointer
+W $A605,$02 Pointer to the current step in #R$9368.
+@ $A607 label=Fighter_Playing_Backwards
+  $A607,$01 Set when the animation is playing backwards.
+@ $A608 label=Fighter_Direction
+  $A608,$01 Direction (#N$00 is right, #N$01 is left).
+@ $A609 label=Fighter_Vertical_Position
+  $A609,$01 Vertical position.
+@ $A60A label=Fighter_Horizontal_Position
+  $A60A,$01 Horizontal position.
+N $A60B The computer player's settings. Copied from #R$AA8B by #R$AB0A, or from
+. #R$AA77 by #R$AB50. Each limit is a mask for a random number.
+@ $A60B label=Computer_Response_Delay_Limit
+  $A60B,$01 Limit for the delay before responding to an attack.
+  $A60C,$02 Not used.
+@ $A60E label=Computer_Turning_Around
+  $A60E,$01 Set when turning around.
+@ $A60F label=Computer_Hold_Limit
+  $A60F,$01 Limit for how long a move is held.
+@ $A610 label=Computer_Walk_Or_Stand_Count
+  $A610,$01 Count until changing between walking and standing.
+@ $A611 label=Computer_Attack_Count
+  $A611,$01 Count until the next attack.
+@ $A612 label=Computer_Attack_Variation_Limit
+  $A612,$01 Limit for how much the choice of attack varies.
+@ $A613 label=Computer_Attack_Distance
+  $A613,$01 Distance used for choosing an attack.
+@ $A614 label=Computer_Skill_Level
+  $A614,$01 Skill level.
+@ $A615 label=Computer_Behind_Choice_Limit
+  $A615,$01 Limit for the choice made when the opponent is behind.
+@ $A616 label=Computer_After_Hit_Count
+  $A616,$01 Count until standing after hitting the opponent.
+@ $A617 label=Computer_Attack_Delay_Limit
+  $A617,$01 Limit for the delay before attacking.
+@ $A618 label=Computer_Current_Plan
+  $A618,$01 Current plan (see #R$B3A9), or #N$00 if there isn't one.
+@ $A619 label=Computer_Walk_Limit
+  $A619,$01 Limit for how long to walk.
+@ $A61A label=Computer_Stand_Limit
+  $A61A,$01 Limit for how long to stand between walks.
+@ $A61B label=Computer_Response_Count
+  $A61B,$01 Count until responding to an attack.
+@ $A61C label=Computer_Release_Count
+  $A61C,$01 Count until letting go of a held move.
+  $A61D,$0E Not used.
+N $A62B The opponent. Copied from #R$AA40 by #R$AADC, or from #R$AA00 by
+. #R$AB22.
+@ $A62B label=Opponent_Last_Computer_Move
+  $A62B,$01 Last move the computer chose.
+@ $A62C label=Opponent_Yin_Yang
+  $A62C,$01 Yin-yang count.
+@ $A62D label=Opponent_Bout_Points
+  $A62D,$01 Points scored in this bout.
+@ $A62E label=Opponent_Forced_Move
+  $A62E,$01 Move forced by being hit, or #N$00 if not hit.
+@ $A62F label=Opponent_Current_Move
+  $A62F,$01 Current move.
+@ $A630 label=Opponent_Requested_Move
+  $A630,$01 Requested move.
+@ $A631 label=Opponent_Computer_Controlled
+  $A631,$01 Set when the computer is controlling the opponent.
+  $A632,$01 Not used.
+@ $A633 label=Opponent_Points_Awarded
+  $A633,$01 Points just awarded.
+@ $A634 label=Opponent_Move_Held
+  $A634,$01 Set when the move is being held on its last frame.
+  $A635,$01 Not used.
+@ $A636 label=Opponent_Current_Animation
+  $A636,$01 Animation being played.
+@ $A637 label=Opponent_Next_Animation
+  $A637,$01 Animation to play next.
+@ $A638 label=Opponent_Animation_Finished
+  $A638,$01 Set when the animation has finished.
+@ $A639 label=Opponent_Steps_Left
+  $A639,$01 Number of steps left in the animation.
+@ $A63A label=Opponent_Total_Steps
+  $A63A,$01 Total number of steps in the animation.
+@ $A63B label=Opponent_Step_Counter
+  $A63B,$01 Step counter.
+@ $A63C label=Opponent_Step_Time
+  $A63C,$01 How long to show the current step for.
+@ $A63D label=Opponent_Current_Frame
+  $A63D,$01 Current frame.
+@ $A63E label=Opponent_Copied_Frame
+  $A63E,$01 Copy of the current frame.
+@ $A63F label=Opponent_Step_Pointer
+W $A63F,$02 Pointer to the current step in #R$9368.
+@ $A641 label=Opponent_Playing_Backwards
+  $A641,$01 Set when the animation is playing backwards.
+@ $A642 label=Opponent_Direction
+  $A642,$01 Direction (#N$00 is right, #N$01 is left).
+@ $A643 label=Opponent_Vertical_Position
+  $A643,$01 Vertical position.
+@ $A644 label=Opponent_Horizontal_Position
+  $A644,$01 Horizontal position.
+@ $A645 label=Workspace_Unused_Byte
+  $A645,$01 Written by #R$9CA8, but never used.
+N $A646 This isn't copied for each fighter, so when the computer controls both
+. of them they share the value which was set last.
+@ $A646 label=Computer_Response_Choice_Limit
+  $A646,$01 Limit for the choice of response to an attack.
+
+c $A647 Check High Score
 @ $A647 label=Check_HighScore
-  $A647,$03 #REGhl=#R$B035(high score).
-  $A64A,$03 #REGde=#R$B02F(1UP score)
-N $A64D If this is not a two player game then we skip forward to #R$A679 to only test for the 1UP score.
-  $A64D,$05 Check #R$9C2C; is this a 2 player game?
-  $A652,$02 If not, jump to #R$A679.
-N $A654 #R$A6B6 mirrors #R$9C2C here. todo: why?
-  $A654,$03 Store #N$02 at #R$A6B6.
-N $A657 Check 2UP score.
-  $A657,$06 #REGhl=#R$B032 and call #R$A697.
-  $A65D,$02 Jump to #R$A669 if this is not a new high score.
-N $A65F Overwrite the high score with the 2UP score.
-  $A65F,$05 Copy the 2UP score over the current #R$B035.
-  $A664,$03 #REGde=#R$B02F(2UP score)
+D $A647 Check if either player has broken the high score.
+  $A647,$03 Point #REGhl at the last byte of #R$B033.
+  $A64A,$03 Point #REGde at the last byte of #R$B02D.
+N $A64D Only the 1UP score needs to be tested in a one player game.
+  $A64D,$07 Jump to #R$A679 if *#R$9C2C isn't #N$02 (a two player game).
+N $A654 In a two player game, find the winner first. Assume it's 2UP.
+  $A654,$03 Write #N$02 to *#R$A6B6.
+N $A657 Compare the 1UP score with the 2UP score.
+  $A657,$06 Call #R$A697 with #REGhl pointing at the last byte of #R$B030.
+  $A65D,$02 Jump to #R$A669 if 1UP isn't behind 2UP.
+N $A65F 2UP won, so only their score can be a new high score. Move it to where
+. the high score check expects to find it.
+  $A65F,$05 Copy the 2UP score over the 1UP score.
+  $A664,$03 Point #REGde at the last byte of #R$B02D, which now holds the 2UP
+. score.
   $A667,$02 Jump to #R$A676.
-N $A669 Checks if all three digits changed. todo: why?
-@ $A669 label=Check_HighScore_Changes
-  $A669,$05 Check #R$A6B7; are there three digit changes?
-  $A66E,$02 Store #N$01 at #R$A6B6 (skips forward to #R$A673).
-N $A672 Else reset #R$A6B6.
-  $A672,$04 Write #N$00 to #R$A6B6.
-@ $A673 label=HighScore_Write_A6B6
-N $A676 Resets #REGhl with #R$B038 so the 1UP score can also be tested.
-@ $A676 label=Check_HighScore_Restore
-  $A676,$03 #REGhl=#R$B038.
+N $A669 Either 1UP won, or the match is a draw. It's a draw when all three bytes
+. of the scores are the same.
+@ $A669 label=Check_HighScore_Test_Draw
+  $A669,$05 Compare *#R$A6B7 with #N$03.
+  $A66E,$04 Jump to #R$A673 with #REGa set to #N$01 (1UP won) if the scores are
+. different.
+N $A672 The scores are the same, so there's no winner.
+  $A672,$01 Set #REGa to #N$00.
+N $A673 Record the result for #R$ADF3.
+@ $A673 label=Check_HighScore_Store_Winner
+  $A673,$03 Write #REGa to *#R$A6B6.
+N $A676 Two player games have their own high score.
+@ $A676 label=Check_HighScore_Two_Player
+  $A676,$03 Point #REGhl at the last byte of #R$B036.
 @ $A679 label=Check_HighScore_1UP
   $A679,$03 Call #R$A697.
   $A67C,$01 Return if this is not a new high score.
-N $A67D Overwrite the high score with the 1UP score.
-  $A67D,$01 Stash the high score memory address temporarily.
+N $A67D Overwrite the high score with the winning score.
+  $A67D,$01 Stash the high score address on the stack.
   $A67E,$06 Overwrite the high score.
-  $A684,$01 Restore the high score memory address to #REGhl.
+  $A684,$01 Restore the high score address from the stack.
+E $A647 Continue on to #R$A685.
 
-c $A685 Print Hi-Score
+c $A685 Print High Score
 @ $A685 label=Print_HighScore
-  $A685,$02 Set a counter = #N$03 digits.
+D $A685 Prints a high score.
+R $A685 HL Last byte of the high score
+  $A685,$02 Set a counter for the #N$03 bytes of the score.
   $A687,$03 Call #R$AFDA.
   $A68A,$03 Call #R$AFED.
   $A68D,$09 Point to #R$B024 and call #R$92E4.
@@ -1396,289 +3558,845 @@ c $A685 Print Hi-Score
 
 c $A697 Check Player Score Against High Score
 @ $A697 label=Is_HighScore
-  $A697,$05 Write #N$00 to #R$A6B7.
-  $A69C,$02 Stash the high score and player score positions on the stack.
-  $A69E,$02 Set the counter to #N$03 for the three score digits.
+D $A697 Compares two scores, starting from their last (highest) bytes. #R$A647
+. also uses this to compare the 1UP and 2UP scores.
+R $A697 DE Last byte of the score to check
+R $A697 HL Last byte of the score to beat
+R $A697 O:F Carry flag set if the score to beat is higher
+  $A697,$05 Write #N$00 to *#R$A6B7.
+  $A69C,$02 Stash both score addresses on the stack.
+  $A69E,$02 Set a counter for the #N$03 bytes of each score.
 @ $A6A0 label=Is_HighScore_Loop
-  $A6A0,$01 Fetch the score digit.
-  $A6A1,$01 Compare the score digit against the high score.
-  $A6A2,$02 If the the high score is higher, jump to #R$A6B3.
-  $A6A4,$02 If the high score is lower skip ahead to #R$A6AD.
-  $A6A6,$07 Increase #R$A6B7 by one.
+  $A6A0,$02 Compare this byte of both scores.
+  $A6A2,$02 Jump to #R$A6B3 if the score to beat is higher.
+  $A6A4,$02 Jump to #R$A6AD if it's lower.
+  $A6A6,$07 Add one to *#R$A6B7, as these bytes are the same.
 @ $A6AD label=Is_HighScore_Skip
-  $A6AD,$02 Move onto the next digits for both the player score and high score.
-  $A6AF,$02 Decrease counter by one and loop back to #R$A6A0 until counter is zero.
-  $A6B1,$02 Sets then clears the carry flag.
+  $A6AD,$02 Move on to the next byte of each score.
+  $A6AF,$02 Repeat for all of the bytes.
+  $A6B1,$02 Clear the carry flag.
 @ $A6B3 label=Is_HighScore_Return
-  $A6B3,$02 Restore high score and player score positions from the stack.
+  $A6B3,$02 Restore both score addresses from the stack.
   $A6B5,$01 Return.
 
-g $A6B6
-g $A6B7
+g $A6B6 Match Winner
+@ $A6B6 label=Match_Winner
+D $A6B6 The result of a two player game, set by #R$A647.
+. #TABLE(default,centre,centre)
+. { =h Value | =h Result }
+. { #N$00 | Draw }
+. { #N$01 | 1UP won }
+. { #N$02 | 2UP won }
+. TABLE#
+  $A6B6,$01
 
-g $AA00
+g $A6B7 Matching Score Bytes
+@ $A6B7 label=Matching_Score_Bytes
+D $A6B7 How many bytes were the same when #R$A697 last compared two scores. It's
+. #N$03 when the scores are equal.
+  $A6B7,$01
 
-g $AA01 1UP Yin-yang count.
-@ $AA01 label=P1_Yin_Yang
+u $A6B8
+B $A6B8,$01F1 A copy of part of the tiles from #R$7D09(#N$7DB8).
+B $A8A9,$57 A copy of part of #R$E522.
+
+b $A900 Attacks Against Blocks
+@ $A900 label=Attacks_Against_First_Block
+D $A900 Two lists of four attacks, one for each block. #R$A090 picks from them.
+N $A900 Attacks which block #N$13 doesn't stop.
+  $A900,$04
+N $A904 Attacks which block #N$14 doesn't stop.
+@ $A904 label=Attacks_Against_Second_Block
+  $A904,$04
+
+u $A908
+  $A908,$05
+
+b $A90D Attack Tables
+@ $A90D label=Move_Is_Attack
+D $A90D Each table has one entry for each of the moves #N$00 to #N$18. These are
+. the attacks, with the frame they land on;
+. #TABLE(default,centre,centre,centre)
+. { =h Move | =h Frame | =h Attack }
+. { #N$06 | #N$07 | Punch }
+. { #N$07 | #N$0D | Low punch }
+. { #N$0A | #N$10 | Low sweep }
+. { #N$0B | #N$08 | Low kick }
+. { #N$0C | #N$05 | Kick }
+. { #N$0D | #N$0B | High kick }
+. { #N$0E | #N$3A | Flying kick }
+. { #N$0F | #N$12 | Kick behind }
+. { #N$10 | #N$39 | Low sweep behind }
+. { #N$11 | #N$24 | Turning kick }
+. { #N$18 | #N$13 | Short punch }
+. TABLE#
+N $A90D #N$01 if the move is an attack.
+  $A90D,$19
+N $A926 The move #R$9920 blocks this attack with.
+@ $A926 label=Move_Block
+  $A926,$19
+N $A93F How far off the reach can be and still score a full yin-yang.
+@ $A93F label=Move_Full_Point_Limit
+  $A93F,$19
+N $A958 How far off the reach can be and still score half a yin-yang.
+@ $A958 label=Move_Half_Point_Limit
+  $A958,$19
+N $A971 The frame the attack lands on.
+@ $A971 label=Move_Hit_Frame
+  $A971,$19
+N $A98A Reach tables for fighters facing in opposite directions.
+@ $A98A label=Move_Reach_Opposite_Directions
+W $A98A,$0C,$02
+W $A996,$02 Move #N$06: #R$BA00.
+W $A998,$02 Move #N$07: #R$BA3B.
+W $A99A,$04,$02
+W $A99E,$02 Move #N$0A: #R$BA76.
+W $A9A0,$02 Move #N$0B: #R$BAB1.
+W $A9A2,$02 Move #N$0C: #R$BAEC.
+W $A9A4,$02 Move #N$0D: #R$BB27.
+W $A9A6,$02 Move #N$0E: #R$BB62.
+W $A9A8,$02 Move #N$0F: #R$BB9D.
+W $A9AA,$02 Move #N$10: #R$BBD8.
+W $A9AC,$02 Move #N$11: #R$BC13.
+W $A9AE,$0C,$02
+W $A9BA,$02 Move #N$18: #R$BC4E.
+N $A9BC Reach tables for fighters facing the same way.
+@ $A9BC label=Move_Reach_Same_Direction
+W $A9BC,$0C,$02
+W $A9C8,$02 Move #N$06: #R$BC89.
+W $A9CA,$02 Move #N$07: #R$BCC4.
+W $A9CC,$04,$02
+W $A9D0,$02 Move #N$0A: #R$BCFF.
+W $A9D2,$02 Move #N$0B: #R$BD3A.
+W $A9D4,$02 Move #N$0C: #R$BD75.
+W $A9D6,$02 Move #N$0D: #R$BDB0.
+W $A9D8,$02 Move #N$0E: #R$BDEB.
+N $A9DA This is a mistake. The other tables are #N$3B bytes apart, so this
+. should be #R$BE26. As it stands, move #N$0F uses the wrong reaches when both
+. fighters are facing the same way, and #R$BE26 is never used. See
+. #BUG(the_kick_behind,The Kick Behind).
+W $A9DA,$02 Move #N$0F: #R$BE9C(#N$BEA6).
+N $A9DC The rest of the pointers are as expected.
+W $A9DC,$02 Move #N$10: #R$BE61.
+W $A9DE,$02 Move #N$11: #R$BE9C.
+W $A9E0,$0C,$02
+W $A9EC,$02 Move #N$18: #R$BED7.
+
+u $A9EE
+B $A9EE,$12 A copy of part of #R$E61B.
+
+g $AA00 1UP Last Computer Move
+@ $AA00 label=1UP_Last_Computer_Move
+D $AA00 Used by the routines at #R$9920 and #R$AADC.
+  $AA00,$01 Last move the computer chose for 1UP.
+
+g $AA01 1UP Yin-Yang Count
+@ $AA01 label=1UP_Yin_Yang
+D $AA01 Used by the routines at #R$900E, #R$909E, #R$9745, #R$9920, #R$9C6F,
+. #R$9CA8, #R$9D29, #R$9ED2, #R$ABC8, #R$AC3E, #R$ACE8, #R$AD18, #R$AE26,
+. #R$AE7A, #R$AF01 and #R$AF36.
 B $AA01,$01
-B $AA02,$01
+@ $AA02 label=1UP_Bout_Points
+B $AA02,$01 Points scored in this bout.
+@ $AA03 label=1UP_Forced_Move
+  $AA03,$01 Move forced by being hit, or #N$00 if not hit.
 
-B $AA04,$01
+@ $AA04 label=1UP_Current_Move
+B $AA04,$01 Current move.
+@ $AA05 label=1UP_Requested_Move
+  $AA05,$01 Requested move.
 
-g $AA06 Demo Mode
+g $AA06 1UP Computer Controlled
+@ $AA06 label=1UP_Computer_Controlled
+D $AA06 Set when the computer is controlling 1UP. This is zero when a player is.
+. *#R$AA46 is the same for 2UP.
 B $AA06,$01
-@ $AA06 label=Is_Demo_Mode
+@ $AA07 label=1UP_Unused_Flag
+  $AA07,$01 Cleared by #R$9920, but never used.
 
-B $AA08,$01
-@ $AA08 label=P1_Points_Awarded
-B $AA0A,$01
-B $AA0B,$01
-B $AA0D,$01
-B $AA16,$01
-B $AA18,$01
-B $AA3C,$01
+@ $AA08 label=1UP_Points_Awarded
+B $AA08,$01 Points just awarded (#N$01 for each half yin-yang).
+@ $AA09 label=1UP_Move_Held
+  $AA09,$01 Set when the move is being held on its last frame.
+@ $AA0A label=1UP_Unused_Byte
+B $AA0A,$01 Written by #R$9CA8, but never used.
+@ $AA0B label=1UP_Current_Animation
+B $AA0B,$01 Animation being played.
+@ $AA0C label=1UP_Next_Animation
+  $AA0C,$01 Animation to play next.
+@ $AA0D label=1UP_Animation_Finished
+B $AA0D,$01 Set when the animation has finished.
+@ $AA0E label=1UP_Steps_Left
+  $AA0E,$01 Number of steps left in the animation.
+@ $AA0F label=1UP_Total_Steps
+  $AA0F,$01 Total number of steps in the animation.
+@ $AA10 label=1UP_Step_Counter
+  $AA10,$01 Step counter.
+@ $AA11 label=1UP_Step_Time
+  $AA11,$01 How long to show the current step for.
+@ $AA12 label=1UP_Current_Frame
+  $AA12,$01 Current frame.
+@ $AA13 label=1UP_Copied_Frame
+  $AA13,$01 Copy of the current frame.
+@ $AA14 label=1UP_Step_Pointer
+W $AA14,$02 Pointer to the current step in #R$9368.
+@ $AA16 label=1UP_Playing_Backwards
+B $AA16,$01 Set when the animation is playing backwards.
+@ $AA17 label=1UP_Direction
+  $AA17,$01 Direction (#N$00 is right, #N$01 is left).
+@ $AA18 label=1UP_Vertical_Position
+B $AA18,$01 Vertical position.
+@ $AA19 label=1UP_Horizontal_Position
+  $AA19,$01 Horizontal position.
+@ $AA1A label=1UP_Unused_Step_Data
+W $AA1A,$12,$06 Written by #R$95E1, but never used.
+  $AA2C,$0A Not used.
+@ $AA36 label=1UP_Unused_Position
+  $AA36,$01 Only used by #R$9AD7, which ignores it.
+  $AA37,$05 Not used.
+@ $AA3C label=1UP_Bouts_Left
+B $AA3C,$01 Bouts left to win before moving up a rank.
+  $AA3D,$02 Not used.
+@ $AA3F label=1UP_Last_Landed_Move
+  $AA3F,$01 Last move to land, for looking up its score.
 
-g $AA40
+g $AA40 2UP Last Computer Move
+@ $AA40 label=2UP_Last_Computer_Move
+D $AA40 Used by the routine at #R$AADC.
+  $AA40,$01 Last move the computer chose for 2UP.
 
-g $AA41
-@ $AA41 label=P2_Yin_Yang
+g $AA41 2UP Yin-Yang Count
+@ $AA41 label=2UP_Yin_Yang
+D $AA41 Used by the routines at #R$900E, #R$909E, #R$95D4, #R$9745, #R$9920,
+. #R$9C6F, #R$9CA8, #R$9D29, #R$9ED2, #R$AADC, #R$AB70, #R$ABC8, #R$AC3E,
+. #R$ACE8, #R$AD18, #R$AD9C, #R$AE26, #R$AE7A, #R$AF01, #R$AF36 and #R$BF13.
 B $AA41,$01
 
-B $AA42,$01
-B $AA44,$01
-B $AA45,$01
-B $AA46,$01
-B $AA48,$01
-@ $AA48 label=P2_Points_Awarded
-B $AA4A,$01
-B $AA4B,$01
-B $AA4D,$01
-B $AA56,$01
-B $AA58,$01
-B $AA77,$01
-B $AA80,$01
-@ $AA80 label=Also_Rank
-B $AA8B,$01
+@ $AA42 label=2UP_Bout_Points
+B $AA42,$01 Points scored in this bout.
+@ $AA43 label=2UP_Forced_Move
+  $AA43,$01 Move forced by being hit, or #N$00 if not hit.
+@ $AA44 label=2UP_Current_Move
+B $AA44,$01 Current move.
+@ $AA45 label=2UP_Requested_Move
+B $AA45,$01 Requested move.
+@ $AA46 label=2UP_Computer_Controlled
+B $AA46,$01 Set when the computer is controlling 2UP.
+@ $AA47 label=2UP_Unused_Flag
+  $AA47,$01 Cleared by #R$9920, but never used.
+@ $AA48 label=2UP_Points_Awarded
+B $AA48,$01 Points just awarded (#N$01 for each half yin-yang).
+@ $AA49 label=2UP_Move_Held
+  $AA49,$01 Set when the move is being held on its last frame.
+@ $AA4A label=2UP_Unused_Byte
+B $AA4A,$01 Written by #R$9CA8, but never used.
+@ $AA4B label=2UP_Current_Animation
+B $AA4B,$01 Animation being played.
+@ $AA4C label=2UP_Next_Animation
+  $AA4C,$01 Animation to play next.
+@ $AA4D label=2UP_Animation_Finished
+B $AA4D,$01 Set when the animation has finished.
+@ $AA4E label=2UP_Steps_Left
+  $AA4E,$01 Number of steps left in the animation.
+@ $AA4F label=2UP_Total_Steps
+  $AA4F,$01 Total number of steps in the animation.
+@ $AA50 label=2UP_Step_Counter
+  $AA50,$01 Step counter.
+@ $AA51 label=2UP_Step_Time
+  $AA51,$01 How long to show the current step for.
+@ $AA52 label=2UP_Current_Frame
+  $AA52,$01 Current frame.
+@ $AA53 label=2UP_Copied_Frame
+  $AA53,$01 Copy of the current frame.
+@ $AA54 label=2UP_Step_Pointer
+W $AA54,$02 Pointer to the current step in #R$9368.
+@ $AA56 label=2UP_Playing_Backwards
+B $AA56,$01 Set when the animation is playing backwards.
+@ $AA57 label=2UP_Direction
+  $AA57,$01 Direction (#N$00 is right, #N$01 is left).
+@ $AA58 label=2UP_Vertical_Position
+B $AA58,$01 Vertical position.
+@ $AA59 label=2UP_Horizontal_Position
+  $AA59,$01 Horizontal position.
+@ $AA5A label=2UP_Unused_Step_Data
+W $AA5A,$12,$06 Written by #R$95E1, but never used.
+  $AA6C,$0A Not used.
+@ $AA76 label=2UP_Unused_Position
+  $AA76,$01 Only used by #R$9AD7, which ignores it.
 
-t $AA9C Messaging: Display Text
-  $AA9D,$04 "DEMO" text.
-  $AAA1,$06 "PLAYER" text.
-  $AAA7,$06 "NOVICE" text.
-  $AAAE,$08,$02 numeric suffixes.
-  $AAB7,$03 "DAN" text.
-  $AABA,$08 "JOYSTICK" text.
-  $AAC2,$08 "KEYBOARD" text.
-  $AACC,$0C Whitespace?
+g $AA77 2UP Computer Settings
+@ $AA77 label=2UP_Computer_Settings
+D $AA77 Used when the computer is controlling 2UP. #R$AB50 copies them to
+. #R$A60B, and #R$A402 sets most of them at the start of a round. Each limit is
+. a mask for a random number.
+  $AA77,$01 Limit for the delay before responding to an attack.
+  $AA78,$02 Not used.
+  $AA7A,$01 Set when turning around.
+  $AA7B,$01 Limit for how long a move is held.
+  $AA7C,$01 Count until changing between walking and standing.
+  $AA7D,$01 Count until the next attack.
+  $AA7E,$01 Limit for how much the choice of attack varies.
+  $AA7F,$01 Distance used for choosing an attack.
+@ $AA80 label=2UP_Skill_Level
+  $AA80,$01 Skill level.
+  $AA81,$01 Limit for the choice made when the opponent is behind.
+  $AA82,$01 Count until standing after hitting the opponent.
+  $AA83,$01 Limit for the delay before attacking.
+  $AA84,$01 Current plan (see #R$B3A9), or #N$00 if there isn't one.
+  $AA85,$01 Limit for how long to walk.
+  $AA86,$01 Limit for how long to stand between walks.
+  $AA87,$01 Count until responding to an attack.
+  $AA88,$01 Count until letting go of a held move.
+  $AA89,$02 Not used.
 
-c $AADC
-  $AADC,$0B Copies #N$1A bytes of data from #R$AA00 to #R$A5F1.
-  $AAE7,$0B Copies #N$1A bytes of data from #R$AA40 to #R$A62B.
+g $AA8B 1UP Computer Settings
+@ $AA8B label=1UP_Computer_Settings
+D $AA8B Used when the computer is controlling 1UP. #R$AB0A copies them to
+. #R$A60B, and #R$A402 sets most of them at the start of a round. Each limit is
+. a mask for a random number.
+  $AA8B,$01 Limit for the delay before responding to an attack.
+  $AA8C,$02 Not used.
+  $AA8E,$01 Set when turning around.
+  $AA8F,$01 Limit for how long a move is held.
+  $AA90,$01 Count until changing between walking and standing.
+  $AA91,$01 Count until the next attack.
+  $AA92,$01 Limit for how much the choice of attack varies.
+  $AA93,$01 Distance used for choosing an attack.
+@ $AA94 label=1UP_Skill_Level
+  $AA94,$01 Skill level.
+  $AA95,$01 Limit for the choice made when the opponent is behind.
+  $AA96,$01 Count until standing after hitting the opponent.
+  $AA97,$01 Limit for the delay before attacking.
+  $AA98,$01 Current plan (see #R$B3A9), or #N$00 if there isn't one.
+  $AA99,$01 Limit for how long to walk.
+  $AA9A,$01 Limit for how long to stand between walks.
+  $AA9B,$01 Count until responding to an attack.
+  $AA9C,$01 Count until letting go of a held move.
+
+u $AA9D
+N $AA9D Nothing uses this text, and it doesn't have the terminators which
+. #R$92E4 needs.
+T $AA9D,$04 "DEMO".
+T $AAA1,$06 "PLAYER".
+T $AAA7,$07 "NOVICE", and a space.
+T $AAAE,$08,$02 The endings for "1st", "2nd", "3rd" and "4th".
+T $AAB6,$04 "DAN", after a space.
+T $AABA,$08 "JOYSTICK".
+T $AAC2,$08 "KEYBOARD".
+B $AACA,$02
+T $AACC,$0E Whitespace, and then "00".
+B $AADA,$02
+
+c $AADC Copy Fighter Workspace
+@ $AADC label=Workspace_Load_1UP
+D $AADC Copies fighter data to #R$A5EC and back again. The fighter being worked
+. on goes to #R$A5F1 and their opponent goes to #R$A62B.
+  $AADC,$0B Copy #N$1A bytes from #R$AA00 to #R$A5F1.
+  $AAE7,$0B Copy #N$1A bytes from #R$AA40 to #R$A62B.
   $AAF2,$01 Return.
 
-  $AAF3,$0B Copies #N$1A bytes of data from #R$A5F1 to #R$AA00.
-  $AAFE,$0B Copies #N$1A bytes of data from #R$A62B to #R$AA40.
+N $AAF3 Copy both fighters back after working on player 1.
+@ $AAF3 label=Workspace_Store_1UP
+  $AAF3,$0B Copy #N$1A bytes from #R$A5F1 to #R$AA00.
+  $AAFE,$0B Copy #N$1A bytes from #R$A62B to #R$AA40.
   $AB09,$01 Return.
 
-  $AB0A,$0B Copies #N$12 bytes of data from #R$AA8B to #R$A60B.
+N $AB0A Fetch player 1's computer settings.
+@ $AB0A label=Workspace_Load_1UP_Settings
+  $AB0A,$0B Copy #N$12 bytes from #R$AA8B to #R$A60B.
   $AB15,$01 Return.
 
-  $AB16,$0B Copies #N$12 bytes of data from #R$A60B to #R$AA8B.
+N $AB16 Copy player 1's computer settings back.
+@ $AB16 label=Workspace_Store_1UP_Settings
+  $AB16,$0B Copy #N$12 bytes from #R$A60B to #R$AA8B.
   $AB21,$01 Return.
 
-  $AB22,$0B Copies #N$1A bytes of data from #R$AA40 to #R$A5F1.
-  $AB2D,$0B Copies #N$1A bytes of data from #R$AA00 to #R$A62B.
+N $AB22 Fetch both fighters, to work on player 2.
+@ $AB22 label=Workspace_Load_2UP
+  $AB22,$0B Copy #N$1A bytes from #R$AA40 to #R$A5F1.
+  $AB2D,$0B Copy #N$1A bytes from #R$AA00 to #R$A62B.
   $AB38,$01 Return.
 
-  $AB39,$0B Copies #N$1A bytes of data from #R$A5F1 to #R$AA40.
-  $AB44,$0B Copies #N$1A bytes of data from #R$A62B to #R$AA00.
+N $AB39 Copy both fighters back after working on player 2.
+@ $AB39 label=Workspace_Store_2UP
+  $AB39,$0B Copy #N$1A bytes from #R$A5F1 to #R$AA40.
+  $AB44,$0B Copy #N$1A bytes from #R$A62B to #R$AA00.
   $AB4F,$01 Return.
 
-  $AB50,$0B Copies #N$12 bytes of data from #R$AA77 to #R$A60B.
+N $AB50 Fetch player 2's computer settings.
+@ $AB50 label=Workspace_Load_2UP_Settings
+  $AB50,$0B Copy #N$12 bytes from #R$AA77 to #R$A60B.
   $AB5B,$01 Return.
 
-  $AB5C,$0B Copies #N$12 bytes of data from #R$A60B to #R$AA77.
+N $AB5C Copy player 2's computer settings back.
+@ $AB5C label=Workspace_Store_2UP_Settings
+  $AB5C,$0B Copy #N$12 bytes from #R$A60B to #R$AA77.
   $AB67,$01 Return.
+
+u $AB68
 
 c $AB70 Demo Mode
 @ $AB70 label=Demo_Mode
-  $AB70,$01 #REGa=#N$00
-  $AB71,$06 Write #N$00 to; #LIST { #R$B05F } { #R$9C2C } LIST#
-N $AB77 Get a random number #REGa between #N$07 and #N$0A.
+D $AB70 Plays fights between two computer players until #R$B05F reaches #N$04.
+  $AB70,$07 Write #N$00 to;
+. #LIST
+. { *#R$B05F }
+. { *#R$9C2C }
+. LIST#
+N $AB77 Give 1UP a random skill level between #N$07 and #N$0A.
   $AB77,$03 Call #R$A3FF.
   $AB7A,$02,b$01 Keep only bits 0-1.
-  $AB7C,$02 #REGa+=#N$07.
-  $AB7E,$03 Write #REGa to #R$AA94.
-N $AB81 Get another random number #REGa between #N$07 and #N$0A.
+  $AB7C,$05 Add #N($07), and write the level to *#R$AA94.
+N $AB81 Do the same for 2UP.
   $AB81,$03 Call #R$A3FF.
   $AB84,$02,b$01 Keep only bits 0-1.
-  $AB86,$02 #REGa+=#N$07.
-  $AB88,$03 Write #REGa to #R$AA80.
-  $AB8B,$08 Write #N$01 to; #LIST { #R$AA46 } { #R$AA06 } LIST#
+  $AB86,$05 Add #N($07), and write the level to *#R$AA80.
+  $AB8B,$08 Write #N$01 to;
+. #LIST
+. { *#R$AA46 }
+. { *#R$AA06 }
+. LIST#
 N $AB93 Demo mode always uses background #2.
-  $AB93,$04 Write #N$02 to; #LIST { #R$AF34 } LIST#
-  $AB97,$03 #REGa=#R$AF34.
-  $AB9A,$03 Call #R$9200.
-N $AB9D Print "#STR$B039" to the screen.
+  $AB93,$04 Write #N$02 to *#R$AF34.
+@ $AB97 label=Demo_Mode_Loop
+  $AB97,$06 Call #R$9200 to draw the background in *#R$AF34.
+N $AB9D Print "#STR$B039".
   $AB9D,$09 Point to #R$B039 and call #R$92E4.
-N $ABA6 Print the current high score to the screen.
-  $ABA6,$06 Point to #R$B035 and call #R$A685.
+N $ABA6 Print the high score.
+  $ABA6,$06 Point to the last byte of #R$B033 and call #R$A685.
   $ABAC,$03 Call #R$909E.
   $ABAF,$03 Call #R$AEF8.
-
-  $ABB2,$04 Write #N$00 to #R$9C2B.
-  $ABB6,$03 Call #R$ABC8.
-
+  $ABB2,$04 Write #N$00 to *#R$9C2B.
+  $ABB6,$05 Call #R$ABC8 and return if a game was started.
   $ABBB,$03 Call #R$AF27.
-  $ABBE,$04 Point to #R$B05F and increment it by 1.
-  $ABC2,$05 If this value is not #N$04 then jump to #R$AB97.
+  $ABBE,$04 Add one to *#R$B05F.
+  $ABC2,$05 Jump to #R$AB97 unless it's now #N$04.
   $ABC7,$01 Return.
 
-c $ABC8
-  $ABC8,$03 Call #R$AE26.
-  $ABCB,$01
-  $ABCC,$01
-  $ABCD,$03 Call #R$AF01.
-
+c $ABC8 Play Demo Bout
+@ $ABC8 label=Play_Demo_Bout
+D $ABC8 Plays rounds until a fighter has two full yin-yangs, or the time runs
+. out.
+R $ABC8 O:F Sign flag set if a game was started
+  $ABC8,$05 Call #R$AE26 and return if a game was started.
+  $ABCD,$05 Call #R$AF01 and jump to #R$ABF1 unless one fighter has been hit.
+  $ABD2,$03 Call #R$900E.
+  $ABD5,$03 Call #R$AF36.
+  $ABD8,$06 Jump to #R$ABEA if *#R$AA03 shows that 1UP wasn't the one who was
+. hit.
+N $ABDE 2UP won the round, so check if they've won the bout.
+  $ABDE,$07 Jump to #R$ABF1 if *#R$AA41 is less than #N$04.
+  $ABE5,$03 Call #R$AE9D.
+  $ABE8,$01 Set #REGa to #N$00.
   $ABE9,$01 Return.
+N $ABEA Check if 1UP's yin-yang total has reached #N$04.
+@ $ABEA label=Play_Demo_Bout_Test_1UP
+  $ABEA,$07 Jump to #R$AC00 if *#R$AA01 is #N$04 or more.
+N $ABF1 Nobody has won yet.
+@ $ABF1 label=Play_Demo_Bout_Next_Round
+  $ABF1,$07 Write #N$00 to *#R$AA08 and *#R$AA48.
+  $ABF8,$06 Jump to #R$ABC8 if *#R$9C2B shows there's still time left.
+  $ABFE,$01 Set #REGa to #N$00.
+  $ABFF,$01 Return.
+N $AC00 1UP has won the bout.
+@ $AC00 label=Play_Demo_Bout_1UP_Won
+  $AC00,$03 Call #R$AE7A.
+  $AC03,$01 Set #REGa to #N$00.
+  $AC04,$01 Return.
 
 c $AC05 Main Game Loop
 @ $AC05 label=Main_Game
-  $AC05,$04 Writes #N$00 to #R$9C2C - this signifies we're in "demo mode".
+D $AC05 Runs the demo until a game is started, then plays it.
+  $AC05,$04 Write #N$00 to *#R$9C2C, as nobody is playing yet.
 @ $AC09 label=Main_Game_Loop
   $AC09,$09 Point to #R$B060 and call #R$92E4.
   $AC12,$09 Point to #R$B060 and call #R$92E4.
   $AC1B,$09 Point to #R$B039 and call #R$92E4.
   $AC24,$03 Call #R$AB70.
-  $AC27,$06 If #R$9C2C is still zero, loop back round to #R$AC09.
-  $AC2D,$04 If #R$9C2C is #N$01, then jump to #R$AC3E.
-  $AC31,$03 Else, call #R$AD9C.
-  $AC34,$02 Loop back round to #R$AC09.
+  $AC27,$06 Jump to #R$AC09 if *#R$9C2C shows that nobody is playing.
+  $AC2D,$04 Jump to #R$AC36 if *#R$9C2C is #N$01.
+  $AC31,$03 Call #R$AD9C, as this is a two player game.
+  $AC34,$02 Jump to #R$AC09.
+N $AC36 A one player game was chosen.
 @ $AC36 label=Main_Game_Start_1UP
   $AC36,$03 Call #R$AC3E.
   $AC39,$03 Call #R$A647.
-  $AC3C,$02 Loop back round to #R$AC09.
+  $AC3C,$02 Jump to #R$AC09.
 
 c $AC3E Start 1UP Game
 @ $AC3E label=Start_1UP_Game
-  $AC3E,$10 Write #N$00 to; #LIST { #R$AA80 } { #R$B05F } { #R$AA06 } { #R$AA08 } { #R$AA48 } LIST#
-  $AC4E,$07 Write #N$01 to; #LIST { #R$AF35 } { #R$AA46 } LIST#
-  $AC55,$07 Write #N$02 to; #LIST { #R$AA3C } { #R$AF34 } LIST#
+D $AC3E Plays a one player game. Winning two bouts moves 1UP up to the next
+. rank, against a better opponent. Losing one ends the game.
+  $AC3E,$10 Write #N$00 to;
+. #LIST
+. { *#R$AA80 }
+. { *#R$B05F }
+. { *#R$AA06 }
+. { *#R$AA08 }
+. { *#R$AA48 }
+. LIST#
+  $AC4E,$07 Write #N$01 to;
+. #LIST
+. { *#R$AF35 }
+. { *#R$AA46 }
+. LIST#
+  $AC55,$07 Write #N$02 to;
+. #LIST
+. { *#R$AA3C }
+. { *#R$AF34 }
+. LIST#
   $AC5C,$03 Call #R$AF0B.
-  $AC5F,$06 If #R$AF35 is zero, jump to #R$AC9D.
-  $AC65,$01 Decrease #REGa by one.
-  $AC66,$03 Write #REGa to #R$AF35.
+N $AC5F The screen is only drawn again when the background changes.
+@ $AC5F label=Start_1UP_Game_Loop
+  $AC5F,$06 Jump to #R$AC9D if *#R$AF35 is zero.
+  $AC65,$04 Take one off *#R$AF35.
+N $AC69 Play the music before the first bout on a new background.
+N $AC69 #HTML(#AUDIO0(intro-music.wav)(#INCLUDE(IntroMusic)))
   $AC69,$03 Call #R$90D1.
-  $AC6C,$03 #REGa=#R$AF34.
-  $AC6F,$03 Call #R$9200.
-  $AC72,$02 #REGb=#N$00.
-  $AC74,$03 Call #R$AF52.
+  $AC6C,$06 Call #R$9200 to draw the background in *#R$AF34.
+  $AC72,$05 Call #R$AF52 to add nothing, which just prints 1UP's score.
   $AC77,$03 Call #R$98BF.
-  $AC7A,$06 Point to #R$B035 and call #R$A685.
-
+  $AC7A,$06 Point to the last byte of #R$B033 and call #R$A685.
+N $AC80 Print the rank number. #R$AFF3 turns a leading zero into a space.
+  $AC80,$03 Fetch *#R$B05F.
+  $AC83,$02,b$01 Keep only bits 0-4.
+  $AC85,$04 Write the rank to *#R$AF33.
+  $AC89,$05 Call #R$AFDA to convert this one byte.
+  $AC8E,$03 Call #R$AFF3.
   $AC91,$09 Point to #R$B024 and call #R$92E4.
   $AC9A,$03 Call #R$AEBF.
+N $AC9D Play a bout.
+@ $AC9D label=Start_1UP_Game_Bout
+  $AC9D,$03 Call #R$909E.
+  $ACA0,$03 Call #R$AEF8.
+  $ACA3,$03 Call #R$AD18.
+  $ACA6,$04 Jump to #R$ACCF if the game was stopped, or the bout was a draw.
+  $ACAA,$02 Jump to #R$ACD9 if 1UP lost.
+N $ACAC 1UP won. They need to win two bouts to move up.
+  $ACAC,$06 Decrease *#R$AA3C by one, and jump to #R$AC5F until it reaches zero.
+  $ACB2,$02 Write #N$02 to *#R$AA3C, ready for the next rank.
+  $ACB4,$03 Call #R$AF27.
+  $ACB7,$05 Write #N$01 to *#R$AF35, so the new background is drawn.
+N $ACBC The rank is binary-coded decimal, so #N$10 is the 10th Dan.
+  $ACBC,$08 Jump to #R$ACDB if *#R$B05F is #N($10), as that's the highest rank.
+  $ACC4,$04 Add one to the rank.
+  $ACC8,$04 Raise 2UP's skill level at *#R$AA80 by one.
+  $ACCC,$03 Jump to #R$AC5F.
+N $ACCF Nobody won. A draw is played again.
+@ $ACCF label=Start_1UP_Game_Test_Draw
+  $ACCF,$04 Jump to #R$ACD9 if the result isn't #N$81 (a draw).
+  $ACD3,$03 Call #R$ACE8.
+  $ACD6,$03 Jump to #R$AC5F.
+N $ACD9 1UP lost, or the game was stopped.
+@ $ACD9 label=Start_1UP_Game_Over
+  $ACD9,$01 Set #REGa to #N$00.
+  $ACDA,$01 Return.
+N $ACDB There are no more ranks, so give 2UP a random skill level between #N$07
+. and #N$0A.
+@ $ACDB label=Start_1UP_Game_Highest_Rank
+  $ACDB,$03 Call #R$A3FF.
+  $ACDE,$02,b$01 Keep only bits 0-1.
+  $ACE0,$02 Add #N$07.
+  $ACE2,$03 Write the level to *#R$AA80.
+  $ACE5,$03 Jump to #R$AC5F.
 
-  $ACE8,$08 Write #N$19 to; #LIST { #R$AA0C } { #R$AA4C } LIST#
-  $ACF0,$13 Write #N$00 to; #LIST { #R$AA0D } { #R$AA0B } { #R$AA4B } { #R$AA16 } { #R$AA56 } { #R$AA0D } LIST#
-  $AD03,$08 Write #N$7A to; #LIST { #R$AA18 } { #R$AA58 } LIST#
-
+c $ACE8 Play Draw Animation
+@ $ACE8 label=Play_Draw_Animation
+D $ACE8 Shows both fighters facing the front.
+  $ACE8,$08 Write #N$19 to;
+. #LIST
+. { *#R$AA0C }
+. { *#R$AA4C }
+. LIST#
+N $ACF0 This part is also used by #R$AE26, with a different animation.
+N $ACF0 *#R$AA0D is cleared twice here. One of them looks like it was meant to
+. be *#R$AA4D, which is the same flag for 2UP. It doesn't cause any problems, as
+. #R$95D4 clears the flag whenever it starts an animation.
+@ $ACF0 label=Play_Animation
+  $ACF0,$13 Write #N$00 to;
+. #LIST
+. { *#R$AA0D }
+. { *#R$AA0B }
+. { *#R$AA4B }
+. { *#R$AA16 }
+. { *#R$AA56 }
+. { *#R$AA0D }
+. LIST#
+  $AD03,$08 Write #N$7A to;
+. #LIST
+. { *#R$AA18 }
+. { *#R$AA58 }
+. LIST#
+N $AD0B Keep going until 1UP's animation has finished.
+@ $AD0B label=Play_Animation_Loop
   $AD0B,$03 Call #R$95D4.
   $AD0E,$03 Call #R$BF13.
+  $AD11,$06 Jump to #R$AD0B until *#R$AA0D is set.
+  $AD17,$01 Return.
 
-  $AD2B,$02 Check if player 1 has 4 points.
-
-  $AD32,$02 Check if player 2 has 4 points.
+c $AD18 Play 1UP Bout
+@ $AD18 label=Play_1UP_Bout
+D $AD18 Plays rounds until a fighter has two full yin-yangs, or the time runs
+. out.
+R $AD18 O:A #N$01 if 1UP won, #N$00 if they lost, #N$81 for a draw, or #N$80 if the game was stopped
+  $AD18,$05 Call #R$AE26 and return if the game was stopped.
+  $AD1D,$05 Call #R$AF01 and jump to #R$AD37 unless one fighter has been hit.
+  $AD22,$03 Call #R$900E.
+  $AD25,$03 Call #R$AF36.
+  $AD28,$03 Fetch *#R$AA01.
+N $AD2B See #POKE(points_to_win_p1,Points to win (P1)).
+  $AD2B,$04 Jump to #R$AD5F if 1UP has #N$04 or more.
+  $AD2F,$03 Fetch *#R$AA41.
+N $AD32 See #POKE(points_to_win_p2,Points to win (P2)).
+  $AD32,$05 Jump to #R$AD94 if 2UP has #N$04 or more.
+N $AD37 Nobody has won yet.
+@ $AD37 label=Play_1UP_Bout_Next_Round
+  $AD37,$07 Write #N$00 to *#R$AA08 and *#R$AA48.
+  $AD3E,$06 Jump to #R$AD18 if *#R$9C2B shows there's still time left.
+N $AD44 Time has run out, so the fighter with the most yin-yangs wins.
+  $AD44,$07 Compare *#R$AA01 with *#R$AA41.
+  $AD4B,$02 Jump to #R$AD94 if 2UP has more.
+N $AD4D See #POKE(win_on_draw,Win on draw).
+  $AD4D,$02 Jump to #R$AD51 if they have the same.
+  $AD4F,$02 Jump to #R$AD5F, as 1UP has more.
+N $AD51 The yin-yangs are level, so the fighter who scored the most points in
+. this bout wins.
+@ $AD51 label=Play_1UP_Bout_Compare_Points
+  $AD51,$07 Compare *#R$AA02 with *#R$AA42.
+  $AD58,$02 Jump to #R$AD91 if 2UP has more.
+  $AD5A,$02 Jump to #R$AD99 if they have the same.
+  $AD5C,$03 Call #R$AE78, which does nothing.
+N $AD5F 1UP won the bout.
+@ $AD5F label=Play_1UP_Bout_Won
+  $AD5F,$03 Call #R$AE7A.
+  $AD62,$06 Jump to #R$AD8B if there's no time left at *#R$9CA5.
+  $AD68,$06 Call #R$AF1D for a short delay.
+N $AD6E Give 1UP a bonus of 100 points for each second which is left.
+@ $AD6E label=Play_1UP_Bout_Bonus_Loop
+  $AD6E,$05 Call #R$AF52 with #REGb set to #N$01.
+  $AD73,$03 Call #R$9CA0.
+  $AD76,$03 Call #R$9C93.
+  $AD79,$06 Call #R$AF1D for a short delay.
+  $AD7F,$03 Fetch *#R$9CA5.
+N $AD82 See #POKE(combat_without_time,Combat without time).
+  $AD82,$03 Jump to #R$AD6E until there's no time left.
+  $AD85,$03 Call #R$9C93.
+  $AD88,$03 Call #R$AF1A.
+N $AD8B The bonus is finished.
+@ $AD8B label=Play_1UP_Bout_Bonus_Done
+  $AD8B,$03 Call #R$AEF8.
+  $AD8E,$02 Set #REGa to #N$01.
+  $AD90,$01 Return.
+N $AD91 2UP won the bout on points.
+@ $AD91 label=Play_1UP_Bout_Lost_On_Points
+  $AD91,$03 Call #R$AE9B, which does nothing.
+@ $AD94 label=Play_1UP_Bout_Lost
+  $AD94,$03 Call #R$AE9D.
+  $AD97,$01 Set #REGa to #N$00.
+  $AD98,$01 Return.
+N $AD99 The bout is a draw.
+@ $AD99 label=Play_1UP_Bout_Draw
+  $AD99,$02 Set #REGa to #N$81.
+  $AD9B,$01 Return.
 
 c $AD9C Start 2UP Game
 @ $AD9C label=Start_2UP_Game
-  $AD9C,$10 Write #N$00 to; #LIST { #R$B05F } { #R$AA06 } { #R$AA46 } { #R$AA08 } { #R$AA48 } LIST#
-  $ADAC,$05 Write #N$02 to #R$AF34.
+D $AD9C Plays a two player game. This is always four bouts, and the player with
+. the highest score at the end wins.
+  $AD9C,$10 Write #N$00 to;
+. #LIST
+. { *#R$B05F }
+. { *#R$AA06 }
+. { *#R$AA46 }
+. { *#R$AA08 }
+. { *#R$AA48 }
+. LIST#
+  $ADAC,$05 Write #N$02 to *#R$AF34.
+N $ADB1 Play the music at the start of the game.
+N $ADB1 #HTML(#AUDIO0(intro-music.wav)(#INCLUDE(IntroMusic)))
   $ADB1,$03 Call #R$90D1.
   $ADB4,$03 Call #R$909E.
   $ADB7,$03 Call #R$AF0B.
-  $ADBA,$03 #REGa=#R$AF34.
-  $ADBD,$03 Call #R$9200.
+@ $ADBA label=Start_2UP_Game_Loop
+  $ADBA,$06 Call #R$9200 to draw the background in *#R$AF34.
   $ADC0,$03 Call #R$98BF.
-  $ADC3,$02 #REGb=#N$00.
-  $ADC5,$03 Call #R$AF52.
-  $ADC8,$02 #REGb=#N$00.
-  $ADCA,$03 Call #R$AF97.
-  $ADCD,$03 #REGhl=#R$B038.
+  $ADC3,$05 Call #R$AF52 to add nothing, which just prints 1UP's score.
+  $ADC8,$05 Call #R$AF97 to do the same for 2UP.
+  $ADCD,$03 Point #REGhl at the last byte of #R$B036.
   $ADD0,$03 Call #R$A685.
   $ADD3,$03 Call #R$98BF.
   $ADD6,$03 Call #R$AEF8.
-  $ADD9,$04 Write #N$00 to #R$9C2B.
-  $ADDD,$03 Call #R$AE14.
+  $ADD9,$04 Write #N$00 to *#R$9C2B.
+  $ADDD,$05 Call #R$AE14 and return if the game was stopped.
+  $ADE2,$03 Call #R$AF27.
+N $ADE5 Play the music again after each bout.
+N $ADE5 #HTML(#AUDIO0(intro-music.wav)(#INCLUDE(IntroMusic)))
+  $ADE5,$03 Call #R$90D1.
+N $ADE8 The rank isn't shown in a two player game, so it's used to count the
+. bouts.
+  $ADE8,$09 Add one to *#R$B05F, and jump to #R$ADF3 if it's now #N$04.
+  $ADF1,$02 Jump to #R$ADBA.
+N $ADF3 The game is over, so show who won.
+@ $ADF3 label=Start_2UP_Game_Over
+  $ADF3,$03 Call #R$A647.
+  $ADF6,$06 Jump to #R$AE07 if *#R$A6B6 shows it's a draw.
+  $ADFC,$03 Jump to #R$AE0C if 2UP won.
+  $ADFF,$03 Call #R$AE78, which does nothing.
+  $AE02,$03 Call #R$AE7A.
+  $AE05,$02 Jump to #R$AE12.
+N $AE07 It's a draw.
+@ $AE07 label=Start_2UP_Game_Draw
+  $AE07,$03 Call #R$ACE8.
+  $AE0A,$02 Jump to #R$AE12.
+N $AE0C 2UP won.
+@ $AE0C label=Start_2UP_Game_2UP_Won
+  $AE0C,$03 Call #R$AE9B, which does nothing.
+  $AE0F,$03 Call #R$AE9D.
+N $AE12 Finish the game.
+@ $AE12 label=Start_2UP_Game_Finish
+  $AE12,$01 Set #REGa to #N$00.
+  $AE13,$01 Return.
 
+c $AE14 Play 2UP Bout
+@ $AE14 label=Play_2UP_Bout
+D $AE14 Plays rounds until the time runs out. The yin-yangs don't end a bout in
+. a two player game.
+R $AE14 O:F Sign flag set if the game was stopped
+  $AE14,$05 Call #R$AE26 and return if the game was stopped.
+  $AE19,$03 Call #R$909E.
+  $AE1C,$03 Call #R$AF36.
+  $AE1F,$06 Jump to #R$AE14 if *#R$9C2B shows there's still time left.
   $AE25,$01 Return.
 
-c $AE26
+c $AE26 Play Round
+@ $AE26 label=Play_Round
+D $AE26 Runs the fight until either #R$9C28 or #R$9C2B is set.
+R $AE26 O:F Sign flag set if a game was started or stopped
   $AE26,$03 Call #R$9CA8.
-  $AE29,$03 Call #R$9745.
-
-  $AE2E,$03 #REGa=#R$AA44.
-
-  $AE35,$03 #REGa=#R$AA04.
-
-  $AE51,$04 Write #N$00 to #R$C427.
+@ $AE29 label=Play_Round_Loop
+  $AE29,$05 Call #R$9745 and return if a game was started or stopped.
+N $AE2E Choose which fighter is drawn on top. It depends on who's attacking, but
+. a turning kick is drawn behind.
+  $AE2E,$07 Jump to #R$AE51 if *#R$AA44 is #N$11 (turning kick).
+  $AE35,$07 Jump to #R$AE57 if *#R$AA04 is #N$11 (turning kick).
+  $AE3C,$09 Jump to #R$AE51 if 1UP's move is an attack, according to #R$A90D.
+  $AE45,$0C Jump to #R$AE57 if *#R$AA44 is an attack.
+N $AE51 Draw player 1 on top.
+@ $AE51 label=Play_Round_1UP_On_Top
+  $AE51,$04 Write #N$00 to *#R$C427.
   $AE55,$02 Jump to #R$AE5C.
-  $AE57,$05 Write #N$01 to #R$C427.
-  $AE5C,$05 Return if #R$9C28 is not zero.
-  $AE61,$06 Jump to #R$AE29 if #R$9C2B is not zero.
-  $AE67,$08 Write #N$1C to; #LIST { #R$AA0C } { #R$AA4C } LIST#
+N $AE57 Draw player 2 on top.
+@ $AE57 label=Play_Round_2UP_On_Top
+  $AE57,$05 Write #N$01 to *#R$C427.
+N $AE5C Check if the round is over.
+@ $AE5C label=Play_Round_Test_End
+  $AE5C,$05 Return if *#R$9C28 is not zero.
+  $AE61,$06 Jump to #R$AE29 if *#R$9C2B is zero.
+N $AE67 Time has run out. Both fighters face the front for a moment.
+  $AE67,$08 Write #N$1C to;
+. #LIST
+. { *#R$AA0C }
+. { *#R$AA4C }
+. LIST#
   $AE6F,$03 Call #R$ACF0.
   $AE72,$03 Call #R$AF1A.
   $AE75,$03 Call #R$AF1A.
+N $AE78 This is also called when 1UP wins, but there's nothing for it to do.
+@ $AE78 label=Play_Round_Return
   $AE78,$01 Return.
+N $AE79 This is never reached.
+  $AE79,$01 Return.
 
-c $AEBF Print The Current Dan (or "NOVICE") Message
+c $AE7A Play Victory Animation
+@ $AE7A label=Play_1UP_Victory
+D $AE7A Shows the winner facing the front, drawn on top of their opponent.
+N $AE7A 1UP won.
+  $AE7A,$05 Write #N$19 to *#R$AA0C.
+  $AE7F,$05 Write #N$7A to *#R$AA18.
+  $AE84,$0A Write #N$00 to;
+. #LIST
+. { *#R$AA0B }
+. { *#R$AA16 }
+. { *#R$C427 }
+. LIST#
+@ $AE8E label=Play_1UP_Victory_Loop
+  $AE8E,$03 Call #R$95D4.
+  $AE91,$03 Call #R$BF13.
+  $AE94,$06 Jump to #R$AE8E until *#R$AA0D is set.
+  $AE9A,$01 Return.
+N $AE9B This is called when 2UP wins, but there's nothing for it to do.
+@ $AE9B label=Play_2UP_Victory_Unused
+  $AE9B,$01 Return.
+N $AE9C This is never reached.
+  $AE9C,$01 Return.
+N $AE9D 2UP won.
+@ $AE9D label=Play_2UP_Victory
+  $AE9D,$05 Write #N$19 to *#R$AA4C.
+  $AEA2,$05 Write #N$7A to *#R$AA58.
+  $AEA7,$07 Write #N$00 to *#R$AA4B and *#R$AA56.
+  $AEAE,$04 Write #N$01 to *#R$C427.
+@ $AEB2 label=Play_2UP_Victory_Loop
+  $AEB2,$03 Call #R$95D4.
+  $AEB5,$03 Call #R$BF13.
+  $AEB8,$06 Jump to #R$AEB2 until *#R$AA4D is set.
+  $AEBE,$01 Return.
+
+c $AEBF Print Rank
 @ $AEBF label=Show_Rank
-N $AEBF Should this be a Dan, or just "novice"?
-  $AEBF,$06 Grab #R$B05F.
-  $AEC5,$02 Mask bits d0-d4.
-  $AEC7,$02 If the rank is higher than zero jump to #R$AED0.
+D $AEBF Prints the current Dan, or "NOVICE" when the rank is zero.
+  $AEBF,$06 Set the screen position to #N($0122), and fetch *#R$B05F.
+  $AEC5,$02,b$01 Keep only bits 0-4.
+  $AEC7,$02 Jump to #R$AED0 if the rank is higher than zero.
   $AEC9,$06 Point to #R$B045 and call #R$92E4.
   $AECF,$01 Return.
+N $AED0 The player is a Dan, so find the ending for the number.
 @ $AED0 label=Rank_Is_Dan
-N $AED0 Handle "ST" suffix.
   $AED0,$07 Use #R$B04D if this is the "1st" Dan.
-N $AED7 Handle "ND" suffix.
   $AED7,$07 Use #R$B050 if this is the "2nd" Dan.
-N $AEDE Handle "RD" suffix.
   $AEDE,$07 Use #R$B053 if this is the "3rd" Dan.
-N $AEE5 Handle "TH" suffix.
-  $AEE5,$03 Else use #R$B056 for every"th"ing else.
+  $AEE5,$03 Use #R$B056 for all of the others.
+N $AEE8 Print the ending, and then #R$B059.
 @ $AEE8 label=Print_Rank
-N $AEE8 Print the result to screen.
   $AEE8,$06 Call #R$92E4.
   $AEEE,$09 Point to #R$B059 and call #R$92E4.
   $AEF7,$01 Return.
 
 c $AEF8 Initialise Time Counter
-@ $AEF8 label=Init_Time
-  $AEF8,$05 Write #N$1E (30 seconds) to #R$9CA5.
+@ $AEF8 label=Initialise_Time
+D $AEF8 Resets the time to #N$1E (30 seconds) and prints it.
+N $AEF8 See #POKE(extra_time,Extra time).
+  $AEF8,$05 Write #N$1E to *#R$9CA5.
   $AEFD,$03 Call #R$9C93.
   $AF00,$01 Return.
 
-c $AF01
+c $AF01 Check For Hit
+@ $AF01 label=Check_For_Hit
+D $AF01 Checks if one fighter has been hit. If both have been hit at the same
+. time then it doesn't count.
+R $AF01 O:A #N$10 if only one fighter has been hit, or #N$00 if not
+M $AF01,$09 Compare *#R$AA03 with *#R$AA43. Every fall has bit 4 set.
+  $AF01,$07 Merge the two values.
+  $AF08,$02,b$01 Keep only bit 4.
   $AF0A,$01 Return.
 
 c $AF0B Reset Score
 @ $AF0B label=Reset_Score
-  $AF0B,$0E Writes #N$00 to the memory locations between #R$B02C(#N$B02D)-#N$B032.
+D $AF0B Clears both players' scores.
+  $AF0B,$0E Write #N$00 to all of #R$B02D and #R$B030.
   $AF19,$01 Return.
 
 c $AF1A Count Delay
 @ $AF1A label=Count_Delay
-D $AF1A Counts a delay up to zero. A delay of zero waits
-. for #N$10000 steps.
+D $AF1A Counts a delay up to zero. A delay of zero waits for #N$10000 steps.
   $AF1A,$03 Start the delay from zero.
 N $AF1D The supplied delay is counted up from here.
 @ $AF1D label=Count_Delay_Loop
 R $AF1D BC Delay, counted up until it reaches zero
   $AF1D,$03 Read one byte through #REGix and ignore it.
-  $AF20,$03 Count the low byte up and repeat until it wraps.
-  $AF23,$03 Count the high byte up and repeat until it wraps.
+  $AF20,$03 Add one to the low byte, and jump back to #R$AF1D until it reaches
+. zero.
+  $AF23,$03 Add one to the high byte, and jump back to #R$AF1D until it reaches
+. zero too.
   $AF26,$01 Return.
 
 c $AF27 Advance Background
@@ -1686,586 +4404,819 @@ c $AF27 Advance Background
 D $AF27 Moves #R$AF34 on by one, wrapping #N$04 back to #N$01.
   $AF27,$04 Advance #R$AF34.
   $AF2B,$04 Return if the background has not reached #N$04.
-  $AF2F,$03 Write #N$01 to #R$AF34.
+  $AF2F,$03 Write #N$01 to *#R$AF34.
   $AF32,$01 Return.
 
-g $AF33
-B $AF33
+g $AF33 Rank To Print
+@ $AF33 label=Rank_To_Print
+D $AF33 Used by the routine at #R$AC3E.
+B $AF33,$01
 
 g $AF34 Current Background
 @ $AF34 label=Current_Background
-D $AF34 The background drawn by #R$9200. It is #N($01), #N($02)
-. or #N($03), and #R$AF27 steps it on, wrapping #N$04 to #N$01.
+D $AF34 The background drawn by #R$9200. It is #N($01), #N($02) or #N($03), and
+. #R$AF27 steps it on, wrapping #N$04 to #N$01.
 B $AF34,$01
 
-g $AF35
-B $AF35
+g $AF35 Redraw Background
+@ $AF35 label=Redraw_Background
+D $AF35 Used by the routine at #R$AC3E.
+B $AF35,$01
 
-c $AF36
-  $AF36,$08 Jump to #R$AF7D if #R$AA08 is zero.
-  $AF3E,$03 #REGhl=#R$B00B
-  $AF41,$06 #REGbc=#N$AA3F.
-
-  $AF52,$01 fff
-  $AF53,$03 #REGhl=#R$AA02
-  $AF56,$01
-  $AF58,$03 #R$B02C($B02D).
+c $AF36 Award Points
+@ $AF36 label=Award_1UP_Points
+D $AF36 Turns any points just awarded into score, and prints it.
+  $AF36,$08 Jump to #R$AF7D if *#R$AA08 is zero.
+  $AF3E,$0B Fetch the points for the move at *#R$AA3F from #R$B00B.
+  $AF49,$07 Jump to #R$AF52 if this was a full yin-yang.
+  $AF50,$02 Halve the points, as this was only half a yin-yang.
+N $AF52 Add the value in #REGb to 1UP's score.
+@ $AF52 label=Add_1UP_Score
+  $AF52,$01 Copy the value into #REGa.
+  $AF53,$05 Add the value to 1UP's points for this bout at *#R$AA02.
+  $AF58,$03 Point #REGde at #R$B02D.
   $AF5B,$03 Call #R$AFC2.
-  $AF5E,$04 Write #N$00 to; #LIST { #R$AA08 } LIST#
-  $AF62,$06 Return if #R$9C2C is zero.
-
-N $AF68 Player 1 display score.
-  $AF68,$03 Point to #R$B02F.
-  $AF6B,$02 Set a counter of #N$03.
+  $AF5E,$04 Write #N$00 to *#R$AA08.
+  $AF62,$06 Return if *#R$9C2C is zero.
+N $AF68 Print 1UP's score.
+  $AF68,$03 Point to the last byte of #R$B02D.
+  $AF6B,$02 Set a counter for the #N$03 bytes of the score.
   $AF6D,$03 Call #R$AFDA.
   $AF70,$03 Call #R$AFED.
   $AF73,$09 Point to #R$B024 and call #R$92E4.
   $AF7C,$01 Return.
-
-N $AFAD Player 2 display score.
-  $AFAD,$03 Point to #R$B032.
-  $AFB0,$02 Set a counter of #N$03.
+N $AF7D 1UP has no points to add, so check 2UP.
+@ $AF7D label=Award_2UP_Points
+  $AF7D,$06 Return if *#R$AA48 is zero.
+  $AF83,$0B Fetch the points for the move at *#R$AA3F from #R$B00B.
+  $AF8E,$07 Jump to #R$AF97 if this was a full yin-yang.
+  $AF95,$02 Halve the points, as this was only half a yin-yang.
+N $AF97 Add the value in #REGb to 2UP's score.
+@ $AF97 label=Add_2UP_Score
+  $AF97,$01 Copy the value into #REGa.
+  $AF98,$05 Add the value to 2UP's points for this bout at *#R$AA42.
+  $AF9D,$03 Point #REGde at #R$B030.
+  $AFA0,$03 Call #R$AFC2.
+  $AFA3,$04 Write #N$00 to *#R$AA48.
+  $AFA7,$06 Return if *#R$9C2C isn't #N$02.
+N $AFAD Print 2UP's score.
+  $AFAD,$03 Point to the last byte of #R$B030.
+  $AFB0,$02 Set a counter for the #N$03 bytes of the score.
   $AFB2,$03 Call #R$AFDA.
   $AFB5,$03 Call #R$AFED.
   $AFB8,$09 Point to #R$B024 and call #R$92E4.
   $AFC1,$01 Return.
 
-N $AFC2 Calculate score.
+N $AFC2 Add the value in #REGb to the score at #REGde. The score is binary-coded
+. decimal with the lowest byte first, so #N$0A has to be changed to #N$10.
+@ $AFC2 label=Add_Score
+  $AFC2,$07 Jump to #R$AFC9 if the value isn't #N($0A), otherwise change it to
+. #N$10.
+@ $AFC9 label=Add_Score_Bytes
+  $AFC9,$05 Add the value to the first byte.
+  $AFCE,$06 Add any carry to the second byte.
+  $AFD4,$05 Add any carry to the third byte.
   $AFD9,$01 Return.
 
-c $AFDA
+c $AFDA Populate Score Buffer
 @ $AFDA label=Populate_Score_Buffer
-  $AFDA,$03 Point to #R$B024.
-  $AFDD,$01 Stores the contents of #REGhl in the accumulator.
+D $AFDA Turns a binary-coded decimal number into text at #R$B024.
+R $AFDA B Number of bytes
+R $AFDA HL Last byte of the number
+  $AFDA,$03 Point #REGde at #R$B024.
 @ $AFDD label=Score_Buffer_Loop
-  $AFDE,$04 Move bits 4 and 5 into bits 0 and 1.
+  $AFDD,$01 Fetch the next byte, which holds two digits.
+  $AFDE,$04 Move the first digit into bits 0-3.
   $AFE2,$03 Call #R$B004.
-  $AFE5,$01 Stores the contents of #REGhl in the accumulator.
-  $AFE6,$03 Call #R$B004.
-  $AFE9,$01 Decrease #REGhl by one.
-  $AFEA,$02 Decrease counter by one and loop back to #R$AFDD until counter is zero.
+  $AFE5,$04 Fetch the byte again, and call #R$B004 for the second digit.
+  $AFE9,$01 Move on to the byte before it.
+  $AFEA,$02 Repeat for all of the bytes.
   $AFEC,$01 Return.
-
-N $AFED Writes "00" to the end of the score.
-@ $AFED label=Write_00
-  $AFED,$02 #REGa="0" (ASCII zero for display).
-  $AFEF,$04 Write "0" to #REGde, increment #REGde by 1, write "0" to #REGde, increment #REGde by 1.
-  $AFF3,$02 Writes #N$00 to #REGde (used as a terminator).
-@ $AFF3 label=Zero_To_Space
-  $AFF5,$03 Point to #R$B024.
-  $AFF8,$02 Set a counter of #N$07.
-@ $AFFA label=Zero
-  $AFFA,$01 Fetch the score character.
-  $AFFB,$03 If it is not ASCII "0" then return.
-  $AFFE,$02 Overwrite the character with #N$20 (ASCII space for display).
-  $B000,$01 Move onto next character.
-  $B001,$02 Decrease counter by one and loop back to #R$AFFA until counter is zero.
-@ $B001 label=Zero_Loop
+N $AFED Scores are stored in hundreds, so add "00" to the end.
+@ $AFED label=Score_Write_Zeroes
+  $AFED,$06 Write "0" twice.
+@ $AFF3 label=Score_Zero_To_Space
+  $AFF3,$02 Write a terminator.
+N $AFF5 Replace the leading zeroes with spaces.
+  $AFF5,$03 Point #REGhl at #R$B024.
+  $AFF8,$02 Set a counter for #N$07 characters.
+@ $AFFA label=Score_Zero_To_Space_Loop
+  $AFFA,$04 Return if this character isn't "0".
+  $AFFE,$03 Replace it with a space, and move on to the next character.
+@ $B001 label=Score_Zero_To_Space_Next
+  $B001,$02 Repeat for all of the characters.
   $B003,$01 Return.
-N $B004 Convert a single number into ASCII ready for printing to the screen.
+N $B004 Write one digit to the buffer.
 @ $B004 label=Convert_ASCII
-  $B004,$05 Store the ASCII representation of the number at #REGde
-.           (it adds ASCII "0") so for example 1 ends up being
-.           1 + #N$30 = #N$31 (e.g. "1" in ASCII).
-  $B009,$01 Then increase #REGde by one for the next digit.
+  $B004,$02,b$01 Keep only bits 0-3.
+  $B006,$04 Add "0" to turn it into a character, write it to the buffer and move
+. on to the next one.
   $B00A,$01 Return.
 
-b $B00B
+b $B00B Move Points
+@ $B00B label=Move_Points
+D $B00B The points for a full yin-yang with each move, in hundreds. Half a
+. yin-yang is worth half as much.
+  $B00B,$19
 
 t $B024 Messaging: Score Buffer
-  $B024,$08 Score text buffer.
 @ $B024 label=Score_Buffer
+  $B024,$08 Score text buffer.
 
-B $B02C,$03 XXXXX
-@ $B02C label=XXXXX
-B $B02F,$03 Score Player 1
-@ $B02F label=Score_P1
-B $B032,$03 Score Player 2
-@ $B032 label=Score_P2
-B $B035,$03 Hi-Score (defaults to 1000).
-@ $B035 label=Hi_Score
+B $B02C,$01 Terminator.
+N $B02D Each score is three bytes of binary-coded decimal with the lowest byte
+. first. The last two zeroes of a printed score aren't stored, as #R$AFED adds
+. them.
+@ $B02D label=1UP_Score
+B $B02D,$03 1UP score.
+@ $B030 label=2UP_Score
+B $B030,$03 2UP score.
+@ $B033 label=HighScore_One_Player
+B $B033,$03 One player high score (defaults to 1000).
+@ $B036 label=HighScore_Two_Player
+B $B036,$03 Two player high score (defaults to 1000).
 
 t $B039 Messaging: "Demo"
 @ $B039 label=Text_Demo
-  $B039,$05,$04:$01 "#STR(#PC)" text.
+  $B039,$05,$04:$01 "#STR(#PC)".
 
 t $B03E Messaging: "Player"
 @ $B03E label=Text_Player
-  $B03E,$07,$06:$01 "#STR(#PC)" text.
+  $B03E,$07,$06:$01 "#STR(#PC)".
 
 t $B045 Messaging: "Novice"
 @ $B045 label=Text_Novice
-  $B045,$08,$07:$01 "#STR(#PC)" text.
+  $B045,$08,$07:$01 "#STR(#PC)".
 
 t $B04D Messaging: Suffixes
 @ $B04D label=Text_ST_Suffix
-  $B04D,$03,$02:$01 "#STR(#PC)" numeric suffix.
+  $B04D,$03,$02:$01 "#STR(#PC)".
 @ $B050 label=Text_ND_Suffix
-  $B050,$03,$02:$01 "#STR(#PC)" numeric suffix.
+  $B050,$03,$02:$01 "#STR(#PC)".
 @ $B053 label=Text_RD_Suffix
-  $B053,$03,$02:$01 "#STR(#PC)" numeric suffix.
+  $B053,$03,$02:$01 "#STR(#PC)".
 @ $B056 label=Text_TH_Suffix
-  $B056,$03,$02:$01 "#STR(#PC)" numeric suffix.
+  $B056,$03,$02:$01 "#STR(#PC)".
 
 t $B059 Messaging: "Dan"
 @ $B059 label=Text_Dan
-  $B059,$05,$04:$01 "#STR(#PC)" text.
+  $B059,$05,$04:$01 "#STR(#PC)".
 
-g $B05E Current Rank
+u $B05E
+
+g $B05F Current Rank
 @ $B05F label=Current_Rank
-B $B05F,$01 Current rank (0=novice, 1 or more=Dan rank).
+D $B05F Zero is a novice, and anything higher is the Dan. The demo and two
+. player games use this to count the bouts instead.
+  $B05F,$01
 
 t $B060 Messaging: "Whitespace"
-@ $B060 label=Text_Whitespace_9
-  $B060,$0A,$09:$01 Whitespace?
+@ $B060 label=Text_Blank
+  $B060,$0A,$09:$01 Whitespace.
 
-b $B06A
+u $B06A
+B $B06A,$3B A copy of the end of #R$ECBE.
+B $B0A5,$93 A copy of the start of #R$ED71.
 
-c $B138 Game Initialisation
-@ $B138 label=Game_Initialisation
-  $B138,$05 Write #N$01 to #R$B153.
-  $B13D,$06 Write #N$FFFF to #R$B151.
+c $B138 Initialise Sound
+@ $B138 label=Initialise_Sound
+D $B138 Sets the starting values for the sound effects.
+  $B138,$05 Write #N$01 to *#R$B153.
+  $B13D,$06 Write #N$FFFF to *#R$B151.
   $B143,$01 Return.
 
 b $B144 Sound Effects
 @ $B144 label=Sound_Effects
 D $B144 The six effect addresses, then the bytes the effects share.
-W $B144,$0C One address per effect. The first effect is first.
+W $B144,$02 Effect #N((#PC-$B144)/$02+$01): #R(#PEEK(#PC+$01)*$100+#PEEK(#PC)).
+L $B144,$02,$06
 N $B150 Cleared by #R$B15A once the effect has been played.
 @ $B150 label=Sound_Effect
   $B150,$01 Effect number still to play. #N$00 means none.
-N $B151 Pause length. A copy is counted down by #R$B2F0,
-. and #R$B138 leaves #N$FFFF here.
+N $B151 Pause length. A copy is counted down by #R$B2F0, and #R$B138 leaves
+. #N$FFFF here.
 @ $B151 label=Sound_Delay_Count
 W $B151,$02
-N $B153 Low byte of the pulse delay. #R$B2D7 shifts it right.
+N $B153 This byte and the two after it make the crackle in #R$B19D. #R$B2D7
+. scrambles them before each half of a pulse, and the result sets how long that
+. half lasts. #R$B138 starts this one at #N$01.
 @ $B153 label=Sound_Shift
   $B153,$01
-N $B154 Combined into that low byte. It is rotated with
-. #R$B155 to build the bit shifted into #R$B153.
+N $B154 The second of the three scrambled bytes. This is combined with #R$B153
+. to make the length.
 @ $B154 label=Sound_Shift_Middle
   $B154,$01
-N $B155 Mixed with #R$B154 when that bit is built.
+N $B155 The last of the three scrambled bytes. This is only used for the
+. scrambling.
 @ $B155 label=Sound_Shift_High
   $B155,$01
-N $B156 Where a tone stops reading delay bytes.
+N $B156 The address where #R$B25B and #R$B297 stop.
 @ $B156 label=Sound_Tone_End
 W $B156,$02
-N $B158 Applied to each delay byte before it is used.
+N $B158 The mask #R$B25B and #R$B297 apply to each byte, which limits how long
+. the speaker is on or off for.
 @ $B158 label=Sound_Tone_Mask
   $B158,$01
-N $B159 Speaker and border bits, the same value as #R$90D0.
-. Keeping bits 0-4 turns the speaker on. Keeping bits 0-2
-. turns the speaker off. The border colour stays put.
+N $B159 Speaker and border bits, the same value as #R$90D0. Keeping bits 0-4
+. turns the speaker on. Keeping bits 0-2 turns the speaker off. The border
+. colour stays put.
 @ $B159 label=Sound_Speaker
   $B159,$01
 
-c $B15A Dispatch Sound
-@ $B15A label=Dispatch_Sound
-D $B15A Plays the effect for the effect number when #R$B2FA is
-. on, then clears #R$B150. #N$00 plays nothing.
+c $B15A Play Sound Effect
+@ $B15A label=Play_Sound_Effect
+D $B15A Plays a sound effect, unless the sound is turned off (see #R$B2FA). Once
+. it has been played, #R$B150 is cleared so that it doesn't play again.
 R $B15A A Effect number, or #N$00 to play nothing
   $B15A,$02 Return if the effect number is zero.
-  $B15C,$07 Return if #R$B2FA is off, keeping the effect number.
-  $B163,$09 Point at this effect in #R$B144. Effect #N$01 is
-. the first address.
+  $B15C,$07 Return if *#R$B2FA is off, keeping the effect number.
+  $B163,$09 Point at this effect in #R$B144. Effect #N$01 is the first address.
   $B16C,$04 Read the effect address.
   $B170,$03 Call the effect.
-  $B173,$04 Write #N$00 to #R$B150.
+  $B173,$04 Write #N$00 to *#R$B150.
   $B177,$01 Return.
 N $B178 Called so the effect returns to the clear above.
-@ $B178 label=Dispatch_Sound_Jump
+@ $B178 label=Play_Sound_Effect_Jump
   $B178,$01 Jump to the effect.
 
 c $B179 Play Quick Sweep
 @ $B179 label=Play_Quick_Sweep
-D $B179 A long run of delay bytes through #R$B25B, from
-. #N($000A,$04,$04) up to #N$0400. Bits 0-6 of each byte
-. are kept.
-  $B179,$08 Mask bits 0-6, from #N($000A,$04,$04) to #N$0400.
+D $B179 Plays noise, by using the ROM bytes from #N($000A,$04,$04) up to #N$0400
+. as the delays for #R$B25B. Nothing in the game uses this effect.
+N $B179 #HTML(#AUDIO0(quick-sweep.wav)(#INCLUDE(QuickSweep)))
+  $B179,$08 Set the mask to keep bits 0-6, and use the ROM bytes from
+. #N($000A,$04,$04) up to #N$0400.
   $B181,$03 Call #R$B25B.
   $B184,$01 Return.
 
 c $B185 Play Slow Sweep
 @ $B185 label=Play_Slow_Sweep
-D $B185 A long run of delay bytes through #R$B297, from
-. #N($000A,$04,$04) up to #N$0300. Only bits 0-5 of each
-. byte are kept.
-  $B185,$08 Mask bits 0-5, from #N($000A,$04,$04) to #N$0300.
+D $B185 Plays noise, by using the ROM bytes from #N($000A,$04,$04) up to #N$0300
+. as the delays for #R$B297.
+N $B185 #HTML(#AUDIO0(slow-sweep.wav)(#INCLUDE(SlowSweep)))
+  $B185,$08 Set the mask to keep bits 0-5, and use the ROM bytes from
+. #N($000A,$04,$04) up to #N$0300.
   $B18D,$03 Call #R$B297.
   $B190,$01 Return.
 
 c $B191 Play Short Burst
 @ $B191 label=Play_Short_Burst
-D $B191 #N$40 delay bytes through #R$B297, from
-. #N($00C0,$04,$04) up to #N$0100. Only bits 0-5 of each
-. byte are kept.
-  $B191,$08 Mask bits 0-5, from #N($00C0,$04,$04) to #N$0100.
+D $B191 Plays a short noise, by using the ROM bytes from #N($00C0,$04,$04) up to
+. #N$0100 as the delays for #R$B297.
+N $B191 #HTML(#AUDIO0(short-burst.wav)(#INCLUDE(ShortBurst)))
+  $B191,$08 Set the mask to keep bits 0-5, and use the ROM bytes from
+. #N($00C0,$04,$04) up to #N$0100.
   $B199,$03 Call #R$B297.
   $B19C,$01 Return.
 
 c $B19D Play Pulse
 @ $B19D label=Play_Pulse
-D $B19D Three bursts of pulses. The first burst is the
-. quickest. Later bursts wait longer, and their delay can
-. run for an extra #N$0100 counts.
-  $B19D,$03 #N$03 rounds of #N$08 pulses at the quickest gap.
-N $B1A0 The round count and the pulse count survive the clicks.
+D $B19D Plays a crackle, by using pulses of irregular lengths from #R$B22D and
+. #R$B244. It's in three parts, and each part is slower than the one before.
+N $B19D #HTML(#AUDIO0(pulse.wav)(#INCLUDE(Pulse)))
+  $B19D,$03 Set the counters for #N$03 rounds of #N$08 pulses.
+N $B1A0 Each round counts the pulses down to zero, so keep a copy of the
+. counters.
 @ $B1A0 label=Play_Pulse_Round
-  $B1A0,$01 Stash the round count and the pulse count on the stack.
-N $B1A1 Speaker on, wait, speaker off, wait.
+  $B1A0,$01 Stash the counters on the stack.
+N $B1A1 Play one pulse, by turning the speaker on and then off again.
 @ $B1A1 label=Play_Pulse_Click
-  $B1A1,$03 Speaker on, and collect a delay.
-  $B1A4,$02 Drop the high byte, so only the low byte is waited.
-N $B1A6 Wait out the speaker-on time.
+  $B1A1,$03 Turn the speaker on, and fetch how long to leave it on for.
+  $B1A4,$02 Clear the high byte, to keep the pulses in this part short.
+N $B1A6 Leave the speaker on for this long.
 @ $B1A6 label=Play_Pulse_On
-  $B1A6,$01 Decrease that time by one.
-  $B1A7,$04 Jump back to #R$B1A6 until the speaker-on time has run out.
-  $B1AB,$03 Speaker off, and collect another delay.
-  $B1AE,$02 Drop the high byte of the speaker-off time too.
-N $B1B0 Wait out the speaker-off time.
+  $B1A6,$01 Decrease the length by one.
+  $B1A7,$04 Jump back to #R$B1A6 until it's zero.
+  $B1AB,$03 Turn the speaker off, and fetch how long to leave it off for.
+  $B1AE,$02 Clear the high byte of this length too.
+N $B1B0 Leave the speaker off for this long.
 @ $B1B0 label=Play_Pulse_Off
-  $B1B0,$01 Decrease the speaker-off time by one.
-  $B1B1,$04 Jump back to #R$B1B0 until the speaker-off time has run out.
-  $B1B5,$03 Decrease the pulse count and repeat until none remain.
-  $B1B8,$01 Restore the quickest burst's counts from the stack.
-  $B1B9,$03 Decrease the round count and repeat until none remain.
-N $B1BC Same shape of burst, with a longer gap. The high byte of
-. each delay is kept, so it may add #N$0100 counts.
-  $B1BC,$03 #N$02 rounds of #N$08 pulses.
+  $B1B0,$01 Decrease the length by one.
+  $B1B1,$04 Jump back to #R$B1B0 until it's zero.
+  $B1B5,$03 Repeat for all of the pulses in this round.
+  $B1B8,$01 Restore the counters from the stack.
+  $B1B9,$03 Repeat for all of the rounds.
+N $B1BC The second part is slower. The lengths can also be up to #N$01FF here,
+. as the high byte isn't cleared.
+  $B1BC,$03 Set the counters for #N$02 rounds of #N$08 pulses.
 @ $B1BF label=Play_Pulse_Slow_Round
-  $B1BF,$01 Stash the middle burst's counts on the stack.
+  $B1BF,$01 Stash the counters on the stack.
 @ $B1C0 label=Play_Pulse_Slow_Click
-  $B1C0,$03 Speaker on for the longer gap, and collect a delay.
-N $B1C3 One idle instruction makes this gap longer than #R$B1A6.
+  $B1C0,$03 Turn the speaker on, and fetch how long to leave it on for.
+N $B1C3 This loop has an extra instruction, so it's slower than #R$B1A6.
 @ $B1C3 label=Play_Pulse_Slow_On
-  $B1C3,$02 Decrease the speaker-on time, then idle once.
-  $B1C5,$04 Jump back to #R$B1C3 until this longer on-time has run out.
-  $B1C9,$03 Speaker off for the longer gap, and collect a delay.
+  $B1C3,$02 Decrease the length by one.
+  $B1C5,$04 Jump back to #R$B1C3 until it's zero.
+  $B1C9,$03 Turn the speaker off, and fetch how long to leave it off for.
 @ $B1CC label=Play_Pulse_Slow_Off
-  $B1CC,$02 Decrease the speaker-off time, then idle once.
-  $B1CE,$04 Jump back to #R$B1CC until this longer off-time has run out.
-  $B1D2,$03 Decrease the pulse count and repeat the longer click.
-  $B1D5,$01 Restore the middle burst's counts from the stack.
-  $B1D6,$03 Decrease the round count and repeat the longer round.
-N $B1D9 The last burst. Each wait idles for #N$03 instructions,
-. the longest gap of the three.
-  $B1D9,$03 Another #N$02 rounds of #N$08 pulses.
+  $B1CC,$02 Decrease the length by one.
+  $B1CE,$04 Jump back to #R$B1CC until it's zero.
+  $B1D2,$03 Repeat for all of the pulses in this round.
+  $B1D5,$01 Restore the counters from the stack.
+  $B1D6,$03 Repeat for all of the rounds.
+N $B1D9 The last part is the slowest, as it waits for longer on each count.
+  $B1D9,$03 Set the counters for another #N$02 rounds of #N$08 pulses.
 @ $B1DC label=Play_Pulse_Slowest_Round
-  $B1DC,$01 Stash the slowest burst's counts on the stack.
+  $B1DC,$01 Stash the counters on the stack.
 @ $B1DD label=Play_Pulse_Slowest_Click
-  $B1DD,$03 Speaker on for the longest gap, and collect a delay.
-N $B1E0 #N$03 idle instructions make this the longest on-time.
+  $B1DD,$03 Turn the speaker on, and fetch how long to leave it on for.
+N $B1E0 This loop has #N$03 extra instructions, which makes it the slowest.
 @ $B1E0 label=Play_Pulse_Slowest_On
-  $B1E0,$01 Decrease the longest speaker-on time by one.
-  $B1E1,$03 Idle for #N$03 instructions while the speaker is on.
-  $B1E4,$04 Jump back to #R$B1E0 until the longest on-time has run out.
-  $B1E8,$03 Speaker off for the longest gap, and collect a delay.
+  $B1E0,$01 Decrease the length by one.
+  $B1E1,$03 Waste some time, to slow the loop down.
+  $B1E4,$04 Jump back to #R$B1E0 until it's zero.
+  $B1E8,$03 Turn the speaker off, and fetch how long to leave it off for.
 @ $B1EB label=Play_Pulse_Slowest_Off
-  $B1EB,$01 Decrease the longest speaker-off time by one.
-  $B1EC,$03 Idle for #N$03 instructions while the speaker is off.
-  $B1EF,$04 Jump back to #R$B1EB until the longest off-time has run out.
-  $B1F3,$03 Decrease the pulse count and repeat the longest click.
-  $B1F6,$01 Restore the slowest burst's counts from the stack.
-  $B1F7,$03 Decrease the round count and repeat the slowest round.
+  $B1EB,$01 Decrease the length by one.
+  $B1EC,$03 Waste some time, to slow the loop down.
+  $B1EF,$04 Jump back to #R$B1EB until it's zero.
+  $B1F3,$03 Repeat for all of the pulses in this round.
+  $B1F6,$01 Restore the counters from the stack.
+  $B1F7,$03 Repeat for all of the rounds.
   $B1FA,$01 Return.
 
 c $B1FB Play Two Tones
 @ $B1FB label=Play_Two_Tones
-D $B1FB Two short runs through #R$B297, each #N$40 bytes long,
-. with every bit of the delay byte kept. A pause separates
-. the runs.
-  $B1FB,$08 First run, every bit kept, from #N($00E0,$04,$04) to #N$0120.
+D $B1FB Plays two short noises with a pause between them. Each one uses #N$40
+. bytes of the ROM as the delays for #R$B297.
+N $B1FB #HTML(#AUDIO0(two-tones.wav)(#INCLUDE(TwoTones)))
+  $B1FB,$08 For the first noise, set the mask to keep every bit, and use the ROM
+. bytes from #N($00E0,$04,$04) up to #N$0120.
   $B203,$03 Call #R$B297.
-  $B206,$06 Write #N$2000 to #R$B151.
+  $B206,$06 Write #N$2000 to *#R$B151.
   $B20C,$03 Wait out the pause.
-  $B20F,$06 Write #N$FFFF to #R$B151.
-  $B215,$08 Second run, every bit kept, from #N$03C0 to #N$0400.
+  $B20F,$06 Write #N$FFFF to *#R$B151.
+  $B215,$08 For the second noise, keep every bit again, and use the ROM bytes
+. from #N$03C0 up to #N$0400.
   $B21D,$03 Call #R$B297 again.
   $B220,$01 Return.
 
 c $B221 Play Long Burst
 @ $B221 label=Play_Long_Burst
-D $B221 #N$80 delay bytes through #R$B297, from #N($0080,$04,$04)
-. up to #N$0100. Only bits 0-5 of each byte are kept.
-  $B221,$08 Mask bits 0-5, from #N($0080,$04,$04) to #N$0100.
+D $B221 Plays noise, by using the ROM bytes from #N($0080,$04,$04) up to #N$0100
+. as the delays for #R$B297.
+N $B221 #HTML(#AUDIO0(long-burst.wav)(#INCLUDE(LongBurst)))
+  $B221,$08 Set the mask to keep bits 0-5, and use the ROM bytes from
+. #N($0080,$04,$04) up to #N$0100.
   $B229,$03 Call #R$B297.
   $B22C,$01 Return.
 
-c $B22D Output Speaker
-@ $B22D label=Output_Speaker
-D $B22D Turns the speaker on from #R$B159 and builds a delay
-. from #R$B153 and #R$B154.
-R $B22D O:C Low byte of the delay
-R $B22D O:B High byte of the delay, #N$00 or #N$01
-  $B22D,$03 Read #R$B159.
+c $B22D Turn Speaker On
+@ $B22D label=Turn_Speaker_On
+D $B22D Turns the speaker on, and returns how long to leave it on for. The
+. length is different each time (see #R$B2D7).
+R $B22D O:C Low byte of the length
+R $B22D O:B High byte of the length, #N$00 or #N$01
+  $B22D,$03 Fetch the speaker and border bits from *#R$B159.
   $B230,$02,b$01 Keep only bits 0-4.
-  $B232,$02 Speaker on. The border colour is left as it is.
-  $B234,$03 Shift the delay bytes for the next pulse.
-  $B237,$04 Start the delay from #R$B153.
-  $B23B,$05 Combine #R$B154 into the low byte.
+  $B232,$02 Turn the speaker on. The border colour stays the same.
+  $B234,$03 Scramble the bytes to get a new length.
+  $B237,$04 Fetch *#R$B153.
+  $B23B,$05 Combine it with *#R$B154, to make the low byte of the length.
   $B240,$02,b$01 Keep only bit 0.
-  $B242,$01 That bit is the high byte of the delay.
+  $B242,$01 Use this bit as the high byte of the length.
   $B243,$01 Return.
 
-c $B244 Mute Speaker
-@ $B244 label=Mute_Speaker
-D $B244 Turns the speaker off from #R$B159 and builds a delay
-. from #R$B153 and #R$B154.
-R $B244 O:C Low byte of the delay
-R $B244 O:B High byte of the delay, #N$00 or #N$01
-  $B244,$03 Read #R$B159.
+c $B244 Turn Speaker Off
+@ $B244 label=Turn_Speaker_Off
+D $B244 Turns the speaker off, and returns how long to leave it off for. The
+. length is different each time (see #R$B2D7).
+R $B244 O:C Low byte of the length
+R $B244 O:B High byte of the length, #N$00 or #N$01
+  $B244,$03 Fetch the speaker and border bits from *#R$B159.
   $B247,$02,b$01 Keep only bits 0-2.
-  $B249,$02 Speaker off. The border colour is left as it is.
-  $B24B,$03 Shift the delay bytes for the next pulse.
-  $B24E,$04 Start the delay from #R$B153.
-  $B252,$05 Combine #R$B154 into the low byte.
+  $B249,$02 Turn the speaker off. The border colour stays the same.
+  $B24B,$03 Scramble the bytes to get a new length.
+  $B24E,$04 Fetch *#R$B153.
+  $B252,$05 Combine it with *#R$B154, to make the low byte of the length.
   $B257,$02,b$01 Keep only bit 0.
-  $B259,$01 That bit is the high byte of the delay.
+  $B259,$01 Use this bit as the high byte of the length.
   $B25A,$01 Return.
 
 c $B25B Play Quick Tone
 @ $B25B label=Play_Quick_Tone
-D $B25B Turns the speaker on and off for each pair of delay
-. bytes, from the first byte up to the end address. The
-. mask cuts each byte down. Each hold is shorter than
-. #R$B297.
-R $B25B A Mask for each delay byte
-R $B25B DE Address of the first delay byte
-R $B25B HL Address of the first byte not played
-  $B25B,$03 Remember the end address in #R$B156.
-  $B25E,$03 Remember the mask in #R$B158.
-N $B261 One pair of delay bytes: speaker on, then speaker off.
+D $B25B Makes a noise from a run of bytes, which are used in pairs. The first
+. byte of each pair is how long the speaker is on for, and the second is how
+. long it's off for. The mask limits how long these can be. #R$B297 does the
+. same, but more slowly.
+R $B25B A Mask for each byte
+R $B25B DE Address of the first byte
+R $B25B HL Address to stop at
+  $B25B,$03 Write the address to stop at to *#R$B156.
+  $B25E,$03 Write the mask to *#R$B158.
+N $B261 Play one pair of bytes, by turning the speaker on and then off again.
 @ $B261 label=Play_Quick_Tone_Pair
-  $B261,$04 Fetch the mask for this pair.
-  $B265,$03 Read the on-time, mask it, and advance to the off-time.
-  $B268,$03 Use #N$01 when the masked on-time is zero.
-  $B26B,$01 That on-time is the hold count.
-  $B26C,$03 Read #R$B159 for the speaker-on state.
+  $B261,$04 Fetch the mask from *#R$B158.
+  $B265,$03 Fetch how long to leave the speaker on for, and apply the mask to
+. it.
+  $B268,$03 Use #N$01 instead if it's zero.
+@ $B26B label=Play_Quick_Tone_On
+  $B26B,$01 Store the length in #REGb.
+  $B26C,$03 Fetch the speaker and border bits from *#R$B159.
   $B26F,$02,b$01 Keep only bits 0-4.
-  $B271,$02 Speaker on for this half of the pair.
-  $B273,$04 Idle for #N$04 instructions while the speaker is on.
-  $B277,$02 Count that on-hold down to zero.
-  $B279,$03 Read the off-time, mask it, and advance past the pair.
-  $B27C,$03 Use #N$01 when the masked off-time is zero.
-  $B27F,$01 That off-time is the next hold count.
-  $B280,$03 Read #R$B159 for the speaker-off state.
+  $B271,$02 Turn the speaker on.
+@ $B273 label=Play_Quick_Tone_On_Hold
+  $B273,$04 Waste some time, to set the speed of the noise.
+  $B277,$02 Repeat until the speaker has been on for long enough.
+  $B279,$03 Fetch how long to leave the speaker off for, and apply the mask to
+. it.
+  $B27C,$03 Use #N$01 instead if it's zero.
+@ $B27F label=Play_Quick_Tone_Off
+  $B27F,$01 Store the length in #REGb.
+  $B280,$03 Fetch the speaker and border bits from *#R$B159.
   $B283,$02,b$01 Keep only bits 0-2.
-  $B285,$02 Speaker off for this half of the pair.
-  $B287,$04 Idle for #N$04 instructions while the speaker is off.
-  $B28B,$02 Count that off-hold down to zero.
-  $B28D,$03 Fetch the end address.
-  $B290,$04 Return if the delay bytes have reached it.
-  $B294,$02 Play another pair while the end address is still ahead.
+  $B285,$02 Turn the speaker off.
+@ $B287 label=Play_Quick_Tone_Off_Hold
+  $B287,$04 Waste some time, to set the speed of the noise.
+  $B28B,$02 Repeat until the speaker has been off for long enough.
+  $B28D,$03 Fetch the address to stop at from *#R$B156.
+  $B290,$04 Return if this is the end of the bytes.
+  $B294,$02 Jump back to #R$B261 if there are more to play.
   $B296,$01 Return.
 
 c $B297 Play Slow Tone
 @ $B297 label=Play_Slow_Tone
-D $B297 Turns the speaker on and off for each pair of delay
-. bytes, from the first byte up to the end address. The
-. mask cuts each byte down. Each hold is longer than
-. #R$B25B.
-R $B297 A Mask for each delay byte
-R $B297 DE Address of the first delay byte
-R $B297 HL Address of the first byte not played
-  $B297,$03 Remember the end address in #R$B156.
-  $B29A,$03 Remember the mask in #R$B158.
-N $B29D One pair of delay bytes, held for longer than #R$B25B.
+D $B297 Makes a noise from a run of bytes, in the same way as #R$B25B. The
+. speaker stays on and off for longer here, so the noise is lower and lasts
+. longer.
+R $B297 A Mask for each byte
+R $B297 DE Address of the first byte
+R $B297 HL Address to stop at
+  $B297,$03 Write the address to stop at to *#R$B156.
+  $B29A,$03 Write the mask to *#R$B158.
+N $B29D Play one pair of bytes, by turning the speaker on and then off again.
 @ $B29D label=Play_Slow_Tone_Pair
-  $B29D,$04 Fetch the mask for this pair.
-  $B2A1,$03 Read the on-time, mask it, and advance to the off-time.
-  $B2A4,$03 Use #N$01 when the masked on-time is zero.
-  $B2A7,$01 That on-time is the hold count.
-  $B2A8,$03 Read #R$B159 for the speaker-on state.
+  $B29D,$04 Fetch the mask from *#R$B158.
+  $B2A1,$03 Fetch how long to leave the speaker on for, and apply the mask to
+. it.
+  $B2A4,$03 Use #N$01 instead if it's zero.
+@ $B2A7 label=Play_Slow_Tone_On
+  $B2A7,$01 Store the length in #REGb.
+  $B2A8,$03 Fetch the speaker and border bits from *#R$B159.
   $B2AB,$02,b$01 Keep only bits 0-4.
-  $B2AD,$02 Speaker on for this half of the pair.
-  $B2AF,$06 Idle for #N$06 instructions while the speaker is on.
-  $B2B5,$02 Count that on-hold down to zero.
-  $B2B7,$03 Read the off-time, mask it, and advance past the pair.
-  $B2BA,$03 Use #N$01 when the masked off-time is zero.
-  $B2BD,$01 That off-time is the next hold count.
-  $B2BE,$03 Read #R$B159 for the speaker-off state.
+  $B2AD,$02 Turn the speaker on.
+@ $B2AF label=Play_Slow_Tone_On_Hold
+  $B2AF,$06 Waste some time, to set the speed of the noise.
+  $B2B5,$02 Repeat until the speaker has been on for long enough.
+  $B2B7,$03 Fetch how long to leave the speaker off for, and apply the mask to
+. it.
+  $B2BA,$03 Use #N$01 instead if it's zero.
+@ $B2BD label=Play_Slow_Tone_Off
+  $B2BD,$01 Store the length in #REGb.
+  $B2BE,$03 Fetch the speaker and border bits from *#R$B159.
   $B2C1,$02,b$01 Keep only bits 0-2.
-  $B2C3,$02 Speaker off for this half of the pair.
-  $B2C5,$06 Idle for #N$06 instructions while the speaker is off.
-  $B2CB,$02 Count that off-hold down to zero.
-  $B2CD,$03 Fetch the end address.
-  $B2D0,$04 Return if the delay bytes have reached it.
-  $B2D4,$02 Play another pair while the end address is still ahead.
+  $B2C3,$02 Turn the speaker off.
+@ $B2C5 label=Play_Slow_Tone_Off_Hold
+  $B2C5,$06 Waste some time, to set the speed of the noise.
+  $B2CB,$02 Repeat until the speaker has been off for long enough.
+  $B2CD,$03 Fetch the address to stop at from *#R$B156.
+  $B2D0,$04 Return if this is the end of the bytes.
+  $B2D4,$02 Jump back to #R$B29D if there are more to play.
   $B2D6,$01 Return.
 
-c $B2D7 Shift Sound Bytes
-@ $B2D7 label=Shift_Sound_Bytes
-D $B2D7 Shifts #R$B153, #R$B154 and #R$B155 one bit right.
-. The bit shifted into #R$B153 comes from rotating #R$B154
-. and mixing it with #R$B155.
+c $B2D7 Scramble Sound Bytes
+@ $B2D7 label=Scramble_Sound_Bytes
+D $B2D7 Scrambles the three bytes at #R$B153, so that each pulse in #R$B19D is a
+. different length. All three are shifted right by one bit, and the new bit at
+. the start is worked out from #R$B154 and #R$B155.
   $B2D7,$01 Stash #REGhl on the stack.
-  $B2D8,$05 Rotate #R$B154 left through the carry, and hold it.
-  $B2DD,$06 Mix in #R$B155 and rotate left twice more.
-  $B2E3,$05 Point at #R$B153 and shift it right, bringing that bit in.
-  $B2E8,$03 Shift #R$B154 right.
-  $B2EB,$03 Shift #R$B155 right.
+  $B2D8,$05 Fetch *#R$B154, and move its bits along by one to line them up with
+. the next byte.
+  $B2DD,$06 Combine this with *#R$B155, and move bit 6 of the result into the
+. carry flag. This is the new bit.
+  $B2E3,$05 Shift *#R$B153 right, with the new bit going in at the start.
+  $B2E8,$03 Shift *#R$B154 right, taking in the bit which came out of the first
+. byte.
+  $B2EB,$03 Shift *#R$B155 right, taking in the bit which came out of the second
+. byte.
   $B2EE,$01 Restore #REGhl from the stack.
   $B2EF,$01 Return.
 
 c $B2F0 Sound Delay
 @ $B2F0 label=Sound_Delay
-D $B2F0 Waits out the pause length in #R$B151.
-. The stored length is left unchanged.
+D $B2F0 Waits out the pause length in #R$B151. The stored length is left
+. unchanged.
   $B2F0,$04 Copy the pause length into the counter.
-N $B2F4 Count that copy down. #R$B151 itself is left alone.
+N $B2F4 This counts down a copy, so *#R$B151 stays the same.
 @ $B2F4 label=Sound_Delay_Wait
-  $B2F4,$01 Decrease the counter by one.
+  $B2F4,$01 Count down the pause.
   $B2F5,$04 Jump back to #R$B2F4 until the counter is zero.
   $B2F9,$01 Return.
 
 g $B2FA Sound Flag
 @ $B2FA label=Flag_Sound
-D $B2FA Non-zero when sound is on. #R$8C54 writes #N$01
-. for on and #N$00 for off.
+D $B2FA Non-zero when sound is on. #R$8C54 writes #N$01 for on and #N$00 for
+. off.
   $B2FA,$01
 
-c $B2FB
-  $B2FB,$205
+u $B2FB
+
+b $B300 Lookup Tables
+@ $B300 label=Lookup_Tables
+D $B300 Read by #R$9920, #R$9D29, #R$9ED2, #R$A090 and #R$A402.
+N $B300 The first two tables are moves for the computer player, in order of
+. distance. This one is for when the fighters are facing in opposite directions.
+  $B300,$52
+N $B352 This one is for when both fighters are facing the same way.
+@ $B352 label=Computer_Moves_Same_Direction
+  $B352,$57
+N $B3A9 Jump table for #R$A553, indexed by *#R$A618. The first entry is never
+. used, as the index is never zero.
+@ $B3A9 label=Plans_Jump_Table
+W $B3A9,$02
+W $B3AB,$12,$02 Plan #N((#PC-$B3A9)/$02): #R(#PEEK(#PC)+$100*#PEEK(#PC+$01)).
+N $B3BD The plan for countering each of the opponent's moves. #N$00 means block
+. it instead.
+@ $B3BD label=Move_Counter_Plan
+  $B3BD,$19
+N $B3D6 The next eight tables are indexed by the skill level in *#R$A614.
+. #R$A402 copies one byte from each of them into #R$A5EC.
+@ $B3D6 label=Skill_Hold_Limit
+  $B3D6,$16 For *#R$A60F.
+@ $B3EC label=Skill_Attack_Variation
+  $B3EC,$15 For *#R$A612.
+@ $B401 label=Skill_Attack_Delay
+  $B401,$0C For *#R$A617.
+@ $B40D label=Skill_Walk_Limit
+  $B40D,$0D For *#R$A619.
+@ $B41A label=Skill_Stand_Limit
+  $B41A,$0C For *#R$A61A.
+@ $B426 label=Skill_Behind_Choice
+  $B426,$0C For *#R$A615.
+@ $B432 label=Skill_Response_Choice
+  $B432,$0C For *#R$A646.
+@ $B43E label=Skill_Response_Delay
+  $B43E,$0B For *#R$A60B.
+N $B449 The move to use instead when the opponent is close to the ground (see
+. #R$A47C).
+@ $B449 label=Move_Against_Low_Opponent
+  $B449,$19
+N $B462 The type of each move.
+. #TABLE(default,centre,centre)
+. { =h Type | =h Meaning }
+. { #N$00 | Held on the last frame, then played backwards }
+. { #N$01 | Played once }
+. { #N$80 | Walking, which can be interrupted }
+. TABLE#
+@ $B462 label=Move_Type
+  $B462,$1C
+N $B47E #N$01 if the move strikes behind the fighter.
+@ $B47E label=Move_Strikes_Behind
+  $B47E,$1C
+N $B49A An exact copy of #N$66 bytes from part of #R$F162. Nothing refers to it.
+  $B49A,$66
 
 b $B500 Left Mask
 @ $B500 label=Left_Mask
-D $B500 The mask #R$8A30 applies to the destination before
-. combining it with the first pixel byte of a run. A sprite
-. byte of #N$00 leaves the destination unchanged.
+D $B500 Stops a fighter's left edge from rubbing out the background beside it.
+. There is one mask for each possible pixel byte. #R$8833 looks up the first
+. byte of each scanline here, to find out which background pixels to the left of
+. the fighter stay on the screen.
+N $B500 The pixel right next to the fighter is always cleared, which gives them
+. an outline. For example, where "1" is a pixel which is set:
+. #TABLE(default,centre,centre)
+. { =h Fighter | =h Background to keep }
+. { 00011000 | 11000000 }
+. { 00000001 | 11111100 }
+. { 00000000 | 11111111 }
+. TABLE#
   $B500,$100
 
 b $B600 Right Mask
 @ $B600 label=Right_Mask
-D $B600 The mask #R$8A30 applies to the destination before
-. combining it with the last pixel byte of a run.
+D $B600 Does the same job as #R$B500, but for the fighter's right edge. #R$8833
+. looks up the last byte of each scanline here.
   $B600,$100
 
 b $B700 Bit Reverse
 @ $B700 label=Bit_Reverse
-D $B700 #R$88A5 reverses a pixel byte through this table
-. when the fighter faces the other way.
+D $B700 #R$88A5 reverses a pixel byte through this table when the fighter faces
+. the other way.
   $B700,$100
 
-b $B800 First Transform
-@ $B800 label=First_Transform
-D $B800 The table #R$8AD1 reads on the first scanline and on
-. every second scanline after it.
+b $B800 First Shading
+@ $B800 label=First_Shading
+D $B800 Used by #R$8AD1 to shade the first scanline, and every second one after
+. it. Solid areas become alternate pixels.
   $B800,$100
 
-b $B900 Second Transform
-@ $B900 label=Second_Transform
-D $B900 The table #R$8AD1 reads on the scanlines between
-. those read from #R$B800.
+b $B900 Second Shading
+@ $B900 label=Second_Shading
+D $B900 Used by #R$8AD1 to shade the scanlines between those which use #R$B800.
+. The pixels are offset by one, for a chequered pattern.
   $B900,$100
 
-b $BA00
-  $BA00,$513
+b $BA00 Attack Reaches
+@ $BA00 label=Attack_Reaches
+D $BA00 One table for each attack, pointed to by #R$A98A and #R$A9BC. Each has
+. the distance where the attack lands, for every frame the opponent could be in.
+. #N$80 means the opponent can't be hit in that frame.
+N $BA00 The fighters are facing in opposite directions, so this is how far the
+. opponent is in front of the attacker.
+  $BA00,$3B,$08 Move #N$06.
+@ $BA3B label=Reach_Opposite_Directions_Low_Punch
+  $BA3B,$3B,$08 Move #N$07.
+@ $BA76 label=Reach_Opposite_Directions_Low_Sweep
+  $BA76,$3B,$08 Move #N$0A.
+@ $BAB1 label=Reach_Opposite_Directions_Low_Kick
+  $BAB1,$3B,$08 Move #N$0B.
+@ $BAEC label=Reach_Opposite_Directions_Kick
+  $BAEC,$3B,$08 Move #N$0C.
+@ $BB27 label=Reach_Opposite_Directions_High_Kick
+  $BB27,$3B,$08 Move #N$0D.
+@ $BB62 label=Reach_Opposite_Directions_Flying_Kick
+  $BB62,$3B,$08 Move #N$0E.
+@ $BB9D label=Reach_Opposite_Directions_Kick_Behind
+  $BB9D,$3B,$08 Move #N$0F.
+@ $BBD8 label=Reach_Opposite_Directions_Low_Sweep_Behind
+  $BBD8,$3B,$08 Move #N$10.
+@ $BC13 label=Reach_Opposite_Directions_Turning_Kick
+  $BC13,$3B,$08 Move #N$11.
+@ $BC4E label=Reach_Opposite_Directions_Short_Punch
+  $BC4E,$3B,$08 Move #N$18.
+N $BC89 The fighters are facing the same way, so this is how far the attacker is
+. ahead of the opponent. It's negative when the opponent is in front.
+@ $BC89 label=Reach_Same_Direction_Punch
+  $BC89,$3B,$08 Move #N$06.
+@ $BCC4 label=Reach_Same_Direction_Low_Punch
+  $BCC4,$3B,$08 Move #N$07.
+@ $BCFF label=Reach_Same_Direction_Low_Sweep
+  $BCFF,$3B,$08 Move #N$0A.
+@ $BD3A label=Reach_Same_Direction_Low_Kick
+  $BD3A,$3B,$08 Move #N$0B.
+@ $BD75 label=Reach_Same_Direction_Kick
+  $BD75,$3B,$08 Move #N$0C.
+@ $BDB0 label=Reach_Same_Direction_High_Kick
+  $BDB0,$3B,$08 Move #N$0D.
+@ $BDEB label=Reach_Same_Direction_Flying_Kick
+  $BDEB,$3B,$08 Move #N$0E.
+@ $BE26 label=Reach_Same_Direction_Kick_Behind
+  $BE26,$3B,$08 Move #N($0F), but nothing points here (see #R$A9BC).
+@ $BE61 label=Reach_Same_Direction_Low_Sweep_Behind
+  $BE61,$3B,$08 Move #N$10.
+@ $BE9C label=Reach_Same_Direction_Turning_Kick
+  $BE9C,$3B,$08 Move #N$11.
+@ $BED7 label=Reach_Same_Direction_Short_Punch
+  $BED7,$3B,$08 Move #N$18.
+  $BF12,$01
 
 c $BF13 Draw Sprites
 @ $BF13 label=Draw_Sprites
-D $BF13 Redraws both fighters. Within #N$0B horizontally, one
-. patch is filled from #R$8000, both frames are stamped on
-. it, and #R$C3E4 copies it to the screen. #R$C101 draws
-. each fighter alone when they are further apart.
-  $BF13,$09 Copy player 2's frame number to #R$C425.
-  $BF1C,$06 Copy player 2's horizontal position to #R$C41D.
-  $BF22,$06 Copy player 2's vertical position to #R$C41E.
-  $BF28,$06 Copy #R$AA57 to #R$C420 for #R$C1CC.
-  $BF2E,$09 Copy player 1's frame number to #R$C423.
-  $BF37,$06 Copy player 1's horizontal position to #R$C41B.
-  $BF3D,$06 Copy player 1's vertical position to #R$C41C.
-  $BF43,$06 Copy #R$AA17 to #R$C41F for #R$C1A2.
+D $BF13 Redraws both fighters. If they're close together then they're drawn
+. together in the fighter buffer, so that one can be in front of the other.
+. Otherwise #R$C101 draws them one at a time.
+  $BF13,$09 Copy player 2's frame number to *#R$C425.
+  $BF1C,$06 Copy player 2's horizontal position to *#R$C41D.
+  $BF22,$06 Copy player 2's vertical position to *#R$C41E.
+  $BF28,$06 Copy *#R$AA57 to *#R$C420 for #R$C1CC.
+  $BF2E,$09 Copy player 1's frame number to *#R$C423.
+  $BF37,$06 Copy player 1's horizontal position to *#R$C41B.
+  $BF3D,$06 Copy player 1's vertical position to *#R$C41C.
+  $BF43,$06 Copy *#R$AA17 to *#R$C41F for #R$C1A2.
 N $BF49 Turn each frame number into the address of its graphics.
 @ $BF49 label=Draw_Sprites_Frames
   $BF49,$0B Index player 1's frame in #R$C440.
-  $BF54,$0A Add the word to a fixed base and store the frame at #R$C428.
+  $BF54,$0A Turn the word into the address of the frame, and write it to
+. *#R$C428.
   $BF5E,$0B Index player 2's frame in the same table.
-  $BF69,$0A Add the word to the same base and store the frame at #R$C42A.
-N $BF73 Build the box around each fighter now and where it
-. stood last time. Each lower edge is #N$BE.
+  $BF69,$0A Turn the word into the address of the frame, and write it to
+. *#R$C42A.
+N $BF73 Build the box around each fighter now and where it stood last time. Each
+. lower edge is #N$BE.
 @ $BF73 label=Draw_Sprites_Boxes
-  $BF73,$0B Order player 1's horizontal position with its saved left edge.
-  $BF7E,$04 Keep the smaller one at #R$C434.
+  $BF73,$0B Compare player 1's left edge with where it was last time.
+  $BF7E,$04 Write whichever is further left to *#R$C434.
   $BF82,$04 Point #REGix at player 1's frame.
-  $BF86,$0F Add player 1's frame byte at offset #N$01 and order
-. the sum with its saved right edge.
-  $BF95,$04 Keep the larger one at #R$C435.
-  $BF99,$0B Order player 1's vertical position with its saved upper edge.
-  $BFA4,$04 Keep the smaller one at #R$C436.
-  $BFA8,$0F Add player 1's frame byte at offset #N$02 and order
-. the sum with its saved lower edge.
-  $BFB7,$06 Ignore player 1's sum and write #N$BE to #R$C437.
-  $BFBD,$0B Order player 2's horizontal position with its saved left edge.
-  $BFC8,$04 Keep the smaller one at #R$C438.
+  $BF86,$0F Add the width of the frame to get player 1's right edge, and compare
+. it with where it was last time.
+  $BF95,$04 Write whichever is further right to *#R$C435.
+  $BF99,$0B Compare player 1's upper edge with where it was last time.
+  $BFA4,$04 Write whichever is higher up to *#R$C436.
+  $BFA8,$0F Add the height of the frame to get player 1's lower edge, and
+. compare it with where it was last time.
+  $BFB7,$06 Ignore the result, and write #N$BE to *#R$C437.
+  $BFBD,$0B Compare player 2's left edge with where it was last time.
+  $BFC8,$04 Write whichever is further left to *#R$C438.
   $BFCC,$04 Point #REGiy at player 2's frame.
-  $BFD0,$0F Add player 2's frame byte at offset #N$01 and order
-. the sum with its saved right edge.
-  $BFDF,$04 Keep the larger one at #R$C439.
-  $BFE3,$0B Order player 2's vertical position with its saved upper edge.
-  $BFEE,$04 Keep the smaller one at #R$C43A.
-  $BFF2,$0F Add player 2's frame byte at offset #N$02 and order
-. the sum with its saved lower edge.
-  $C001,$06 Ignore player 2's sum and write #N$BE to #R$C43B.
-N $C007 Remember those positions and sums for the next draw.
+  $BFD0,$0F Add the width of the frame to get player 2's right edge, and compare
+. it with where it was last time.
+  $BFDF,$04 Write whichever is further right to *#R$C439.
+  $BFE3,$0B Compare player 2's upper edge with where it was last time.
+  $BFEE,$04 Write whichever is higher up to *#R$C43A.
+  $BFF2,$0F Add the height of the frame to get player 2's lower edge, and
+. compare it with where it was last time.
+  $C001,$06 Ignore the result, and write #N$BE to *#R$C43B.
+N $C007 Remember where both fighters are for the next draw.
 @ $C007 label=Draw_Sprites_Save_Edges
-  $C007,$0D Save player 1's horizontal position and that position
-. plus offset #N$01.
-  $C014,$0D Save player 1's vertical position and that position
-. plus offset #N$02.
-  $C021,$0D Save player 2's horizontal position and that position
-. plus offset #N$01.
-  $C02E,$0D Save player 2's vertical position and that position
-. plus offset #N$02.
-N $C03B Join the two boxes when the fighters are close.
+  $C007,$0D Save player 1's left and right edges.
+  $C014,$0D Save player 1's upper and lower edges.
+  $C021,$0D Save player 2's left and right edges.
+  $C02E,$0D Save player 2's upper and lower edges.
+N $C03B See if the fighters are close enough to be drawn together. Positions
+. are in units of two pixels, so this is when the gap between their boxes is no
+. more than #N$16 pixels.
 @ $C03B label=Draw_Sprites_Shared_Box
-  $C03B,$0D Jump to #R$C101 if player 2's right edge plus #N$0B
-. is still left of player 1.
-  $C048,$0D Jump to #R$C101 if player 1's right edge plus #N$0B
-. is still left of player 2.
-  $C055,$0B Order the two left edges.
-  $C060,$04 Keep the smaller one as the shared left edge.
-  $C064,$0B Order the two right edges.
-  $C06F,$04 Keep the larger one as the shared right edge.
-  $C073,$0B Order the two upper edges.
-  $C07E,$04 Keep the smaller one as the shared upper edge.
-  $C082,$0B Order the two lower edges.
-  $C08D,$04 Keep the larger one as the shared lower edge.
-  $C091,$0F Leave the patch width in #REGh. It is the shared width
+  $C03B,$0D Jump to #R$C101 if player 2's right edge plus #N$0B is still left of
+. player 1.
+  $C048,$0D Jump to #R$C101 if player 1's right edge plus #N$0B is still left of
+. player 2.
+  $C055,$0B Compare the left edges of the two boxes.
+  $C060,$04 Write whichever is further left to *#R$C434.
+  $C064,$0B Compare the right edges.
+  $C06F,$04 Write whichever is further right to *#R$C435.
+  $C073,$0B Compare the upper edges.
+  $C07E,$04 Write whichever is higher up to *#R$C436.
+  $C082,$0B Compare the lower edges.
+  $C08D,$04 Write whichever is lower down to *#R$C437.
+  $C091,$0F Leave the fighter buffer width in #REGh. It is the shared width
 . divided by #N($04), with #N$02 added.
-  $C0A0,$06 Store that width at #R$C40A and #R$C40F.
-  $C0A6,$0C Store the shared height at #R$C409 for #R$C3E4, and
-. leave it in #REGl.
+  $C0A0,$06 Write that width to *#R$C40A and *#R$C40F.
+  $C0A6,$0C Write the shared height to *#R$C409 for #R$C3E4, and leave it in
+. #REGl.
   $C0B2,$03 Take the shared left edge.
   $C0B5,$02,b$01 Round it down to a multiple of #N$04.
   $C0B7,$01 Keep it as the horizontal start.
-  $C0B8,$07 Remember the shared upper edge at #R$C41A.
-  $C0BF,$04 Subtract #N($48), the value #R$9200 passes to #R$C203.
-  $C0C3,$03 Copy that rectangle of #R$8000 into the patch.
-  $C0C6,$0C Point both stamps at the shared left and upper edges.
-  $C0D2,$07 Jump to #R$C0E2 if #R$C427 is zero.
-  $C0D9,$06 Stamp player 1 and then player 2, so player 2 is on top.
+  $C0B8,$07 Remember the shared upper edge at *#R$C41A.
+  $C0BF,$04 Subtract #N($48), as #R$8000 starts from this row.
+  $C0C3,$03 Copy that rectangle of #R$8000 into the fighter buffer.
+  $C0C6,$0C Draw both fighters relative to the shared left and upper edges.
+  $C0D2,$07 Jump to #R$C0E2 if *#R$C427 is zero.
+  $C0D9,$06 Draw player 1 and then player 2, so player 2 is on top.
   $C0DF,$03 Jump to the screen copy.
 N $C0E2 Player 1 is on top.
 @ $C0E2 label=Draw_Sprites_Player_One_On_Top
-  $C0E2,$06 Stamp player 2 and then player 1.
-N $C0E8 Copy the patch to the screen.
+  $C0E2,$06 Draw player 2 and then player 1.
+N $C0E8 Copy the fighter buffer to the screen.
 @ $C0E8 label=Draw_Sprites_Copy
   $C0E8,$06 Turn the shared upper edge into a screen address.
   $C0EE,$0C Move right by the shared left edge divided by #N$04.
-  $C0FA,$06 Copy the patch at #R$F730 to that address.
+  $C0FA,$06 Copy the fighter buffer at #R$F730 to that address.
   $C100,$01 Return.
 
-c $C101
+c $C101 Draw Sprites Separately
+@ $C101 label=Draw_Sprites_Separately
+D $C101 Draws each fighter in the fighter buffer on their own, as they're too
+. far apart to be drawn together.
+N $C101 Draw player 1.
+  $C101,$0F Leave the fighter buffer width in #REGh. It's player 1's width
+. divided by #N($04), with #N$02 added.
+  $C110,$06 Write the width to *#R$C40A and *#R$C40F.
+  $C116,$0C Write player 1's height to *#R$C409, and leave it in #REGl.
+  $C122,$03 Fetch the left edge.
+  $C125,$02,b$01 Round it down to a multiple of #N$04.
+  $C127,$01 Store it in #REGb.
+  $C128,$07 Write the upper edge to *#R$C41A.
+  $C12F,$04 Subtract #N($48), as #R$8000 starts from this row.
+  $C133,$03 Call #R$C234.
+  $C136,$03 Call #R$C1A2.
+  $C139,$06 Turn the upper edge into a screen address.
+  $C13F,$0C Move right by the left edge divided by #N$04.
+  $C14B,$06 Copy the fighter buffer at #R$F730 to that address.
+N $C151 Now do the same for player 2.
+  $C151,$0F Leave the fighter buffer width in #REGh. It's player 2's width
+. divided by #N($04), with #N$02 added.
+  $C160,$06 Write the width to *#R$C40A and *#R$C40F.
+  $C166,$0C Write player 2's height to *#R$C409, and leave it in #REGl.
+  $C172,$03 Fetch the left edge.
+  $C175,$02,b$01 Round it down to a multiple of #N$04.
+  $C177,$01 Store it in #REGb.
+  $C178,$07 Write the upper edge to *#R$C41A.
+  $C17F,$04 Subtract #N($48), as #R$8000 starts from this row.
+  $C183,$03 Call #R$C234.
+  $C186,$03 Call #R$C1CC.
+  $C189,$06 Turn the upper edge into a screen address.
+  $C18F,$0C Move right by the left edge divided by #N$04.
+  $C19B,$06 Copy the fighter buffer at #R$F730 to that address.
+  $C1A1,$01 Return.
 
-c $C1A2
+c $C1A2 Draw Player 1
+@ $C1A2 label=Draw_Player_1
+D $C1A2 Draws player 1 into the fighter buffer, using their position within it.
+  $C1A2,$06 Write *#R$C421 to *#R$C411.
+  $C1A8,$06 Write *#R$C41F to *#R$C410.
+  $C1AE,$03 Fetch *#R$C434.
+  $C1B1,$02,b$01 Round it down to a multiple of #N$04.
+  $C1B3,$06 Subtract this from *#R$C41B and store the result in #REGb.
+  $C1B9,$09 Subtract *#R$C436 from *#R$C41C and store the result in #REGc.
+  $C1C2,$09 Call #R$C34F to draw *#R$C428 into #R$F730.
+  $C1CB,$01 Return.
 
-c $C1CC
+c $C1CC Draw Player 2
+@ $C1CC label=Draw_Player_2
+D $C1CC Draws player 2 into the fighter buffer, using their position within it.
+  $C1CC,$06 Write *#R$C422 to *#R$C411.
+  $C1D2,$06 Write *#R$C420 to *#R$C410.
+  $C1D8,$03 Fetch *#R$C438.
+  $C1DB,$02,b$01 Round it down to a multiple of #N$04.
+  $C1DD,$06 Subtract this from *#R$C41D and store the result in #REGb.
+  $C1E3,$09 Subtract *#R$C43A from *#R$C41E and store the result in #REGc.
+  $C1EC,$09 Call #R$C34F to draw *#R$C42A into #R$F730.
+  $C1F5,$01 Return.
 
 c $C1F6 Order Pair
 @ $C1F6 label=Order_Pair
-D $C1F6 Puts the smaller of #REGd and #REGe into #REGd, and the
-. larger into #REGe.
+D $C1F6 Puts the smaller of #REGd and #REGe into #REGd, and the larger into
+. #REGe.
 R $C1F6 DE The two bytes to order
 R $C1F6 O:D The smaller byte
 R $C1F6 O:E The larger byte
@@ -2280,102 +5231,335 @@ N $C201 #REGd is already the smaller byte.
   $C201,$01 Restore the pair from the stack.
   $C202,$01 Return.
 
-c $C203 Screen Calculation
-N $C203 This routine works out which area of the screen we are in.
-.       Here are a few examples of usage;
-.       #REGa=#N$22
-.       #REGhl=#N$4000
-.       #REGa=#N$22 (restored from #REGe)
-.       AND #N$07 == #REGa=#N$02
-.       #REGbc=#N$0200
-.       #REGhl=#N$4200
-.       #REGa=#N$22 (restored from #REGe)
-.       AND #N$38 == #REGa=#N$20
-.       #REGbc=#N$0020
-.       #REGbc=#N$0080
-.       #REGhl=#N$4280
-@ $C203 label=Screen_Calc
-  $C203 Stash the accumulator in #REGe for later.
-  $C204,$02 Mask off low bits d6-d7.
-  $C206,$03 If the result is now zero, jump to #R$C21A.
-  $C209,$05 If #REGa is #N$40 then jump to #R$C214.
-  $C20E,$03 Sets #REGhl to #N$5000 (the bottom of the screen buffer).
-  $C211,$03 Jump to #R$C21D.
+c $C203 Calculate Screen Address
+@ $C203 label=Screen_Calculation
+D $C203 Turns a pixel row into the screen buffer address of its first byte.
+R $C203 A Pixel row
+R $C203 O:HL Screen buffer address
+N $C203 Find which third of the screen the row is in.
+  $C203,$01 Keep a copy of the row in #REGe.
+  $C204,$02,b$01 Keep only bits 6-7.
+  $C206,$03 Jump to #R$C21A if it's in the top third.
+  $C209,$05 Jump to #R$C214 if it's in the middle third.
 @ $C20E label=Screen_Bottom
-  $C214,$03 Sets #REGhl to #N$4800 (the middle of the screen buffer).
+  $C20E,$03 Start from #N$5000 (screen buffer), the bottom third.
+  $C211,$03 Jump to #R$C21D.
+N $C214 The row is in the middle third of the screen.
 @ $C214 label=Screen_Middle
+  $C214,$03 Start from #N$4800 (screen buffer), the middle third.
   $C217,$03 Jump to #R$C21D.
-  $C21A,$03 Sets #REGhl to #N$4000 (the top of the screen buffer) and continue on...
+N $C21A The row is in the top third of the screen.
 @ $C21A label=Screen_Top
-N $C21D Now we have the base screen address; work out the exact address to return.
-  $C21D,$01 Restore the accumulator from #REGe.
-@ $C21D label=Screen_Calc_Minor
-  $C21E,$02 Mask bits d0-d2.
-  $C220,$03 Push the accumulator into #REGbc as the high-order byte (low is #N$00).
-  $C223,$01 Adds #REGbc to #REGhl.
-  $C224,$01 Again, restore the accumulator from #REGe.
-  $C225,$02 Mask bits d3-d5.
-  $C227,$03 Push the accumulator into #REGbc as the low-order byte (high is #N$00).
-  $C22A,$08 * 2 * 2.
-  $C232,$01 Adds #REGbc to #REGhl.
+  $C21A,$03 Start from #N$4000 (screen buffer), the top third.
+N $C21D Add the pixel row within the character. Each one is #N$0100 bytes
+. further on.
+@ $C21D label=Screen_Calculation_Row
+  $C21D,$01 Fetch the row again.
+  $C21E,$02,b$01 Keep only bits 0-2.
+  $C220,$04 Add this to the high byte of the address.
+N $C224 Add the character row. Each one is #N$20 bytes further on.
+  $C224,$01 Fetch the row again.
+  $C225,$02,b$01 Keep only bits 3-5, which is the character row multiplied by
+. #N$08.
+  $C227,$0B Multiply it by #N($04), and store the result in #REGbc.
+  $C232,$01 Add this to the address.
   $C233,$01 Return.
 
-c $C234
+c $C234 Fill Fighter Buffer
+@ $C234 label=Fill_FighterBuffer
+D $C234 Fills the fighter buffer with a piece of the background from #R$8000.
+. Any rows below the end of the shadow buffer are cleared instead.
+R $C234 B Horizontal position
+R $C234 C Row in the shadow buffer
+R $C234 H Width in bytes
+R $C234 L Height
+  $C234,$03 Call #R$C305.
+  $C237,$05 Write #N$00 to *#R$C2B4.
+  $C23C,$08 Jump to #R$C257 if the last row is in the shadow buffer, which has
+. #N$40 rows.
+N $C244 The rectangle goes past the end of the shadow buffer.
+  $C244,$0A Cut the height down to the rows which are in the shadow buffer, and
+. write the number which aren't to *#R$C2B2.
+  $C24E,$04 Write the width to *#R$C2B3.
+  $C252,$05 Write #N$01 to *#R$C2B4.
+N $C257 Copy the background.
+@ $C257 label=Fill_FighterBuffer_Copy
+  $C257,$02 Store the width in #REGc and the height in #REGb.
+  $C259,$04 Point #REGhl at the right place in #R$8000.
+  $C25D,$03 Point #REGde at #R$F730.
+@ $C260 label=Fill_FighterBuffer_Copy_Loop
+  $C260,$02 Stash the counters and the shadow buffer address on the stack.
+  $C262,$04 Copy one row.
+  $C266,$05 Restore the shadow buffer address from the stack, and move down one
+. row.
+  $C26B,$03 Restore the counters from the stack, and repeat for all of the rows.
+  $C26E,$05 Return if *#R$C2B4 shows there's nothing to clear.
+N $C273 Clear the rest of the fighter buffer.
+  $C273,$01 Stash the fighter buffer address on the stack.
+  $C274,$0B Multiply *#R$C2B2 by *#R$C2B3, to get the number of bytes to clear.
+  $C27F,$03 Jump to #R$C282.
+N $C282 The total may not divide by #N($08), so clear any odd bytes first.
+@ $C282 label=Fill_FighterBuffer_Clear
+  $C282,$02 Store the number of bytes in #REGde.
+  $C284,$01 Restore the fighter buffer address from the stack.
+  $C285,$01 Fetch the low byte of the number.
+  $C286,$02,b$01 Keep only bits 0-2.
+  $C288,$02 Jump to #R$C291 if it divides exactly.
+  $C28A,$02 Store the number of odd bytes in #REGb, and set #REGa to #N$00.
+@ $C28C label=Fill_FighterBuffer_Clear_Odd_Loop
+  $C28C,$05 Clear a byte, and repeat for all of the odd bytes.
+N $C291 Clear the rest #N$08 bytes at a time, working backwards with the stack
+. pointer.
+@ $C291 label=Fill_FighterBuffer_Clear_Fast
+  $C291,$01 Point #REGhl at the end of the fighter buffer.
+  $C292,$0B Divide the number of bytes by #N$08.
+  $C29D,$04 Write the stack pointer to *#R$C2B0.
+  $C2A1,$01 Point the stack pointer at the end of the fighter buffer.
+  $C2A2,$03 Set #REGhl to #N($0000,$04,$04).
+@ $C2A5 label=Fill_FighterBuffer_Clear_Fast_Loop
+  $C2A5,$06 Clear #N$08 bytes, and repeat until the fighter buffer is clear.
+  $C2AB,$04 Restore the stack pointer from *#R$C2B0.
   $C2AF,$01 Return.
-B $C2B0
+N $C2B0 Variables for this routine.
+@ $C2B0 label=Fill_FighterBuffer_Stack_Pointer
+W $C2B0,$02 Keeps the stack pointer while it's used to clear the fighter buffer.
+@ $C2B2 label=Fill_FighterBuffer_Clear_Rows
+B $C2B2,$01 Number of rows to clear.
+@ $C2B3 label=Fill_FighterBuffer_Clear_Width
+B $C2B3,$01 Width of the rows to clear.
+@ $C2B4 label=Fill_FighterBuffer_Clear_Flag
+B $C2B4,$01 Set when there are rows to clear.
 
-c $C2B5
+c $C2B5 Position Graphic
+@ $C2B5 label=Position_Graphic
+D $C2B5 Works out where a graphic goes in the fighter buffer, and draws it.
+R $C2B5 B Horizontal position in the fighter buffer
+R $C2B5 C Vertical position in the fighter buffer
+R $C2B5 DE Fighter buffer
+R $C2B5 HL Graphic
+  $C2B5,$02 Stash the graphic and fighter buffer addresses on the stack.
+  $C2B7,$08 Multiply the vertical position by *#R$C40D.
+  $C2BF,$09 Add the horizontal position divided by #N($04), as there are four
+. positions in each byte.
+  $C2C8,$04 Restore the fighter buffer address from the stack, and add it to
+. get the drawing address in #REGde.
+  $C2CC,$01 Restore the graphic address from the stack.
+N $C2CD The remainder is how far the graphic needs to be shifted.
+  $C2CD,$01 Fetch the horizontal position.
+  $C2CE,$02,b$01 Keep only bits 0-1.
+  $C2D0,$03 Jump to #R$C2EC if it's zero.
+  $C2D3,$05 Jump to #R$C2E7 if it's #N$01.
+  $C2D8,$05 Jump to #R$C2E2 if it's #N$02.
+  $C2DD,$02 Set bit 3 in #REGc, to shift by six pixels.
+  $C2DF,$03 Jump to #R$C2EE.
+N $C2E2 The remainder is #N$02.
+@ $C2E2 label=Position_Graphic_Shift_Four
+  $C2E2,$02 Set bit 2 in #REGc, to shift by four pixels.
+  $C2E4,$03 Jump to #R$C2EE.
+N $C2E7 The remainder is #N$01.
+@ $C2E7 label=Position_Graphic_Shift_Two
+  $C2E7,$02 Set bit 1 in #REGc, to shift by two pixels.
+  $C2E9,$03 Jump to #R$C2EE.
+N $C2EC There's no remainder.
+@ $C2EC label=Position_Graphic_No_Shift
+  $C2EC,$02 Set #REGc to #N($00), as no shift is needed.
+@ $C2EE label=Position_Graphic_Draw
+  $C2EE,$07 Combine this with *#R$C40C, and write the result to *#R$C40E.
+  $C2F5,$06 Write *#R$C40B to *#R$C407.
+  $C2FB,$06 Write *#R$C40D to *#R$C408.
+  $C301,$03 Call #R$8803.
   $C304,$01 Return.
 
-c $C305
+c $C305 Calculate Shadow Buffer Offset
+@ $C305 label=Shadow_Buffer_Offset
+D $C305 Turns a position into an offset from the start of #R$8000.
+R $C305 B Horizontal position
+R $C305 C Row
+R $C305 O:DE Offset
+  $C305,$01 Stash #REGhl on the stack.
+  $C306,$06 Multiply the row by #N($20), the number of bytes in each row.
+  $C30C,$09 Add the horizontal position divided by #N($04), as there are four
+. positions in each byte.
+  $C315,$02 Copy the result to #REGde.
+  $C317,$01 Restore #REGhl from the stack.
   $C318,$01 Return.
 
-c $C319
+c $C319 Multiply
+@ $C319 label=Multiply
+D $C319 Multiplies two bytes.
+R $C319 D First number
+R $C319 E Second number
+R $C319 O:HL Result
+  $C319,$01 Start with #N$00 as the high byte of the result.
+  $C31A,$05 Add #REGd to the high byte if the first bit of #REGe is set.
+@ $C31F label=Multiply_Second_Bit
+  $C31F,$06 Shift the result, and do the same for the second bit.
+@ $C325 label=Multiply_Third_Bit
+  $C325,$06 Shift the result, and do the same for the third bit.
+@ $C32B label=Multiply_Fourth_Bit
+  $C32B,$06 Shift the result, and do the same for the fourth bit.
+@ $C331 label=Multiply_Fifth_Bit
+  $C331,$06 Shift the result, and do the same for the fifth bit.
+@ $C337 label=Multiply_Sixth_Bit
+  $C337,$06 Shift the result, and do the same for the sixth bit.
+@ $C33D label=Multiply_Seventh_Bit
+  $C33D,$06 Shift the result, and do the same for the seventh bit.
+@ $C343 label=Multiply_Eighth_Bit
+  $C343,$06 Shift the result, and do the same for the eighth bit.
+@ $C349 label=Multiply_Finish
+  $C349,$03 Shift the result one last time.
+  $C34C,$02 Copy the result to #REGhl.
   $C34E,$01 Return.
 
-c $C34F
+c $C34F Draw Frame
+@ $C34F label=Draw_Frame
+D $C34F Draws every piece of a fighter's frame. See #R$C4CC for the format.
+R $C34F B Horizontal position in the fighter buffer
+R $C34F C Vertical position in the fighter buffer
+R $C34F DE Fighter buffer
+R $C34F HL Frame
+  $C34F,$04 Write the horizontal position to *#R$C412.
+  $C353,$04 Write the vertical position to *#R$C413.
+  $C357,$03 Fetch the number of pieces into #REGb.
+  $C35A,$05 Write the frame's width to *#R$C416.
+  $C35F,$05 Write the frame's height to *#R$C417.
+@ $C364 label=Draw_Frame_Loop
+  $C364,$02 Stash the fighter buffer address and the counter on the stack.
+  $C366,$03 Call #R$C36E.
+  $C369,$02 Restore the counter and the fighter buffer address from the stack.
+  $C36B,$02 Repeat for all of the pieces.
   $C36D,$01 Return.
 
-c $C36E
+c $C36E Draw Frame Piece
+@ $C36E label=Draw_Frame_Piece
+D $C36E Draws one piece of a fighter's frame.
+R $C36E DE Fighter buffer
+R $C36E HL Piece
+R $C36E O:HL Next piece
+  $C36E,$05 Write the piece's horizontal offset to *#R$C414.
+  $C373,$05 Write its vertical offset to *#R$C415.
+  $C378,$08 Write the length of its graphic to *#R$C418.
+  $C380,$01 Stash the graphic address on the stack.
+  $C381,$06 Write *#R$C40F to *#R$C40D.
+  $C387,$06 Write *#R$C410 to *#R$C40C.
+  $C38D,$06 Write *#R$C411 to *#R$C40B.
+N $C393 Work out the vertical position.
+  $C393,$09 Add *#R$C415 to *#R$C413 and store the result in #REGc.
+  $C39C,$08 Jump to #R$C3B0 if *#R$C415 isn't #N$FF.
+N $C3A4 An offset of #N$FF means the piece stays on the ground. This is used for
+. the shadow when a fighter jumps.
+  $C3A4,$0C Set #REGc to #N$0C rows above the ground at #N($BE), taking away
+. the top of the fighter buffer at *#R$C41A.
+N $C3B0 Work out the horizontal position.
+@ $C3B0 label=Draw_Frame_Piece_Horizontal
+  $C3B0,$07 Jump to #R$C3C3 if *#R$C410 shows the fighter is facing left.
+  $C3B7,$09 Add *#R$C414 to *#R$C412 and store the result in #REGb.
+  $C3C0,$03 Jump to #R$C3DA.
+N $C3C3 The fighter is facing left, so measure the offset from the other side of
+. the frame.
+@ $C3C3 label=Draw_Frame_Piece_Mirrored
+  $C3C3,$05 Stash the position on the stack, and fetch *#R$C414 into #REGb.
+  $C3C8,$02 Fetch the graphic's width in bytes into #REGc.
+  $C3CA,$0B Subtract the offset and the graphic's width from *#R$C416.
+  $C3D5,$05 Add *#R$C412 and store the result in #REGb.
+@ $C3DA label=Draw_Frame_Piece_Draw
+  $C3DA,$03 Call #R$C2B5.
+  $C3DD,$06 Restore the graphic address from the stack, and add *#R$C418 to
+. point to the next piece.
   $C3E3,$01 Return.
 
-c $C3E4
+c $C3E4 Copy Fighter Buffer To Screen
+@ $C3E4 label=Copy_FighterBuffer_ToScreen
+D $C3E4 Copies the finished fighter buffer to the screen.
+R $C3E4 DE Screen buffer address
+R $C3E4 HL Fighter buffer
+  $C3E4,$08 Fetch the height from *#R$C409 into #REGb, and the width from
+. *#R$C40A into #REGc.
+@ $C3EC label=Copy_FighterBuffer_ToScreen_Loop
+  $C3EC,$02 Stash the counters and the screen address on the stack.
+  $C3EE,$04 Copy one row.
+  $C3F2,$02 Restore the screen address and the counters from the stack.
+N $C3F4 Move the screen address down by one row.
+  $C3F4,$02 Move down by one pixel row.
+  $C3F6,$02,b$01 Keep only bits 0-2.
+  $C3F8,$02 Jump to #R$C404 if this is still the same character row.
+  $C3FA,$06 Move to the next character row, and jump to #R$C404 if it's in the
+. next third of the screen.
+  $C400,$04 Stay in the same third of the screen.
+@ $C404 label=Copy_FighterBuffer_ToScreen_Next_Row
+  $C404,$02 Repeat for all of the rows.
   $C406,$01 Return.
 
-b $C407
+g $C407 Graphic Settings
+@ $C407 label=Graphic_Shading
+D $C407 Used by the routines at #R$8833 and #R$C2B5.
+  $C407,$01 Set when the graphic is shaded.
+@ $C408 label=Graphic_FighterBuffer_Width
+  $C408,$01 Width of the fighter buffer in bytes.
 
-g $C409 Patch Height
-@ $C409 label=Patch_Height
-D $C409 The row count #R$C3E4 copies from the patch.
+g $C409 Fighter Buffer Height
+@ $C409 label=FighterBuffer_Height
+D $C409 The number of rows #R$C3E4 copies from the fighter buffer.
   $C409,$01
 
-g $C40A Patch Width
-@ $C40A label=Patch_Width
+g $C40A Fighter Buffer Width
+@ $C40A label=FighterBuffer_Width
 D $C40A The number of bytes #R$C3E4 copies on each row.
   $C40A,$01
 
-g $C40B
-  $C40B,$04
+g $C40B Piece Settings
+@ $C40B label=Piece_Shading
+D $C40B Used by the routines at #R$8803, #R$8833, #R$C2B5 and #R$C36E.
+  $C40B,$01 Set when the piece is shaded.
+@ $C40C label=Piece_Mirrored
+  $C40C,$01 Set when the piece is mirrored.
+@ $C40D label=Piece_FighterBuffer_Width
+  $C40D,$01 Width of the fighter buffer in bytes.
+N $C40E Bit 0 is set when the graphic is mirrored. Bits 1, 2 and 3 are set to
+. shift it right by two, four or six pixels.
+@ $C40E label=Graphic_Position
+  $C40E,$01
 
-g $C40F Stamp Width
-@ $C40F label=Stamp_Width
-D $C40F The same byte count as #R$C40A. The frame stamp reads
-. this copy.
+g $C40F Drawing Fighter Buffer Width
+@ $C40F label=Drawing_FighterBuffer_Width
+D $C40F A copy of #R$C40A. #R$C36E uses this one when drawing the fighters
+. into the fighter buffer.
   $C40F,$01
 
-g $C410
+g $C410 Frame Direction
+@ $C410 label=Frame_Direction
+D $C410 The direction of the fighter being drawn (#N$00 is right, #N$01 is
+. left).
+  $C410,$01
 
-g $C411
+g $C411 Frame Shading
+@ $C411 label=Frame_Shading
+D $C411 Set when the fighter being drawn is shaded.
+  $C411,$01
 
-g $C412
-W $C412
+g $C412 Frame Position
+@ $C412 label=Frame_Position
+D $C412 The position in the fighter buffer of the fighter being drawn.
+  $C412,$01 Horizontal position.
+@ $C413 label=Frame_Vertical_Position
+  $C413,$01 Vertical position.
 
-g $C414
-  $C414,$06
+g $C414 Frame Piece
+@ $C414 label=Frame_Piece
+D $C414 Used by the routines at #R$C34F and #R$C36E.
+  $C414,$01 Horizontal offset of the piece.
+@ $C415 label=Piece_Vertical_Offset
+  $C415,$01 Vertical offset of the piece.
+@ $C416 label=Frame_Width
+  $C416,$01 Width of the frame.
+@ $C417 label=Frame_Height
+  $C417,$01 Height of the frame, which nothing uses.
+@ $C418 label=Piece_Length
+W $C418,$02 Length of the piece's graphic.
 
-g $C41A Patch Top
-@ $C41A label=Patch_Top
-D $C41A The upper edge of the rectangle being drawn.
+g $C41A Fighter Buffer Top
+@ $C41A label=FighterBuffer_Top
+D $C41A The pixel row on the screen where the top of the fighter buffer goes.
   $C41A,$01
 
 g $C41B Player 1 Horizontal
@@ -2398,27 +5582,32 @@ g $C41E Player 2 Vertical
 D $C41E Player 2's vertical position, copied from #R$AA58.
   $C41E,$01
 
-g $C41F Player 1 Stamp Byte
-@ $C41F label=Player_1_Stamp_Byte
-D $C41F Copied from #R$AA17. #R$C1A2 passes it to the stamp.
+g $C41F Player 1 Direction
+@ $C41F label=Player_1_Direction
+D $C41F Copied from *#R$AA17 (#N$00 is right, #N$01 is left).
   $C41F,$01
 
-g $C420 Player 2 Stamp Byte
-@ $C420 label=Player_2_Stamp_Byte
-D $C420 Copied from #R$AA57. #R$C1CC passes it to the stamp.
+g $C420 Player 2 Direction
+@ $C420 label=Player_2_Direction
+D $C420 Copied from *#R$AA57 (#N$00 is right, #N$01 is left).
   $C420,$01
 
-g $C421
+g $C421 Player Shading
+@ $C421 label=Player_Shading
+D $C421 Player 2 is always shaded and player 1 never is.
+  $C421,$01 Player 1.
+@ $C422 label=Player_2_Shading
+  $C422,$01 Player 2.
 
 g $C423 Player 1 Frame
 @ $C423 label=Player_1_Frame
 D $C423 Player 1's frame number.
-W $C423
+W $C423,$02
 
 g $C425 Player 2 Frame
 @ $C425 label=Player_2_Frame
 D $C425 Player 2's frame number.
-W $C425
+W $C425,$02
 
 g $C427 Draw Order
 @ $C427 label=Draw_Order
@@ -2427,13 +5616,13 @@ D $C427 Zero when #R$BF13 draws player 1 on top.
 
 g $C428 Player 1 Frame Address
 @ $C428 label=Player_1_Frame_Address
-D $C428 The graphics #R$C1A2 stamps for player 1.
-W $C428
+D $C428 The graphics #R$C1A2 draws for player 1.
+W $C428,$02
 
 g $C42A Player 2 Frame Address
 @ $C42A label=Player_2_Frame_Address
-D $C42A The graphics #R$C1CC stamps for player 2.
-W $C42A
+D $C42A The graphics #R$C1CC draws for player 2.
+W $C42A,$02
 
 g $C42C Player 1 Saved Left
 @ $C42C label=Player_1_Saved_Left
@@ -2442,7 +5631,7 @@ D $C42C Player 1's horizontal position from the previous draw.
 
 g $C42D Player 1 Saved Right
 @ $C42D label=Player_1_Saved_Right
-D $C42D Player 1's previous horizontal position plus offset #N$01.
+D $C42D Player 1's right edge from the previous draw.
   $C42D,$01
 
 g $C42E Player 1 Saved Top
@@ -2452,7 +5641,7 @@ D $C42E Player 1's vertical position from the previous draw.
 
 g $C42F Player 1 Saved Bottom
 @ $C42F label=Player_1_Saved_Bottom
-D $C42F Player 1's previous vertical position plus offset #N$02.
+D $C42F Player 1's lower edge from the previous draw.
   $C42F,$01
 
 g $C430 Player 2 Saved Left
@@ -2462,7 +5651,7 @@ D $C430 Player 2's horizontal position from the previous draw.
 
 g $C431 Player 2 Saved Right
 @ $C431 label=Player_2_Saved_Right
-D $C431 Player 2's previous horizontal position plus offset #N$01.
+D $C431 Player 2's right edge from the previous draw.
   $C431,$01
 
 g $C432 Player 2 Saved Top
@@ -2472,7 +5661,7 @@ D $C432 Player 2's vertical position from the previous draw.
 
 g $C433 Player 2 Saved Bottom
 @ $C433 label=Player_2_Saved_Bottom
-D $C433 Player 2's previous vertical position plus offset #N$02.
+D $C433 Player 2's lower edge from the previous draw.
   $C433,$01
 
 g $C434 Player 1 Left
@@ -2497,8 +5686,7 @@ D $C437 Player 1's lower edge. #R$BF13 writes #N$BE.
 
 g $C438 Player 2 Left
 @ $C438 label=Player_2_Edge_Left
-D $C438 Player 2's left edge. The shared left edge is copied
-. here for the stamp.
+D $C438 Player 2's left edge. The shared left edge is copied here while drawing.
   $C438,$01
 
 g $C439 Player 2 Right
@@ -2508,8 +5696,8 @@ D $C439 Player 2's right edge.
 
 g $C43A Player 2 Top
 @ $C43A label=Player_2_Top
-D $C43A Player 2's upper edge. The shared upper edge is copied
-. here for the stamp.
+D $C43A Player 2's upper edge. The shared upper edge is copied here while
+. drawing.
   $C43A,$01
 
 g $C43B Player 2 Bottom
@@ -2517,42 +5705,49 @@ g $C43B Player 2 Bottom
 D $C43B Player 2's lower edge. #R$BF13 writes #N$BE.
   $C43B,$01
 
-b $C43C
+u $C43C
   $C43C,$04
 
 g $C440 Frame Table
 @ $C440 label=Frame_Table
-D $C440 #N$3B words, one for each fighter frame. #R$BF13
-. adds the word to a fixed base.
+D $C440 Where to find the graphics for each of the #N$3B fighter frames. Each
+. word is #N$8000 more than the distance from #R$C4CC to the frame, and #R$BF13
+. turns it into an address.
 W $C440,$02 #N((#PC-$C440)/$02): #R(#PEEK(#PC+$01)*$100+#PEEK(#PC)+$44CC).
 L $C440,$02,$3B
 
-b $C4B6
+u $C4B6
   $C4B6,$16
 
-b $C4CC Fighter Frames
-N $C4CC #FIGHTER0,2(fighter_00)
+b $C4CC Graphics: Fighter Frames
 @ $C4CC label=Frame_0
-D $C4CC The graphics for the #N$3B frames in #R$C440. Each
-. frame is #N$38 pixels wide and #N$46 pixels tall. The
-. first byte is the piece count, the second is that width
-. in two-pixel units (#N$1C) and the third is the height
-. #N$46. #N$25 frames are one piece, #N$0F are two pieces
-. and #N$07 are three. The extra pieces are smaller
-. strips drawn over the body. A piece gives its horizontal
-. offset, its vertical offset and the length of the graphic
-. that follows. Every horizontal offset here is #N$00. A
-. vertical offset of #N$FF is placed from the ground line.
-. The graphic begins with the width byte #N($07), then a
-. control byte for each scanline, and ends with #N$00.
-. Bit 7 of the control byte is set. Bits 0-2 count the
-. pixel bytes that follow. When bit 6 is set, bits 5-3 are
-. a left indent in bytes. Most scanlines carry #N($02),
-. #N($03) or #N$04 pixel bytes. One that uses the full width
-. is #N$08 bytes. The first pixel byte is masked with
-. #R$B500 and the last with #R$B600. The bytes between them
-. replace the background. The first frame is an upright
-. figure with one arm out and striped trousers.
+D $C4CC The graphics for the #N$3B fighter frames. #R$C440 is used to find each
+. one. A frame starts with three bytes;
+. #TABLE(default,centre,centre)
+. { =h Byte | =h Meaning }
+. { #N$01 | How many pieces the frame is made from }
+. { #N$02 | Width, in units of two pixels }
+. { #N$03 | Height in pixels }
+. TABLE#
+. There are up to three pieces. Each one starts with five bytes;
+. #TABLE(default,centre,centre)
+. { =h Byte | =h Meaning }
+. { #N$01 | Horizontal offset, which is always #N$00 }
+. { #N$02 | Vertical offset, or #N$FF to stay on the ground during a jump }
+. { #N$03-#N$04 | Length of the rest of the piece }
+. { #N$05 | Width in bytes }
+. TABLE#
+. Next are the scanlines. Each one is a control byte followed by its pixels, and
+. a control byte of #N$00 ends the piece;
+. #TABLE(default,centre,centre)
+. { =h Control Bits | =h Meaning }
+. { 0-2 | How many bytes of pixels follow }
+. { 3-5 | How many bytes to leave empty on the left, if bit 6 is set }
+. { 6 | Set if there's an empty space on the left }
+. { 7 | Always set }
+. TABLE#
+. The eight bytes after each frame aren't used.
+N $C4CC #FIGHTER0,2(fighter_00)
   $C4CC,$01 Piece count = #N(#PEEK(#PC)).
   $C4CD,$01 Width = #N(#PEEK(#PC)) two-pixel units.
   $C4CE,$01 Height = #N(#PEEK(#PC)) pixels.
@@ -2716,7 +5911,7 @@ W $C4D1,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C594,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $C595,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sC595)
-  $C59A,$01 End of the graphic.
+  $C59A,$01 Terminator.
   $C59B,$01 Horizontal offset = #N(#PEEK(#PC)).
   $C59C,$01 Vertical offset = #N(#PEEK(#PC)).
 W $C59D,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -2751,7 +5946,7 @@ W $C59D,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C5B5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $C5B6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC5B6)
-  $C5B8,$01 End of the graphic.
+  $C5B8,$01 Terminator.
   $C5B9,$01 Horizontal offset = #N(#PEEK(#PC)).
   $C5BA,$01 Vertical offset = #N(#PEEK(#PC)).
 W $C5BB,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -2768,8 +5963,8 @@ W $C5BB,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C5C4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $C5C5,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC5C5)
-  $C5C6,$01 End of the graphic.
-  $C5C7,$08
+  $C5C6,$01 Terminator.
+  $C5C7,$08 Not used.
 N $C5CF #FIGHTER1,2(fighter_01)
 @ $C5CF label=Frame_1
   $C5CF,$01 Piece count = #N(#PEEK(#PC)).
@@ -2935,7 +6130,7 @@ W $C5D4,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C695,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $C696,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sC696)
-  $C69B,$01 End of the graphic.
+  $C69B,$01 Terminator.
   $C69C,$01 Horizontal offset = #N(#PEEK(#PC)).
   $C69D,$01 Vertical offset = #N(#PEEK(#PC)).
 W $C69E,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -2961,7 +6156,7 @@ W $C69E,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C6B3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $C6B4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC6B4)
-  $C6B6,$01 End of the graphic.
+  $C6B6,$01 Terminator.
   $C6B7,$01 Horizontal offset = #N(#PEEK(#PC)).
   $C6B8,$01 Vertical offset = #N(#PEEK(#PC)).
 W $C6B9,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -2975,8 +6170,8 @@ W $C6B9,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C6C0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $C6C1,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC6C1)
-  $C6C2,$01 End of the graphic.
-  $C6C3,$08
+  $C6C2,$01 Terminator.
+  $C6C3,$08 Not used.
 N $C6CB #FIGHTER2,2(fighter_02)
 @ $C6CB label=Frame_2
   $C6CB,$01 Piece count = #N(#PEEK(#PC)).
@@ -3142,7 +6337,7 @@ W $C6D0,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C780,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $C781,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC781)
-  $C784,$01 End of the graphic.
+  $C784,$01 Terminator.
   $C785,$01 Horizontal offset = #N(#PEEK(#PC)).
   $C786,$01 Vertical offset = #N(#PEEK(#PC)).
 W $C787,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -3177,7 +6372,7 @@ W $C787,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C7A5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $C7A6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC7A6)
-  $C7A8,$01 End of the graphic.
+  $C7A8,$01 Terminator.
   $C7A9,$01 Horizontal offset = #N(#PEEK(#PC)).
   $C7AA,$01 Vertical offset = #N(#PEEK(#PC)).
 W $C7AB,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -3194,8 +6389,8 @@ W $C7AB,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C7B4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $C7B5,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC7B5)
-  $C7B6,$01 End of the graphic.
-  $C7B7,$08
+  $C7B6,$01 Terminator.
+  $C7B7,$08 Not used.
 N $C7BF #FIGHTER3,2(fighter_03)
 @ $C7BF label=Frame_3
   $C7BF,$01 Piece count = #N(#PEEK(#PC)).
@@ -3361,7 +6556,7 @@ W $C7C4,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C87B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $C87C,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC87C)
-  $C880,$01 End of the graphic.
+  $C880,$01 Terminator.
   $C881,$01 Horizontal offset = #N(#PEEK(#PC)).
   $C882,$01 Vertical offset = #N(#PEEK(#PC)).
 W $C883,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -3399,7 +6594,7 @@ W $C883,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C8A1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $C8A2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC8A2)
-  $C8A4,$01 End of the graphic.
+  $C8A4,$01 Terminator.
   $C8A5,$01 Horizontal offset = #N(#PEEK(#PC)).
   $C8A6,$01 Vertical offset = #N(#PEEK(#PC)).
 W $C8A7,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -3413,8 +6608,8 @@ W $C8A7,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C8AE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $C8AF,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC8AF)
-  $C8B0,$01 End of the graphic.
-  $C8B1,$08
+  $C8B0,$01 Terminator.
+  $C8B1,$08 Not used.
 N $C8B9 #FIGHTER4,2(fighter_04)
 @ $C8B9 label=Frame_4
   $C8B9,$01 Piece count = #N(#PEEK(#PC)).
@@ -3577,8 +6772,8 @@ W $C8BE,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C97F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $C980,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC980)
-  $C982,$01 End of the graphic.
-  $C983,$08
+  $C982,$01 Terminator.
+  $C983,$08 Not used.
 N $C98B #FIGHTER5,2(fighter_05)
 @ $C98B label=Frame_5
   $C98B,$01 Piece count = #N(#PEEK(#PC)).
@@ -3738,8 +6933,8 @@ W $C990,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CA8E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $CA8F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCA8F)
-  $CA91,$01 End of the graphic.
-  $CA92,$08
+  $CA91,$01 Terminator.
+  $CA92,$08 Not used.
 N $CA9A #FIGHTER6,2(fighter_06)
 @ $CA9A label=Frame_6
   $CA9A,$01 Piece count = #N(#PEEK(#PC)).
@@ -3905,8 +7100,8 @@ W $CA9F,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CB68,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $CB69,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCB69)
-  $CB6A,$01 End of the graphic.
-  $CB6B,$08
+  $CB6A,$01 Terminator.
+  $CB6B,$08 Not used.
 N $CB73 #FIGHTER7,2(fighter_07)
 @ $CB73 label=Frame_7
   $CB73,$01 Piece count = #N(#PEEK(#PC)).
@@ -4072,7 +7267,7 @@ W $CB78,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CC37,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $CC38,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCC38)
-  $CC3C,$01 End of the graphic.
+  $CC3C,$01 Terminator.
   $CC3D,$01 Horizontal offset = #N(#PEEK(#PC)).
   $CC3E,$01 Vertical offset = #N(#PEEK(#PC)).
 W $CC3F,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -4101,7 +7296,7 @@ W $CC3F,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CC57,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $CC58,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC58)
-  $CC5A,$01 End of the graphic.
+  $CC5A,$01 Terminator.
   $CC5B,$01 Horizontal offset = #N(#PEEK(#PC)).
   $CC5C,$01 Vertical offset = #N(#PEEK(#PC)).
 W $CC5D,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -4127,8 +7322,8 @@ W $CC5D,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CC70,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $CC71,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC71)
-  $CC73,$01 End of the graphic.
-  $CC74,$08
+  $CC73,$01 Terminator.
+  $CC74,$08 Not used.
 N $CC7C #FIGHTER8,2(fighter_08)
 @ $CC7C label=Frame_8
   $CC7C,$01 Piece count = #N(#PEEK(#PC)).
@@ -4291,7 +7486,7 @@ W $CC81,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CD4D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $CD4E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCD4E)
-  $CD50,$01 End of the graphic.
+  $CD50,$01 Terminator.
   $CD51,$01 Horizontal offset = #N(#PEEK(#PC)).
   $CD52,$01 Vertical offset = #N(#PEEK(#PC)).
 W $CD53,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -4323,8 +7518,8 @@ W $CD53,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CD70,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $CD71,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCD71)
-  $CD72,$01 End of the graphic.
-  $CD73,$08
+  $CD72,$01 Terminator.
+  $CD73,$08 Not used.
 N $CD7B #FIGHTER9,2(fighter_09)
 @ $CD7B label=Frame_9
   $CD7B,$01 Piece count = #N(#PEEK(#PC)).
@@ -4358,7 +7553,7 @@ W $CD80,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CDA9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $CDAA,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCDAA)
-  $CDAB,$01 End of the graphic.
+  $CDAB,$01 Terminator.
   $CDAC,$01 Horizontal offset = #N(#PEEK(#PC)).
   $CDAD,$01 Vertical offset = #N(#PEEK(#PC)).
 W $CDAE,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -4495,7 +7690,7 @@ W $CDAE,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CE54,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $CE55,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCE55)
-  $CE57,$01 End of the graphic.
+  $CE57,$01 Terminator.
   $CE58,$01 Horizontal offset = #N(#PEEK(#PC)).
   $CE59,$01 Vertical offset = #N(#PEEK(#PC)).
 W $CE5A,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -4530,8 +7725,8 @@ W $CE5A,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CE75,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $CE76,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCE76)
-  $CE78,$01 End of the graphic.
-  $CE79,$08
+  $CE78,$01 Terminator.
+  $CE79,$08 Not used.
 N $CE81 #FIGHTER10,2(fighter_10)
 @ $CE81 label=Frame_10
   $CE81,$01 Piece count = #N(#PEEK(#PC)).
@@ -4568,7 +7763,7 @@ W $CE86,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CEB9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $CEBA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCEBA)
-  $CEBC,$01 End of the graphic.
+  $CEBC,$01 Terminator.
   $CEBD,$01 Horizontal offset = #N(#PEEK(#PC)).
   $CEBE,$01 Vertical offset = #N(#PEEK(#PC)).
 W $CEBF,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -4690,8 +7885,8 @@ W $CEBF,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CF81,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $CF82,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCF82)
-  $CF83,$01 End of the graphic.
-  $CF84,$08
+  $CF83,$01 Terminator.
+  $CF84,$08 Not used.
 N $CF8C #FIGHTER11,2(fighter_11)
 @ $CF8C label=Frame_11
   $CF8C,$01 Piece count = #N(#PEEK(#PC)).
@@ -4857,7 +8052,7 @@ W $CF91,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D061,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $D062,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD062)
-  $D066,$01 End of the graphic.
+  $D066,$01 Terminator.
   $D067,$01 Horizontal offset = #N(#PEEK(#PC)).
   $D068,$01 Vertical offset = #N(#PEEK(#PC)).
 W $D069,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -4901,7 +8096,7 @@ W $D069,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D098,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $D099,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD099)
-  $D09C,$01 End of the graphic.
+  $D09C,$01 Terminator.
   $D09D,$01 Horizontal offset = #N(#PEEK(#PC)).
   $D09E,$01 Vertical offset = #N(#PEEK(#PC)).
 W $D09F,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -4954,8 +8149,8 @@ W $D09F,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D0C5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $D0C6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD0C6)
-  $D0C8,$01 End of the graphic.
-  $D0C9,$08
+  $D0C8,$01 Terminator.
+  $D0C9,$08 Not used.
 N $D0D1 #FIGHTER12,2(fighter_12)
 @ $D0D1 label=Frame_12
   $D0D1,$01 Piece count = #N(#PEEK(#PC)).
@@ -5094,8 +8289,8 @@ W $D0D6,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D185,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $D186,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD186)
-  $D18A,$01 End of the graphic.
-  $D18B,$08
+  $D18A,$01 Terminator.
+  $D18B,$08 Not used.
 N $D193 #FIGHTER13,2(fighter_13)
 @ $D193 label=Frame_13
   $D193,$01 Piece count = #N(#PEEK(#PC)).
@@ -5231,8 +8426,8 @@ W $D198,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D259,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $D25A,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sD25A)
-  $D260,$01 End of the graphic.
-  $D261,$08
+  $D260,$01 Terminator.
+  $D261,$08 Not used.
 N $D269 #FIGHTER14,2(fighter_14)
 @ $D269 label=Frame_14
   $D269,$01 Piece count = #N(#PEEK(#PC)).
@@ -5401,8 +8596,8 @@ W $D26E,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D34D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $D34E,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD34E)
-  $D353,$01 End of the graphic.
-  $D354,$08
+  $D353,$01 Terminator.
+  $D354,$08 Not used.
 N $D35C #FIGHTER15,2(fighter_15)
 @ $D35C label=Frame_15
   $D35C,$01 Piece count = #N(#PEEK(#PC)).
@@ -5523,8 +8718,8 @@ W $D361,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D40B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $D40C,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD40C)
-  $D411,$01 End of the graphic.
-  $D412,$08
+  $D411,$01 Terminator.
+  $D412,$08 Not used.
 N $D41A #FIGHTER16,2(fighter_16)
 @ $D41A label=Frame_16
   $D41A,$01 Piece count = #N(#PEEK(#PC)).
@@ -5627,8 +8822,8 @@ W $D41F,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D4BC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $D4BD,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sD4BD)
-  $D4C4,$01 End of the graphic.
-  $D4C5,$08
+  $D4C4,$01 Terminator.
+  $D4C5,$08 Not used.
 N $D4CD #FIGHTER17,2(fighter_17)
 @ $D4CD label=Frame_17
   $D4CD,$01 Piece count = #N(#PEEK(#PC)).
@@ -5794,8 +8989,8 @@ W $D4D2,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D59C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $D59D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD59D)
-  $D59F,$01 End of the graphic.
-  $D5A0,$08
+  $D59F,$01 Terminator.
+  $D5A0,$08 Not used.
 N $D5A8 #FIGHTER18,2(fighter_18)
 @ $D5A8 label=Frame_18
   $D5A8,$01 Piece count = #N(#PEEK(#PC)).
@@ -5949,8 +9144,8 @@ W $D5AD,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D6B1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $D6B2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD6B2)
-  $D6B4,$01 End of the graphic.
-  $D6B5,$08
+  $D6B4,$01 Terminator.
+  $D6B5,$08 Not used.
 N $D6BD #FIGHTER19,2(fighter_19)
 @ $D6BD label=Frame_19
   $D6BD,$01 Piece count = #N(#PEEK(#PC)).
@@ -6116,7 +9311,7 @@ W $D6C2,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D795,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $D796,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD796)
-  $D79A,$01 End of the graphic.
+  $D79A,$01 Terminator.
   $D79B,$01 Horizontal offset = #N(#PEEK(#PC)).
   $D79C,$01 Vertical offset = #N(#PEEK(#PC)).
 W $D79D,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -6130,8 +9325,8 @@ W $D79D,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D7A4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $D7A5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD7A5)
-  $D7A7,$01 End of the graphic.
-  $D7A8,$08
+  $D7A7,$01 Terminator.
+  $D7A8,$08 Not used.
 N $D7B0 #FIGHTER20,2(fighter_20)
 @ $D7B0 label=Frame_20
   $D7B0,$01 Piece count = #N(#PEEK(#PC)).
@@ -6162,7 +9357,7 @@ W $D7B5,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D7D2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $D7D3,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD7D3)
-  $D7D4,$01 End of the graphic.
+  $D7D4,$01 Terminator.
   $D7D5,$01 Horizontal offset = #N(#PEEK(#PC)).
   $D7D6,$01 Vertical offset = #N(#PEEK(#PC)).
 W $D7D7,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -6320,8 +9515,8 @@ W $D7D7,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D897,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $D898,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD898)
-  $D899,$01 End of the graphic.
-  $D89A,$08
+  $D899,$01 Terminator.
+  $D89A,$08 Not used.
 N $D8A2 #FIGHTER21,2(fighter_21)
 @ $D8A2 label=Frame_21
   $D8A2,$01 Piece count = #N(#PEEK(#PC)).
@@ -6352,7 +9547,7 @@ W $D8A7,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D8C8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $D8C9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD8C9)
-  $D8CB,$01 End of the graphic.
+  $D8CB,$01 Terminator.
   $D8CC,$01 Horizontal offset = #N(#PEEK(#PC)).
   $D8CD,$01 Vertical offset = #N(#PEEK(#PC)).
 W $D8CE,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -6432,8 +9627,8 @@ W $D8CE,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D944,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $D945,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD945)
-  $D946,$01 End of the graphic.
-  $D947,$08
+  $D946,$01 Terminator.
+  $D947,$08 Not used.
 N $D94F #FIGHTER22,2(fighter_22)
 @ $D94F label=Frame_22
   $D94F,$01 Piece count = #N(#PEEK(#PC)).
@@ -6458,7 +9653,7 @@ W $D954,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D96C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $D96D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD96D)
-  $D970,$01 End of the graphic.
+  $D970,$01 Terminator.
   $D971,$01 Horizontal offset = #N(#PEEK(#PC)).
   $D972,$01 Vertical offset = #N(#PEEK(#PC)).
 W $D973,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -6574,8 +9769,8 @@ W $D973,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $DA0B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $DA0C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDA0C)
-  $DA0E,$01 End of the graphic.
-  $DA0F,$08
+  $DA0E,$01 Terminator.
+  $DA0F,$08 Not used.
 N $DA17 #FIGHTER23,2(fighter_23)
 @ $DA17 label=Frame_23
   $DA17,$01 Piece count = #N(#PEEK(#PC)).
@@ -6603,7 +9798,7 @@ W $DA1C,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $DA38,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $DA39,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDA39)
-  $DA3D,$01 End of the graphic.
+  $DA3D,$01 Terminator.
   $DA3E,$01 Horizontal offset = #N(#PEEK(#PC)).
   $DA3F,$01 Vertical offset = #N(#PEEK(#PC)).
 W $DA40,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -6722,8 +9917,8 @@ W $DA40,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $DAD5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $DAD6,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDAD6)
-  $DAD7,$01 End of the graphic.
-  $DAD8,$08
+  $DAD7,$01 Terminator.
+  $DAD8,$08 Not used.
 N $DAE0 #FIGHTER24,2(fighter_24)
 @ $DAE0 label=Frame_24
   $DAE0,$01 Piece count = #N(#PEEK(#PC)).
@@ -6886,8 +10081,8 @@ W $DAE5,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $DBD9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $DBDA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDBDA)
-  $DBDC,$01 End of the graphic.
-  $DBDD,$08
+  $DBDC,$01 Terminator.
+  $DBDD,$08 Not used.
 N $DBE5 #FIGHTER25,2(fighter_25)
 @ $DBE5 label=Frame_25
   $DBE5,$01 Piece count = #N(#PEEK(#PC)).
@@ -7047,8 +10242,8 @@ W $DBEA,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $DCAF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $DCB0,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDCB0)
-  $DCB4,$01 End of the graphic.
-  $DCB5,$08
+  $DCB4,$01 Terminator.
+  $DCB5,$08 Not used.
 N $DCBD #FIGHTER26,2(fighter_26)
 @ $DCBD label=Frame_26
   $DCBD,$01 Piece count = #N(#PEEK(#PC)).
@@ -7217,8 +10412,8 @@ W $DCC2,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $DD58,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $DD59,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD59)
-  $DD5B,$01 End of the graphic.
-  $DD5C,$08
+  $DD5B,$01 Terminator.
+  $DD5C,$08 Not used.
 N $DD64 #FIGHTER27,2(fighter_27)
 @ $DD64 label=Frame_27
   $DD64,$01 Piece count = #N(#PEEK(#PC)).
@@ -7387,8 +10582,8 @@ W $DD69,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $DE36,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $DE37,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDE37)
-  $DE3A,$01 End of the graphic.
-  $DE3B,$08
+  $DE3A,$01 Terminator.
+  $DE3B,$08 Not used.
 N $DE43 #FIGHTER28,2(fighter_28)
 @ $DE43 label=Frame_28
   $DE43,$01 Piece count = #N(#PEEK(#PC)).
@@ -7545,8 +10740,8 @@ W $DE48,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $DEF1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $DEF2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDEF2)
-  $DEF4,$01 End of the graphic.
-  $DEF5,$08
+  $DEF4,$01 Terminator.
+  $DEF5,$08 Not used.
 N $DEFD #FIGHTER29,2(fighter_29)
 @ $DEFD label=Frame_29
   $DEFD,$01 Piece count = #N(#PEEK(#PC)).
@@ -7697,7 +10892,7 @@ W $DF02,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $DFC5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $DFC6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDFC6)
-  $DFC8,$01 End of the graphic.
+  $DFC8,$01 Terminator.
   $DFC9,$01 Horizontal offset = #N(#PEEK(#PC)).
   $DFCA,$01 Vertical offset = #N(#PEEK(#PC)).
 W $DFCB,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -7744,9 +10939,8 @@ W $DFCB,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $DFF3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $DFF4,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDFF4)
-  $DFF5,$01 End of the graphic.
-  $DFF6,$08
-N $DFFE Frame #N$1E is a kick, with the leg out to the side.
+  $DFF5,$01 Terminator.
+  $DFF6,$08 Not used.
 N $DFFE #FIGHTER30,2(fighter_30)
 @ $DFFE label=Frame_30
   $DFFE,$01 Piece count = #N(#PEEK(#PC)).
@@ -7891,8 +11085,8 @@ W $E003,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E0E0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $E0E1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE0E1)
-  $E0E3,$01 End of the graphic.
-  $E0E4,$08
+  $E0E3,$01 Terminator.
+  $E0E4,$08 Not used.
 N $E0EC #FIGHTER31,2(fighter_31)
 @ $E0EC label=Frame_31
   $E0EC,$01 Piece count = #N(#PEEK(#PC)).
@@ -8043,7 +11237,7 @@ W $E0F1,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E19B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $E19C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE19C)
-  $E19E,$01 End of the graphic.
+  $E19E,$01 Terminator.
   $E19F,$01 Horizontal offset = #N(#PEEK(#PC)).
   $E1A0,$01 Vertical offset = #N(#PEEK(#PC)).
 W $E1A1,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -8090,8 +11284,8 @@ W $E1A1,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E1C5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $E1C6,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE1C6)
-  $E1C7,$01 End of the graphic.
-  $E1C8,$08
+  $E1C7,$01 Terminator.
+  $E1C8,$08 Not used.
 N $E1D0 #FIGHTER32,2(fighter_32)
 @ $E1D0 label=Frame_32
   $E1D0,$01 Piece count = #N(#PEEK(#PC)).
@@ -8116,7 +11310,7 @@ W $E1D5,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E1EB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $E1EC,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE1EC)
-  $E1F0,$01 End of the graphic.
+  $E1F0,$01 Terminator.
   $E1F1,$01 Horizontal offset = #N(#PEEK(#PC)).
   $E1F2,$01 Vertical offset = #N(#PEEK(#PC)).
 W $E1F3,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -8247,8 +11441,8 @@ W $E1F3,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E288,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $E289,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE289)
-  $E28A,$01 End of the graphic.
-  $E28B,$08
+  $E28A,$01 Terminator.
+  $E28B,$08 Not used.
 N $E293 #FIGHTER33,2(fighter_33)
 @ $E293 label=Frame_33
   $E293,$01 Piece count = #N(#PEEK(#PC)).
@@ -8405,8 +11599,8 @@ W $E298,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E32D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $E32E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE32E)
-  $E330,$01 End of the graphic.
-  $E331,$08
+  $E330,$01 Terminator.
+  $E331,$08 Not used.
 N $E339 #FIGHTER34,2(fighter_34)
 @ $E339 label=Frame_34
   $E339,$01 Piece count = #N(#PEEK(#PC)).
@@ -8575,8 +11769,8 @@ W $E33E,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E425,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $E426,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE426)
-  $E427,$01 End of the graphic.
-  $E428,$08
+  $E427,$01 Terminator.
+  $E428,$08 Not used.
 N $E430 #FIGHTER35,2(fighter_35)
 @ $E430 label=Frame_35
   $E430,$01 Piece count = #N(#PEEK(#PC)).
@@ -8742,8 +11936,8 @@ W $E435,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E513,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $E514,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE514)
-  $E519,$01 End of the graphic.
-  $E51A,$08
+  $E519,$01 Terminator.
+  $E51A,$08 Not used.
 N $E522 #FIGHTER36,2(fighter_36)
 @ $E522 label=Frame_36
   $E522,$01 Piece count = #N(#PEEK(#PC)).
@@ -8888,8 +12082,8 @@ W $E527,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E60F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $E610,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE610)
-  $E612,$01 End of the graphic.
-  $E613,$08
+  $E612,$01 Terminator.
+  $E613,$08 Not used.
 N $E61B #FIGHTER37,2(fighter_37)
 @ $E61B label=Frame_37
   $E61B,$01 Piece count = #N(#PEEK(#PC)).
@@ -9052,8 +12246,8 @@ W $E620,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E704,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $E705,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE705)
-  $E709,$01 End of the graphic.
-  $E70A,$08
+  $E709,$01 Terminator.
+  $E70A,$08 Not used.
 N $E712 #FIGHTER38,2(fighter_38)
 @ $E712 label=Frame_38
   $E712,$01 Piece count = #N(#PEEK(#PC)).
@@ -9186,8 +12380,8 @@ W $E717,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E7C5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $E7C6,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE7C6)
-  $E7CB,$01 End of the graphic.
-  $E7CC,$08
+  $E7CB,$01 Terminator.
+  $E7CC,$08 Not used.
 N $E7D4 #FIGHTER39,2(fighter_39)
 @ $E7D4 label=Frame_39
   $E7D4,$01 Piece count = #N(#PEEK(#PC)).
@@ -9299,8 +12493,8 @@ W $E7D9,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E887,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $E888,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE888)
-  $E88D,$01 End of the graphic.
-  $E88E,$08
+  $E88D,$01 Terminator.
+  $E88E,$08 Not used.
 N $E896 #FIGHTER40,2(fighter_40)
 @ $E896 label=Frame_40
   $E896,$01 Piece count = #N(#PEEK(#PC)).
@@ -9343,8 +12537,8 @@ W $E89B,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E8E7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $E8E8,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sE8E8)
-  $E8EF,$01 End of the graphic.
-  $E8F0,$08
+  $E8EF,$01 Terminator.
+  $E8F0,$08 Not used.
 N $E8F8 #FIGHTER41,2(fighter_41)
 @ $E8F8 label=Frame_41
   $E8F8,$01 Piece count = #N(#PEEK(#PC)).
@@ -9528,8 +12722,8 @@ W $E8FD,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E9C5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $E9C6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE9C6)
-  $E9C8,$01 End of the graphic.
-  $E9C9,$08
+  $E9C8,$01 Terminator.
+  $E9C9,$08 Not used.
 N $E9D1 #FIGHTER42,2(fighter_42)
 @ $E9D1 label=Frame_42
   $E9D1,$01 Piece count = #N(#PEEK(#PC)).
@@ -9668,8 +12862,8 @@ W $E9D6,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $EAA2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $EAA3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEAA3)
-  $EAA5,$01 End of the graphic.
-  $EAA6,$08
+  $EAA5,$01 Terminator.
+  $EAA6,$08 Not used.
 N $EAAE #FIGHTER43,2(fighter_43)
 @ $EAAE label=Frame_43
   $EAAE,$01 Piece count = #N(#PEEK(#PC)).
@@ -9769,8 +12963,8 @@ W $EAB3,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $EB61,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $EB62,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sEB62)
-  $EB63,$01 End of the graphic.
-  $EB64,$08
+  $EB63,$01 Terminator.
+  $EB64,$08 Not used.
 N $EB6C #FIGHTER44,2(fighter_44)
 @ $EB6C label=Frame_44
   $EB6C,$01 Piece count = #N(#PEEK(#PC)).
@@ -9828,8 +13022,8 @@ W $EB71,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $EBD4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $EBD5,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sEBD5)
-  $EBDA,$01 End of the graphic.
-  $EBDB,$08
+  $EBDA,$01 Terminator.
+  $EBDB,$08 Not used.
 N $EBE3 #FIGHTER45,2(fighter_45)
 @ $EBE3 label=Frame_45
   $EBE3,$01 Piece count = #N(#PEEK(#PC)).
@@ -9983,8 +13177,8 @@ W $EBE8,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $ECB0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $ECB1,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sECB1)
-  $ECB5,$01 End of the graphic.
-  $ECB6,$08
+  $ECB5,$01 Terminator.
+  $ECB6,$08 Not used.
 N $ECBE #FIGHTER46,2(fighter_46)
 @ $ECBE label=Frame_46
   $ECBE,$01 Piece count = #N(#PEEK(#PC)).
@@ -10120,8 +13314,8 @@ W $ECC3,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $ED64,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $ED65,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED65)
-  $ED68,$01 End of the graphic.
-  $ED69,$08
+  $ED68,$01 Terminator.
+  $ED69,$08 Not used.
 N $ED71 #FIGHTER47,2(fighter_47)
 @ $ED71 label=Frame_47
   $ED71,$01 Piece count = #N(#PEEK(#PC)).
@@ -10245,8 +13439,8 @@ W $ED76,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $EE05,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $EE06,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEE06)
-  $EE0A,$01 End of the graphic.
-  $EE0B,$08
+  $EE0A,$01 Terminator.
+  $EE0B,$08 Not used.
 N $EE13 #FIGHTER48,2(fighter_48)
 @ $EE13 label=Frame_48
   $EE13,$01 Piece count = #N(#PEEK(#PC)).
@@ -10412,7 +13606,7 @@ W $EE18,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $EEC9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $EECA,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEECA)
-  $EECD,$01 End of the graphic.
+  $EECD,$01 Terminator.
   $EECE,$01 Horizontal offset = #N(#PEEK(#PC)).
   $EECF,$01 Vertical offset = #N(#PEEK(#PC)).
 W $EED0,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -10429,8 +13623,8 @@ W $EED0,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $EED9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $EEDA,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sEEDA)
-  $EEDB,$01 End of the graphic.
-  $EEDC,$08
+  $EEDB,$01 Terminator.
+  $EEDC,$08 Not used.
 N $EEE4 #FIGHTER49,2(fighter_49)
 @ $EEE4 label=Frame_49
   $EEE4,$01 Piece count = #N(#PEEK(#PC)).
@@ -10596,7 +13790,7 @@ W $EEE9,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $EF9D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $EF9E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEF9E)
-  $EFA1,$01 End of the graphic.
+  $EFA1,$01 Terminator.
   $EFA2,$01 Horizontal offset = #N(#PEEK(#PC)).
   $EFA3,$01 Vertical offset = #N(#PEEK(#PC)).
 W $EFA4,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -10610,8 +13804,8 @@ W $EFA4,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $EFAB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $EFAC,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sEFAC)
-  $EFAD,$01 End of the graphic.
-  $EFAE,$08
+  $EFAD,$01 Terminator.
+  $EFAE,$08 Not used.
 N $EFB6 #FIGHTER50,2(fighter_50)
 @ $EFB6 label=Frame_50
   $EFB6,$01 Piece count = #N(#PEEK(#PC)).
@@ -10777,7 +13971,7 @@ W $EFBB,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F07F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $F080,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF080)
-  $F083,$01 End of the graphic.
+  $F083,$01 Terminator.
   $F084,$01 Horizontal offset = #N(#PEEK(#PC)).
   $F085,$01 Vertical offset = #N(#PEEK(#PC)).
 W $F086,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -10794,8 +13988,8 @@ W $F086,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F08F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $F090,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sF090)
-  $F091,$01 End of the graphic.
-  $F092,$08
+  $F091,$01 Terminator.
+  $F092,$08 Not used.
 N $F09A #FIGHTER51,2(fighter_51)
 @ $F09A label=Frame_51
   $F09A,$01 Piece count = #N(#PEEK(#PC)).
@@ -10958,7 +14152,7 @@ W $F09F,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F149,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $F14A,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF14A)
-  $F14D,$01 End of the graphic.
+  $F14D,$01 Terminator.
   $F14E,$01 Horizontal offset = #N(#PEEK(#PC)).
   $F14F,$01 Vertical offset = #N(#PEEK(#PC)).
 W $F150,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -10972,8 +14166,8 @@ W $F150,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F157,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $F158,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sF158)
-  $F159,$01 End of the graphic.
-  $F15A,$08
+  $F159,$01 Terminator.
+  $F15A,$08 Not used.
 N $F162 #FIGHTER52,2(fighter_52)
 @ $F162 label=Frame_52
   $F162,$01 Piece count = #N(#PEEK(#PC)).
@@ -11097,8 +14291,8 @@ W $F167,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F222,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $F223,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF223)
-  $F228,$01 End of the graphic.
-  $F229,$08
+  $F228,$01 Terminator.
+  $F229,$08 Not used.
 N $F231 #FIGHTER53,2(fighter_53)
 @ $F231 label=Frame_53
   $F231,$01 Piece count = #N(#PEEK(#PC)).
@@ -11267,8 +14461,8 @@ W $F236,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F2F7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $F2F8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF2F8)
-  $F2FA,$01 End of the graphic.
-  $F2FB,$08
+  $F2FA,$01 Terminator.
+  $F2FB,$08 Not used.
 N $F303 #FIGHTER54,2(fighter_54)
 @ $F303 label=Frame_54
   $F303,$01 Piece count = #N(#PEEK(#PC)).
@@ -11437,8 +14631,8 @@ W $F308,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F3C8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $F3C9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF3C9)
-  $F3CB,$01 End of the graphic.
-  $F3CC,$08
+  $F3CB,$01 Terminator.
+  $F3CC,$08 Not used.
 N $F3D4 #FIGHTER55,2(fighter_55)
 @ $F3D4 label=Frame_55
   $F3D4,$01 Piece count = #N(#PEEK(#PC)).
@@ -11607,8 +14801,8 @@ W $F3D9,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F4A6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $F4A7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF4A7)
-  $F4A9,$01 End of the graphic.
-  $F4AA,$08
+  $F4A9,$01 Terminator.
+  $F4AA,$08 Not used.
 N $F4B2 #FIGHTER56,2(fighter_56)
 @ $F4B2 label=Frame_56
   $F4B2,$01 Piece count = #N(#PEEK(#PC)).
@@ -11756,8 +14950,8 @@ W $F4B7,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F569,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $F56A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF56A)
-  $F56C,$01 End of the graphic.
-  $F56D,$08
+  $F56C,$01 Terminator.
+  $F56D,$08 Not used.
 N $F575 #FIGHTER57,2(fighter_57)
 @ $F575 label=Frame_57
   $F575,$01 Piece count = #N(#PEEK(#PC)).
@@ -11857,8 +15051,8 @@ W $F57A,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F614,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $F615,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sF615)
-  $F61C,$01 End of the graphic.
-  $F61D,$08
+  $F61C,$01 Terminator.
+  $F61D,$08 Not used.
 N $F625 #FIGHTER58,2(fighter_58)
 @ $F625 label=Frame_58
   $F625,$01 Piece count = #N(#PEEK(#PC)).
@@ -11895,7 +15089,7 @@ W $F62A,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F65D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $F65E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF65E)
-  $F660,$01 End of the graphic.
+  $F660,$01 Terminator.
   $F661,$01 Horizontal offset = #N(#PEEK(#PC)).
   $F662,$01 Vertical offset = #N(#PEEK(#PC)).
 W $F663,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
@@ -12017,12 +15211,15 @@ W $F663,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F725,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
   $F726,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sF726)
-  $F727,$01 End of the graphic.
+  $F727,$01 Terminator.
 
-b $F728
+u $F728
   $F728,$08
 
-b $F730 Patch Buffer
-@ $F730 label=Patch_Buffer
-D $F730 The patch #R$BF13 builds and #R$C3E4 copies to the screen.
-  $F730
+b $F730 Fighter Buffer
+@ $F730 label=Fighter_Buffer
+D $F730 Holds a rectangle of the play area while it's being drawn: a piece of
+. the background from #R$8000, with one or both fighters on top. #R$BF13 builds
+. it here and then #R$C3E4 copies it to the screen in one go, so the fighters
+. don't flicker.
+  $F730,$08D0

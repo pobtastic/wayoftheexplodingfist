@@ -5,18 +5,18 @@
 ;
 ; To build the HTML disassembly, run these commands:
 ;   tap2sna.py @wayoftheexplodingfist.t2s
-;   sna2skool.py -H -c sources/wotef.ctl WayOfTheExplodingFistThe.z80 > sources/wotef.skool
-;   skool2html.py -H sources/wotef.skool -T dark -T wide -toOa
+;   sna2skool.py -H --ini ListRefs=2 -c sources/wef.ctl WayOfTheExplodingFistThe.z80 > sources/wef.skool
+;   skool2html.py -H sources/wef.skool -T dark -T wide -toOa
 
 [Config]
-RefFiles=bases.ref;analytics.ref;changelog.ref;facts.ref;graphics.ref;pages.ref;pokes.ref
-HtmlWriterClass=:wotef.WayOfTheExplodingFistHtmlWriter
+RefFiles=bases.ref;analytics.ref;bugs.ref;changelog.ref;data.ref;facts.ref;graphics.ref;pages.ref;pokes.ref;sounds.ref
+HtmlWriterClass=:wef.WayOfTheExplodingFistHtmlWriter
 GameDir=wayoftheexplodingfist
 
 [Game]
 Game=The Way Of The Exploding Fist
 Logo=#SCR$01,$01,$0B,$16,$0D,$4000,$5800(/images/logo)
-Copyright=&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.
+Copyright=&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.
 Repository=https://github.com/pobtastic/wayoftheexplodingfist/
 Canonical=https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/
 GameIndexUrl=https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/
@@ -24,21 +24,39 @@ OgImage=https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png
 LinkInternalOperands=1
 AddressAnchor={address#IF({base}==16)(:04x)}
 
-[Links]
+[Links+]
 Backgrounds=Backgrounds
+Sounds=Sounds
 
-[Titles]
+[Titles+]
 Backgrounds=Backgrounds
+GameStatusBuffer=Game Status Buffer
+MemoryMap=Memory Map
+Sounds=Sounds
+UnusedMap=Unused Addresses
 
-[PageHeaders]
-GameIndex=The complete<>RAM disassembly (work in progress)
+[PageHeaders+]
+Asm-g=Game Status Buffer
+GameIndex=The complete<>RAM disassembly
 
-[Paths]
+[Paths+]
 PlayAreaImagePath={ImagePath}/play_area
 FighterImagePath={ImagePath}/fighters
 Graphics=graphics/graphics.html
 Backgrounds=graphics/backgrounds.html
+Sounds=sound/sounds.html
 
-[Index:Graphics:Graphics]
+[Index:DataTables:Data Tables And Buffers]
+GameStatusBuffer
+
+[Index:MemoryMaps:Memory Maps]
+MemoryMap
+RoutinesMap
+DataMap
+MessagesMap
+UnusedMap
+
+[Index:Graphics:Graphics And Sounds]
 Backgrounds
 Graphics
+Sounds

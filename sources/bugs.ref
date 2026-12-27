@@ -1,0 +1,59 @@
+; Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
+
+[Bug:the_kick_behind:The Kick Behind]
+When both fighters are facing the same way, the kick behind (move #N$0F) can't
+hit an opponent who is behind. It can hit one who is in front instead, but only
+while they're in the middle of certain moves.
+
+Each attack has a table of how far away the opponent needs to be, and #R$A9BC
+points to the tables for when both fighters are facing the same way. These are
+#N$3B bytes apart, but the pointer for this move is #N($BEA6,$04,$04) when it
+should be #N$BE26 (#R$BE26).
+
+The wrong address is part of the way through the table for the turning kick
+(move #N$11), which strikes in front. The right table is still in the game, but
+nothing uses it.
+
+This change corrects the pointer:
+
+<code>
+  <div>POKE #R$A9DA,#N$26</div>
+</code>
+
+[Bug:the_stuck_random_bit:The Stuck Random Bit]
+The computer players have some choices which they always make the same way.
+
+The code at #R$A3FF uses the refresh register for random numbers. Only bits 0-6
+of this register count up. Bit 7 only changes when a program writes to the
+register, and the game never does.
+
+Bit 7 is zero in the snapshot which was used for this disassembly. While it's
+zero:
+
+#LIST
+{ An opponent who is behind never makes the computer player turn around at
+#R$A3DA }
+{ The code at #R$A16D never goes straight to choosing an attack }
+{ The somersault at #R$A18C is only used when the random number is exactly zero,
+and it's nearly always a low kick instead }
+{ The test at #R$A4FE always goes on to the short punch }
+{ The test at #R$A567 always goes on to the low kick }
+LIST#
+
+[Bug:the_silent_punch:The Silent Punch]
+The short punch (move #N$18) makes no sound when it hits an opponent from
+behind. Every other attack does.
+
+The table at #R$A073 has the sound effect for each move, and the entry for the
+short punch is #N$00, which means no sound. The entry after it is #N$06, but
+that's for move #N$19, which isn't an attack. It looks like the #N$06 is one
+place too late.
+
+This is hard to notice, as a short punch from the front does make a sound. The
+opponent doubles over, and #R$9EAE or #R$A04B sets the sound for that instead.
+
+This change gives the short punch the same sound as the low punch and kick:
+
+<code>
+  <div>POKE #R$A08B,#N$06</div>
+</code>

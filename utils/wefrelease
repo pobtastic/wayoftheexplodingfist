@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
+set -e # Abort on errors
+
+if [[ -z $SKOOLKIT_HOME ]]; then
+  echo "Error: SKOOLKIT_HOME not defined."
+  exit 1
+fi
+if [[ ! -d $SKOOLKIT_HOME ]]; then
+  echo "Error: directory not found: $SKOOLKIT_HOME"
+  exit 1
+fi
+
+DHOME=$(cd "$(dirname "$0")/.." && pwd)
+
+. $DHOME/.dreleaserc
+
+. $SKOOLKIT_HOME/tools/drelease-functions
+
+parse_args $*

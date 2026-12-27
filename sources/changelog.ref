@@ -7,12 +7,12 @@ SectionType=BulletPoints
 -
 
 - Added POKEs:
-  - #POKE(extraTime,)
-  - #POKE(pointsToWinP1,)
-  - #POKE(pointsToWinP2,)
-  - #POKE(cpuNonScoring,)
-  - #POKE(winOnDraw,)
-  - #POKE(disableTime,)
+  - #POKE(extra_time,)
+  - #POKE(points_to_win_p1,)
+  - #POKE(points_to_win_p2,)
+  - #POKE(cpu_doesnt_score,)
+  - #POKE(win_on_draw,)
+  - #POKE(combat_without_time,)
 
 [Changelog:20210612]
 -

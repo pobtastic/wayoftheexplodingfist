@@ -2,3 +2,9 @@
 
 [Page:Graphics]
 PageContent=#INCLUDE(Graphics)
+
+[Page:Backgrounds]
+PageContent=#INCLUDE(Backgrounds)
+
+[Page:Sounds]
+SectionPrefix=Audio

@@ -9,11 +9,15 @@ CodeFiles={address#IF({mode[base]}==16)(:04X)}.html
 AudioPath=#IF({vars[pub]}>2)(../)audio
 ImagePath=#IF({vars[pub]}>2)(../)images
 
+; The "Switch to" link needs SkoolKit's tools/publish.py, so leave it out when
+; that isn't in use.
 [Template:footer]
 <footer>
 <div class="release">{Game[Release]}</div>
 <div class="copyright">{Game[Copyright]}</div>
 <div class="created">{Game[Created]}</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="{Game[Repository]}">Source code</a>.</div>
+<# if('Path' in SkoolKit) #>
 <div><a href="{SkoolKit[Path]}">Switch to {Game[alt_base]}</a>.</div>
+<# endif #>
 </footer>

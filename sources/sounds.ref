@@ -1,0 +1,41 @@
+; Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
+
+[Audio:intro-music:Intro Music]
+Played by #R$90D1 at the start of a two player game and after each of its
+bouts. A one player game plays it whenever the background changes.
+
+#AUDIO0(intro-music.wav)(#INCLUDE(IntroMusic))
+
+[Audio:slow-sweep:Slow Sweep]
+Played by #R$B185 when a low sweep (in front or behind), low kick, flying kick
+or kick behind lands.
+
+#AUDIO0(slow-sweep.wav)(#INCLUDE(SlowSweep))
+
+[Audio:short-burst:Short Burst]
+Played by #R$B191 when a punch or high kick lands.
+
+#AUDIO0(short-burst.wav)(#INCLUDE(ShortBurst))
+
+[Audio:long-burst:Long Burst]
+Played by #R$B221 when a turning kick lands. It's also used for a low punch or
+kick which hits the opponent from behind.
+
+#AUDIO0(long-burst.wav)(#INCLUDE(LongBurst))
+
+[Audio:pulse:Pulse]
+Played by #R$B19D when a fighter doubles over, after a short punch, low punch
+or kick hits them from the front. The lengths of the pulses are scrambled by
+#R$B2D7, so it's slightly different each time.
+
+#AUDIO0(pulse.wav)(#INCLUDE(Pulse))
+
+[Audio:two-tones:Two Tones]
+Played by #R$B1FB when a fighter who has been hit lands on the ground.
+
+#AUDIO0(two-tones.wav)(#INCLUDE(TwoTones))
+
+[Audio:quick-sweep:Quick Sweep]
+Played by #R$B179, but nothing in the game uses it.
+
+#AUDIO0(quick-sweep.wav)(#INCLUDE(QuickSweep))

@@ -26,9 +26,6 @@ class Udg(BaseUdg):
 
 
 class WayOfTheExplodingFistHtmlWriter(HtmlWriter):
-    def init(self):
-        self.font = {c: self.snapshot[0x3C00 + 8 * c:0x3C08 + 8 * c] for c in range(0x20, 0x7A)}
-
     def expand_shadowbuff(self, text, index, cwd):
         # #SHADOWBUFFbackground[,scale][{X,Y,W,H}](fname)
         end, crop_rect, fname, frame, alt, (background, scale) = parse_image_macro(text, index, (1,), ('id', 'scale'))
@@ -82,7 +79,6 @@ class WayOfTheExplodingFistHtmlWriter(HtmlWriter):
                 pos += 1
                 if pos >= len(udgs):
                     return playarea_udgs
-        
 
     def unpack_data(self, address):
         data = []
@@ -222,7 +218,7 @@ class WayOfTheExplodingFistHtmlWriter(HtmlWriter):
     def get_key(self, cwd, msb, lsb):
         key_map = {}
         key_map[0xFE] = {
-            0x01: "SHIFT",
+            0x01: "CAPS SHIFT",
             0x02: "Z",
             0x04: "X",
             0x08: "C",
@@ -272,7 +268,7 @@ class WayOfTheExplodingFistHtmlWriter(HtmlWriter):
         }
         key_map[0x7F] = {
             0x01: "SPACE",
-            0x02: "FULL-STOP",
+            0x02: "SYMBOL SHIFT",
             0x04: "M",
             0x08: "N",
             0x10: "B",

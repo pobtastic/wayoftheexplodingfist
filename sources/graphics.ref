@@ -1,10 +1,7 @@
 ; Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
 
-[Page:Graphics]
-PageContent=#INCLUDE(Graphics)
-
 [Graphics]
-<h3>Fighter frames</h3>
+<h3>Fighter Frames</h3>
 <p>The #N$3B frames looked up from #R$C440.</p>
 #UDGTABLE(default,centre,centre,centre,centre,centre,centre)
 { #FIGHTER0,2(fighter_00|Frame 0)<br />0 | #FIGHTER1,2(fighter_01|Frame 1)<br />1 | #FIGHTER2,2(fighter_02|Frame 2)<br />2 | #FIGHTER3,2(fighter_03|Frame 3)<br />3 | #FIGHTER4,2(fighter_04|Frame 4)<br />4 | #FIGHTER5,2(fighter_05|Frame 5)<br />5 }
@@ -18,9 +15,6 @@ PageContent=#INCLUDE(Graphics)
 { #FIGHTER48,2(fighter_48|Frame 48)<br />48 | #FIGHTER49,2(fighter_49|Frame 49)<br />49 | #FIGHTER50,2(fighter_50|Frame 50)<br />50 | #FIGHTER51,2(fighter_51|Frame 51)<br />51 | #FIGHTER52,2(fighter_52|Frame 52)<br />52 | #FIGHTER53,2(fighter_53|Frame 53)<br />53 }
 { #FIGHTER54,2(fighter_54|Frame 54)<br />54 | #FIGHTER55,2(fighter_55|Frame 55)<br />55 | #FIGHTER56,2(fighter_56|Frame 56)<br />56 | #FIGHTER57,2(fighter_57|Frame 57)<br />57 | #FIGHTER58,2(fighter_58|Frame 58)<br />58 }
 UDGTABLE#
-
-[Page:Backgrounds]
-PageContent=#INCLUDE(Backgrounds)
 
 [Backgrounds]
 <h3>Backgrounds</h3>
