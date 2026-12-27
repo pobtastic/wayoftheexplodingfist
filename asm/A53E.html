@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Routine at A53E</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Routine at A53E. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Routine at A53E" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Routine at A53E. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A53E.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A53E.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Routine at A53E",
+"name": "The Way Of The Exploding Fist: Routine at A53E",
+"description": "The Way Of The Exploding Fist: Routine at A53E. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A53E.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Routine at A53E"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A53E.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Google Analytics, loaded only after cookie consent -->
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+</head>
+<body class="Asm-c">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Routines</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="A524.html">A524</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#a53e">Map</a></td>
+<td class="next">
+Next: <a href="A553.html">A553</a>
+</td>
+</tr>
+</table>
+<div class="description">A53E: Plan: Sweep</div>
+<table class="disassembly">
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="details">
+<div class="paragraph">
+Plan 02. Keeps asking for the low sweep until the fighter starts it.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Plan_Sweep</td>
+<td class="address-2"><span id="a53e"></span>A53E</td>
+<td class="instruction">LD A,($A5F5)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="A53E.html#a54e">Plan_Sweep_Finished</a> if *<a href="A5EC.html#a5f5">Fighter_Current_Move</a> is 0A (low sweep).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a541"></span>A541</td>
+<td class="instruction">CP $0A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a543"></span>A543</td>
+<td class="instruction">JR Z,<a href="A53E.html#a54e">Plan_Sweep_Finished</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a545"></span>A545</td>
+<td class="instruction">LD A,$0A</td>
+<td class="comment-1" rowspan="3">Write 0A (low sweep) to *<a href="A5EC.html#a5f6">Fighter_Requested_Move</a> and *<a href="A5EC.html#a5f1">Fighter_Last_Computer_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a547"></span>A547</td>
+<td class="instruction">LD ($A5F6),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a54a"></span>A54A</td>
+<td class="instruction">LD ($A5F1),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a54d"></span>A54D</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a54e"></span>
+<div class="comments">
+<div class="paragraph">
+The sweep has started.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Plan_Sweep_Finished</td>
+<td class="address-2"><span id="a54e"></span>A54E</td>
+<td class="instruction">XOR A</td>
+<td class="comment-1" rowspan="2">Write 00 to *<a href="A5EC.html#a618">Computer_Current_Plan</a>, as the plan is finished.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a54f"></span>A54F</td>
+<td class="instruction">LD ($A618),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a552"></span>A552</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="A524.html">A524</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#a53e">Map</a></td>
+<td class="next">
+Next: <a href="A553.html">A553</a>
+</td>
+</tr>
+</table>
+<footer>
+<div class="release"></div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../dec/asm/42302.html">Switch to decimal</a>.</div>
+</footer>
+</body>
+</html>

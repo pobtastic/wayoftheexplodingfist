@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -118,7 +118,7 @@ Waits out the pause length in <a href="45380.html#45393">Sound_Delay_Count</a>. 
 <span id="45812"></span>
 <div class="comments">
 <div class="paragraph">
-Count that copy down. <a href="45380.html#45393">Sound_Delay_Count</a> itself is left alone.
+This counts down a copy, so *<a href="45380.html#45393">Sound_Delay_Count</a> stays the same.
 </div>
 </div>
 </td>
@@ -127,7 +127,7 @@ Count that copy down. <a href="45380.html#45393">Sound_Delay_Count</a> itself is
 <td class="asm-label">Sound_Delay_Wait</td>
 <td class="address-2"><span id="45812"></span>45812</td>
 <td class="instruction">DEC BC</td>
-<td class="comment-1" rowspan="1">Decrease the counter by one.</td>
+<td class="comment-1" rowspan="1">Count down the pause.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -165,7 +165,7 @@ Next: <a href="45818.html">45818</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/B2F0.html">Switch to hexadecimal</a>.</div>

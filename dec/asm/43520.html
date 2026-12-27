@@ -73,19 +73,19 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-g">
 <table class="header">
 <tr>
 <td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
-<td class="page-header">Game status buffer</td>
+<td class="page-header">Game Status Buffer</td>
 </tr>
 </table>
 <table class="asm-navigation">
 <tr>
 <td class="prev">
-Prev: <a href="42679.html">42679</a>
+Prev: <a href="43502.html">43502</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#43520">Map</a></td>
 <td class="next">
@@ -93,24 +93,28 @@ Next: <a href="43521.html">43521</a>
 </td>
 </tr>
 </table>
-<div class="description">43520: Game status buffer entry at AA00</div>
+<div class="description">43520: 1UP Last Computer Move</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
+<div class="paragraph">
+Used by the routines at <a href="39200.html">Handler_FighterMoves</a> and <a href="43740.html">Workspace_Load_1UP</a>.
+</div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label">1UP_Last_Computer_Move</td>
 <td class="address-1"><span id="43520"></span>43520</td>
 <td class="instruction">DEFB 0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Last move the computer chose for 1UP.</td>
 </tr>
 </table>
 <table class="asm-navigation">
 <tr>
 <td class="prev">
-Prev: <a href="42679.html">42679</a>
+Prev: <a href="43502.html">43502</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#43520">Map</a></td>
 <td class="next">
@@ -120,7 +124,7 @@ Next: <a href="43521.html">43521</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/AA00.html">Switch to hexadecimal</a>.</div>

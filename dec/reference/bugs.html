@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Bugs</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Bugs. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Bugs" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Bugs. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/reference/bugs.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/reference/bugs.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Bugs",
+"name": "The Way Of The Exploding Fist: Bugs",
+"description": "The Way Of The Exploding Fist: Bugs. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/reference/bugs.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Bugs"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/reference/bugs.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Google Analytics, loaded only after cookie consent -->
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+</head>
+<body class="Bugs">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Bugs</td>
+</tr>
+</table>
+<ul class="contents">
+<li><a href="#the_kick_behind">The Kick Behind</a></li>
+<li><a href="#the_stuck_random_bit">The Stuck Random Bit</a></li>
+<li><a href="#the_silent_punch">The Silent Punch</a></li>
+</ul>
+<div><span id="the_kick_behind"></span></div>
+<div class="box box-1">
+<div class="box-title">The Kick Behind</div>
+<div class="paragraph">
+When both fighters are facing the same way, the kick behind (move 15) can't
+hit an opponent who is behind. It can hit one who is in front instead, but only
+while they're in the middle of certain moves.
+</div>
+<div class="paragraph">
+Each attack has a table of how far away the opponent needs to be, and <a href="../asm/43277.html#43452">Move_Reach_Same_Direction</a>
+points to the tables for when both fighters are facing the same way. These are
+59 bytes apart, but the pointer for this move is 48806 when it
+should be 48678 (<a href="../asm/47616.html#48678">Reach_Same_Direction_Kick_Behind</a>).
+</div>
+<div class="paragraph">
+The wrong address is part of the way through the table for the turning kick
+(move 17), which strikes in front. The right table is still in the game, but
+nothing uses it.
+</div>
+<div class="paragraph">
+This change corrects the pointer:
+</div>
+<div class="paragraph">
+<code>
+<div>POKE <a href="../asm/43277.html#43482">43482</a>,38</div>
+</code>
+</div>
+</div>
+<div><span id="the_stuck_random_bit"></span></div>
+<div class="box box-2">
+<div class="box-title">The Stuck Random Bit</div>
+<div class="paragraph">
+The computer players have some choices which they always make the same way.
+</div>
+<div class="paragraph">
+The code at <a href="../asm/41983.html">Random_Number</a> uses the refresh register for random numbers. Only bits 0-6
+of this register count up. Bit 7 only changes when a program writes to the
+register, and the game never does.
+</div>
+<div class="paragraph">
+Bit 7 is zero in the snapshot which was used for this disassembly. While it's
+zero:
+</div>
+<div class="paragraph">
+<ul class="">
+<li>An opponent who is behind never makes the computer player turn around at <a href="../asm/41104.html#41946">Computer_Player_Attack_Behind</a></li>
+<li>The code at <a href="../asm/41104.html#41325">Computer_Player_Choose_Response</a> never goes straight to choosing an attack</li>
+<li>The somersault at <a href="../asm/41104.html#41356">Computer_Player_Choose_Somersault</a> is only used when the random number is exactly zero, and it's nearly always a low kick instead</li>
+<li>The test at <a href="../asm/42238.html">Plan_Punch</a> always goes on to the short punch</li>
+<li>The test at <a href="../asm/42336.html#42343">Plan_Counter_Flying_Kick_Choose</a> always goes on to the low kick</li>
+</ul>
+</div>
+</div>
+<div><span id="the_silent_punch"></span></div>
+<div class="box box-1">
+<div class="box-title">The Silent Punch</div>
+<div class="paragraph">
+The short punch (move 24) makes no sound when it hits an opponent from
+behind. Every other attack does.
+</div>
+<div class="paragraph">
+The table at <a href="../asm/41071.html#41075">Move_Sound_Effects</a> has the sound effect for each move, and the entry for the
+short punch is 0 which means no sound. The entry after it is 6 but
+that's for move 25 which isn't an attack. It looks like the 6 is one
+place too late.
+</div>
+<div class="paragraph">
+This is hard to notice, as a short punch from the front does make a sound. The
+opponent doubles over, and <a href="../asm/40233.html#40622">1UP_Attack_Double_Over</a> or <a href="../asm/40658.html#41035">2UP_Attack_Double_Over</a> sets the sound for that instead.
+</div>
+<div class="paragraph">
+This change gives the short punch the same sound as the low punch and kick:
+</div>
+<div class="paragraph">
+<code>
+<div>POKE <a href="../asm/41071.html#41099">41099</a>,6</div>
+</code>
+</div>
+</div>
+<footer>
+<div class="release"></div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../../reference/bugs.html">Switch to hexadecimal</a>.</div>
+</footer>
+</body>
+</html>

@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -99,13 +99,16 @@ Next: <a href="8E42.html">8E42</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="8CDB.html">Game_Configs_Controls</a>.
+Used by the routine at <a href="8CDB.html">Game_Settings_Controls</a>.
+</div>
+<div class="paragraph">
+Asks the player for a key for each direction and for fire.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Game_Configs_Keys</td>
+<td class="asm-label">Game_Settings_Keys</td>
 <td class="address-2"><span id="8d99"></span>8D99</td>
 <td class="instruction">CALL <a href="8E4C.html">Clear_Screen</a></td>
 <td class="comment-1" rowspan="1">Call <a href="8E4C.html">Clear_Screen</a>.</td>
@@ -115,7 +118,7 @@ Used by the routine at <a href="8CDB.html">Game_Configs_Controls</a>.
 <span id="8d9c"></span>
 <div class="comments">
 <div class="paragraph">
-Displays the "for each direction ... press key" banner.
+Print the instructions.
 </div>
 </div>
 </td>
@@ -124,7 +127,7 @@ Displays the "for each direction ... press key" banner.
 <td class="asm-label"></td>
 <td class="address-1"><span id="8d9c"></span>8D9C</td>
 <td class="instruction">LD DE,$8F6B</td>
-<td class="comment-1" rowspan="3">Point to <a href="8F6B.html">Text_Change_1</a> and call <a href="92E4.html">Print_String</a>.</td>
+<td class="comment-1" rowspan="3">Point to <a href="8F6B.html">Text_Change_Keys_Line_1</a> and call <a href="92E4.html">Print_String</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -140,7 +143,7 @@ Displays the "for each direction ... press key" banner.
 <td class="asm-label"></td>
 <td class="address-1"><span id="8da5"></span>8DA5</td>
 <td class="instruction">LD DE,$8F89</td>
-<td class="comment-1" rowspan="3">Point to <a href="8F89.html">Text_Change_2</a> and call <a href="92E4.html">Print_String</a>.</td>
+<td class="comment-1" rowspan="3">Point to <a href="8F89.html">Text_Change_Keys_Line_2</a> and call <a href="92E4.html">Print_String</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -156,7 +159,7 @@ Displays the "for each direction ... press key" banner.
 <td class="asm-label"></td>
 <td class="address-1"><span id="8dae"></span>8DAE</td>
 <td class="instruction">LD DE,$8FA7</td>
-<td class="comment-1" rowspan="3">Point to <a href="8FA7.html">Text_Change_3</a> and call <a href="92E4.html">Print_String</a>.</td>
+<td class="comment-1" rowspan="3">Point to <a href="8FA7.html">Text_Change_Keys_Line_3</a> and call <a href="92E4.html">Print_String</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -182,7 +185,7 @@ Set that this player should use the "redefined keys" for their input.
 <td class="asm-label"></td>
 <td class="address-1"><span id="8db7"></span>8DB7</td>
 <td class="instruction">LD HL,($8E69)</td>
-<td class="comment-1" rowspan="2">Fetch the current player from <a href="8E69.html">Temp_Player</a>, and set it in both <span class="register">DE</span> and <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="2">Point <span class="register">HL</span> and <span class="register">DE</span> at the current player's controls, using *<a href="8E69.html">Current_Player_Settings</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -193,7 +196,7 @@ Set that this player should use the "redefined keys" for their input.
 <td class="asm-label"></td>
 <td class="address-1"><span id="8dbe"></span>8DBE</td>
 <td class="instruction">INC DE</td>
-<td class="comment-1" rowspan="2">Increase <span class="register">DE</span> by two to point to the beginning of that players redefined keys map.</td>
+<td class="comment-1" rowspan="2">Point <span class="register">DE</span> at their redefined keys, which come next.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -204,7 +207,7 @@ Set that this player should use the "redefined keys" for their input.
 <td class="asm-label"></td>
 <td class="address-1"><span id="8dc0"></span>8DC0</td>
 <td class="instruction">LD (HL),E</td>
-<td class="comment-1" rowspan="3">Stores either <a href="8BD4.html">Player_1_Up</a> or <a href="8BE8.html">Player_2_Up</a> at the address for the player control method.</td>
+<td class="comment-1" rowspan="3">Set their controls to <a href="8BD4.html">Player_1_Up</a> or <a href="8BE8.html">Player_2_Up</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -221,7 +224,7 @@ Set that this player should use the "redefined keys" for their input.
 <span id="8dc3"></span>
 <div class="comments">
 <div class="paragraph">
-Go through each key and process.
+Ask for each key in turn.
 </div>
 </div>
 </td>
@@ -328,15 +331,15 @@ Go through each key and process.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8df9"></span>8DF9</td>
-<td class="instruction">JP <a href="8C54.html#8cda">Game_Configs_Return</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="8C54.html#8cda">Game_Configs_Return</a>.</td>
+<td class="instruction">JP <a href="8C54.html#8cda">Game_Settings_Return</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8C54.html#8cda">Game_Settings_Return</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="8dfc"></span>
 <div class="comments">
 <div class="paragraph">
-Print the message, get the key and write it to the mapping buffer for this player.
+Ask for one key, and write it to the player's redefined keys.
 </div>
 </div>
 </td>
@@ -345,13 +348,13 @@ Print the message, get the key and write it to the mapping buffer for this playe
 <td class="asm-label">Print_Key_Loop</td>
 <td class="address-2"><span id="8dfc"></span>8DFC</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-1" rowspan="1">Stash the current key mapping address on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the address for this key on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8dfd"></span>8DFD</td>
 <td class="instruction">EX DE,HL</td>
-<td class="comment-1" rowspan="3">Use <a href="92E4.html">Print_String</a> to show the message for which key to press.</td>
+<td class="comment-1" rowspan="3">Call <a href="92E4.html">Print_String</a> to print which key to press.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -367,13 +370,12 @@ Print the message, get the key and write it to the mapping buffer for this playe
 <td class="asm-label"></td>
 <td class="address-1"><span id="8e04"></span>8E04</td>
 <td class="instruction">POP DE</td>
-<td class="comment-1" rowspan="1">Fetch the current key mapping address from the stack.</td>
+<td class="comment-1" rowspan="2">Restore the address from the stack, but leave it there.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8e05"></span>8E05</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-1" rowspan="1">Stash it again for later.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -385,13 +387,13 @@ Print the message, get the key and write it to the mapping buffer for this playe
 <td class="asm-label"></td>
 <td class="address-1"><span id="8e09"></span>8E09</td>
 <td class="instruction">POP DE</td>
-<td class="comment-1" rowspan="1">Fetch the current key mapping address from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the address from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8e0a"></span>8E0A</td>
 <td class="instruction">EX DE,HL</td>
-<td class="comment-1" rowspan="6">Writes the port number and key byte to the current key mapping address.</td>
+<td class="comment-1" rowspan="6">Write the key's bit and port, and move on to the next key.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -422,13 +424,13 @@ Print the message, get the key and write it to the mapping buffer for this playe
 <td class="asm-label"></td>
 <td class="address-1"><span id="8e10"></span>8E10</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-1" rowspan="1">Stash the next key mapping address on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the address for the next key on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8e11"></span>8E11</td>
 <td class="instruction">LD DE,$9000</td>
-<td class="comment-1" rowspan="3">Blank out the "press key" message with whitespace.</td>
+<td class="comment-1" rowspan="3">Print spaces over the message.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -443,19 +445,19 @@ Print the message, get the key and write it to the mapping buffer for this playe
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8e1a"></span>8E1A</td>
-<td class="instruction">CALL <a href="8E42.html">Configs_Delay</a></td>
-<td class="comment-1" rowspan="2">Delay (for debounce) twice <a href="8E42.html">Configs_Delay</a>.</td>
+<td class="instruction">CALL <a href="8E42.html">Settings_Delay</a></td>
+<td class="comment-1" rowspan="2">Call <a href="8E42.html">Settings_Delay</a> twice, so one key press isn't read as two.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8e1d"></span>8E1D</td>
-<td class="instruction">CALL <a href="8E42.html">Configs_Delay</a></td>
+<td class="instruction">CALL <a href="8E42.html">Settings_Delay</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8e20"></span>8E20</td>
 <td class="instruction">POP DE</td>
-<td class="comment-1" rowspan="1">Restores the current key location off the stack.</td>
+<td class="comment-1" rowspan="1">Restore the address for the next key from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -468,7 +470,7 @@ Print the message, get the key and write it to the mapping buffer for this playe
 <span id="8e22"></span>
 <div class="comments">
 <div class="paragraph">
-Detect the key press.
+Wait for a key to be pressed.
 </div>
 </div>
 </td>
@@ -477,19 +479,19 @@ Detect the key press.
 <td class="asm-label">Get_Key</td>
 <td class="address-2"><span id="8e22"></span>8E22</td>
 <td class="instruction">LD DE,$8E3A</td>
-<td class="comment-1" rowspan="1"><span class="register">DE</span>=<a href="8D99.html#8e3a">Key_Data</a>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">DE</span> at the ports in <a href="8D99.html#8e3a">Key_Data</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8e25"></span>8E25</td>
 <td class="instruction">LD B,$08</td>
-<td class="comment-1" rowspan="1">Set a counter <span class="register">B</span>=08.</td>
+<td class="comment-1" rowspan="1">Set a counter for the 08 half rows of the keyboard.</td>
 </tr>
 <tr>
 <td class="asm-label">Get_Key_Loop</td>
 <td class="address-2"><span id="8e27"></span>8E27</td>
 <td class="instruction">LD A,(DE)</td>
-<td class="comment-1" rowspan="2">Using the current port, read the keyboard.</td>
+<td class="comment-1" rowspan="2">Read this half row of the keyboard.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -500,43 +502,43 @@ Detect the key press.
 <td class="asm-label"></td>
 <td class="address-1"><span id="8e2a"></span>8E2A</td>
 <td class="instruction">CPL</td>
-<td class="comment-1" rowspan="2">Is a key being pressed?</td>
+<td class="comment-1" rowspan="2">Find out which keys are being pressed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8e2b"></span>8E2B</td>
-<td class="instruction">AND $1F</td>
+<td class="instruction">AND %00011111</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8e2d"></span>8E2D</td>
 <td class="instruction">JP NZ,<a href="8D99.html#8e36">Store_Key</a></td>
-<td class="comment-1" rowspan="1">Yes - jump to <a href="8D99.html#8e36">Store_Key</a>.</td>
+<td class="comment-1" rowspan="1">Jump to <a href="8D99.html#8e36">Store_Key</a> if there are any.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8e30"></span>8E30</td>
 <td class="instruction">INC DE</td>
-<td class="comment-1" rowspan="1">Increase <span class="register">DE</span> by one.</td>
+<td class="comment-1" rowspan="1">Move on to the next half row.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8e31"></span>8E31</td>
 <td class="instruction">DJNZ <a href="8D99.html#8e27">Get_Key_Loop</a></td>
-<td class="comment-1" rowspan="1">Decrease counter by one and loop back to <a href="8D99.html#8e27">Get_Key_Loop</a> until counter is zero.</td>
+<td class="comment-1" rowspan="1">Repeat for all of the half rows.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8e33"></span>8E33</td>
 <td class="instruction">JP <a href="8D99.html#8e22">Get_Key</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="8D99.html#8e22">Get_Key</a>.</td>
+<td class="comment-1" rowspan="1">Nothing is being pressed, so jump to <a href="8D99.html#8e22">Get_Key</a> to try again.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="8e36"></span>
 <div class="comments">
 <div class="paragraph">
-Stores the port number as the MSB of <span class="register">HL</span>, and the key byte as the LSB.
+Return the bit in <span class="register">L</span> and the port in <span class="register">H</span>.
 </div>
 </div>
 </td>
@@ -545,13 +547,13 @@ Stores the port number as the MSB of <span class="register">HL</span>, and the k
 <td class="asm-label">Store_Key</td>
 <td class="address-2"><span id="8e36"></span>8E36</td>
 <td class="instruction">LD L,A</td>
-<td class="comment-1" rowspan="1">Store the key byte as the LSB of <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="1">Store the bit in <span class="register">L</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8e37"></span>8E37</td>
 <td class="instruction">LD A,(DE)</td>
-<td class="comment-1" rowspan="2">Store the port number from <span class="register">DE</span> as the MSB of <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="2">Store the port in <span class="register">H</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -582,8 +584,8 @@ The keyboard is split into 8 sections - 4 'half rows' on each side, and each wit
 <th colspan="1" rowspan="1">4</th>
 </tr>
 <tr>
-<td class="centre" colspan="1" rowspan="1">v$FE</td>
-<td class="centre" colspan="1" rowspan="1">SHIFT</td>
+<td class="centre" colspan="1" rowspan="1">FE</td>
+<td class="centre" colspan="1" rowspan="1">CAPS SHIFT</td>
 <td class="centre" colspan="1" rowspan="1">Z</td>
 <td class="centre" colspan="1" rowspan="1">X</td>
 <td class="centre" colspan="1" rowspan="1">C</td>
@@ -640,7 +642,7 @@ The keyboard is split into 8 sections - 4 'half rows' on each side, and each wit
 <tr>
 <td class="centre" colspan="1" rowspan="1">7F</td>
 <td class="centre" colspan="1" rowspan="1">SPACE</td>
-<td class="centre" colspan="1" rowspan="1">FULL-STOP</td>
+<td class="centre" colspan="1" rowspan="1">SYMBOL SHIFT</td>
 <td class="centre" colspan="1" rowspan="1">M</td>
 <td class="centre" colspan="1" rowspan="1">N</td>
 <td class="centre" colspan="1" rowspan="1">B</td>
@@ -654,7 +656,7 @@ The keyboard is split into 8 sections - 4 'half rows' on each side, and each wit
 <td class="asm-label">Key_Data</td>
 <td class="address-1"><span id="8e3a"></span>8E3A</td>
 <td class="instruction">DEFB $FE,$FD,$FB,$F7,$EF,$DF,$BF,$7F</td>
-<td class="comment-1" rowspan="1">Key Data</td>
+<td class="comment-1" rowspan="1">Key data.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -670,7 +672,7 @@ Next: <a href="8E42.html">8E42</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/36249.html">Switch to decimal</a>.</div>

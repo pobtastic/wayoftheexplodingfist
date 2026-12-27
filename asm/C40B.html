@@ -73,13 +73,13 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-g">
 <table class="header">
 <tr>
 <td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
-<td class="page-header">Game status buffer</td>
+<td class="page-header">Game Status Buffer</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -93,18 +93,50 @@ Next: <a href="C40F.html">C40F</a>
 </td>
 </tr>
 </table>
-<div class="description">C40B: Game status buffer entry at C40B</div>
+<div class="description">C40B: Piece Settings</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
+<div class="paragraph">
+Used by the routines at <a href="8803.html">Draw_Graphic</a>, <a href="8833.html">Draw_Scanline</a>, <a href="C2B5.html">Position_Graphic</a> and <a href="C36E.html">Draw_Frame_Piece</a>.
+</div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Piece_Shading</td>
 <td class="address-1"><span id="c40b"></span>C40B</td>
-<td class="instruction">DEFB $00,$00,$00,$01</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Set when the piece is shaded.</td>
+</tr>
+<tr>
+<td class="asm-label">Piece_Mirrored</td>
+<td class="address-1"><span id="c40c"></span>C40C</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Set when the piece is mirrored.</td>
+</tr>
+<tr>
+<td class="asm-label">Piece_FighterBuffer_Width</td>
+<td class="address-1"><span id="c40d"></span>C40D</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Width of the fighter buffer in bytes.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="c40e"></span>
+<div class="comments">
+<div class="paragraph">
+Bit 0 is set when the graphic is mirrored. Bits 1, 2 and 3 are set to shift it right by two, four or six pixels.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Graphic_Position</td>
+<td class="address-1"><span id="c40e"></span>C40E</td>
+<td class="instruction">DEFB $01</td>
+<td class="comment-1" rowspan="1"></td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -120,7 +152,7 @@ Next: <a href="C40F.html">C40F</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/50187.html">Switch to decimal</a>.</div>

@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -99,7 +99,19 @@ Next: <a href="45445.html">45445</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-A long run of delay bytes through <a href="45659.html">Play_Quick_Tone</a>, from 0010 up to 1024. Bits 0-6 of each byte are kept.
+Plays noise, by using the ROM bytes from 0010 up to 1024 as the delays for <a href="45659.html">Play_Quick_Tone</a>. Nothing in the game uses this effect.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="45433"></span>
+<div class="comments">
+<div class="paragraph">
+<audio controls="" src="../../audio/quick-sweep.wav">
+<p>Your browser doesn't support HTML5 audio. Here is a <a href="../../audio/quick-sweep.wav">link to the audio</a> instead.</p>
+</audio>
 </div>
 </div>
 </td>
@@ -108,7 +120,7 @@ A long run of delay bytes through <a href="45659.html">Play_Quick_Tone</a>, from
 <td class="asm-label">Play_Quick_Sweep</td>
 <td class="address-2"><span id="45433"></span>45433</td>
 <td class="instruction">LD A,127</td>
-<td class="comment-1" rowspan="3">Mask bits 0-6, from 0010 to 1024.</td>
+<td class="comment-1" rowspan="3">Set the mask to keep bits 0-6, and use the ROM bytes from 0010 up to 1024.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -146,7 +158,7 @@ Next: <a href="45445.html">45445</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/B179.html">Switch to hexadecimal</a>.</div>

@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -93,15 +93,36 @@ Next: <a href="49716.html">49716</a>
 </td>
 </tr>
 </table>
-<div class="description">49667: Screen Calculation</div>
+<div class="description">49667: Calculate Screen Address</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="37376.html">DrawBackground</a>, <a href="37461.html">Yin_Yang_Copy</a>, <a href="37604.html">Print_String</a>, <a href="48915.html">Draw_Sprites</a> and <a href="49409.html">49409</a>.
+Used by the routines at <a href="37376.html">Draw_Background</a>, <a href="37461.html">Yin_Yang_Copy</a>, <a href="37604.html">Print_String</a>, <a href="48915.html">Draw_Sprites</a> and <a href="49409.html">Draw_Sprites_Separately</a>.
+</div>
+<div class="paragraph">
+Turns a pixel row into the screen buffer address of its first byte.
 </div>
 </div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">Pixel row</td>
+</tr>
+</table>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">Screen buffer address</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
@@ -109,34 +130,34 @@ Used by the routines at <a href="37376.html">DrawBackground</a>, <a href="37461.
 <span id="49667"></span>
 <div class="comments">
 <div class="paragraph">
-This routine works out which area of the screen we are in. Here are a few examples of usage; <span class="register">A</span>=34 <span class="register">HL</span>=16384 <span class="register">A</span>=34 (restored from <span class="register">E</span>) AND 7 == <span class="register">A</span>=2 <span class="register">BC</span>=512 <span class="register">HL</span>=16896 <span class="register">A</span>=34 (restored from <span class="register">E</span>) AND 56 == <span class="register">A</span>=32 <span class="register">BC</span>=32 <span class="register">BC</span>=128 <span class="register">HL</span>=17024
+Find which third of the screen the row is in.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Screen_Calc</td>
+<td class="asm-label">Screen_Calculation</td>
 <td class="address-2"><span id="49667"></span>49667</td>
 <td class="instruction">LD E,A</td>
-<td class="comment-1" rowspan="1">Stash the accumulator in <span class="register">E</span> for later.</td>
+<td class="comment-1" rowspan="1">Keep a copy of the row in <span class="register">E</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49668"></span>49668</td>
-<td class="instruction">AND 192</td>
-<td class="comment-1" rowspan="1">Mask off low bits d6-d7.</td>
+<td class="instruction">AND %11000000</td>
+<td class="comment-1" rowspan="1">Keep only bits 6-7.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49670"></span>49670</td>
 <td class="instruction">JP Z,<a href="49667.html#49690">Screen_Top</a></td>
-<td class="comment-1" rowspan="1">If the result is now zero, jump to <a href="49667.html#49690">Screen_Top</a>.</td>
+<td class="comment-1" rowspan="1">Jump to <a href="49667.html#49690">Screen_Top</a> if it's in the top third.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49673"></span>49673</td>
 <td class="instruction">CP 64</td>
-<td class="comment-1" rowspan="2">If <span class="register">A</span> is 64 then jump to <a href="49667.html#49684">Screen_Middle</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="49667.html#49684">Screen_Middle</a> if it's in the middle third.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -147,59 +168,79 @@ This routine works out which area of the screen we are in. Here are a few exampl
 <td class="asm-label">Screen_Bottom</td>
 <td class="address-1"><span id="49678"></span>49678</td>
 <td class="instruction">LD HL,20480</td>
-<td class="comment-1" rowspan="1">Sets <span class="register">HL</span> to 20480 (the bottom of the screen buffer).</td>
+<td class="comment-1" rowspan="1">Start from 20480 (screen buffer), the bottom third.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49681"></span>49681</td>
-<td class="instruction">JP <a href="49667.html#49693">Screen_Calc_Minor</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="49667.html#49693">Screen_Calc_Minor</a>.</td>
+<td class="instruction">JP <a href="49667.html#49693">Screen_Calculation_Row</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="49667.html#49693">Screen_Calculation_Row</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="49684"></span>
+<div class="comments">
+<div class="paragraph">
+The row is in the middle third of the screen.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Screen_Middle</td>
 <td class="address-2"><span id="49684"></span>49684</td>
 <td class="instruction">LD HL,18432</td>
-<td class="comment-1" rowspan="1">Sets <span class="register">HL</span> to 18432 (the middle of the screen buffer).</td>
+<td class="comment-1" rowspan="1">Start from 18432 (screen buffer), the middle third.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49687"></span>49687</td>
-<td class="instruction">JP <a href="49667.html#49693">Screen_Calc_Minor</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="49667.html#49693">Screen_Calc_Minor</a>.</td>
+<td class="instruction">JP <a href="49667.html#49693">Screen_Calculation_Row</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="49667.html#49693">Screen_Calculation_Row</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="49690"></span>
+<div class="comments">
+<div class="paragraph">
+The row is in the top third of the screen.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Screen_Top</td>
 <td class="address-2"><span id="49690"></span>49690</td>
 <td class="instruction">LD HL,16384</td>
-<td class="comment-1" rowspan="1">Sets <span class="register">HL</span> to 16384 (the top of the screen buffer) and continue on...</td>
+<td class="comment-1" rowspan="1">Start from 16384 (screen buffer), the top third.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="49693"></span>
 <div class="comments">
 <div class="paragraph">
-Now we have the base screen address; work out the exact address to return.
+Add the pixel row within the character. Each one is 256 bytes further on.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Screen_Calc_Minor</td>
+<td class="asm-label">Screen_Calculation_Row</td>
 <td class="address-2"><span id="49693"></span>49693</td>
 <td class="instruction">LD A,E</td>
-<td class="comment-1" rowspan="1">Restore the accumulator from <span class="register">E</span>.</td>
+<td class="comment-1" rowspan="1">Fetch the row again.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49694"></span>49694</td>
-<td class="instruction">AND 7</td>
-<td class="comment-1" rowspan="1">Mask bits d0-d2.</td>
+<td class="instruction">AND %00000111</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-2.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49696"></span>49696</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="2">Push the accumulator into <span class="register">BC</span> as the high-order byte (low is 0).</td>
+<td class="comment-1" rowspan="3">Add this to the high byte of the address.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -210,25 +251,34 @@ Now we have the base screen address; work out the exact address to return.
 <td class="asm-label"></td>
 <td class="address-1"><span id="49699"></span>49699</td>
 <td class="instruction">ADD HL,BC</td>
-<td class="comment-1" rowspan="1">Adds <span class="register">BC</span> to <span class="register">HL</span>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="49700"></span>
+<div class="comments">
+<div class="paragraph">
+Add the character row. Each one is 32 bytes further on.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49700"></span>49700</td>
 <td class="instruction">LD A,E</td>
-<td class="comment-1" rowspan="1">Again, restore the accumulator from <span class="register">E</span>.</td>
+<td class="comment-1" rowspan="1">Fetch the row again.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49701"></span>49701</td>
-<td class="instruction">AND 56</td>
-<td class="comment-1" rowspan="1">Mask bits d3-d5.</td>
+<td class="instruction">AND %00111000</td>
+<td class="comment-1" rowspan="1">Keep only bits 3-5, which is the character row multiplied by 8.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49703"></span>49703</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="2">Push the accumulator into <span class="register">BC</span> as the low-order byte (high is 0).</td>
+<td class="comment-1" rowspan="6">Multiply it by 4, and store the result in <span class="register">BC</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -239,7 +289,6 @@ Now we have the base screen address; work out the exact address to return.
 <td class="asm-label"></td>
 <td class="address-1"><span id="49706"></span>49706</td>
 <td class="instruction">SLA C</td>
-<td class="comment-1" rowspan="4">* 2 * 2.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -260,7 +309,7 @@ Now we have the base screen address; work out the exact address to return.
 <td class="asm-label"></td>
 <td class="address-1"><span id="49714"></span>49714</td>
 <td class="instruction">ADD HL,BC</td>
-<td class="comment-1" rowspan="1">Adds <span class="register">BC</span> to <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="1">Add this to the address.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -282,7 +331,7 @@ Next: <a href="49716.html">49716</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/C203.html">Switch to hexadecimal</a>.</div>

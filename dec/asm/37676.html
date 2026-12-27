@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -93,12 +93,28 @@ Next: <a href="37736.html">37736</a>
 </td>
 </tr>
 </table>
-<div class="description">37676: Processes The Remaining Time String</div>
+<div class="description">37676: Process Remaining Time</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
+<div class="paragraph">
+Prints the remaining time without any leading zeroes.
 </div>
+</div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">DE</td>
+<td class="register-desc">Where to print it</td>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">Remaining time</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
@@ -106,7 +122,7 @@ Next: <a href="37736.html">37736</a>
 <span id="37676"></span>
 <div class="comments">
 <div class="paragraph">
-Buffer for processing text output.
+The time is written here before it's printed.
 </div>
 </div>
 </td>
@@ -115,13 +131,13 @@ Buffer for processing text output.
 <td class="asm-label">Time_Buffer</td>
 <td class="address-2"><span id="37676"></span>37676</td>
 <td class="instruction">DEFM "   30",0</td>
-<td class="comment-1" rowspan="1">Guessing at the length.</td>
+<td class="comment-1" rowspan="1">Five digits, and a terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37682"></span>37682</td>
 <td class="instruction">DEFS 4</td>
-<td class="comment-1" rowspan="1">Maybe unused?</td>
+<td class="comment-1" rowspan="1">Not used, as the buffer only needs six bytes.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -137,25 +153,24 @@ This entry point is used by the routine at <a href="40083.html">Print_Time</a>.
 <td class="asm-label">Process_Print_Time</td>
 <td class="address-2"><span id="37686"></span>37686</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-1" rowspan="1">Push <span class="register">DE</span> containing the screen position for printing onto the stack for later.</td>
+<td class="comment-1" rowspan="1">Stash the screen position on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37687"></span>37687</td>
 <td class="instruction">LD IX,37676</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the first character of the time display buffer at <a href="37676.html">Time_Buffer</a>.</td>
+<td class="comment-1" rowspan="2">Call <a href="37631.html#37641">Process_Time</a> to write the digits to <a href="37676.html">Time_Buffer</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37691"></span>37691</td>
 <td class="instruction">CALL <a href="37631.html#37641">Process_Time</a></td>
-<td class="comment-1" rowspan="1">Call <a href="37631.html#37641">Process_Time</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37694"></span>37694</td>
 <td class="instruction">PUSH IX</td>
-<td class="comment-1" rowspan="4"><span class="register">IX</span> points to one byte off the end of the time buffer, write 0 as a terminator for the print routine.</td>
+<td class="comment-1" rowspan="4">Write a terminator after the last digit.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -176,14 +191,14 @@ This entry point is used by the routine at <a href="40083.html">Print_Time</a>.
 <td class="asm-label"></td>
 <td class="address-1"><span id="37700"></span>37700</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1">Fetch the screen position off the stack and store it in <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="1">Restore the screen position from the stack.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="37701"></span>
 <div class="comments">
 <div class="paragraph">
-The time isn't printed as "00005" so this routine replaces the zeroes with spaces in the time print buffer.
+Replace the leading zeroes with spaces.
 </div>
 </div>
 </td>
@@ -192,19 +207,18 @@ The time isn't printed as "00005" so this routine replaces the zeroes with space
 <td class="asm-label"></td>
 <td class="address-1"><span id="37701"></span>37701</td>
 <td class="instruction">LD DE,37676</td>
-<td class="comment-1" rowspan="1">Store <a href="37676.html">Time_Buffer</a> in <span class="register">DE</span>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">DE</span> at <a href="37676.html">Time_Buffer</a>.</td>
 </tr>
 <tr>
 <td class="asm-label">Time_Zero_To_Spaces</td>
 <td class="address-2"><span id="37704"></span>37704</td>
 <td class="instruction">LD A,(DE)</td>
-<td class="comment-1" rowspan="1">Grab the next character from the time buffer.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="37676.html#37717">Time_Check_Last</a> if this character isn't "0".</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37705"></span>37705</td>
 <td class="instruction">CP 48</td>
-<td class="comment-1" rowspan="2">If it is not ASCII "0" then jump to <a href="37676.html#37717">Time_Check_Last</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -215,7 +229,7 @@ The time isn't printed as "00005" so this routine replaces the zeroes with space
 <td class="asm-label"></td>
 <td class="address-1"><span id="37710"></span>37710</td>
 <td class="instruction">LD A,32</td>
-<td class="comment-1" rowspan="2">Write ASCII "space" (32) to the time buffer location.</td>
+<td class="comment-1" rowspan="2">Replace it with a space.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -226,20 +240,20 @@ The time isn't printed as "00005" so this routine replaces the zeroes with space
 <td class="asm-label"></td>
 <td class="address-1"><span id="37713"></span>37713</td>
 <td class="instruction">INC DE</td>
-<td class="comment-1" rowspan="1">Move onto the next character.</td>
+<td class="comment-1" rowspan="1">Move on to the next character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37714"></span>37714</td>
 <td class="instruction">JP <a href="37676.html#37704">Time_Zero_To_Spaces</a></td>
-<td class="comment-1" rowspan="1">Jump back to <a href="37676.html#37704">Time_Zero_To_Spaces</a>.</td>
+<td class="comment-1" rowspan="1">Jump to <a href="37676.html#37704">Time_Zero_To_Spaces</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="37717"></span>
 <div class="comments">
 <div class="paragraph">
-If time has run out, show at least an ASCII "0".
+If there's no time left then every digit is now a space, so put the last "0" back.
 </div>
 </div>
 </td>
@@ -248,13 +262,12 @@ If time has run out, show at least an ASCII "0".
 <td class="asm-label">Time_Check_Last</td>
 <td class="address-2"><span id="37717"></span>37717</td>
 <td class="instruction">LD DE,37680</td>
-<td class="comment-1" rowspan="1">Point to the last digit of the time buffer <a href="37676.html">37680</a>.</td>
+<td class="comment-1" rowspan="4">Jump to <a href="37676.html#37729">Print_Time_Screen</a> if the last digit at <a href="37676.html">37680</a> isn't a space.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37720"></span>37720</td>
 <td class="instruction">LD A,(DE)</td>
-<td class="comment-1" rowspan="3">If it is not an ASCII "space" (32) then jump to <a href="37676.html#37729">Print_Time_Screen</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -270,7 +283,7 @@ If time has run out, show at least an ASCII "0".
 <td class="asm-label"></td>
 <td class="address-1"><span id="37726"></span>37726</td>
 <td class="instruction">LD A,48</td>
-<td class="comment-1" rowspan="2">Time has run out, so write ASCII "0" to this last character.</td>
+<td class="comment-1" rowspan="2">Write "0" to the last digit.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -282,7 +295,7 @@ If time has run out, show at least an ASCII "0".
 <span id="37729"></span>
 <div class="comments">
 <div class="paragraph">
-Send the time buffer to <a href="37604.html">Print_String</a>.
+The time is ready to print.
 </div>
 </div>
 </td>
@@ -318,7 +331,7 @@ Next: <a href="37736.html">37736</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/932C.html">Switch to hexadecimal</a>.</div>

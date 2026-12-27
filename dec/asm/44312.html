@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Routine at 44312</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Routine at 44312. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Routine at 44312" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Routine at 44312. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/44312.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/44312.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Routine at 44312",
+"name": "The Way Of The Exploding Fist: Routine at 44312",
+"description": "The Way Of The Exploding Fist: Routine at 44312. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/44312.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Routine at 44312"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/44312.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Google Analytics, loaded only after cookie consent -->
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+</head>
+<body class="Asm-c">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Routines</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="44264.html">44264</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#44312">Map</a></td>
+<td class="next">
+Next: <a href="44444.html">44444</a>
+</td>
+</tr>
+</table>
+<div class="description">44312: Play 1UP Bout</div>
+<table class="disassembly">
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="details">
+<div class="paragraph">
+Used by the routine at <a href="44094.html">Start_1UP_Game</a>.
+</div>
+<div class="paragraph">
+Plays rounds until a fighter has two full yin-yangs, or the time runs out.
+</div>
+</div>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">1 if 1UP won, 0 if they lost, 129 for a draw, or 128 if the game was stopped</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_1UP_Bout</td>
+<td class="address-2"><span id="44312"></span>44312</td>
+<td class="instruction">CALL <a href="44582.html">Play_Round</a></td>
+<td class="comment-1" rowspan="3">Call <a href="44582.html">Play_Round</a> and return if the game was stopped.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44315"></span>44315</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44316"></span>44316</td>
+<td class="instruction">RET M</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44317"></span>44317</td>
+<td class="instruction">CALL <a href="44801.html">Check_For_Hit</a></td>
+<td class="comment-1" rowspan="2">Call <a href="44801.html">Check_For_Hit</a> and jump to <a href="44312.html#44343">Play_1UP_Bout_Next_Round</a> unless one fighter has been hit.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44320"></span>44320</td>
+<td class="instruction">JR Z,<a href="44312.html#44343">Play_1UP_Bout_Next_Round</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44322"></span>44322</td>
+<td class="instruction">CALL <a href="36878.html">Yin_Yang_1UP</a></td>
+<td class="comment-1" rowspan="1">Call <a href="36878.html">Yin_Yang_1UP</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44325"></span>44325</td>
+<td class="instruction">CALL <a href="44854.html">Award_1UP_Points</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44854.html">Award_1UP_Points</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44328"></span>44328</td>
+<td class="instruction">LD A,(43521)</td>
+<td class="comment-1" rowspan="1">Fetch *<a href="43521.html">1UP_Yin_Yang</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44331"></span>
+<div class="comments">
+<div class="paragraph">
+See <a href="../reference/pokes.html#points_to_win_p1">Points to win (P1)</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44331"></span>44331</td>
+<td class="instruction">CP 4</td>
+<td class="comment-1" rowspan="2">Jump to <a href="44312.html#44383">Play_1UP_Bout_Won</a> if 1UP has 4 or more.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44333"></span>44333</td>
+<td class="instruction">JR NC,<a href="44312.html#44383">Play_1UP_Bout_Won</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44335"></span>44335</td>
+<td class="instruction">LD A,(43585)</td>
+<td class="comment-1" rowspan="1">Fetch *<a href="43585.html">2UP_Yin_Yang</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44338"></span>
+<div class="comments">
+<div class="paragraph">
+See <a href="../reference/pokes.html#points_to_win_p2">Points to win (P2)</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44338"></span>44338</td>
+<td class="instruction">CP 4</td>
+<td class="comment-1" rowspan="2">Jump to <a href="44312.html#44436">Play_1UP_Bout_Lost</a> if 2UP has 4 or more.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44340"></span>44340</td>
+<td class="instruction">JP NC,<a href="44312.html#44436">Play_1UP_Bout_Lost</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44343"></span>
+<div class="comments">
+<div class="paragraph">
+Nobody has won yet.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_1UP_Bout_Next_Round</td>
+<td class="address-2"><span id="44343"></span>44343</td>
+<td class="instruction">XOR A</td>
+<td class="comment-1" rowspan="3">Write 0 to *<a href="43526.html#43528">1UP_Points_Awarded</a> and *<a href="43585.html#43592">2UP_Points_Awarded</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44344"></span>44344</td>
+<td class="instruction">LD (43528),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44347"></span>44347</td>
+<td class="instruction">LD (43592),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44350"></span>44350</td>
+<td class="instruction">LD A,(39979)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="44312.html">Play_1UP_Bout</a> if *<a href="39979.html">Time_Up</a> shows there's still time left.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44353"></span>44353</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44354"></span>44354</td>
+<td class="instruction">JR Z,<a href="44312.html#44312">Play_1UP_Bout</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44356"></span>
+<div class="comments">
+<div class="paragraph">
+Time has run out, so the fighter with the most yin-yangs wins.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44356"></span>44356</td>
+<td class="instruction">LD A,(43521)</td>
+<td class="comment-1" rowspan="3">Compare *<a href="43521.html">1UP_Yin_Yang</a> with *<a href="43585.html">2UP_Yin_Yang</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44359"></span>44359</td>
+<td class="instruction">LD HL,43585</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44362"></span>44362</td>
+<td class="instruction">CP (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44363"></span>44363</td>
+<td class="instruction">JR C,<a href="44312.html#44436">Play_1UP_Bout_Lost</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="44312.html#44436">Play_1UP_Bout_Lost</a> if 2UP has more.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44365"></span>
+<div class="comments">
+<div class="paragraph">
+See <a href="../reference/pokes.html#win_on_draw">Win on draw</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44365"></span>44365</td>
+<td class="instruction">JR Z,<a href="44312.html#44369">Play_1UP_Bout_Compare_Points</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="44312.html#44369">Play_1UP_Bout_Compare_Points</a> if they have the same.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44367"></span>44367</td>
+<td class="instruction">JR <a href="44312.html#44383">Play_1UP_Bout_Won</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="44312.html#44383">Play_1UP_Bout_Won</a>, as 1UP has more.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44369"></span>
+<div class="comments">
+<div class="paragraph">
+The yin-yangs are level, so the fighter who scored the most points in this bout wins.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_1UP_Bout_Compare_Points</td>
+<td class="address-2"><span id="44369"></span>44369</td>
+<td class="instruction">LD A,(43522)</td>
+<td class="comment-1" rowspan="3">Compare *<a href="43521.html#43522">1UP_Bout_Points</a> with *<a href="43585.html#43586">2UP_Bout_Points</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44372"></span>44372</td>
+<td class="instruction">LD HL,43586</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44375"></span>44375</td>
+<td class="instruction">CP (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44376"></span>44376</td>
+<td class="instruction">JR C,<a href="44312.html#44433">Play_1UP_Bout_Lost_On_Points</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="44312.html#44433">Play_1UP_Bout_Lost_On_Points</a> if 2UP has more.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44378"></span>44378</td>
+<td class="instruction">JR Z,<a href="44312.html#44441">Play_1UP_Bout_Draw</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="44312.html#44441">Play_1UP_Bout_Draw</a> if they have the same.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44380"></span>44380</td>
+<td class="instruction">CALL <a href="44582.html#44664">Play_Round_Return</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44582.html#44664">Play_Round_Return</a>, which does nothing.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44383"></span>
+<div class="comments">
+<div class="paragraph">
+1UP won the bout.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_1UP_Bout_Won</td>
+<td class="address-2"><span id="44383"></span>44383</td>
+<td class="instruction">CALL <a href="44666.html">Play_1UP_Victory</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44666.html">Play_1UP_Victory</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44386"></span>44386</td>
+<td class="instruction">LD A,(40101)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="44312.html#44427">Play_1UP_Bout_Bonus_Done</a> if there's no time left at *<a href="40101.html">Time</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44389"></span>44389</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44390"></span>44390</td>
+<td class="instruction">JR Z,<a href="44312.html#44427">Play_1UP_Bout_Bonus_Done</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44392"></span>44392</td>
+<td class="instruction">LD BC,61440</td>
+<td class="comment-1" rowspan="2">Call <a href="44826.html#44829">Count_Delay_Loop</a> for a short delay.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44395"></span>44395</td>
+<td class="instruction">CALL <a href="44826.html#44829">Count_Delay_Loop</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44398"></span>
+<div class="comments">
+<div class="paragraph">
+Give 1UP a bonus of 100 points for each second which is left.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_1UP_Bout_Bonus_Loop</td>
+<td class="address-2"><span id="44398"></span>44398</td>
+<td class="instruction">LD B,1</td>
+<td class="comment-1" rowspan="2">Call <a href="44854.html#44882">Add_1UP_Score</a> with <span class="register">B</span> set to 1.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44400"></span>44400</td>
+<td class="instruction">CALL <a href="44854.html#44882">Add_1UP_Score</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44403"></span>44403</td>
+<td class="instruction">CALL <a href="40096.html">Time_Tick</a></td>
+<td class="comment-1" rowspan="1">Call <a href="40096.html">Time_Tick</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44406"></span>44406</td>
+<td class="instruction">CALL <a href="40083.html">Print_Time</a></td>
+<td class="comment-1" rowspan="1">Call <a href="40083.html">Print_Time</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44409"></span>44409</td>
+<td class="instruction">LD BC,61440</td>
+<td class="comment-1" rowspan="2">Call <a href="44826.html#44829">Count_Delay_Loop</a> for a short delay.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44412"></span>44412</td>
+<td class="instruction">CALL <a href="44826.html#44829">Count_Delay_Loop</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44415"></span>44415</td>
+<td class="instruction">LD A,(40101)</td>
+<td class="comment-1" rowspan="1">Fetch *<a href="40101.html">Time</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44418"></span>
+<div class="comments">
+<div class="paragraph">
+See <a href="../reference/pokes.html#combat_without_time">Combat without time</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44418"></span>44418</td>
+<td class="instruction">AND A</td>
+<td class="comment-1" rowspan="2">Jump to <a href="44312.html#44398">Play_1UP_Bout_Bonus_Loop</a> until there's no time left.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44419"></span>44419</td>
+<td class="instruction">JR NZ,<a href="44312.html#44398">Play_1UP_Bout_Bonus_Loop</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44421"></span>44421</td>
+<td class="instruction">CALL <a href="40083.html">Print_Time</a></td>
+<td class="comment-1" rowspan="1">Call <a href="40083.html">Print_Time</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44424"></span>44424</td>
+<td class="instruction">CALL <a href="44826.html">Count_Delay</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44826.html">Count_Delay</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44427"></span>
+<div class="comments">
+<div class="paragraph">
+The bonus is finished.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_1UP_Bout_Bonus_Done</td>
+<td class="address-2"><span id="44427"></span>44427</td>
+<td class="instruction">CALL <a href="44792.html">Initialise_Time</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44792.html">Initialise_Time</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44430"></span>44430</td>
+<td class="instruction">LD A,1</td>
+<td class="comment-1" rowspan="1">Set <span class="register">A</span> to 1.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44432"></span>44432</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44433"></span>
+<div class="comments">
+<div class="paragraph">
+2UP won the bout on points.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_1UP_Bout_Lost_On_Points</td>
+<td class="address-2"><span id="44433"></span>44433</td>
+<td class="instruction">CALL <a href="44666.html#44699">Play_2UP_Victory_Unused</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44666.html#44699">Play_2UP_Victory_Unused</a>, which does nothing.</td>
+</tr>
+<tr>
+<td class="asm-label">Play_1UP_Bout_Lost</td>
+<td class="address-2"><span id="44436"></span>44436</td>
+<td class="instruction">CALL <a href="44666.html#44701">Play_2UP_Victory</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44666.html#44701">Play_2UP_Victory</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44439"></span>44439</td>
+<td class="instruction">XOR A</td>
+<td class="comment-1" rowspan="1">Set <span class="register">A</span> to 0.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44440"></span>44440</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44441"></span>
+<div class="comments">
+<div class="paragraph">
+The bout is a draw.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_1UP_Bout_Draw</td>
+<td class="address-2"><span id="44441"></span>44441</td>
+<td class="instruction">LD A,129</td>
+<td class="comment-1" rowspan="1">Set <span class="register">A</span> to 129.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44443"></span>44443</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="44264.html">44264</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#44312">Map</a></td>
+<td class="next">
+Next: <a href="44444.html">44444</a>
+</td>
+</tr>
+</table>
+<footer>
+<div class="release"></div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../../asm/AD18.html">Switch to hexadecimal</a>.</div>
+</footer>
+</body>
+</html>

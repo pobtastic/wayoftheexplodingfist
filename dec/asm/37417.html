@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -99,7 +99,10 @@ Next: <a href="37434.html">37434</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="37376.html">DrawBackground</a>, <a href="37434.html">37434</a> and <a href="37461.html">Yin_Yang_Copy</a>.
+Used by the routines at <a href="37376.html">Draw_Background</a>, <a href="37434.html">Print_Character</a> and <a href="37461.html">Yin_Yang_Copy</a>.
+</div>
+<div class="paragraph">
+Moves a screen buffer address down by one pixel row.
 </div>
 </div>
 <table class="input">
@@ -108,7 +111,7 @@ Used by the routines at <a href="37376.html">DrawBackground</a>, <a href="37434.
 </tr>
 <tr>
 <td class="register">HL</td>
-<td class="register-desc">Current position</td>
+<td class="register-desc">Screen buffer address</td>
 </tr>
 </table>
 <table class="output">
@@ -117,32 +120,21 @@ Used by the routines at <a href="37376.html">DrawBackground</a>, <a href="37434.
 </tr>
 <tr>
 <td class="register">HL</td>
-<td class="register-desc">Address for new position</td>
+<td class="register-desc">Screen buffer address one pixel row below</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="37417"></span>
-<div class="comments">
-<div class="paragraph">
-Calculates the new address for writing a sprite pixel, in a downward direction, taking into consideration the screen memory layout.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">ScreenPos1PixelBelow</td>
+<td class="asm-label">Screen_Address_One_Pixel_Below</td>
 <td class="address-2"><span id="37417"></span>37417</td>
 <td class="instruction">INC H</td>
-<td class="comment-1" rowspan="1">Increment <span class="register">H</span> by one to move down one pixel on screen.</td>
+<td class="comment-1" rowspan="2">Move down one pixel row, and copy the high byte to <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37418"></span>37418</td>
 <td class="instruction">LD A,H</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">H</span> in <span class="register">A</span> temporarily.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -153,14 +145,14 @@ Calculates the new address for writing a sprite pixel, in a downward direction, 
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37421"></span>37421</td>
-<td class="instruction">JR NZ,<a href="37417.html#37433">ScreenPos1PixelBelow_Return</a></td>
-<td class="comment-1" rowspan="1">If a character line has not been crossed then jump to <a href="37417.html#37433">ScreenPos1PixelBelow_Return</a> to return.</td>
+<td class="instruction">JR NZ,<a href="37417.html#37433">Screen_Address_One_Pixel_Below_Return</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="37417.html#37433">Screen_Address_One_Pixel_Below_Return</a> if this is still the same character row.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37423"></span>37423</td>
 <td class="instruction">LD A,32</td>
-<td class="comment-1" rowspan="3"><span class="register">L</span>+=32.</td>
+<td class="comment-1" rowspan="3">Add 32 to the low byte, to move to the next character row.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -175,14 +167,14 @@ Calculates the new address for writing a sprite pixel, in a downward direction, 
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37427"></span>37427</td>
-<td class="instruction">JR C,<a href="37417.html#37433">ScreenPos1PixelBelow_Return</a></td>
-<td class="comment-1" rowspan="1">If a new section of the screen has not been crossed, jump to <a href="37417.html#37433">ScreenPos1PixelBelow_Return</a> to return.</td>
+<td class="instruction">JR C,<a href="37417.html#37433">Screen_Address_One_Pixel_Below_Return</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="37417.html#37433">Screen_Address_One_Pixel_Below_Return</a> if that's in the next third of the screen.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37429"></span>37429</td>
 <td class="instruction">LD A,H</td>
-<td class="comment-1" rowspan="3"><span class="register">H</span>-=8.</td>
+<td class="comment-1" rowspan="3">Subtract 8 from the high byte, to stay in the same third.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -195,7 +187,7 @@ Calculates the new address for writing a sprite pixel, in a downward direction, 
 <td class="instruction">LD H,A</td>
 </tr>
 <tr>
-<td class="asm-label">ScreenPos1PixelBelow_Return</td>
+<td class="asm-label">Screen_Address_One_Pixel_Below_Return</td>
 <td class="address-2"><span id="37433"></span>37433</td>
 <td class="instruction">RET</td>
 <td class="comment-1" rowspan="1">Return.</td>
@@ -214,7 +206,7 @@ Next: <a href="37434.html">37434</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/9229.html">Switch to hexadecimal</a>.</div>

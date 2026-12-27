@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -102,7 +102,7 @@ Next: <a href="45719.html">45719</a>
 Used by the routine at <a href="45433.html">Play_Quick_Sweep</a>.
 </div>
 <div class="paragraph">
-Turns the speaker on and off for each pair of delay bytes, from the first byte up to the end address. The mask cuts each byte down. Each hold is shorter than <a href="45719.html">Play_Slow_Tone</a>.
+Makes a noise from a run of bytes, which are used in pairs. The first byte of each pair is how long the speaker is on for, and the second is how long it's off for. The mask limits how long these can be. <a href="45719.html">Play_Slow_Tone</a> does the same, but more slowly.
 </div>
 </div>
 <table class="input">
@@ -111,15 +111,15 @@ Turns the speaker on and off for each pair of delay bytes, from the first byte u
 </tr>
 <tr>
 <td class="register">A</td>
-<td class="register-desc">Mask for each delay byte</td>
+<td class="register-desc">Mask for each byte</td>
 </tr>
 <tr>
 <td class="register">DE</td>
-<td class="register-desc">Address of the first delay byte</td>
+<td class="register-desc">Address of the first byte</td>
 </tr>
 <tr>
 <td class="register">HL</td>
-<td class="register-desc">Address of the first byte not played</td>
+<td class="register-desc">Address to stop at</td>
 </tr>
 </table>
 </td>
@@ -128,20 +128,20 @@ Turns the speaker on and off for each pair of delay bytes, from the first byte u
 <td class="asm-label">Play_Quick_Tone</td>
 <td class="address-2"><span id="45659"></span>45659</td>
 <td class="instruction">LD (45398),HL</td>
-<td class="comment-1" rowspan="1">Remember the end address in <a href="45380.html#45398">Sound_Tone_End</a>.</td>
+<td class="comment-1" rowspan="1">Write the address to stop at to *<a href="45380.html#45398">Sound_Tone_End</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45662"></span>45662</td>
 <td class="instruction">LD (45400),A</td>
-<td class="comment-1" rowspan="1">Remember the mask in <a href="45380.html#45400">Sound_Tone_Mask</a>.</td>
+<td class="comment-1" rowspan="1">Write the mask to *<a href="45380.html#45400">Sound_Tone_Mask</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45665"></span>
 <div class="comments">
 <div class="paragraph">
-One pair of delay bytes: speaker on, then speaker off.
+Play one pair of bytes, by turning the speaker on and then off again.
 </div>
 </div>
 </td>
@@ -150,7 +150,7 @@ One pair of delay bytes: speaker on, then speaker off.
 <td class="asm-label">Play_Quick_Tone_Pair</td>
 <td class="address-2"><span id="45665"></span>45665</td>
 <td class="instruction">LD A,(45400)</td>
-<td class="comment-1" rowspan="2">Fetch the mask for this pair.</td>
+<td class="comment-1" rowspan="2">Fetch the mask from *<a href="45380.html#45400">Sound_Tone_Mask</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -161,7 +161,7 @@ One pair of delay bytes: speaker on, then speaker off.
 <td class="asm-label"></td>
 <td class="address-1"><span id="45669"></span>45669</td>
 <td class="instruction">LD A,(DE)</td>
-<td class="comment-1" rowspan="3">Read the on-time, mask it, and advance to the off-time.</td>
+<td class="comment-1" rowspan="3">Fetch how long to leave the speaker on for, and apply the mask to it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -176,8 +176,8 @@ One pair of delay bytes: speaker on, then speaker off.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45672"></span>45672</td>
-<td class="instruction">JR NZ,<a href="45659.html#45675">Play_Quick_Tone_0</a></td>
-<td class="comment-1" rowspan="2">Use 1 when the masked on-time is zero.</td>
+<td class="instruction">JR NZ,<a href="45659.html#45675">Play_Quick_Tone_On</a></td>
+<td class="comment-1" rowspan="2">Use 1 instead if it's zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -185,16 +185,16 @@ One pair of delay bytes: speaker on, then speaker off.
 <td class="instruction">INC A</td>
 </tr>
 <tr>
-<td class="asm-label">Play_Quick_Tone_0</td>
+<td class="asm-label">Play_Quick_Tone_On</td>
 <td class="address-2"><span id="45675"></span>45675</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1">That on-time is the hold count.</td>
+<td class="comment-1" rowspan="1">Store the length in <span class="register">B</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45676"></span>45676</td>
 <td class="instruction">LD A,(45401)</td>
-<td class="comment-1" rowspan="1">Read <a href="45380.html#45401">Sound_Speaker</a> for the speaker-on state.</td>
+<td class="comment-1" rowspan="1">Fetch the speaker and border bits from *<a href="45380.html#45401">Sound_Speaker</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -206,13 +206,13 @@ One pair of delay bytes: speaker on, then speaker off.
 <td class="asm-label"></td>
 <td class="address-1"><span id="45681"></span>45681</td>
 <td class="instruction">OUT (254),A</td>
-<td class="comment-1" rowspan="1">Speaker on for this half of the pair.</td>
+<td class="comment-1" rowspan="1">Turn the speaker on.</td>
 </tr>
 <tr>
-<td class="asm-label">Play_Quick_Tone_1</td>
+<td class="asm-label">Play_Quick_Tone_On_Hold</td>
 <td class="address-2"><span id="45683"></span>45683</td>
 <td class="instruction">NOP</td>
-<td class="comment-1" rowspan="4">Idle for 4 instructions while the speaker is on.</td>
+<td class="comment-1" rowspan="4">Waste some time, to set the speed of the noise.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -232,14 +232,14 @@ One pair of delay bytes: speaker on, then speaker off.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45687"></span>45687</td>
-<td class="instruction">DJNZ <a href="45659.html#45683">Play_Quick_Tone_1</a></td>
-<td class="comment-1" rowspan="1">Count that on-hold down to zero.</td>
+<td class="instruction">DJNZ <a href="45659.html#45683">Play_Quick_Tone_On_Hold</a></td>
+<td class="comment-1" rowspan="1">Repeat until the speaker has been on for long enough.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45689"></span>45689</td>
 <td class="instruction">LD A,(DE)</td>
-<td class="comment-1" rowspan="3">Read the off-time, mask it, and advance past the pair.</td>
+<td class="comment-1" rowspan="3">Fetch how long to leave the speaker off for, and apply the mask to it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -254,8 +254,8 @@ One pair of delay bytes: speaker on, then speaker off.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45692"></span>45692</td>
-<td class="instruction">JR NZ,<a href="45659.html#45695">Play_Quick_Tone_2</a></td>
-<td class="comment-1" rowspan="2">Use 1 when the masked off-time is zero.</td>
+<td class="instruction">JR NZ,<a href="45659.html#45695">Play_Quick_Tone_Off</a></td>
+<td class="comment-1" rowspan="2">Use 1 instead if it's zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -263,16 +263,16 @@ One pair of delay bytes: speaker on, then speaker off.
 <td class="instruction">INC A</td>
 </tr>
 <tr>
-<td class="asm-label">Play_Quick_Tone_2</td>
+<td class="asm-label">Play_Quick_Tone_Off</td>
 <td class="address-2"><span id="45695"></span>45695</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1">That off-time is the next hold count.</td>
+<td class="comment-1" rowspan="1">Store the length in <span class="register">B</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45696"></span>45696</td>
 <td class="instruction">LD A,(45401)</td>
-<td class="comment-1" rowspan="1">Read <a href="45380.html#45401">Sound_Speaker</a> for the speaker-off state.</td>
+<td class="comment-1" rowspan="1">Fetch the speaker and border bits from *<a href="45380.html#45401">Sound_Speaker</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -284,13 +284,13 @@ One pair of delay bytes: speaker on, then speaker off.
 <td class="asm-label"></td>
 <td class="address-1"><span id="45701"></span>45701</td>
 <td class="instruction">OUT (254),A</td>
-<td class="comment-1" rowspan="1">Speaker off for this half of the pair.</td>
+<td class="comment-1" rowspan="1">Turn the speaker off.</td>
 </tr>
 <tr>
-<td class="asm-label">Play_Quick_Tone_3</td>
+<td class="asm-label">Play_Quick_Tone_Off_Hold</td>
 <td class="address-2"><span id="45703"></span>45703</td>
 <td class="instruction">NOP</td>
-<td class="comment-1" rowspan="4">Idle for 4 instructions while the speaker is off.</td>
+<td class="comment-1" rowspan="4">Waste some time, to set the speed of the noise.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -310,20 +310,20 @@ One pair of delay bytes: speaker on, then speaker off.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45707"></span>45707</td>
-<td class="instruction">DJNZ <a href="45659.html#45703">Play_Quick_Tone_3</a></td>
-<td class="comment-1" rowspan="1">Count that off-hold down to zero.</td>
+<td class="instruction">DJNZ <a href="45659.html#45703">Play_Quick_Tone_Off_Hold</a></td>
+<td class="comment-1" rowspan="1">Repeat until the speaker has been off for long enough.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45709"></span>45709</td>
 <td class="instruction">LD HL,(45398)</td>
-<td class="comment-1" rowspan="1">Fetch the end address.</td>
+<td class="comment-1" rowspan="1">Fetch the address to stop at from *<a href="45380.html#45398">Sound_Tone_End</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45712"></span>45712</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="3">Return if the delay bytes have reached it.</td>
+<td class="comment-1" rowspan="3">Return if this is the end of the bytes.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -339,7 +339,7 @@ One pair of delay bytes: speaker on, then speaker off.
 <td class="asm-label"></td>
 <td class="address-1"><span id="45716"></span>45716</td>
 <td class="instruction">JR NC,<a href="45659.html#45665">Play_Quick_Tone_Pair</a></td>
-<td class="comment-1" rowspan="1">Play another pair while the end address is still ahead.</td>
+<td class="comment-1" rowspan="1">Jump back to <a href="45659.html#45665">Play_Quick_Tone_Pair</a> if there are more to play.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -361,7 +361,7 @@ Next: <a href="45719.html">45719</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/B25B.html">Switch to hexadecimal</a>.</div>

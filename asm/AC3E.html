@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -89,7 +89,7 @@ Prev: <a href="AC05.html">AC05</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#ac3e">Map</a></td>
 <td class="next">
-Next: <a href="AD9C.html">AD9C</a>
+Next: <a href="ACE8.html">ACE8</a>
 </td>
 </tr>
 </table>
@@ -101,6 +101,9 @@ Next: <a href="AD9C.html">AD9C</a>
 <div class="paragraph">
 Used by the routine at <a href="AC05.html">Main_Game</a>.
 </div>
+<div class="paragraph">
+Plays a one player game. Winning two bouts moves 1UP up to the next rank, against a better opponent. Losing one ends the game.
+</div>
 </div>
 </td>
 </tr>
@@ -109,11 +112,11 @@ Used by the routine at <a href="AC05.html">Main_Game</a>.
 <td class="address-2"><span id="ac3e"></span>AC3E</td>
 <td class="instruction">XOR A</td>
 <td class="comment-1" rowspan="6">Write 00 to; <ul class="">
-<li><a href="AA41.html#aa80">Also_Rank</a></li>
-<li><a href="B05E.html#b05f">Current_Rank</a></li>
-<li><a href="AA06.html">Is_Demo_Mode</a></li>
-<li><a href="AA06.html#aa08">P1_Points_Awarded</a></li>
-<li><a href="AA41.html#aa48">P2_Points_Awarded</a></li>
+<li>*<a href="AA77.html#aa80">2UP_Skill_Level</a></li>
+<li>*<a href="B05F.html">Current_Rank</a></li>
+<li>*<a href="AA06.html">1UP_Computer_Controlled</a></li>
+<li>*<a href="AA06.html#aa08">1UP_Points_Awarded</a></li>
+<li>*<a href="AA41.html#aa48">2UP_Points_Awarded</a></li>
 </ul></td>
 </tr>
 <tr>
@@ -146,8 +149,8 @@ Used by the routine at <a href="AC05.html">Main_Game</a>.
 <td class="address-1"><span id="ac4e"></span>AC4E</td>
 <td class="instruction">INC A</td>
 <td class="comment-1" rowspan="3">Write 01 to; <ul class="">
-<li><a href="AF35.html">AF35</a></li>
-<li><a href="AA41.html#aa46">AA46</a></li>
+<li>*<a href="AF35.html">Redraw_Background</a></li>
+<li>*<a href="AA41.html#aa46">2UP_Computer_Controlled</a></li>
 </ul></td>
 </tr>
 <tr>
@@ -165,8 +168,8 @@ Used by the routine at <a href="AC05.html">Main_Game</a>.
 <td class="address-1"><span id="ac55"></span>AC55</td>
 <td class="instruction">INC A</td>
 <td class="comment-1" rowspan="3">Write 02 to; <ul class="">
-<li><a href="AA06.html#aa3c">AA3C</a></li>
-<li><a href="AF34.html">Current_Background</a></li>
+<li>*<a href="AA06.html#aa3c">1UP_Bouts_Left</a></li>
+<li>*<a href="AF34.html">Current_Background</a></li>
 </ul></td>
 </tr>
 <tr>
@@ -186,10 +189,20 @@ Used by the routine at <a href="AC05.html">Main_Game</a>.
 <td class="comment-1" rowspan="1">Call <a href="AF0B.html">Reset_Score</a>.</td>
 </tr>
 <tr>
-<td class="asm-label">Start_1UP_Game_0</td>
+<td class="routine-comment" colspan="5">
+<span id="ac5f"></span>
+<div class="comments">
+<div class="paragraph">
+The screen is only drawn again when the background changes.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Start_1UP_Game_Loop</td>
 <td class="address-2"><span id="ac5f"></span>AC5F</td>
 <td class="instruction">LD A,($AF35)</td>
-<td class="comment-1" rowspan="3">If <a href="AF35.html">AF35</a> is zero, jump to <a href="AC3E.html#ac9d">Start_1UP_Game_1</a>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="AC3E.html#ac9d">Start_1UP_Game_Bout</a> if *<a href="AF35.html">Redraw_Background</a> is zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -199,19 +212,33 @@ Used by the routine at <a href="AC05.html">Main_Game</a>.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ac63"></span>AC63</td>
-<td class="instruction">JR Z,<a href="AC3E.html#ac9d">Start_1UP_Game_1</a></td>
+<td class="instruction">JR Z,<a href="AC3E.html#ac9d">Start_1UP_Game_Bout</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ac65"></span>AC65</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1">Decrease <span class="register">A</span> by one.</td>
+<td class="comment-1" rowspan="2">Take one off *<a href="AF35.html">Redraw_Background</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ac66"></span>AC66</td>
 <td class="instruction">LD ($AF35),A</td>
-<td class="comment-1" rowspan="1">Write <span class="register">A</span> to <a href="AF35.html">AF35</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="ac69"></span>
+<div class="comments">
+<div class="paragraph">
+Play the music before the first bout on a new background.
+</div>
+<div class="paragraph">
+<audio controls="" src="../audio/intro-music.wav">
+<p>Your browser doesn't support HTML5 audio. Here is a <a href="../audio/intro-music.wav">link to the audio</a> instead.</p>
+</audio>
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -223,25 +250,23 @@ Used by the routine at <a href="AC05.html">Main_Game</a>.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ac6c"></span>AC6C</td>
 <td class="instruction">LD A,($AF34)</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>=<a href="AF34.html">Current_Background</a>.</td>
+<td class="comment-1" rowspan="2">Call <a href="9200.html">Draw_Background</a> to draw the background in *<a href="AF34.html">Current_Background</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ac6f"></span>AC6F</td>
-<td class="instruction">CALL <a href="9200.html">DrawBackground</a></td>
-<td class="comment-1" rowspan="1">Call <a href="9200.html">DrawBackground</a>.</td>
+<td class="instruction">CALL <a href="9200.html">Draw_Background</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ac72"></span>AC72</td>
 <td class="instruction">LD B,$00</td>
-<td class="comment-1" rowspan="1"><span class="register">B</span>=00.</td>
+<td class="comment-1" rowspan="2">Call <a href="AF36.html#af52">Add_1UP_Score</a> to add nothing, which just prints 1UP's score.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ac74"></span>AC74</td>
-<td class="instruction">CALL <a href="AF36.html#af52">$AF52</a></td>
-<td class="comment-1" rowspan="1">Call <a href="AF36.html#af52">AF52</a>.</td>
+<td class="instruction">CALL <a href="AF36.html#af52">Add_1UP_Score</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -253,7 +278,7 @@ Used by the routine at <a href="AC05.html">Main_Game</a>.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ac7a"></span>AC7A</td>
 <td class="instruction">LD HL,$B035</td>
-<td class="comment-1" rowspan="2">Point to <a href="B024.html#b035">Hi_Score</a> and call <a href="A685.html">Print_HighScore</a>.</td>
+<td class="comment-1" rowspan="2">Point to the last byte of <a href="B024.html#b033">HighScore_One_Player</a> and call <a href="A685.html">Print_HighScore</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -261,46 +286,54 @@ Used by the routine at <a href="AC05.html">Main_Game</a>.
 <td class="instruction">CALL <a href="A685.html">Print_HighScore</a></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="ac80"></span>
+<div class="comments">
+<div class="paragraph">
+Print the rank number. <a href="AFDA.html#aff3">Score_Zero_To_Space</a> turns a leading zero into a space.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ac80"></span>AC80</td>
 <td class="instruction">LD A,($B05F)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Fetch *<a href="B05F.html">Current_Rank</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ac83"></span>AC83</td>
-<td class="instruction">AND $1F</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">AND %00011111</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-4.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ac85"></span>AC85</td>
 <td class="instruction">LD HL,$AF33</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Write the rank to *<a href="AF33.html">Rank_To_Print</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ac88"></span>AC88</td>
 <td class="instruction">LD (HL),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ac89"></span>AC89</td>
 <td class="instruction">LD B,$01</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Call <a href="AFDA.html">Populate_Score_Buffer</a> to convert this one byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ac8b"></span>AC8B</td>
 <td class="instruction">CALL <a href="AFDA.html">Populate_Score_Buffer</a></td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ac8e"></span>AC8E</td>
-<td class="instruction">CALL <a href="AFDA.html#aff3">Zero_To_Space</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="AFDA.html#aff3">Score_Zero_To_Space</a></td>
+<td class="comment-1" rowspan="1">Call <a href="AFDA.html#aff3">Score_Zero_To_Space</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -325,687 +358,257 @@ Used by the routine at <a href="AC05.html">Main_Game</a>.
 <td class="comment-1" rowspan="1">Call <a href="AEBF.html">Show_Rank</a>.</td>
 </tr>
 <tr>
-<td class="asm-label">Start_1UP_Game_1</td>
+<td class="routine-comment" colspan="5">
+<span id="ac9d"></span>
+<div class="comments">
+<div class="paragraph">
+Play a bout.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Start_1UP_Game_Bout</td>
 <td class="address-2"><span id="ac9d"></span>AC9D</td>
 <td class="instruction">CALL <a href="909E.html">New_Round</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Call <a href="909E.html">New_Round</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="aca0"></span>ACA0</td>
-<td class="instruction">CALL <a href="AEF8.html">Init_Time</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="AEF8.html">Initialise_Time</a></td>
+<td class="comment-1" rowspan="1">Call <a href="AEF8.html">Initialise_Time</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="aca3"></span>ACA3</td>
-<td class="instruction">CALL <a href="AC3E.html#ad18">Start_1UP_Game_8</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="AD18.html">Play_1UP_Bout</a></td>
+<td class="comment-1" rowspan="1">Call <a href="AD18.html">Play_1UP_Bout</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="aca6"></span>ACA6</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Jump to <a href="AC3E.html#accf">Start_1UP_Game_Test_Draw</a> if the game was stopped, or the bout was a draw.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="aca7"></span>ACA7</td>
-<td class="instruction">JP M,<a href="AC3E.html#accf">Start_1UP_Game_2</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JP M,<a href="AC3E.html#accf">Start_1UP_Game_Test_Draw</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="acaa"></span>ACAA</td>
-<td class="instruction">JR Z,<a href="AC3E.html#acd9">Start_1UP_Game_3</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR Z,<a href="AC3E.html#acd9">Start_1UP_Game_Over</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="AC3E.html#acd9">Start_1UP_Game_Over</a> if 1UP lost.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="acac"></span>
+<div class="comments">
+<div class="paragraph">
+1UP won. They need to win two bouts to move up.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="acac"></span>ACAC</td>
 <td class="instruction">LD HL,$AA3C</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Decrease *<a href="AA06.html#aa3c">1UP_Bouts_Left</a> by one, and jump to <a href="AC3E.html#ac5f">Start_1UP_Game_Loop</a> until it reaches zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="acaf"></span>ACAF</td>
 <td class="instruction">DEC (HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="acb0"></span>ACB0</td>
-<td class="instruction">JR NZ,<a href="AC3E.html#ac5f">Start_1UP_Game_0</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NZ,<a href="AC3E.html#ac5f">Start_1UP_Game_Loop</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="acb2"></span>ACB2</td>
 <td class="instruction">LD (HL),$02</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Write 02 to *<a href="AA06.html#aa3c">1UP_Bouts_Left</a>, ready for the next rank.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="acb4"></span>ACB4</td>
 <td class="instruction">CALL <a href="AF27.html">Advance_Background</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Call <a href="AF27.html">Advance_Background</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="acb7"></span>ACB7</td>
 <td class="instruction">LD A,$01</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Write 01 to *<a href="AF35.html">Redraw_Background</a>, so the new background is drawn.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="acb9"></span>ACB9</td>
 <td class="instruction">LD ($AF35),A</td>
-<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="acbc"></span>
+<div class="comments">
+<div class="paragraph">
+The rank is binary-coded decimal, so 10 is the 10th Dan.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="acbc"></span>ACBC</td>
 <td class="instruction">LD HL,$B05F</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Jump to <a href="AC3E.html#acdb">Start_1UP_Game_Highest_Rank</a> if *<a href="B05F.html">Current_Rank</a> is 10, as that's the highest rank.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="acbf"></span>ACBF</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="acc0"></span>ACC0</td>
 <td class="instruction">CP $10</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="acc2"></span>ACC2</td>
-<td class="instruction">JR Z,<a href="AC3E.html#acdb">Start_1UP_Game_4</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR Z,<a href="AC3E.html#acdb">Start_1UP_Game_Highest_Rank</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="acc4"></span>ACC4</td>
 <td class="instruction">ADD A,$01</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Add one to the rank.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="acc6"></span>ACC6</td>
 <td class="instruction">DAA</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="acc7"></span>ACC7</td>
 <td class="instruction">LD (HL),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="acc8"></span>ACC8</td>
 <td class="instruction">LD HL,$AA80</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Raise 2UP's skill level at *<a href="AA77.html#aa80">2UP_Skill_Level</a> by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="accb"></span>ACCB</td>
 <td class="instruction">INC (HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="accc"></span>ACCC</td>
-<td class="instruction">JP <a href="AC3E.html#ac5f">Start_1UP_Game_0</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JP <a href="AC3E.html#ac5f">Start_1UP_Game_Loop</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="AC3E.html#ac5f">Start_1UP_Game_Loop</a>.</td>
 </tr>
 <tr>
-<td class="asm-label">Start_1UP_Game_2</td>
+<td class="routine-comment" colspan="5">
+<span id="accf"></span>
+<div class="comments">
+<div class="paragraph">
+Nobody won. A draw is played again.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Start_1UP_Game_Test_Draw</td>
 <td class="address-2"><span id="accf"></span>ACCF</td>
 <td class="instruction">CP $81</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Jump to <a href="AC3E.html#acd9">Start_1UP_Game_Over</a> if the result isn't 81 (a draw).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="acd1"></span>ACD1</td>
-<td class="instruction">JR NZ,<a href="AC3E.html#acd9">Start_1UP_Game_3</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NZ,<a href="AC3E.html#acd9">Start_1UP_Game_Over</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="acd3"></span>ACD3</td>
-<td class="instruction">CALL <a href="AC3E.html#ace8">Start_1UP_Game_5</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="ACE8.html">Play_Draw_Animation</a></td>
+<td class="comment-1" rowspan="1">Call <a href="ACE8.html">Play_Draw_Animation</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="acd6"></span>ACD6</td>
-<td class="instruction">JP <a href="AC3E.html#ac5f">Start_1UP_Game_0</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JP <a href="AC3E.html#ac5f">Start_1UP_Game_Loop</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="AC3E.html#ac5f">Start_1UP_Game_Loop</a>.</td>
 </tr>
 <tr>
-<td class="asm-label">Start_1UP_Game_3</td>
+<td class="routine-comment" colspan="5">
+<span id="acd9"></span>
+<div class="comments">
+<div class="paragraph">
+1UP lost, or the game was stopped.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Start_1UP_Game_Over</td>
 <td class="address-2"><span id="acd9"></span>ACD9</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Set <span class="register">A</span> to 00.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="acda"></span>ACDA</td>
 <td class="instruction">RET</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Return.</td>
 </tr>
 <tr>
-<td class="asm-label">Start_1UP_Game_4</td>
+<td class="routine-comment" colspan="5">
+<span id="acdb"></span>
+<div class="comments">
+<div class="paragraph">
+There are no more ranks, so give 2UP a random skill level between 07 and 0A.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Start_1UP_Game_Highest_Rank</td>
 <td class="address-2"><span id="acdb"></span>ACDB</td>
 <td class="instruction">CALL <a href="A3FF.html">Random_Number</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Call <a href="A3FF.html">Random_Number</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="acde"></span>ACDE</td>
-<td class="instruction">AND $03</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">AND %00000011</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-1.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ace0"></span>ACE0</td>
 <td class="instruction">ADD A,$07</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Add 07.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ace2"></span>ACE2</td>
 <td class="instruction">LD ($AA80),A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Write the level to *<a href="AA77.html#aa80">2UP_Skill_Level</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ace5"></span>ACE5</td>
-<td class="instruction">JP <a href="AC3E.html#ac5f">Start_1UP_Game_0</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="routine-comment" colspan="5">
-<span id="ace8"></span>
-<div class="comments">
-<div class="paragraph">
-This entry point is used by the routine at <a href="AD9C.html">Start_2UP_Game</a>.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Start_1UP_Game_5</td>
-<td class="address-2"><span id="ace8"></span>ACE8</td>
-<td class="instruction">LD A,$19</td>
-<td class="comment-1" rowspan="3">Write 19 to; <ul class="">
-<li><a href="AA06.html#aa0c">AA0C</a></li>
-<li><a href="AA41.html#aa4c">AA4C</a></li>
-</ul></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="acea"></span>ACEA</td>
-<td class="instruction">LD ($AA0C),A</td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="aced"></span>ACED</td>
-<td class="instruction">LD ($AA4C),A</td>
-</tr>
-<tr>
-<td class="routine-comment" colspan="5">
-<span id="acf0"></span>
-<div class="comments">
-<div class="paragraph">
-This entry point is used by the routine at <a href="AE26.html">AE26</a>.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Start_1UP_Game_6</td>
-<td class="address-2"><span id="acf0"></span>ACF0</td>
-<td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="7">Write 00 to; <ul class="">
-<li><a href="AA06.html#aa0d">AA0D</a></li>
-<li><a href="AA06.html#aa0b">AA0B</a></li>
-<li><a href="AA41.html#aa4b">AA4B</a></li>
-<li><a href="AA06.html#aa16">AA16</a></li>
-<li><a href="AA41.html#aa56">AA56</a></li>
-<li><a href="AA06.html#aa0d">AA0D</a></li>
-</ul></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="acf1"></span>ACF1</td>
-<td class="instruction">LD ($AA0D),A</td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="acf4"></span>ACF4</td>
-<td class="instruction">LD ($AA0B),A</td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="acf7"></span>ACF7</td>
-<td class="instruction">LD ($AA4B),A</td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="acfa"></span>ACFA</td>
-<td class="instruction">LD ($AA16),A</td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="acfd"></span>ACFD</td>
-<td class="instruction">LD ($AA56),A</td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad00"></span>AD00</td>
-<td class="instruction">LD ($AA0D),A</td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad03"></span>AD03</td>
-<td class="instruction">LD A,$7A</td>
-<td class="comment-1" rowspan="3">Write 7A to; <ul class="">
-<li><a href="AA06.html#aa18">AA18</a></li>
-<li><a href="AA41.html#aa58">AA58</a></li>
-</ul></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad05"></span>AD05</td>
-<td class="instruction">LD ($AA18),A</td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad08"></span>AD08</td>
-<td class="instruction">LD ($AA58),A</td>
-</tr>
-<tr>
-<td class="asm-label">Start_1UP_Game_7</td>
-<td class="address-2"><span id="ad0b"></span>AD0B</td>
-<td class="instruction">CALL <a href="95D4.html">$95D4</a></td>
-<td class="comment-1" rowspan="1">Call <a href="95D4.html">95D4</a>.</td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad0e"></span>AD0E</td>
-<td class="instruction">CALL <a href="BF13.html">Draw_Sprites</a></td>
-<td class="comment-1" rowspan="1">Call <a href="BF13.html">Draw_Sprites</a>.</td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad11"></span>AD11</td>
-<td class="instruction">LD A,($AA0D)</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad14"></span>AD14</td>
-<td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad15"></span>AD15</td>
-<td class="instruction">JR Z,<a href="AC3E.html#ad0b">Start_1UP_Game_7</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad17"></span>AD17</td>
-<td class="instruction">RET</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label">Start_1UP_Game_8</td>
-<td class="address-2"><span id="ad18"></span>AD18</td>
-<td class="instruction">CALL <a href="AE26.html">$AE26</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad1b"></span>AD1B</td>
-<td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad1c"></span>AD1C</td>
-<td class="instruction">RET M</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad1d"></span>AD1D</td>
-<td class="instruction">CALL <a href="AF01.html">$AF01</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad20"></span>AD20</td>
-<td class="instruction">JR Z,<a href="AC3E.html#ad37">Start_1UP_Game_9</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad22"></span>AD22</td>
-<td class="instruction">CALL <a href="900E.html">Yin_Yang_1UP</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad25"></span>AD25</td>
-<td class="instruction">CALL <a href="AF36.html">$AF36</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad28"></span>AD28</td>
-<td class="instruction">LD A,($AA01)</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad2b"></span>AD2B</td>
-<td class="instruction">CP $04</td>
-<td class="comment-1" rowspan="1">Check if player 1 has 4 points.</td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad2d"></span>AD2D</td>
-<td class="instruction">JR NC,<a href="AC3E.html#ad5f">Start_1UP_Game_11</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad2f"></span>AD2F</td>
-<td class="instruction">LD A,($AA41)</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad32"></span>AD32</td>
-<td class="instruction">CP $04</td>
-<td class="comment-1" rowspan="1">Check if player 2 has 4 points.</td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad34"></span>AD34</td>
-<td class="instruction">JP NC,<a href="AC3E.html#ad94">Start_1UP_Game_15</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label">Start_1UP_Game_9</td>
-<td class="address-2"><span id="ad37"></span>AD37</td>
-<td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad38"></span>AD38</td>
-<td class="instruction">LD ($AA08),A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad3b"></span>AD3B</td>
-<td class="instruction">LD ($AA48),A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad3e"></span>AD3E</td>
-<td class="instruction">LD A,($9C2B)</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad41"></span>AD41</td>
-<td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad42"></span>AD42</td>
-<td class="instruction">JR Z,<a href="AC3E.html#ad18">Start_1UP_Game_8</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad44"></span>AD44</td>
-<td class="instruction">LD A,($AA01)</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad47"></span>AD47</td>
-<td class="instruction">LD HL,$AA41</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad4a"></span>AD4A</td>
-<td class="instruction">CP (HL)</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad4b"></span>AD4B</td>
-<td class="instruction">JR C,<a href="AC3E.html#ad94">Start_1UP_Game_15</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad4d"></span>AD4D</td>
-<td class="instruction">JR Z,<a href="AC3E.html#ad51">Start_1UP_Game_10</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad4f"></span>AD4F</td>
-<td class="instruction">JR <a href="AC3E.html#ad5f">Start_1UP_Game_11</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label">Start_1UP_Game_10</td>
-<td class="address-2"><span id="ad51"></span>AD51</td>
-<td class="instruction">LD A,($AA02)</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad54"></span>AD54</td>
-<td class="instruction">LD HL,$AA42</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad57"></span>AD57</td>
-<td class="instruction">CP (HL)</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad58"></span>AD58</td>
-<td class="instruction">JR C,<a href="AC3E.html#ad91">Start_1UP_Game_14</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad5a"></span>AD5A</td>
-<td class="instruction">JR Z,<a href="AC3E.html#ad99">Start_1UP_Game_16</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad5c"></span>AD5C</td>
-<td class="instruction">CALL <a href="AE26.html#ae78">$AE78</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label">Start_1UP_Game_11</td>
-<td class="address-2"><span id="ad5f"></span>AD5F</td>
-<td class="instruction">CALL <a href="AE26.html#ae7a">$AE7A</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad62"></span>AD62</td>
-<td class="instruction">LD A,($9CA5)</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad65"></span>AD65</td>
-<td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad66"></span>AD66</td>
-<td class="instruction">JR Z,<a href="AC3E.html#ad8b">Start_1UP_Game_13</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad68"></span>AD68</td>
-<td class="instruction">LD BC,$F000</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad6b"></span>AD6B</td>
-<td class="instruction">CALL <a href="AF1A.html#af1d">Count_Delay_Loop</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label">Start_1UP_Game_12</td>
-<td class="address-2"><span id="ad6e"></span>AD6E</td>
-<td class="instruction">LD B,$01</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad70"></span>AD70</td>
-<td class="instruction">CALL <a href="AF36.html#af52">$AF52</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad73"></span>AD73</td>
-<td class="instruction">CALL <a href="9CA0.html">Time_Tick</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad76"></span>AD76</td>
-<td class="instruction">CALL <a href="9C93.html">Print_Time</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad79"></span>AD79</td>
-<td class="instruction">LD BC,$F000</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad7c"></span>AD7C</td>
-<td class="instruction">CALL <a href="AF1A.html#af1d">Count_Delay_Loop</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad7f"></span>AD7F</td>
-<td class="instruction">LD A,($9CA5)</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad82"></span>AD82</td>
-<td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad83"></span>AD83</td>
-<td class="instruction">JR NZ,<a href="AC3E.html#ad6e">Start_1UP_Game_12</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad85"></span>AD85</td>
-<td class="instruction">CALL <a href="9C93.html">Print_Time</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad88"></span>AD88</td>
-<td class="instruction">CALL <a href="AF1A.html">Count_Delay</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label">Start_1UP_Game_13</td>
-<td class="address-2"><span id="ad8b"></span>AD8B</td>
-<td class="instruction">CALL <a href="AEF8.html">Init_Time</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad8e"></span>AD8E</td>
-<td class="instruction">LD A,$01</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad90"></span>AD90</td>
-<td class="instruction">RET</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label">Start_1UP_Game_14</td>
-<td class="address-2"><span id="ad91"></span>AD91</td>
-<td class="instruction">CALL <a href="AE26.html#ae9b">$AE9B</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label">Start_1UP_Game_15</td>
-<td class="address-2"><span id="ad94"></span>AD94</td>
-<td class="instruction">CALL <a href="AE26.html#ae9d">$AE9D</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad97"></span>AD97</td>
-<td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad98"></span>AD98</td>
-<td class="instruction">RET</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label">Start_1UP_Game_16</td>
-<td class="address-2"><span id="ad99"></span>AD99</td>
-<td class="instruction">LD A,$81</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="ad9b"></span>AD9B</td>
-<td class="instruction">RET</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JP <a href="AC3E.html#ac5f">Start_1UP_Game_Loop</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="AC3E.html#ac5f">Start_1UP_Game_Loop</a>.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -1015,13 +618,13 @@ Prev: <a href="AC05.html">AC05</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#ac3e">Map</a></td>
 <td class="next">
-Next: <a href="AD9C.html">AD9C</a>
+Next: <a href="ACE8.html">ACE8</a>
 </td>
 </tr>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/44094.html">Switch to decimal</a>.</div>

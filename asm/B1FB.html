@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -99,7 +99,19 @@ Next: <a href="B221.html">B221</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Two short runs through <a href="B297.html">Play_Slow_Tone</a>, each 40 bytes long, with every bit of the delay byte kept. A pause separates the runs.
+Plays two short noises with a pause between them. Each one uses 40 bytes of the ROM as the delays for <a href="B297.html">Play_Slow_Tone</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="b1fb"></span>
+<div class="comments">
+<div class="paragraph">
+<audio controls="" src="../audio/two-tones.wav">
+<p>Your browser doesn't support HTML5 audio. Here is a <a href="../audio/two-tones.wav">link to the audio</a> instead.</p>
+</audio>
 </div>
 </div>
 </td>
@@ -108,7 +120,7 @@ Two short runs through <a href="B297.html">Play_Slow_Tone</a>, each 40 bytes lon
 <td class="asm-label">Play_Two_Tones</td>
 <td class="address-2"><span id="b1fb"></span>B1FB</td>
 <td class="instruction">LD A,$FF</td>
-<td class="comment-1" rowspan="3">First run, every bit kept, from 00E0 to 0120.</td>
+<td class="comment-1" rowspan="3">For the first noise, set the mask to keep every bit, and use the ROM bytes from 00E0 up to 0120.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -130,7 +142,7 @@ Two short runs through <a href="B297.html">Play_Slow_Tone</a>, each 40 bytes lon
 <td class="asm-label"></td>
 <td class="address-1"><span id="b206"></span>B206</td>
 <td class="instruction">LD HL,$2000</td>
-<td class="comment-1" rowspan="2">Write 2000 to <a href="B144.html#b151">Sound_Delay_Count</a>.</td>
+<td class="comment-1" rowspan="2">Write 2000 to *<a href="B144.html#b151">Sound_Delay_Count</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -147,7 +159,7 @@ Two short runs through <a href="B297.html">Play_Slow_Tone</a>, each 40 bytes lon
 <td class="asm-label"></td>
 <td class="address-1"><span id="b20f"></span>B20F</td>
 <td class="instruction">LD HL,$FFFF</td>
-<td class="comment-1" rowspan="2">Write FFFF to <a href="B144.html#b151">Sound_Delay_Count</a>.</td>
+<td class="comment-1" rowspan="2">Write FFFF to *<a href="B144.html#b151">Sound_Delay_Count</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -158,7 +170,7 @@ Two short runs through <a href="B297.html">Play_Slow_Tone</a>, each 40 bytes lon
 <td class="asm-label"></td>
 <td class="address-1"><span id="b215"></span>B215</td>
 <td class="instruction">LD A,$FF</td>
-<td class="comment-1" rowspan="3">Second run, every bit kept, from 03C0 to 0400.</td>
+<td class="comment-1" rowspan="3">For the second noise, keep every bit again, and use the ROM bytes from 03C0 up to 0400.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -196,7 +208,7 @@ Next: <a href="B221.html">B221</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/45563.html">Switch to decimal</a>.</div>

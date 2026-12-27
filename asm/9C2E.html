@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -93,19 +93,22 @@ Next: <a href="9C53.html">9C53</a>
 </td>
 </tr>
 </table>
-<div class="description">9C2E: Game Entry Point</div>
+<div class="description">9C2E: Start Game</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="8800.html">8800</a>.
+Used by the routine at <a href="8800.html">GameEntryPoint</a>.
+</div>
+<div class="paragraph">
+Sets the game up and starts the main loop.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Game_Start</td>
+<td class="asm-label">Start_Game</td>
 <td class="address-2"><span id="9c2e"></span>9C2E</td>
 <td class="instruction">DI</td>
 <td class="comment-1" rowspan="1">Disable interrupts.</td>
@@ -114,20 +117,7 @@ Used by the routine at <a href="8800.html">8800</a>.
 <td class="asm-label"></td>
 <td class="address-1"><span id="9c2f"></span>9C2F</td>
 <td class="instruction">LD A,$05</td>
-<td class="comment-1" rowspan="2">Set border colour to INK:CYAN, PAPER:BLACK. <table class="default">
-<tr>
-<th colspan="1" rowspan="1">Value</th>
-<th colspan="1" rowspan="1">Ink</th>
-<th colspan="1" rowspan="1">Paper</th>
-<th colspan="1" rowspan="1">Bright</th>
-</tr>
-<tr>
-<td class="centre" colspan="1" rowspan="1">05</td>
-<td class="centre" colspan="1" rowspan="1">05</td>
-<td class="centre" colspan="1" rowspan="1">00</td>
-<td class="centre" colspan="1" rowspan="1">00</td>
-</tr>
-</table></td>
+<td class="comment-1" rowspan="2">Set the border colour to CYAN.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -148,14 +138,24 @@ Used by the routine at <a href="8800.html">8800</a>.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="9c37"></span>9C37</td>
-<td class="instruction">CALL <a href="B138.html">Game_Initialisation</a></td>
-<td class="comment-1" rowspan="1">Call <a href="B138.html">Game_Initialisation</a>.</td>
+<td class="instruction">CALL <a href="B138.html">Initialise_Sound</a></td>
+<td class="comment-1" rowspan="1">Call <a href="B138.html">Initialise_Sound</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9c3a"></span>
+<div class="comments">
+<div class="paragraph">
+The snapshot used for this disassembly already has this data in place.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="9c3a"></span>9C3A</td>
 <td class="instruction">LD DE,$5F00</td>
-<td class="comment-1" rowspan="4">Copies a large chunk of code from 6000 to 5F00. See the .t2s file.</td>
+<td class="comment-1" rowspan="4">Copy 2100 bytes from 6000 down to <a href="5F00.html">Background_Reference</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -177,8 +177,8 @@ Used by the routine at <a href="8800.html">8800</a>.
 <td class="address-1"><span id="9c45"></span>9C45</td>
 <td class="instruction">LD A,$00</td>
 <td class="comment-1" rowspan="5">Write 0000 to; <ul class="">
-<li><a href="C423.html">Player_1_Frame</a></li>
-<li><a href="C425.html">Player_2_Frame</a></li>
+<li>*<a href="C423.html">Player_1_Frame</a></li>
+<li>*<a href="C425.html">Player_2_Frame</a></li>
 </ul></td>
 </tr>
 <tr>
@@ -221,7 +221,7 @@ Next: <a href="9C53.html">9C53</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/39982.html">Switch to decimal</a>.</div>

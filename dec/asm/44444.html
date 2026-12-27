@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -85,11 +85,11 @@
 <table class="asm-navigation">
 <tr>
 <td class="prev">
-Prev: <a href="44094.html">44094</a>
+Prev: <a href="44312.html">44312</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#44444">Map</a></td>
 <td class="next">
-Next: <a href="44582.html">44582</a>
+Next: <a href="44564.html">44564</a>
 </td>
 </tr>
 </table>
@@ -101,6 +101,9 @@ Next: <a href="44582.html">44582</a>
 <div class="paragraph">
 Used by the routine at <a href="44037.html">Main_Game</a>.
 </div>
+<div class="paragraph">
+Plays a two player game. This is always four bouts, and the player with the highest score at the end wins.
+</div>
 </div>
 </td>
 </tr>
@@ -109,11 +112,11 @@ Used by the routine at <a href="44037.html">Main_Game</a>.
 <td class="address-2"><span id="44444"></span>44444</td>
 <td class="instruction">XOR A</td>
 <td class="comment-1" rowspan="6">Write 0 to; <ul class="">
-<li><a href="45150.html#45151">Current_Rank</a></li>
-<li><a href="43526.html">Is_Demo_Mode</a></li>
-<li><a href="43585.html#43590">43590</a></li>
-<li><a href="43526.html#43528">P1_Points_Awarded</a></li>
-<li><a href="43585.html#43592">P2_Points_Awarded</a></li>
+<li>*<a href="45151.html">Current_Rank</a></li>
+<li>*<a href="43526.html">1UP_Computer_Controlled</a></li>
+<li>*<a href="43585.html#43590">2UP_Computer_Controlled</a></li>
+<li>*<a href="43526.html#43528">1UP_Points_Awarded</a></li>
+<li>*<a href="43585.html#43592">2UP_Points_Awarded</a></li>
 </ul></td>
 </tr>
 <tr>
@@ -145,12 +148,27 @@ Used by the routine at <a href="44037.html">Main_Game</a>.
 <td class="asm-label"></td>
 <td class="address-1"><span id="44460"></span>44460</td>
 <td class="instruction">LD A,2</td>
-<td class="comment-1" rowspan="2">Write 2 to <a href="44852.html">Current_Background</a>.</td>
+<td class="comment-1" rowspan="2">Write 2 to *<a href="44852.html">Current_Background</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44462"></span>44462</td>
 <td class="instruction">LD (44852),A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44465"></span>
+<div class="comments">
+<div class="paragraph">
+Play the music at the start of the game.
+</div>
+<div class="paragraph">
+<audio controls="" src="../../audio/intro-music.wav">
+<p>Your browser doesn't support HTML5 audio. Here is a <a href="../../audio/intro-music.wav">link to the audio</a> instead.</p>
+</audio>
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -171,16 +189,15 @@ Used by the routine at <a href="44037.html">Main_Game</a>.
 <td class="comment-1" rowspan="1">Call <a href="44811.html">Reset_Score</a>.</td>
 </tr>
 <tr>
-<td class="asm-label">Start_2UP_Game_0</td>
+<td class="asm-label">Start_2UP_Game_Loop</td>
 <td class="address-2"><span id="44474"></span>44474</td>
 <td class="instruction">LD A,(44852)</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>=<a href="44852.html">Current_Background</a>.</td>
+<td class="comment-1" rowspan="2">Call <a href="37376.html">Draw_Background</a> to draw the background in *<a href="44852.html">Current_Background</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44477"></span>44477</td>
-<td class="instruction">CALL <a href="37376.html">DrawBackground</a></td>
-<td class="comment-1" rowspan="1">Call <a href="37376.html">DrawBackground</a>.</td>
+<td class="instruction">CALL <a href="37376.html">Draw_Background</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -192,31 +209,29 @@ Used by the routine at <a href="44037.html">Main_Game</a>.
 <td class="asm-label"></td>
 <td class="address-1"><span id="44483"></span>44483</td>
 <td class="instruction">LD B,0</td>
-<td class="comment-1" rowspan="1"><span class="register">B</span>=0.</td>
+<td class="comment-1" rowspan="2">Call <a href="44854.html#44882">Add_1UP_Score</a> to add nothing, which just prints 1UP's score.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44485"></span>44485</td>
-<td class="instruction">CALL <a href="44854.html#44882">44882</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44854.html#44882">44882</a>.</td>
+<td class="instruction">CALL <a href="44854.html#44882">Add_1UP_Score</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44488"></span>44488</td>
 <td class="instruction">LD B,0</td>
-<td class="comment-1" rowspan="1"><span class="register">B</span>=0.</td>
+<td class="comment-1" rowspan="2">Call <a href="44854.html#44951">Add_2UP_Score</a> to do the same for 2UP.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44490"></span>44490</td>
-<td class="instruction">CALL <a href="44854.html#44951">44951</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44854.html#44951">44951</a>.</td>
+<td class="instruction">CALL <a href="44854.html#44951">Add_2UP_Score</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44493"></span>44493</td>
 <td class="instruction">LD HL,45112</td>
-<td class="comment-1" rowspan="1"><span class="register">HL</span>=<a href="45092.html#45112">45112</a>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the last byte of <a href="45092.html#45110">HighScore_Two_Player</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -233,14 +248,14 @@ Used by the routine at <a href="44037.html">Main_Game</a>.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44502"></span>44502</td>
-<td class="instruction">CALL <a href="44792.html">Init_Time</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44792.html">Init_Time</a>.</td>
+<td class="instruction">CALL <a href="44792.html">Initialise_Time</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44792.html">Initialise_Time</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44505"></span>44505</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="2">Write 0 to <a href="39979.html">39979</a>.</td>
+<td class="comment-1" rowspan="2">Write 0 to *<a href="39979.html">Time_Up</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -250,210 +265,212 @@ Used by the routine at <a href="44037.html">Main_Game</a>.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44509"></span>44509</td>
-<td class="instruction">CALL <a href="44444.html#44564">Start_2UP_Game_5</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44444.html#44564">Start_2UP_Game_5</a>.</td>
+<td class="instruction">CALL <a href="44564.html">Play_2UP_Bout</a></td>
+<td class="comment-1" rowspan="3">Call <a href="44564.html">Play_2UP_Bout</a> and return if the game was stopped.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44512"></span>44512</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44513"></span>44513</td>
 <td class="instruction">RET M</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44514"></span>44514</td>
 <td class="instruction">CALL <a href="44839.html">Advance_Background</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Call <a href="44839.html">Advance_Background</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44517"></span>
+<div class="comments">
+<div class="paragraph">
+Play the music again after each bout.
+</div>
+<div class="paragraph">
+<audio controls="" src="../../audio/intro-music.wav">
+<p>Your browser doesn't support HTML5 audio. Here is a <a href="../../audio/intro-music.wav">link to the audio</a> instead.</p>
+</audio>
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44517"></span>44517</td>
 <td class="instruction">CALL <a href="37072.html#37073">Intro_Music</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Call <a href="37072.html#37073">Intro_Music</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44520"></span>
+<div class="comments">
+<div class="paragraph">
+The rank isn't shown in a two player game, so it's used to count the bouts.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44520"></span>44520</td>
 <td class="instruction">LD HL,45151</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="5">Add one to *<a href="45151.html">Current_Rank</a>, and jump to <a href="44444.html#44531">Start_2UP_Game_Over</a> if it's now 4.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44523"></span>44523</td>
 <td class="instruction">INC (HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44524"></span>44524</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44525"></span>44525</td>
 <td class="instruction">CP 4</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44527"></span>44527</td>
-<td class="instruction">JR Z,<a href="44444.html#44531">Start_2UP_Game_1</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR Z,<a href="44444.html#44531">Start_2UP_Game_Over</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44529"></span>44529</td>
-<td class="instruction">JR <a href="44444.html#44474">Start_2UP_Game_0</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR <a href="44444.html#44474">Start_2UP_Game_Loop</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="44444.html#44474">Start_2UP_Game_Loop</a>.</td>
 </tr>
 <tr>
-<td class="asm-label">Start_2UP_Game_1</td>
+<td class="routine-comment" colspan="5">
+<span id="44531"></span>
+<div class="comments">
+<div class="paragraph">
+The game is over, so show who won.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Start_2UP_Game_Over</td>
 <td class="address-2"><span id="44531"></span>44531</td>
 <td class="instruction">CALL <a href="42567.html">Check_HighScore</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Call <a href="42567.html">Check_HighScore</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44534"></span>44534</td>
 <td class="instruction">LD A,(42678)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Jump to <a href="44444.html#44551">Start_2UP_Game_Draw</a> if *<a href="42678.html">Match_Winner</a> shows it's a draw.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44537"></span>44537</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44538"></span>44538</td>
-<td class="instruction">JR Z,<a href="44444.html#44551">Start_2UP_Game_2</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR Z,<a href="44444.html#44551">Start_2UP_Game_Draw</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44540"></span>44540</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Jump to <a href="44444.html#44556">Start_2UP_Game_2UP_Won</a> if 2UP won.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44541"></span>44541</td>
-<td class="instruction">JR NZ,<a href="44444.html#44556">Start_2UP_Game_3</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NZ,<a href="44444.html#44556">Start_2UP_Game_2UP_Won</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44543"></span>44543</td>
-<td class="instruction">CALL <a href="44582.html#44664">44664</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="44582.html#44664">Play_Round_Return</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44582.html#44664">Play_Round_Return</a>, which does nothing.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44546"></span>44546</td>
-<td class="instruction">CALL <a href="44582.html#44666">44666</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="44666.html">Play_1UP_Victory</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44666.html">Play_1UP_Victory</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44549"></span>44549</td>
-<td class="instruction">JR <a href="44444.html#44562">Start_2UP_Game_4</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR <a href="44444.html#44562">Start_2UP_Game_Finish</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="44444.html#44562">Start_2UP_Game_Finish</a>.</td>
 </tr>
 <tr>
-<td class="asm-label">Start_2UP_Game_2</td>
+<td class="routine-comment" colspan="5">
+<span id="44551"></span>
+<div class="comments">
+<div class="paragraph">
+It's a draw.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Start_2UP_Game_Draw</td>
 <td class="address-2"><span id="44551"></span>44551</td>
-<td class="instruction">CALL <a href="44094.html#44264">Start_1UP_Game_5</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="44264.html">Play_Draw_Animation</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44264.html">Play_Draw_Animation</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44554"></span>44554</td>
-<td class="instruction">JR <a href="44444.html#44562">Start_2UP_Game_4</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR <a href="44444.html#44562">Start_2UP_Game_Finish</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="44444.html#44562">Start_2UP_Game_Finish</a>.</td>
 </tr>
 <tr>
-<td class="asm-label">Start_2UP_Game_3</td>
+<td class="routine-comment" colspan="5">
+<span id="44556"></span>
+<div class="comments">
+<div class="paragraph">
+2UP won.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Start_2UP_Game_2UP_Won</td>
 <td class="address-2"><span id="44556"></span>44556</td>
-<td class="instruction">CALL <a href="44582.html#44699">44699</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="44666.html#44699">Play_2UP_Victory_Unused</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44666.html#44699">Play_2UP_Victory_Unused</a>, which does nothing.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44559"></span>44559</td>
-<td class="instruction">CALL <a href="44582.html#44701">44701</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="44666.html#44701">Play_2UP_Victory</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44666.html#44701">Play_2UP_Victory</a>.</td>
 </tr>
 <tr>
-<td class="asm-label">Start_2UP_Game_4</td>
+<td class="routine-comment" colspan="5">
+<span id="44562"></span>
+<div class="comments">
+<div class="paragraph">
+Finish the game.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Start_2UP_Game_Finish</td>
 <td class="address-2"><span id="44562"></span>44562</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Set <span class="register">A</span> to 0.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44563"></span>44563</td>
-<td class="instruction">RET</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label">Start_2UP_Game_5</td>
-<td class="address-2"><span id="44564"></span>44564</td>
-<td class="instruction">CALL <a href="44582.html">44582</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="44567"></span>44567</td>
-<td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="44568"></span>44568</td>
-<td class="instruction">RET M</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="44569"></span>44569</td>
-<td class="instruction">CALL <a href="37022.html">New_Round</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="44572"></span>44572</td>
-<td class="instruction">CALL <a href="44854.html">44854</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="44575"></span>44575</td>
-<td class="instruction">LD A,(39979)</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="44578"></span>44578</td>
-<td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="44579"></span>44579</td>
-<td class="instruction">JR Z,<a href="44444.html#44564">Start_2UP_Game_5</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="44581"></span>44581</td>
 <td class="instruction">RET</td>
 <td class="comment-1" rowspan="1">Return.</td>
 </tr>
@@ -461,17 +478,17 @@ Used by the routine at <a href="44037.html">Main_Game</a>.
 <table class="asm-navigation">
 <tr>
 <td class="prev">
-Prev: <a href="44094.html">44094</a>
+Prev: <a href="44312.html">44312</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#44444">Map</a></td>
 <td class="next">
-Next: <a href="44582.html">44582</a>
+Next: <a href="44564.html">44564</a>
 </td>
 </tr>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/AD9C.html">Switch to hexadecimal</a>.</div>

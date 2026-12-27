@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -99,7 +99,19 @@ Next: <a href="B191.html">B191</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-A long run of delay bytes through <a href="B297.html">Play_Slow_Tone</a>, from 000A up to 0300. Only bits 0-5 of each byte are kept.
+Plays noise, by using the ROM bytes from 000A up to 0300 as the delays for <a href="B297.html">Play_Slow_Tone</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="b185"></span>
+<div class="comments">
+<div class="paragraph">
+<audio controls="" src="../audio/slow-sweep.wav">
+<p>Your browser doesn't support HTML5 audio. Here is a <a href="../audio/slow-sweep.wav">link to the audio</a> instead.</p>
+</audio>
 </div>
 </div>
 </td>
@@ -108,7 +120,7 @@ A long run of delay bytes through <a href="B297.html">Play_Slow_Tone</a>, from 0
 <td class="asm-label">Play_Slow_Sweep</td>
 <td class="address-2"><span id="b185"></span>B185</td>
 <td class="instruction">LD A,$3F</td>
-<td class="comment-1" rowspan="3">Mask bits 0-5, from 000A to 0300.</td>
+<td class="comment-1" rowspan="3">Set the mask to keep bits 0-5, and use the ROM bytes from 000A up to 0300.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -146,7 +158,7 @@ Next: <a href="B191.html">B191</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/45445.html">Switch to decimal</a>.</div>

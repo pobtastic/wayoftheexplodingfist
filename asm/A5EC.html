@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Game status buffer entry at A5EC</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Game status buffer entry at A5EC. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Game status buffer entry at A5EC" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Game status buffer entry at A5EC. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A5EC.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A5EC.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Game status buffer entry at A5EC",
+"name": "The Way Of The Exploding Fist: Game status buffer entry at A5EC",
+"description": "The Way Of The Exploding Fist: Game status buffer entry at A5EC. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A5EC.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Game status buffer entry at A5EC"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A5EC.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Google Analytics, loaded only after cookie consent -->
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+</head>
+<body class="Asm-g">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Game Status Buffer</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="A583.html">A583</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#a5ec">Map</a></td>
+<td class="next">
+Next: <a href="A647.html">A647</a>
+</td>
+</tr>
+</table>
+<div class="description">A5EC: Fighter Workspace</div>
+<table class="disassembly">
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="details">
+<div class="paragraph">
+Copies of both fighters' data, along with the variables <a href="A090.html">Handler_ComputerPlayer</a> and <a href="A402.html">Initialise_ComputerPlayer</a> use to work on them.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Workspace</td>
+<td class="address-1"><span id="a5ec"></span>A5EC</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">The fighter's horizontal position.</td>
+</tr>
+<tr>
+<td class="asm-label">Workspace_Opponent_Position</td>
+<td class="address-1"><span id="a5ed"></span>A5ED</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">The opponent's horizontal position.</td>
+</tr>
+<tr>
+<td class="asm-label">Workspace_Distance</td>
+<td class="address-1"><span id="a5ee"></span>A5EE</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Distance between the fighters.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a5ef"></span>A5EF</td>
+<td class="instruction">DEFB $00,$00</td>
+<td class="comment-1" rowspan="1">Not used.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a5f1"></span>
+<div class="comments">
+<div class="paragraph">
+The fighter. Copied from <a href="AA00.html">1UP_Last_Computer_Move</a> by <a href="AADC.html">Workspace_Load_1UP</a>, or from <a href="AA40.html">2UP_Last_Computer_Move</a> by <a href="AADC.html#ab22">Workspace_Load_2UP</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Last_Computer_Move</td>
+<td class="address-1"><span id="a5f1"></span>A5F1</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Last move the computer chose.</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Yin_Yang</td>
+<td class="address-1"><span id="a5f2"></span>A5F2</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Yin-yang count.</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Bout_Points</td>
+<td class="address-1"><span id="a5f3"></span>A5F3</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Points scored in this bout.</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Forced_Move</td>
+<td class="address-1"><span id="a5f4"></span>A5F4</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Move forced by being hit, or 00 if not hit.</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Current_Move</td>
+<td class="address-1"><span id="a5f5"></span>A5F5</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Current move.</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Requested_Move</td>
+<td class="address-1"><span id="a5f6"></span>A5F6</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Requested move.</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Computer_Controlled</td>
+<td class="address-1"><span id="a5f7"></span>A5F7</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Set when the computer is controlling the fighter.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a5f8"></span>A5F8</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Not used.</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Points_Awarded</td>
+<td class="address-1"><span id="a5f9"></span>A5F9</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Points just awarded.</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Move_Held</td>
+<td class="address-1"><span id="a5fa"></span>A5FA</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Set when the move is being held on its last frame.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a5fb"></span>A5FB</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Not used.</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Current_Animation</td>
+<td class="address-1"><span id="a5fc"></span>A5FC</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Animation being played.</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Next_Animation</td>
+<td class="address-1"><span id="a5fd"></span>A5FD</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Animation to play next.</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Animation_Finished</td>
+<td class="address-1"><span id="a5fe"></span>A5FE</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Set when the animation has finished.</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Steps_Left</td>
+<td class="address-1"><span id="a5ff"></span>A5FF</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Number of steps left in the animation.</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Total_Steps</td>
+<td class="address-1"><span id="a600"></span>A600</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Total number of steps in the animation.</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Step_Counter</td>
+<td class="address-1"><span id="a601"></span>A601</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Step counter.</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Step_Time</td>
+<td class="address-1"><span id="a602"></span>A602</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">How long to show the current step for.</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Current_Frame</td>
+<td class="address-1"><span id="a603"></span>A603</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Current frame.</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Copied_Frame</td>
+<td class="address-1"><span id="a604"></span>A604</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Copy of the current frame.</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Step_Pointer</td>
+<td class="address-1"><span id="a605"></span>A605</td>
+<td class="instruction">DEFW $0000</td>
+<td class="comment-1" rowspan="1">Pointer to the current step in <a href="9368.html">Animation_Data</a>.</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Playing_Backwards</td>
+<td class="address-1"><span id="a607"></span>A607</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Set when the animation is playing backwards.</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Direction</td>
+<td class="address-1"><span id="a608"></span>A608</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Direction (00 is right, 01 is left).</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Vertical_Position</td>
+<td class="address-1"><span id="a609"></span>A609</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Vertical position.</td>
+</tr>
+<tr>
+<td class="asm-label">Fighter_Horizontal_Position</td>
+<td class="address-1"><span id="a60a"></span>A60A</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Horizontal position.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a60b"></span>
+<div class="comments">
+<div class="paragraph">
+The computer player's settings. Copied from <a href="AA8B.html">1UP_Computer_Settings</a> by <a href="AADC.html#ab0a">Workspace_Load_1UP_Settings</a>, or from <a href="AA77.html">2UP_Computer_Settings</a> by <a href="AADC.html#ab50">Workspace_Load_2UP_Settings</a>. Each limit is a mask for a random number.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Response_Delay_Limit</td>
+<td class="address-1"><span id="a60b"></span>A60B</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Limit for the delay before responding to an attack.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a60c"></span>A60C</td>
+<td class="instruction">DEFB $EA,$7F</td>
+<td class="comment-1" rowspan="1">Not used.</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Turning_Around</td>
+<td class="address-1"><span id="a60e"></span>A60E</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Set when turning around.</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Hold_Limit</td>
+<td class="address-1"><span id="a60f"></span>A60F</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Limit for how long a move is held.</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Walk_Or_Stand_Count</td>
+<td class="address-1"><span id="a610"></span>A610</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Count until changing between walking and standing.</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Attack_Count</td>
+<td class="address-1"><span id="a611"></span>A611</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Count until the next attack.</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Attack_Variation_Limit</td>
+<td class="address-1"><span id="a612"></span>A612</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Limit for how much the choice of attack varies.</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Attack_Distance</td>
+<td class="address-1"><span id="a613"></span>A613</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Distance used for choosing an attack.</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Skill_Level</td>
+<td class="address-1"><span id="a614"></span>A614</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Skill level.</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Behind_Choice_Limit</td>
+<td class="address-1"><span id="a615"></span>A615</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Limit for the choice made when the opponent is behind.</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_After_Hit_Count</td>
+<td class="address-1"><span id="a616"></span>A616</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Count until standing after hitting the opponent.</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Attack_Delay_Limit</td>
+<td class="address-1"><span id="a617"></span>A617</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Limit for the delay before attacking.</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Current_Plan</td>
+<td class="address-1"><span id="a618"></span>A618</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Current plan (see <a href="B300.html#b3a9">Plans_Jump_Table</a>), or 00 if there isn't one.</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Walk_Limit</td>
+<td class="address-1"><span id="a619"></span>A619</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Limit for how long to walk.</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Stand_Limit</td>
+<td class="address-1"><span id="a61a"></span>A61A</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Limit for how long to stand between walks.</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Response_Count</td>
+<td class="address-1"><span id="a61b"></span>A61B</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Count until responding to an attack.</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Release_Count</td>
+<td class="address-1"><span id="a61c"></span>A61C</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Count until letting go of a held move.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a61d"></span>A61D</td>
+<td class="instruction">DEFB $00,$00,$00,$00,$00,$00,$00,$00</td>
+<td class="comment-1" rowspan="2">Not used.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a625"></span>A625</td>
+<td class="instruction">DEFB $00,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a62b"></span>
+<div class="comments">
+<div class="paragraph">
+The opponent. Copied from <a href="AA40.html">2UP_Last_Computer_Move</a> by <a href="AADC.html">Workspace_Load_1UP</a>, or from <a href="AA00.html">1UP_Last_Computer_Move</a> by <a href="AADC.html#ab22">Workspace_Load_2UP</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Last_Computer_Move</td>
+<td class="address-1"><span id="a62b"></span>A62B</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Last move the computer chose.</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Yin_Yang</td>
+<td class="address-1"><span id="a62c"></span>A62C</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Yin-yang count.</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Bout_Points</td>
+<td class="address-1"><span id="a62d"></span>A62D</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Points scored in this bout.</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Forced_Move</td>
+<td class="address-1"><span id="a62e"></span>A62E</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Move forced by being hit, or 00 if not hit.</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Current_Move</td>
+<td class="address-1"><span id="a62f"></span>A62F</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Current move.</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Requested_Move</td>
+<td class="address-1"><span id="a630"></span>A630</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Requested move.</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Computer_Controlled</td>
+<td class="address-1"><span id="a631"></span>A631</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Set when the computer is controlling the opponent.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a632"></span>A632</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Not used.</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Points_Awarded</td>
+<td class="address-1"><span id="a633"></span>A633</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Points just awarded.</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Move_Held</td>
+<td class="address-1"><span id="a634"></span>A634</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Set when the move is being held on its last frame.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a635"></span>A635</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Not used.</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Current_Animation</td>
+<td class="address-1"><span id="a636"></span>A636</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Animation being played.</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Next_Animation</td>
+<td class="address-1"><span id="a637"></span>A637</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Animation to play next.</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Animation_Finished</td>
+<td class="address-1"><span id="a638"></span>A638</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Set when the animation has finished.</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Steps_Left</td>
+<td class="address-1"><span id="a639"></span>A639</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Number of steps left in the animation.</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Total_Steps</td>
+<td class="address-1"><span id="a63a"></span>A63A</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Total number of steps in the animation.</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Step_Counter</td>
+<td class="address-1"><span id="a63b"></span>A63B</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Step counter.</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Step_Time</td>
+<td class="address-1"><span id="a63c"></span>A63C</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">How long to show the current step for.</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Current_Frame</td>
+<td class="address-1"><span id="a63d"></span>A63D</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Current frame.</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Copied_Frame</td>
+<td class="address-1"><span id="a63e"></span>A63E</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Copy of the current frame.</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Step_Pointer</td>
+<td class="address-1"><span id="a63f"></span>A63F</td>
+<td class="instruction">DEFW $0000</td>
+<td class="comment-1" rowspan="1">Pointer to the current step in <a href="9368.html">Animation_Data</a>.</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Playing_Backwards</td>
+<td class="address-1"><span id="a641"></span>A641</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Set when the animation is playing backwards.</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Direction</td>
+<td class="address-1"><span id="a642"></span>A642</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Direction (00 is right, 01 is left).</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Vertical_Position</td>
+<td class="address-1"><span id="a643"></span>A643</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Vertical position.</td>
+</tr>
+<tr>
+<td class="asm-label">Opponent_Horizontal_Position</td>
+<td class="address-1"><span id="a644"></span>A644</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Horizontal position.</td>
+</tr>
+<tr>
+<td class="asm-label">Workspace_Unused_Byte</td>
+<td class="address-1"><span id="a645"></span>A645</td>
+<td class="instruction">DEFB $7E</td>
+<td class="comment-1" rowspan="1">Written by <a href="9CA8.html">Initialise_Round</a>, but never used.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a646"></span>
+<div class="comments">
+<div class="paragraph">
+This isn't copied for each fighter, so when the computer controls both of them they share the value which was set last.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Response_Choice_Limit</td>
+<td class="address-1"><span id="a646"></span>A646</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Limit for the choice of response to an attack.</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="A583.html">A583</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#a5ec">Map</a></td>
+<td class="next">
+Next: <a href="A647.html">A647</a>
+</td>
+</tr>
+</table>
+<footer>
+<div class="release"></div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../dec/asm/42476.html">Switch to decimal</a>.</div>
+</footer>
+</body>
+</html>

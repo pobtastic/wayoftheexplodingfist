@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -93,16 +93,16 @@ Next: <a href="45433.html">45433</a>
 </td>
 </tr>
 </table>
-<div class="description">45402: Dispatch Sound</div>
+<div class="description">45402: Play Sound Effect</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="38725.html">Game_Over</a>.
+Used by the routine at <a href="38725.html">Update_Fight</a>.
 </div>
 <div class="paragraph">
-Plays the effect for the effect number when <a href="45818.html">Flag_Sound</a> is on, then clears <a href="45380.html#45392">Sound_Effect</a>. 0 plays nothing.
+Plays a sound effect, unless the sound is turned off (see <a href="45818.html">Flag_Sound</a>). Once it has been played, <a href="45380.html#45392">Sound_Effect</a> is cleared so that it doesn't play again.
 </div>
 </div>
 <table class="input">
@@ -117,7 +117,7 @@ Plays the effect for the effect number when <a href="45818.html">Flag_Sound</a> 
 </td>
 </tr>
 <tr>
-<td class="asm-label">Dispatch_Sound</td>
+<td class="asm-label">Play_Sound_Effect</td>
 <td class="address-2"><span id="45402"></span>45402</td>
 <td class="instruction">AND A</td>
 <td class="comment-1" rowspan="2">Return if the effect number is zero.</td>
@@ -131,7 +131,7 @@ Plays the effect for the effect number when <a href="45818.html">Flag_Sound</a> 
 <td class="asm-label"></td>
 <td class="address-1"><span id="45404"></span>45404</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="5">Return if <a href="45818.html">Flag_Sound</a> is off, keeping the effect number.</td>
+<td class="comment-1" rowspan="5">Return if *<a href="45818.html">Flag_Sound</a> is off, keeping the effect number.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -208,14 +208,14 @@ Plays the effect for the effect number when <a href="45818.html">Flag_Sound</a> 
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45424"></span>45424</td>
-<td class="instruction">CALL <a href="45402.html#45432">Dispatch_Sound_Jump</a></td>
+<td class="instruction">CALL <a href="45402.html#45432">Play_Sound_Effect_Jump</a></td>
 <td class="comment-1" rowspan="1">Call the effect.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45427"></span>45427</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="2">Write 0 to <a href="45380.html#45392">Sound_Effect</a>.</td>
+<td class="comment-1" rowspan="2">Write 0 to *<a href="45380.html#45392">Sound_Effect</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -239,7 +239,7 @@ Called so the effect returns to the clear above.
 </td>
 </tr>
 <tr>
-<td class="asm-label">Dispatch_Sound_Jump</td>
+<td class="asm-label">Play_Sound_Effect_Jump</td>
 <td class="address-2"><span id="45432"></span>45432</td>
 <td class="instruction">JP (HL)</td>
 <td class="comment-1" rowspan="1">Jump to the effect.</td>
@@ -258,7 +258,7 @@ Next: <a href="45433.html">45433</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/B15A.html">Switch to hexadecimal</a>.</div>

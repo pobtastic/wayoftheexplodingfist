@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -99,149 +99,136 @@ Next: <a href="92FF.html">92FF</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="8C54.html">Game_Configs_Main</a>, <a href="8CDB.html">Game_Configs_Controls</a>, <a href="8D99.html">Game_Configs_Keys</a>, <a href="909E.html">New_Round</a>, <a href="932C.html">Time_Buffer</a>, <a href="98BF.html">Print_Player_Count</a>, <a href="A685.html">Print_HighScore</a>, <a href="AB70.html">Demo_Mode</a>, <a href="AC05.html">Main_Game</a>, <a href="AC3E.html">Start_1UP_Game</a>, <a href="AEBF.html">Show_Rank</a> and <a href="AF36.html">AF36</a>.
+Used by the routines at <a href="8C54.html">Game_Settings_Main</a>, <a href="8CDB.html">Game_Settings_Controls</a>, <a href="8D99.html">Game_Settings_Keys</a>, <a href="909E.html">New_Round</a>, <a href="932C.html">Time_Buffer</a>, <a href="98BF.html">Print_Player_Count</a>, <a href="A685.html">Print_HighScore</a>, <a href="AB70.html">Demo_Mode</a>, <a href="AC05.html">Main_Game</a>, <a href="AC3E.html">Start_1UP_Game</a>, <a href="AEBF.html">Show_Rank</a> and <a href="AF36.html">Award_1UP_Points</a>.
 </div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="routine-comment" colspan="5">
-<span id="92e4"></span>
-<div class="comments">
 <div class="paragraph">
-<table class="default">
-<tr>
-<th colspan="1" rowspan="1">REGde</th>
-<th colspan="1" rowspan="1">REGhl</th>
+Prints a string which ends with 00.
+</div>
+</div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
 </tr>
 <tr>
-<td class="centre" colspan="1" rowspan="1">Memory location of string</td>
-<td class="centre" colspan="1" rowspan="1">X/Y position on screen</td>
+<td class="register">DE</td>
+<td class="register-desc">Memory location of the string</td>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">X/Y position on screen</td>
 </tr>
 </table>
-</div>
-</div>
 </td>
 </tr>
 <tr>
 <td class="asm-label">Print_String</td>
 <td class="address-2"><span id="92e4"></span>92E4</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Stash the string pointer and the position on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="92e5"></span>92E5</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="92e6"></span>92E6</td>
 <td class="instruction">LD A,L</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Turn the pixel row into a screen address.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="92e7"></span>92E7</td>
-<td class="instruction">CALL <a href="C203.html">Screen_Calc</a></td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">CALL <a href="C203.html">Screen_Calculation</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="92ea"></span>92EA</td>
 <td class="instruction">POP DE</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Restore the position from the stack, and add the column to the screen address.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="92eb"></span>92EB</td>
 <td class="instruction">LD E,D</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="92ec"></span>92EC</td>
 <td class="instruction">LD D,$00</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="92ee"></span>92EE</td>
 <td class="instruction">ADD HL,DE</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="92ef"></span>92EF</td>
 <td class="instruction">POP DE</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Restore the string pointer from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label">Print_String_Loop</td>
 <td class="address-2"><span id="92f0"></span>92F0</td>
 <td class="instruction">LD A,(DE)</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Fetch a character, and return if it's the end of the string.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="92f1"></span>92F1</td>
 <td class="instruction">AND A</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="92f2"></span>92F2</td>
 <td class="instruction">RET Z</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="92f3"></span>92F3</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Stash the screen address and the string pointer on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="92f4"></span>92F4</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="92f5"></span>92F5</td>
-<td class="instruction">CALL <a href="923A.html">$923A</a></td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">CALL <a href="923A.html">Print_Character</a></td>
+<td class="comment-1" rowspan="1">Call <a href="923A.html">Print_Character</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="92f8"></span>92F8</td>
 <td class="instruction">POP DE</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Restore the string pointer and the screen address from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="92f9"></span>92F9</td>
 <td class="instruction">POP HL</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="92fa"></span>92FA</td>
 <td class="instruction">INC HL</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Move right by one character, and on to the next one in the string.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="92fb"></span>92FB</td>
 <td class="instruction">INC DE</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="92fc"></span>92FC</td>
 <td class="instruction">JP <a href="92E4.html#92f0">Print_String_Loop</a></td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Jump to <a href="92E4.html#92f0">Print_String_Loop</a>.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -257,7 +244,7 @@ Next: <a href="92FF.html">92FF</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/37604.html">Switch to decimal</a>.</div>

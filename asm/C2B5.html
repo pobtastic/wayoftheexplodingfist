@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -93,213 +93,299 @@ Next: <a href="C305.html">C305</a>
 </td>
 </tr>
 </table>
-<div class="description">C2B5: Routine at C2B5</div>
+<div class="description">C2B5: Position Graphic</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="C36E.html">C36E</a>.
+Used by the routine at <a href="C36E.html">Draw_Frame_Piece</a>.
+</div>
+<div class="paragraph">
+Works out where a graphic goes in the fighter buffer, and draws it.
+</div>
+</div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">B</td>
+<td class="register-desc">Horizontal position in the fighter buffer</td>
+</tr>
+<tr>
+<td class="register">C</td>
+<td class="register-desc">Vertical position in the fighter buffer</td>
+</tr>
+<tr>
+<td class="register">DE</td>
+<td class="register-desc">Fighter buffer</td>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">Graphic</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Position_Graphic</td>
+<td class="address-2"><span id="c2b5"></span>C2B5</td>
+<td class="instruction">PUSH HL</td>
+<td class="comment-1" rowspan="2">Stash the graphic and fighter buffer addresses on the stack.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c2b6"></span>C2B6</td>
+<td class="instruction">PUSH DE</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c2b7"></span>C2B7</td>
+<td class="instruction">LD A,($C40D)</td>
+<td class="comment-1" rowspan="4">Multiply the vertical position by *<a href="C40B.html#c40d">Piece_FighterBuffer_Width</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c2ba"></span>C2BA</td>
+<td class="instruction">LD D,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c2bb"></span>C2BB</td>
+<td class="instruction">LD E,C</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c2bc"></span>C2BC</td>
+<td class="instruction">CALL <a href="C319.html">Multiply</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c2bf"></span>C2BF</td>
+<td class="instruction">LD A,B</td>
+<td class="comment-1" rowspan="6">Add the horizontal position divided by 04, as there are four positions in each byte.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c2c0"></span>C2C0</td>
+<td class="instruction">SRL A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c2c2"></span>C2C2</td>
+<td class="instruction">SRL A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c2c4"></span>C2C4</td>
+<td class="instruction">LD E,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c2c5"></span>C2C5</td>
+<td class="instruction">LD D,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c2c7"></span>C2C7</td>
+<td class="instruction">ADD HL,DE</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c2c8"></span>C2C8</td>
+<td class="instruction">POP DE</td>
+<td class="comment-1" rowspan="4">Restore the fighter buffer address from the stack, and add it to get the drawing address in <span class="register">DE</span>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c2c9"></span>C2C9</td>
+<td class="instruction">ADD HL,DE</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c2ca"></span>C2CA</td>
+<td class="instruction">LD D,H</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c2cb"></span>C2CB</td>
+<td class="instruction">LD E,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c2cc"></span>C2CC</td>
+<td class="instruction">POP HL</td>
+<td class="comment-1" rowspan="1">Restore the graphic address from the stack.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="c2cd"></span>
+<div class="comments">
+<div class="paragraph">
+The remainder is how far the graphic needs to be shifted.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="address-2"><span id="c2b5"></span>C2B5</td>
-<td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c2b6"></span>C2B6</td>
-<td class="instruction">PUSH DE</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c2b7"></span>C2B7</td>
-<td class="instruction">LD A,($C40D)</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c2ba"></span>C2BA</td>
-<td class="instruction">LD D,A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c2bb"></span>C2BB</td>
-<td class="instruction">LD E,C</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c2bc"></span>C2BC</td>
-<td class="instruction">CALL <a href="C319.html">$C319</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c2bf"></span>C2BF</td>
-<td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c2c0"></span>C2C0</td>
-<td class="instruction">SRL A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c2c2"></span>C2C2</td>
-<td class="instruction">SRL A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c2c4"></span>C2C4</td>
-<td class="instruction">LD E,A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c2c5"></span>C2C5</td>
-<td class="instruction">LD D,$00</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c2c7"></span>C2C7</td>
-<td class="instruction">ADD HL,DE</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c2c8"></span>C2C8</td>
-<td class="instruction">POP DE</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c2c9"></span>C2C9</td>
-<td class="instruction">ADD HL,DE</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c2ca"></span>C2CA</td>
-<td class="instruction">LD D,H</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c2cb"></span>C2CB</td>
-<td class="instruction">LD E,L</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c2cc"></span>C2CC</td>
-<td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c2cd"></span>C2CD</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Fetch the horizontal position.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c2ce"></span>C2CE</td>
-<td class="instruction">AND $03</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">AND %00000011</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-1.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c2d0"></span>C2D0</td>
-<td class="instruction">JP Z,<a href="C2B5.html#c2ec">$C2EC</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JP Z,<a href="C2B5.html#c2ec">Position_Graphic_No_Shift</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="C2B5.html#c2ec">Position_Graphic_No_Shift</a> if it's zero.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c2d3"></span>C2D3</td>
 <td class="instruction">CP $01</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Jump to <a href="C2B5.html#c2e7">Position_Graphic_Shift_Two</a> if it's 01.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c2d5"></span>C2D5</td>
-<td class="instruction">JP Z,<a href="C2B5.html#c2e7">$C2E7</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JP Z,<a href="C2B5.html#c2e7">Position_Graphic_Shift_Two</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c2d8"></span>C2D8</td>
 <td class="instruction">CP $02</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Jump to <a href="C2B5.html#c2e2">Position_Graphic_Shift_Four</a> if it's 02.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c2da"></span>C2DA</td>
-<td class="instruction">JP Z,<a href="C2B5.html#c2e2">$C2E2</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JP Z,<a href="C2B5.html#c2e2">Position_Graphic_Shift_Four</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c2dd"></span>C2DD</td>
 <td class="instruction">LD C,$08</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Set bit 3 in <span class="register">C</span>, to shift by six pixels.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c2df"></span>C2DF</td>
-<td class="instruction">JP <a href="C2B5.html#c2ee">$C2EE</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JP <a href="C2B5.html#c2ee">Position_Graphic_Draw</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="C2B5.html#c2ee">Position_Graphic_Draw</a>.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="c2e2"></span>
+<div class="comments">
+<div class="paragraph">
+The remainder is 02.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Position_Graphic_Shift_Four</td>
 <td class="address-2"><span id="c2e2"></span>C2E2</td>
 <td class="instruction">LD C,$04</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Set bit 2 in <span class="register">C</span>, to shift by four pixels.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c2e4"></span>C2E4</td>
-<td class="instruction">JP <a href="C2B5.html#c2ee">$C2EE</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JP <a href="C2B5.html#c2ee">Position_Graphic_Draw</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="C2B5.html#c2ee">Position_Graphic_Draw</a>.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="c2e7"></span>
+<div class="comments">
+<div class="paragraph">
+The remainder is 01.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Position_Graphic_Shift_Two</td>
 <td class="address-2"><span id="c2e7"></span>C2E7</td>
 <td class="instruction">LD C,$02</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Set bit 1 in <span class="register">C</span>, to shift by two pixels.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c2e9"></span>C2E9</td>
-<td class="instruction">JP <a href="C2B5.html#c2ee">$C2EE</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JP <a href="C2B5.html#c2ee">Position_Graphic_Draw</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="C2B5.html#c2ee">Position_Graphic_Draw</a>.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="c2ec"></span>
+<div class="comments">
+<div class="paragraph">
+There's no remainder.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Position_Graphic_No_Shift</td>
 <td class="address-2"><span id="c2ec"></span>C2EC</td>
 <td class="instruction">LD C,$00</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Set <span class="register">C</span> to 00, as no shift is needed.</td>
 </tr>
 <tr>
+<td class="asm-label">Position_Graphic_Draw</td>
 <td class="address-2"><span id="c2ee"></span>C2EE</td>
 <td class="instruction">LD A,($C40C)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Combine this with *<a href="C40B.html#c40c">Piece_Mirrored</a>, and write the result to *<a href="C40B.html#c40e">Graphic_Position</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c2f1"></span>C2F1</td>
 <td class="instruction">OR C</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c2f2"></span>C2F2</td>
 <td class="instruction">LD ($C40E),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c2f5"></span>C2F5</td>
 <td class="instruction">LD A,($C40B)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Write *<a href="C40B.html">Piece_Shading</a> to *<a href="C407.html">Graphic_Shading</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c2f8"></span>C2F8</td>
 <td class="instruction">LD ($C407),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c2fb"></span>C2FB</td>
 <td class="instruction">LD A,($C40D)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Write *<a href="C40B.html#c40d">Piece_FighterBuffer_Width</a> to *<a href="C407.html#c408">Graphic_FighterBuffer_Width</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c2fe"></span>C2FE</td>
 <td class="instruction">LD ($C408),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c301"></span>C301</td>
-<td class="instruction">CALL <a href="8803.html">$8803</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="8803.html">Draw_Graphic</a></td>
+<td class="comment-1" rowspan="1">Call <a href="8803.html">Draw_Graphic</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c304"></span>C304</td>
 <td class="instruction">RET</td>
 <td class="comment-1" rowspan="1">Return.</td>
@@ -318,7 +404,7 @@ Next: <a href="C305.html">C305</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/49845.html">Switch to decimal</a>.</div>

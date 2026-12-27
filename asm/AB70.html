@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -85,7 +85,7 @@
 <table class="asm-navigation">
 <tr>
 <td class="prev">
-Prev: <a href="AADC.html">AADC</a>
+Prev: <a href="AB68.html">AB68</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#ab70">Map</a></td>
 <td class="next">
@@ -101,6 +101,9 @@ Next: <a href="ABC8.html">ABC8</a>
 <div class="paragraph">
 Used by the routine at <a href="AC05.html">Main_Game</a>.
 </div>
+<div class="paragraph">
+Plays fights between two computer players until <a href="B05F.html">Current_Rank</a> reaches 04.
+</div>
 </div>
 </td>
 </tr>
@@ -108,16 +111,15 @@ Used by the routine at <a href="AC05.html">Main_Game</a>.
 <td class="asm-label">Demo_Mode</td>
 <td class="address-2"><span id="ab70"></span>AB70</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>=00</td>
+<td class="comment-1" rowspan="3">Write 00 to; <ul class="">
+<li>*<a href="B05F.html">Current_Rank</a></li>
+<li>*<a href="9C2C.html">Number_Of_Players</a></li>
+</ul></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ab71"></span>AB71</td>
 <td class="instruction">LD ($B05F),A</td>
-<td class="comment-1" rowspan="2">Write 00 to; <ul class="">
-<li><a href="B05E.html#b05f">Current_Rank</a></li>
-<li><a href="9C2C.html">Num_Players</a></li>
-</ul></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -129,7 +131,7 @@ Used by the routine at <a href="AC05.html">Main_Game</a>.
 <span id="ab77"></span>
 <div class="comments">
 <div class="paragraph">
-Get a random number <span class="register">A</span> between 07 and 0A.
+Give 1UP a random skill level between 07 and 0A.
 </div>
 </div>
 </td>
@@ -150,20 +152,19 @@ Get a random number <span class="register">A</span> between 07 and 0A.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ab7c"></span>AB7C</td>
 <td class="instruction">ADD A,$07</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>+=07.</td>
+<td class="comment-1" rowspan="2">Add 07, and write the level to *<a href="AA8B.html#aa94">1UP_Skill_Level</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ab7e"></span>AB7E</td>
 <td class="instruction">LD ($AA94),A</td>
-<td class="comment-1" rowspan="1">Write <span class="register">A</span> to <a href="AA41.html#aa94">AA94</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ab81"></span>
 <div class="comments">
 <div class="paragraph">
-Get another random number <span class="register">A</span> between 07 and 0A.
+Do the same for 2UP.
 </div>
 </div>
 </td>
@@ -184,21 +185,20 @@ Get another random number <span class="register">A</span> between 07 and 0A.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ab86"></span>AB86</td>
 <td class="instruction">ADD A,$07</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>+=07.</td>
+<td class="comment-1" rowspan="2">Add 07, and write the level to *<a href="AA77.html#aa80">2UP_Skill_Level</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ab88"></span>AB88</td>
 <td class="instruction">LD ($AA80),A</td>
-<td class="comment-1" rowspan="1">Write <span class="register">A</span> to <a href="AA41.html#aa80">Also_Rank</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ab8b"></span>AB8B</td>
 <td class="instruction">LD A,$01</td>
 <td class="comment-1" rowspan="3">Write 01 to; <ul class="">
-<li><a href="AA41.html#aa46">AA46</a></li>
-<li><a href="AA06.html">Is_Demo_Mode</a></li>
+<li>*<a href="AA41.html#aa46">2UP_Computer_Controlled</a></li>
+<li>*<a href="AA06.html">1UP_Computer_Controlled</a></li>
 </ul></td>
 </tr>
 <tr>
@@ -225,9 +225,7 @@ Demo mode always uses background #2.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ab93"></span>AB93</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="2">Write 02 to; <ul class="">
-<li><a href="AF34.html">Current_Background</a></li>
-</ul></td>
+<td class="comment-1" rowspan="2">Write 02 to *<a href="AF34.html">Current_Background</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -235,23 +233,22 @@ Demo mode always uses background #2.
 <td class="instruction">LD ($AF34),A</td>
 </tr>
 <tr>
-<td class="asm-label">Demo_Mode_0</td>
+<td class="asm-label">Demo_Mode_Loop</td>
 <td class="address-2"><span id="ab97"></span>AB97</td>
 <td class="instruction">LD A,($AF34)</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>=<a href="AF34.html">Current_Background</a>.</td>
+<td class="comment-1" rowspan="2">Call <a href="9200.html">Draw_Background</a> to draw the background in *<a href="AF34.html">Current_Background</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ab9a"></span>AB9A</td>
-<td class="instruction">CALL <a href="9200.html">DrawBackground</a></td>
-<td class="comment-1" rowspan="1">Call <a href="9200.html">DrawBackground</a>.</td>
+<td class="instruction">CALL <a href="9200.html">Draw_Background</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ab9d"></span>
 <div class="comments">
 <div class="paragraph">
-Print "DEMO" to the screen.
+Print "DEMO".
 </div>
 </div>
 </td>
@@ -277,7 +274,7 @@ Print "DEMO" to the screen.
 <span id="aba6"></span>
 <div class="comments">
 <div class="paragraph">
-Print the current high score to the screen.
+Print the high score.
 </div>
 </div>
 </td>
@@ -286,7 +283,7 @@ Print the current high score to the screen.
 <td class="asm-label"></td>
 <td class="address-1"><span id="aba6"></span>ABA6</td>
 <td class="instruction">LD HL,$B035</td>
-<td class="comment-1" rowspan="2">Point to <a href="B024.html#b035">Hi_Score</a> and call <a href="A685.html">Print_HighScore</a>.</td>
+<td class="comment-1" rowspan="2">Point to the last byte of <a href="B024.html#b033">HighScore_One_Player</a> and call <a href="A685.html">Print_HighScore</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -302,14 +299,14 @@ Print the current high score to the screen.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="abaf"></span>ABAF</td>
-<td class="instruction">CALL <a href="AEF8.html">Init_Time</a></td>
-<td class="comment-1" rowspan="1">Call <a href="AEF8.html">Init_Time</a>.</td>
+<td class="instruction">CALL <a href="AEF8.html">Initialise_Time</a></td>
+<td class="comment-1" rowspan="1">Call <a href="AEF8.html">Initialise_Time</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="abb2"></span>ABB2</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="2">Write 00 to <a href="9C2B.html">9C2B</a>.</td>
+<td class="comment-1" rowspan="2">Write 00 to *<a href="9C2B.html">Time_Up</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -319,20 +316,18 @@ Print the current high score to the screen.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="abb6"></span>ABB6</td>
-<td class="instruction">CALL <a href="ABC8.html">$ABC8</a></td>
-<td class="comment-1" rowspan="1">Call <a href="ABC8.html">ABC8</a>.</td>
+<td class="instruction">CALL <a href="ABC8.html">Play_Demo_Bout</a></td>
+<td class="comment-1" rowspan="3">Call <a href="ABC8.html">Play_Demo_Bout</a> and return if a game was started.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="abb9"></span>ABB9</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="abba"></span>ABBA</td>
 <td class="instruction">RET M</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -344,7 +339,7 @@ Print the current high score to the screen.
 <td class="asm-label"></td>
 <td class="address-1"><span id="abbe"></span>ABBE</td>
 <td class="instruction">LD HL,$B05F</td>
-<td class="comment-1" rowspan="2">Point to <a href="B05E.html#b05f">Current_Rank</a> and increment it by 1.</td>
+<td class="comment-1" rowspan="2">Add one to *<a href="B05F.html">Current_Rank</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -355,7 +350,7 @@ Print the current high score to the screen.
 <td class="asm-label"></td>
 <td class="address-1"><span id="abc2"></span>ABC2</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="3">If this value is not 04 then jump to <a href="AB70.html#ab97">Demo_Mode_0</a>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="AB70.html#ab97">Demo_Mode_Loop</a> unless it's now 04.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -365,7 +360,7 @@ Print the current high score to the screen.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="abc5"></span>ABC5</td>
-<td class="instruction">JR NZ,<a href="AB70.html#ab97">Demo_Mode_0</a></td>
+<td class="instruction">JR NZ,<a href="AB70.html#ab97">Demo_Mode_Loop</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -377,7 +372,7 @@ Print the current high score to the screen.
 <table class="asm-navigation">
 <tr>
 <td class="prev">
-Prev: <a href="AADC.html">AADC</a>
+Prev: <a href="AB68.html">AB68</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#ab70">Map</a></td>
 <td class="next">
@@ -387,7 +382,7 @@ Next: <a href="ABC8.html">ABC8</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/43888.html">Switch to decimal</a>.</div>

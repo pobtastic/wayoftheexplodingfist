@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-b">
 <table class="header">
@@ -93,408 +93,938 @@ Next: <a href="95D4.html">95D4</a>
 </td>
 </tr>
 </table>
-<div class="description">9368: Data block at 9368</div>
+<div class="description">9368: Animation Data</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
+<div class="paragraph">
+The animation for each move, used by <a href="95D4.html">Advance_Animations</a>.
+</div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="9368"></span>
+<div class="comments">
+<div class="paragraph">
+Pointers to each animation. Entry 00 isn't used, and the last one marks the end of animation 1C.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Animation_Data</td>
 <td class="address-1"><span id="9368"></span>9368</td>
-<td class="instruction">DEFB $00,$00,$A4,$93,$A8,$93,$FC,$93</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFW $0000</td>
+<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="936a"></span>936A</td>
+<td class="instruction">DEFW <a href="9368.html#93a4">Animation_Stand</a></td>
+<td class="comment-1" rowspan="28">Animation 01: <a href="9368.html#93a4">Animation_Stand</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="936c"></span>936C</td>
+<td class="instruction">DEFW <a href="9368.html#93a8">Animation_Walk_Forwards</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="936e"></span>936E</td>
+<td class="instruction">DEFW <a href="9368.html#93fc">Animation_Walk_Backwards</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9370"></span>9370</td>
-<td class="instruction">DEFB $50,$94,$54,$94,$78,$94,$84,$94</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFW <a href="9368.html#9450">Animation_Crouch</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9372"></span>9372</td>
+<td class="instruction">DEFW <a href="9368.html#9454">Animation_Jump</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9374"></span>9374</td>
+<td class="instruction">DEFW <a href="9368.html#9478">Animation_Punch</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9376"></span>9376</td>
+<td class="instruction">DEFW <a href="9368.html#9484">Animation_Low_Punch</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9378"></span>9378</td>
-<td class="instruction">DEFB $88,$94,$AC,$94,$D0,$94,$D8,$94</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFW <a href="9368.html#9488">Animation_Somersault_Backwards</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="937a"></span>937A</td>
+<td class="instruction">DEFW <a href="9368.html#94ac">Animation_Somersault_Forwards</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="937c"></span>937C</td>
+<td class="instruction">DEFW <a href="9368.html#94d0">Animation_Low_Sweep</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="937e"></span>937E</td>
+<td class="instruction">DEFW <a href="9368.html#94d8">Animation_Low_Kick</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9380"></span>9380</td>
-<td class="instruction">DEFB $E0,$94,$EC,$94,$F8,$94,$20,$95</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFW <a href="9368.html#94e0">Animation_Kick</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9382"></span>9382</td>
+<td class="instruction">DEFW <a href="9368.html#94ec">Animation_High_Kick</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9384"></span>9384</td>
+<td class="instruction">DEFW <a href="9368.html#94f8">Animation_Flying_Kick</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9386"></span>9386</td>
+<td class="instruction">DEFW <a href="9368.html#9520">Animation_Kick_Behind</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9388"></span>9388</td>
-<td class="instruction">DEFB $2C,$95,$3C,$95,$4C,$95,$50,$95</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFW <a href="9368.html#952c">Animation_Low_Sweep_Behind</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="938a"></span>938A</td>
+<td class="instruction">DEFW <a href="9368.html#953c">Animation_Turning_Kick</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="938c"></span>938C</td>
+<td class="instruction">DEFW <a href="9368.html#954c">Animation_Turn</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="938e"></span>938E</td>
+<td class="instruction">DEFW <a href="9368.html#9550">Animation_Low_Block</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9390"></span>9390</td>
-<td class="instruction">DEFB $54,$95,$58,$95,$60,$95,$80,$95</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFW <a href="9368.html#9554">Animation_High_Block</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9392"></span>9392</td>
+<td class="instruction">DEFW <a href="9368.html#9558">Animation_End_Of_A_Turning_Kick</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9394"></span>9394</td>
+<td class="instruction">DEFW <a href="9368.html#9560">Animation_Fall_Backwards</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9396"></span>9396</td>
+<td class="instruction">DEFW <a href="9368.html#9580">Animation_Bow</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9398"></span>9398</td>
-<td class="instruction">DEFB $94,$95,$A0,$95,$B4,$95,$C4,$95</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFW <a href="9368.html#9594">Animation_Short_Punch</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="939a"></span>939A</td>
+<td class="instruction">DEFW <a href="9368.html#95a0">Animation_Win_Or_Draw</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="939c"></span>939C</td>
+<td class="instruction">DEFW <a href="9368.html#95b4">Animation_Fall_Forwards</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="939e"></span>939E</td>
+<td class="instruction">DEFW <a href="9368.html#95c4">Animation_Double_Over</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="93a0"></span>93A0</td>
-<td class="instruction">DEFB $D0,$95,$D4,$95,$01,$00,$00,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFW <a href="9368.html#95d0">Animation_Stand_Facing_The_Front</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="93a2"></span>93A2</td>
+<td class="instruction">DEFW <a href="95D4.html">Advance_Animations</a></td>
+<td class="comment-1" rowspan="1">End of the last animation.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="93a4"></span>
+<div class="comments">
+<div class="paragraph">
+Each step of an animation is four bytes. <table class="default">
+<tr>
+<th colspan="1" rowspan="1">Byte</th>
+<th colspan="1" rowspan="1">Meaning</th>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">01</td>
+<td class="centre" colspan="1" rowspan="1">How long to show the step for</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">02</td>
+<td class="centre" colspan="1" rowspan="1">Frame</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">03</td>
+<td class="centre" colspan="1" rowspan="1">Vertical movement</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">04</td>
+<td class="centre" colspan="1" rowspan="1">Horizontal movement</td>
+</tr>
+</table>
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Animation_Stand</td>
+<td class="address-1"><span id="93a4"></span>93A4</td>
+<td class="instruction">DEFB $01,$00,$00,$00</td>
+<td class="comment-1" rowspan="1">Animation 01: stand.</td>
+</tr>
+<tr>
+<td class="asm-label">Animation_Walk_Forwards</td>
 <td class="address-1"><span id="93a8"></span>93A8</td>
-<td class="instruction">DEFB $01,$01,$00,$02,$01,$01,$00,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFB $01,$01,$00,$02</td>
+<td class="comment-1" rowspan="21">Animation 02: walk forwards.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="93ac"></span>93AC</td>
+<td class="instruction">DEFB $01,$01,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="93b0"></span>93B0</td>
-<td class="instruction">DEFB $01,$02,$00,$03,$01,$02,$00,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFB $01,$02,$00,$03</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="93b4"></span>93B4</td>
+<td class="instruction">DEFB $01,$02,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="93b8"></span>93B8</td>
-<td class="instruction">DEFB $01,$03,$00,$00,$01,$00,$00,$03</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFB $01,$03,$00,$00</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="93bc"></span>93BC</td>
+<td class="instruction">DEFB $01,$00,$00,$03</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="93c0"></span>93C0</td>
-<td class="instruction">DEFB $01,$00,$00,$00,$01,$01,$00,$03</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFB $01,$00,$00,$00</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="93c4"></span>93C4</td>
+<td class="instruction">DEFB $01,$01,$00,$03</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="93c8"></span>93C8</td>
-<td class="instruction">DEFB $01,$01,$00,$00,$01,$33,$00,$03</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFB $01,$01,$00,$00</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="93cc"></span>93CC</td>
+<td class="instruction">DEFB $01,$33,$00,$03</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="93d0"></span>93D0</td>
-<td class="instruction">DEFB $01,$33,$00,$00,$01,$30,$00,$03</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFB $01,$33,$00,$00</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="93d4"></span>93D4</td>
+<td class="instruction">DEFB $01,$30,$00,$03</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="93d8"></span>93D8</td>
-<td class="instruction">DEFB $01,$30,$00,$00,$01,$31,$00,$02</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFB $01,$30,$00,$00</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="93dc"></span>93DC</td>
+<td class="instruction">DEFB $01,$31,$00,$02</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="93e0"></span>93E0</td>
-<td class="instruction">DEFB $01,$31,$00,$00,$01,$32,$00,$02</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFB $01,$31,$00,$00</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="93e4"></span>93E4</td>
+<td class="instruction">DEFB $01,$32,$00,$02</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="93e8"></span>93E8</td>
-<td class="instruction">DEFB $01,$32,$00,$00,$01,$03,$00,$02</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFB $01,$32,$00,$00</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="93ec"></span>93EC</td>
+<td class="instruction">DEFB $01,$03,$00,$02</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="93f0"></span>93F0</td>
-<td class="instruction">DEFB $01,$03,$00,$00,$01,$00,$00,$03</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFB $01,$03,$00,$00</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="93f4"></span>93F4</td>
+<td class="instruction">DEFB $01,$00,$00,$03</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="93f8"></span>93F8</td>
-<td class="instruction">DEFB $01,$00,$00,$00,$01,$03,$00,$FD</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFB $01,$00,$00,$00</td>
 </tr>
 <tr>
+<td class="asm-label">Animation_Walk_Backwards</td>
+<td class="address-1"><span id="93fc"></span>93FC</td>
+<td class="instruction">DEFB $01,$03,$00,$FD</td>
+<td class="comment-1" rowspan="21">Animation 03: walk backwards.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9400"></span>9400</td>
-<td class="instruction">DEFB $01,$03,$00,$00,$01,$02,$00,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFB $01,$03,$00,$00</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9404"></span>9404</td>
+<td class="instruction">DEFB $01,$02,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9408"></span>9408</td>
-<td class="instruction">DEFB $01,$01,$00,$FE,$01,$01,$00,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFB $01,$01,$00,$FE</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="940c"></span>940C</td>
+<td class="instruction">DEFB $01,$01,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9410"></span>9410</td>
-<td class="instruction">DEFB $01,$00,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFB $01,$00,$00,$FD</td>
 </tr>
 <tr>
-<td class="address-1"><span id="9413"></span>9413</td>
-<td class="instruction">DEFB $FD,$01,$00,$00,$00,$01,$03,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9414"></span>9414</td>
+<td class="instruction">DEFB $01,$00,$00,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="941b"></span>941B</td>
-<td class="instruction">DEFB $FD,$01,$03,$00,$00,$01,$32,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9418"></span>9418</td>
+<td class="instruction">DEFB $01,$03,$00,$FD</td>
 </tr>
 <tr>
-<td class="address-1"><span id="9423"></span>9423</td>
-<td class="instruction">DEFB $FD,$01,$32,$00,$00,$01,$31,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="941c"></span>941C</td>
+<td class="instruction">DEFB $01,$03,$00,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="942b"></span>942B</td>
-<td class="instruction">DEFB $FD,$01,$31,$00,$00,$01,$30,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9420"></span>9420</td>
+<td class="instruction">DEFB $01,$32,$00,$FD</td>
 </tr>
 <tr>
-<td class="address-1"><span id="9433"></span>9433</td>
-<td class="instruction">DEFB $FE,$01,$30,$00,$00,$01,$33,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9424"></span>9424</td>
+<td class="instruction">DEFB $01,$32,$00,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="943b"></span>943B</td>
-<td class="instruction">DEFB $FD,$01,$33,$00,$00,$01,$01,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9428"></span>9428</td>
+<td class="instruction">DEFB $01,$31,$00,$FD</td>
 </tr>
 <tr>
-<td class="address-1"><span id="9443"></span>9443</td>
-<td class="instruction">DEFB $FE,$01,$01,$00,$00,$01,$00,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="942c"></span>942C</td>
+<td class="instruction">DEFB $01,$31,$00,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="944b"></span>944B</td>
-<td class="instruction">DEFB $FD,$01,$00,$00,$00,$04,$0C,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9430"></span>9430</td>
+<td class="instruction">DEFB $01,$30,$00,$FE</td>
 </tr>
 <tr>
-<td class="address-1"><span id="9453"></span>9453</td>
-<td class="instruction">DEFB $00,$01,$19,$00,$00,$01,$09,$F8</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9434"></span>9434</td>
+<td class="instruction">DEFB $01,$30,$00,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="945b"></span>945B</td>
-<td class="instruction">DEFB $00,$01,$09,$FB,$00,$01,$09,$FE</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9438"></span>9438</td>
+<td class="instruction">DEFB $01,$33,$00,$FD</td>
 </tr>
 <tr>
-<td class="address-1"><span id="9463"></span>9463</td>
-<td class="instruction">DEFB $00,$04,$09,$00,$00,$01,$09,$02</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="943c"></span>943C</td>
+<td class="instruction">DEFB $01,$33,$00,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="946b"></span>946B</td>
-<td class="instruction">DEFB $00,$01,$09,$05,$00,$01,$19,$08</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9440"></span>9440</td>
+<td class="instruction">DEFB $01,$01,$00,$FE</td>
 </tr>
 <tr>
-<td class="address-1"><span id="9473"></span>9473</td>
-<td class="instruction">DEFB $00,$02,$19,$00,$00,$01,$06,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9444"></span>9444</td>
+<td class="instruction">DEFB $01,$01,$00,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="947b"></span>947B</td>
-<td class="instruction">DEFB $03,$01,$06,$00,$00,$02,$07,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9448"></span>9448</td>
+<td class="instruction">DEFB $01,$00,$00,$FD</td>
 </tr>
 <tr>
-<td class="address-1"><span id="9483"></span>9483</td>
-<td class="instruction">DEFB $00,$01,$0D,$00,$00,$01,$19,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="944c"></span>944C</td>
+<td class="instruction">DEFB $01,$00,$00,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="948b"></span>948B</td>
-<td class="instruction">DEFB $00,$01,$17,$F8,$F4,$02,$17,$FC</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label">Animation_Crouch</td>
+<td class="address-1"><span id="9450"></span>9450</td>
+<td class="instruction">DEFB $04,$0C,$00,$00</td>
+<td class="comment-1" rowspan="1">Animation 04: crouch.</td>
 </tr>
 <tr>
-<td class="address-1"><span id="9493"></span>9493</td>
-<td class="instruction">DEFB $FC,$02,$16,$00,$FD,$02,$20,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label">Animation_Jump</td>
+<td class="address-1"><span id="9454"></span>9454</td>
+<td class="instruction">DEFB $01,$19,$00,$00</td>
+<td class="comment-1" rowspan="9">Animation 05: jump.</td>
 </tr>
 <tr>
-<td class="address-1"><span id="949b"></span>949B</td>
-<td class="instruction">DEFB $FE,$01,$15,$00,$06,$02,$15,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9458"></span>9458</td>
+<td class="instruction">DEFB $01,$09,$F8,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="94a3"></span>94A3</td>
-<td class="instruction">DEFB $FD,$02,$14,$08,$FE,$01,$19,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="945c"></span>945C</td>
+<td class="instruction">DEFB $01,$09,$FB,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="94ab"></span>94AB</td>
-<td class="instruction">DEFB $00,$01,$19,$00,$00,$02,$14,$F8</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9460"></span>9460</td>
+<td class="instruction">DEFB $01,$09,$FE,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="94b3"></span>94B3</td>
-<td class="instruction">DEFB $03,$02,$15,$00,$03,$01,$20,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9464"></span>9464</td>
+<td class="instruction">DEFB $04,$09,$00,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="94bb"></span>94BB</td>
-<td class="instruction">DEFB $FA,$02,$20,$00,$03,$02,$16,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9468"></span>9468</td>
+<td class="instruction">DEFB $01,$09,$02,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="94c3"></span>94C3</td>
-<td class="instruction">DEFB $03,$02,$17,$08,$06,$01,$19,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="946c"></span>946C</td>
+<td class="instruction">DEFB $01,$09,$05,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="94cb"></span>94CB</td>
-<td class="instruction">DEFB $06,$01,$19,$00,$00,$04,$0F,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9470"></span>9470</td>
+<td class="instruction">DEFB $01,$19,$08,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="94d3"></span>94D3</td>
-<td class="instruction">DEFB $00,$01,$10,$00,$00,$02,$04,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9474"></span>9474</td>
+<td class="instruction">DEFB $02,$19,$00,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="94db"></span>94DB</td>
-<td class="instruction">DEFB $00,$01,$08,$00,$00,$01,$04,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label">Animation_Punch</td>
+<td class="address-1"><span id="9478"></span>9478</td>
+<td class="instruction">DEFB $01,$06,$00,$03</td>
+<td class="comment-1" rowspan="3">Animation 06: punch.</td>
 </tr>
 <tr>
-<td class="address-1"><span id="94e3"></span>94E3</td>
-<td class="instruction">DEFB $00,$01,$18,$00,$00,$02,$05,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="947c"></span>947C</td>
+<td class="instruction">DEFB $01,$06,$00,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="94eb"></span>94EB</td>
-<td class="instruction">DEFB $00,$02,$04,$00,$00,$01,$1E,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9480"></span>9480</td>
+<td class="instruction">DEFB $02,$07,$00,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="94f3"></span>94F3</td>
-<td class="instruction">DEFB $00,$01,$0B,$00,$00,$01,$19,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label">Animation_Low_Punch</td>
+<td class="address-1"><span id="9484"></span>9484</td>
+<td class="instruction">DEFB $01,$0D,$00,$00</td>
+<td class="comment-1" rowspan="1">Animation 07: low punch.</td>
 </tr>
 <tr>
-<td class="address-1"><span id="94fb"></span>94FB</td>
-<td class="instruction">DEFB $00,$01,$04,$00,$00,$01,$09,$F7</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label">Animation_Somersault_Backwards</td>
+<td class="address-1"><span id="9488"></span>9488</td>
+<td class="instruction">DEFB $01,$19,$00,$00</td>
+<td class="comment-1" rowspan="9">Animation 08: somersault backwards.</td>
 </tr>
 <tr>
-<td class="address-1"><span id="9503"></span>9503</td>
-<td class="instruction">DEFB $00,$01,$09,$FA,$01,$01,$0A,$FC</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="948c"></span>948C</td>
+<td class="instruction">DEFB $01,$17,$F8,$F4</td>
 </tr>
 <tr>
-<td class="address-1"><span id="950b"></span>950B</td>
-<td class="instruction">DEFB $02,$02,$3A,$00,$00,$01,$0A,$04</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9490"></span>9490</td>
+<td class="instruction">DEFB $02,$17,$FC,$FC</td>
 </tr>
 <tr>
-<td class="address-1"><span id="9513"></span>9513</td>
-<td class="instruction">DEFB $00,$01,$09,$06,$00,$01,$19,$09</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9494"></span>9494</td>
+<td class="instruction">DEFB $02,$16,$00,$FD</td>
 </tr>
 <tr>
-<td class="address-1"><span id="951b"></span>951B</td>
-<td class="instruction">DEFB $00,$01,$19,$00,$00,$02,$11,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9498"></span>9498</td>
+<td class="instruction">DEFB $02,$20,$00,$FE</td>
 </tr>
 <tr>
-<td class="address-1"><span id="9523"></span>9523</td>
-<td class="instruction">DEFB $00,$01,$22,$00,$00,$01,$12,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="949c"></span>949C</td>
+<td class="instruction">DEFB $01,$15,$00,$06</td>
 </tr>
 <tr>
-<td class="address-1"><span id="952b"></span>952B</td>
-<td class="instruction">DEFB $00,$01,$34,$00,$FD,$02,$34,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="94a0"></span>94A0</td>
+<td class="instruction">DEFB $02,$15,$00,$FD</td>
 </tr>
 <tr>
-<td class="address-1"><span id="9533"></span>9533</td>
-<td class="instruction">DEFB $00,$01,$39,$00,$FC,$01,$39,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="94a4"></span>94A4</td>
+<td class="instruction">DEFB $02,$14,$08,$FE</td>
 </tr>
 <tr>
-<td class="address-1"><span id="953b"></span>953B</td>
-<td class="instruction">DEFB $00,$01,$1C,$00,$00,$02,$1D,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="94a8"></span>94A8</td>
+<td class="instruction">DEFB $01,$19,$00,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="9543"></span>9543</td>
-<td class="instruction">DEFB $00,$02,$1F,$00,$00,$01,$24,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label">Animation_Somersault_Forwards</td>
+<td class="address-1"><span id="94ac"></span>94AC</td>
+<td class="instruction">DEFB $01,$19,$00,$00</td>
+<td class="comment-1" rowspan="9">Animation 09: somersault forwards.</td>
 </tr>
 <tr>
-<td class="address-1"><span id="954b"></span>954B</td>
-<td class="instruction">DEFB $00,$01,$1B,$00,$00,$01,$23,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="94b0"></span>94B0</td>
+<td class="instruction">DEFB $02,$14,$F8,$03</td>
 </tr>
 <tr>
-<td class="address-1"><span id="9553"></span>9553</td>
-<td class="instruction">DEFB $00,$01,$0E,$00,$00,$02,$04,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="94b4"></span>94B4</td>
+<td class="instruction">DEFB $02,$15,$00,$03</td>
 </tr>
 <tr>
-<td class="address-1"><span id="955b"></span>955B</td>
-<td class="instruction">DEFB $00,$02,$18,$00,$00,$01,$29,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="94b8"></span>94B8</td>
+<td class="instruction">DEFB $01,$20,$00,$FA</td>
 </tr>
 <tr>
-<td class="address-1"><span id="9563"></span>9563</td>
-<td class="instruction">DEFB $F5,$01,$29,$00,$00,$01,$2A,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="94bc"></span>94BC</td>
+<td class="instruction">DEFB $02,$20,$00,$03</td>
 </tr>
 <tr>
-<td class="address-1"><span id="956b"></span>956B</td>
-<td class="instruction">DEFB $03,$02,$2A,$00,$00,$01,$2B,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="94c0"></span>94C0</td>
+<td class="instruction">DEFB $02,$16,$00,$03</td>
 </tr>
 <tr>
-<td class="address-1"><span id="9573"></span>9573</td>
-<td class="instruction">DEFB $FB,$01,$2B,$00,$00,$01,$2C,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="94c4"></span>94C4</td>
+<td class="instruction">DEFB $02,$17,$08,$06</td>
 </tr>
 <tr>
-<td class="address-1"><span id="957b"></span>957B</td>
-<td class="instruction">DEFB $02,$19,$2C,$00,$00,$01,$1A,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="94c8"></span>94C8</td>
+<td class="instruction">DEFB $01,$19,$00,$06</td>
 </tr>
 <tr>
-<td class="address-1"><span id="9583"></span>9583</td>
-<td class="instruction">DEFB $F9,$08,$1A,$00,$00,$01,$21,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="94cc"></span>94CC</td>
+<td class="instruction">DEFB $01,$19,$00,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="958b"></span>958B</td>
-<td class="instruction">DEFB $01,$0C,$21,$00,$00,$08,$1A,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label">Animation_Low_Sweep</td>
+<td class="address-1"><span id="94d0"></span>94D0</td>
+<td class="instruction">DEFB $04,$0F,$00,$00</td>
+<td class="comment-1" rowspan="2">Animation 0A: low sweep.</td>
 </tr>
 <tr>
-<td class="address-1"><span id="9593"></span>9593</td>
-<td class="instruction">DEFB $00,$01,$06,$00,$00,$02,$06,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="94d4"></span>94D4</td>
+<td class="instruction">DEFB $01,$10,$00,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="959b"></span>959B</td>
-<td class="instruction">DEFB $00,$01,$13,$00,$00,$05,$36,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label">Animation_Low_Kick</td>
+<td class="address-1"><span id="94d8"></span>94D8</td>
+<td class="instruction">DEFB $02,$04,$00,$00</td>
+<td class="comment-1" rowspan="2">Animation 0B: low kick.</td>
 </tr>
 <tr>
-<td class="address-1"><span id="95a3"></span>95A3</td>
-<td class="instruction">DEFB $00,$05,$35,$00,$00,$0F,$37,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="94dc"></span>94DC</td>
+<td class="instruction">DEFB $01,$08,$00,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="95ab"></span>95AB</td>
-<td class="instruction">DEFB $00,$0F,$38,$00,$00,$19,$37,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label">Animation_Kick</td>
+<td class="address-1"><span id="94e0"></span>94E0</td>
+<td class="instruction">DEFB $01,$04,$00,$00</td>
+<td class="comment-1" rowspan="3">Animation 0C: kick.</td>
 </tr>
 <tr>
-<td class="address-1"><span id="95b3"></span>95B3</td>
-<td class="instruction">DEFB $00,$03,$25,$00,$00,$03,$26,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="94e4"></span>94E4</td>
+<td class="instruction">DEFB $01,$18,$00,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="95bb"></span>95BB</td>
-<td class="instruction">DEFB $00,$04,$27,$00,$00,$1E,$28,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="94e8"></span>94E8</td>
+<td class="instruction">DEFB $02,$05,$00,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="95c3"></span>95C3</td>
-<td class="instruction">DEFB $00,$04,$2D,$00,$00,$04,$2E,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label">Animation_High_Kick</td>
+<td class="address-1"><span id="94ec"></span>94EC</td>
+<td class="instruction">DEFB $02,$04,$00,$00</td>
+<td class="comment-1" rowspan="3">Animation 0D: high kick.</td>
 </tr>
 <tr>
-<td class="address-1"><span id="95cb"></span>95CB</td>
-<td class="instruction">DEFB $00,$14,$2F,$00,$00,$02,$37,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="94f0"></span>94F0</td>
+<td class="instruction">DEFB $01,$1E,$00,$00</td>
 </tr>
 <tr>
-<td class="address-1"><span id="95d3"></span>95D3</td>
-<td class="instruction">DEFB $00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="94f4"></span>94F4</td>
+<td class="instruction">DEFB $01,$0B,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label">Animation_Flying_Kick</td>
+<td class="address-1"><span id="94f8"></span>94F8</td>
+<td class="instruction">DEFB $01,$19,$00,$00</td>
+<td class="comment-1" rowspan="10">Animation 0E: flying kick.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="94fc"></span>94FC</td>
+<td class="instruction">DEFB $01,$04,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9500"></span>9500</td>
+<td class="instruction">DEFB $01,$09,$F7,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9504"></span>9504</td>
+<td class="instruction">DEFB $01,$09,$FA,$01</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9508"></span>9508</td>
+<td class="instruction">DEFB $01,$0A,$FC,$02</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="950c"></span>950C</td>
+<td class="instruction">DEFB $02,$3A,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9510"></span>9510</td>
+<td class="instruction">DEFB $01,$0A,$04,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9514"></span>9514</td>
+<td class="instruction">DEFB $01,$09,$06,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9518"></span>9518</td>
+<td class="instruction">DEFB $01,$19,$09,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="951c"></span>951C</td>
+<td class="instruction">DEFB $01,$19,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label">Animation_Kick_Behind</td>
+<td class="address-1"><span id="9520"></span>9520</td>
+<td class="instruction">DEFB $02,$11,$00,$00</td>
+<td class="comment-1" rowspan="3">Animation 0F: kick behind.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9524"></span>9524</td>
+<td class="instruction">DEFB $01,$22,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9528"></span>9528</td>
+<td class="instruction">DEFB $01,$12,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label">Animation_Low_Sweep_Behind</td>
+<td class="address-1"><span id="952c"></span>952C</td>
+<td class="instruction">DEFB $01,$34,$00,$FD</td>
+<td class="comment-1" rowspan="4">Animation 10: low sweep behind.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9530"></span>9530</td>
+<td class="instruction">DEFB $02,$34,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9534"></span>9534</td>
+<td class="instruction">DEFB $01,$39,$00,$FC</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9538"></span>9538</td>
+<td class="instruction">DEFB $01,$39,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label">Animation_Turning_Kick</td>
+<td class="address-1"><span id="953c"></span>953C</td>
+<td class="instruction">DEFB $01,$1C,$00,$00</td>
+<td class="comment-1" rowspan="4">Animation 11: turning kick.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9540"></span>9540</td>
+<td class="instruction">DEFB $02,$1D,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9544"></span>9544</td>
+<td class="instruction">DEFB $02,$1F,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9548"></span>9548</td>
+<td class="instruction">DEFB $01,$24,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label">Animation_Turn</td>
+<td class="address-1"><span id="954c"></span>954C</td>
+<td class="instruction">DEFB $01,$1B,$00,$00</td>
+<td class="comment-1" rowspan="1">Animation 12: turn.</td>
+</tr>
+<tr>
+<td class="asm-label">Animation_Low_Block</td>
+<td class="address-1"><span id="9550"></span>9550</td>
+<td class="instruction">DEFB $01,$23,$00,$00</td>
+<td class="comment-1" rowspan="1">Animation 13: low block.</td>
+</tr>
+<tr>
+<td class="asm-label">Animation_High_Block</td>
+<td class="address-1"><span id="9554"></span>9554</td>
+<td class="instruction">DEFB $01,$0E,$00,$00</td>
+<td class="comment-1" rowspan="1">Animation 14: high block.</td>
+</tr>
+<tr>
+<td class="asm-label">Animation_End_Of_A_Turning_Kick</td>
+<td class="address-1"><span id="9558"></span>9558</td>
+<td class="instruction">DEFB $02,$04,$00,$00</td>
+<td class="comment-1" rowspan="2">Animation 15: end of a turning kick.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="955c"></span>955C</td>
+<td class="instruction">DEFB $02,$18,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label">Animation_Fall_Backwards</td>
+<td class="address-1"><span id="9560"></span>9560</td>
+<td class="instruction">DEFB $01,$29,$00,$F5</td>
+<td class="comment-1" rowspan="8">Animation 16: fall backwards.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9564"></span>9564</td>
+<td class="instruction">DEFB $01,$29,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9568"></span>9568</td>
+<td class="instruction">DEFB $01,$2A,$00,$03</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="956c"></span>956C</td>
+<td class="instruction">DEFB $02,$2A,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9570"></span>9570</td>
+<td class="instruction">DEFB $01,$2B,$00,$FB</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9574"></span>9574</td>
+<td class="instruction">DEFB $01,$2B,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9578"></span>9578</td>
+<td class="instruction">DEFB $01,$2C,$00,$02</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="957c"></span>957C</td>
+<td class="instruction">DEFB $19,$2C,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label">Animation_Bow</td>
+<td class="address-1"><span id="9580"></span>9580</td>
+<td class="instruction">DEFB $01,$1A,$00,$F9</td>
+<td class="comment-1" rowspan="5">Animation 17: bow.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9584"></span>9584</td>
+<td class="instruction">DEFB $08,$1A,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9588"></span>9588</td>
+<td class="instruction">DEFB $01,$21,$00,$01</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="958c"></span>958C</td>
+<td class="instruction">DEFB $0C,$21,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9590"></span>9590</td>
+<td class="instruction">DEFB $08,$1A,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label">Animation_Short_Punch</td>
+<td class="address-1"><span id="9594"></span>9594</td>
+<td class="instruction">DEFB $01,$06,$00,$00</td>
+<td class="comment-1" rowspan="3">Animation 18: short punch.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9598"></span>9598</td>
+<td class="instruction">DEFB $02,$06,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="959c"></span>959C</td>
+<td class="instruction">DEFB $01,$13,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label">Animation_Win_Or_Draw</td>
+<td class="address-1"><span id="95a0"></span>95A0</td>
+<td class="instruction">DEFB $05,$36,$00,$00</td>
+<td class="comment-1" rowspan="5">Animation 19: win or draw.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="95a4"></span>95A4</td>
+<td class="instruction">DEFB $05,$35,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="95a8"></span>95A8</td>
+<td class="instruction">DEFB $0F,$37,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="95ac"></span>95AC</td>
+<td class="instruction">DEFB $0F,$38,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="95b0"></span>95B0</td>
+<td class="instruction">DEFB $19,$37,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label">Animation_Fall_Forwards</td>
+<td class="address-1"><span id="95b4"></span>95B4</td>
+<td class="instruction">DEFB $03,$25,$00,$00</td>
+<td class="comment-1" rowspan="4">Animation 1A: fall forwards.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="95b8"></span>95B8</td>
+<td class="instruction">DEFB $03,$26,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="95bc"></span>95BC</td>
+<td class="instruction">DEFB $04,$27,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="95c0"></span>95C0</td>
+<td class="instruction">DEFB $1E,$28,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label">Animation_Double_Over</td>
+<td class="address-1"><span id="95c4"></span>95C4</td>
+<td class="instruction">DEFB $04,$2D,$00,$00</td>
+<td class="comment-1" rowspan="3">Animation 1B: double over.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="95c8"></span>95C8</td>
+<td class="instruction">DEFB $04,$2E,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="95cc"></span>95CC</td>
+<td class="instruction">DEFB $14,$2F,$00,$00</td>
+</tr>
+<tr>
+<td class="asm-label">Animation_Stand_Facing_The_Front</td>
+<td class="address-1"><span id="95d0"></span>95D0</td>
+<td class="instruction">DEFB $02,$37,$00,$00</td>
+<td class="comment-1" rowspan="1">Animation 1C: stand facing the front.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -510,7 +1040,7 @@ Next: <a href="95D4.html">95D4</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/37736.html">Switch to decimal</a>.</div>

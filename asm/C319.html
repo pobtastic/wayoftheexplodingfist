@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -93,198 +93,235 @@ Next: <a href="C34F.html">C34F</a>
 </td>
 </tr>
 </table>
-<div class="description">C319: Routine at C319</div>
+<div class="description">C319: Multiply</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="923A.html">923A</a>, <a href="C234.html">C234</a>, <a href="C2B5.html">C2B5</a> and <a href="C305.html">C305</a>.
+Used by the routines at <a href="923A.html">Print_Character</a>, <a href="C234.html">Fill_FighterBuffer</a>, <a href="C2B5.html">Position_Graphic</a> and <a href="C305.html">Shadow_Buffer_Offset</a>.
+</div>
+<div class="paragraph">
+Multiplies two bytes.
 </div>
 </div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">D</td>
+<td class="register-desc">First number</td>
+</tr>
+<tr>
+<td class="register">E</td>
+<td class="register-desc">Second number</td>
+</tr>
+</table>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">Result</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Multiply</td>
 <td class="address-2"><span id="c319"></span>C319</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Start with 00 as the high byte of the result.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c31a"></span>C31A</td>
 <td class="instruction">RR E</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Add <span class="register">D</span> to the high byte if the first bit of <span class="register">E</span> is set.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c31c"></span>C31C</td>
-<td class="instruction">JR NC,<a href="C319.html#c31f">$C31F</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NC,<a href="C319.html#c31f">Multiply_Second_Bit</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c31e"></span>C31E</td>
 <td class="instruction">ADD A,D</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label">Multiply_Second_Bit</td>
 <td class="address-2"><span id="c31f"></span>C31F</td>
 <td class="instruction">RRA</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Shift the result, and do the same for the second bit.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c320"></span>C320</td>
 <td class="instruction">RR E</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c322"></span>C322</td>
-<td class="instruction">JR NC,<a href="C319.html#c325">$C325</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NC,<a href="C319.html#c325">Multiply_Third_Bit</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c324"></span>C324</td>
 <td class="instruction">ADD A,D</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label">Multiply_Third_Bit</td>
 <td class="address-2"><span id="c325"></span>C325</td>
 <td class="instruction">RRA</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Shift the result, and do the same for the third bit.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c326"></span>C326</td>
 <td class="instruction">RR E</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c328"></span>C328</td>
-<td class="instruction">JR NC,<a href="C319.html#c32b">$C32B</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NC,<a href="C319.html#c32b">Multiply_Fourth_Bit</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c32a"></span>C32A</td>
 <td class="instruction">ADD A,D</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label">Multiply_Fourth_Bit</td>
 <td class="address-2"><span id="c32b"></span>C32B</td>
 <td class="instruction">RRA</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Shift the result, and do the same for the fourth bit.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c32c"></span>C32C</td>
 <td class="instruction">RR E</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c32e"></span>C32E</td>
-<td class="instruction">JR NC,<a href="C319.html#c331">$C331</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NC,<a href="C319.html#c331">Multiply_Fifth_Bit</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c330"></span>C330</td>
 <td class="instruction">ADD A,D</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label">Multiply_Fifth_Bit</td>
 <td class="address-2"><span id="c331"></span>C331</td>
 <td class="instruction">RRA</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Shift the result, and do the same for the fifth bit.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c332"></span>C332</td>
 <td class="instruction">RR E</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c334"></span>C334</td>
-<td class="instruction">JR NC,<a href="C319.html#c337">$C337</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NC,<a href="C319.html#c337">Multiply_Sixth_Bit</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c336"></span>C336</td>
 <td class="instruction">ADD A,D</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label">Multiply_Sixth_Bit</td>
 <td class="address-2"><span id="c337"></span>C337</td>
 <td class="instruction">RRA</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Shift the result, and do the same for the sixth bit.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c338"></span>C338</td>
 <td class="instruction">RR E</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c33a"></span>C33A</td>
-<td class="instruction">JR NC,<a href="C319.html#c33d">$C33D</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NC,<a href="C319.html#c33d">Multiply_Seventh_Bit</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c33c"></span>C33C</td>
 <td class="instruction">ADD A,D</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label">Multiply_Seventh_Bit</td>
 <td class="address-2"><span id="c33d"></span>C33D</td>
 <td class="instruction">RRA</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Shift the result, and do the same for the seventh bit.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c33e"></span>C33E</td>
 <td class="instruction">RR E</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c340"></span>C340</td>
-<td class="instruction">JR NC,<a href="C319.html#c343">$C343</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NC,<a href="C319.html#c343">Multiply_Eighth_Bit</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c342"></span>C342</td>
 <td class="instruction">ADD A,D</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label">Multiply_Eighth_Bit</td>
 <td class="address-2"><span id="c343"></span>C343</td>
 <td class="instruction">RRA</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Shift the result, and do the same for the eighth bit.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c344"></span>C344</td>
 <td class="instruction">RR E</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c346"></span>C346</td>
-<td class="instruction">JR NC,<a href="C319.html#c349">$C349</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NC,<a href="C319.html#c349">Multiply_Finish</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c348"></span>C348</td>
 <td class="instruction">ADD A,D</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label">Multiply_Finish</td>
 <td class="address-2"><span id="c349"></span>C349</td>
 <td class="instruction">RRA</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Shift the result one last time.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c34a"></span>C34A</td>
 <td class="instruction">RR E</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c34c"></span>C34C</td>
 <td class="instruction">LD H,A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Copy the result to <span class="register">HL</span>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c34d"></span>C34D</td>
 <td class="instruction">LD L,E</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c34e"></span>C34E</td>
 <td class="instruction">RET</td>
 <td class="comment-1" rowspan="1">Return.</td>
@@ -303,7 +340,7 @@ Next: <a href="C34F.html">C34F</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/49945.html">Switch to decimal</a>.</div>

@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Pokes">
 <table class="header">
@@ -84,9 +84,9 @@
 </table>
 <ul class="contents">
 <li><a href="#extra_time">Extra time</a></li>
-<li><a href="#points_to_win__p1_">Points to win (P1)</a></li>
-<li><a href="#points_to_win__p2_">Points to win (P2)</a></li>
-<li><a href="#cpu_doesn't_score">CPU doesn't score</a></li>
+<li><a href="#points_to_win_p1">Points to win (P1)</a></li>
+<li><a href="#points_to_win_p2">Points to win (P2)</a></li>
+<li><a href="#cpu_doesnt_score">CPU doesn't score</a></li>
 <li><a href="#win_on_draw">Win on draw</a></li>
 <li><a href="#combat_without_time">Combat without time</a></li>
 </ul>
@@ -100,7 +100,7 @@ To give the fighters 255 seconds of time:
 POKE <a href="../asm/44792.html">44793</a>,255
 </div>
 <div class="paragraph">
-This changes the value which is written to <a href="../asm/40101.html">Time</a> when a game begins.
+This changes the value which is written to <a href="../asm/40101.html">Time</a> at the start of every bout.
 </div>
 <div class="paragraph">
 <table>
@@ -117,53 +117,57 @@ This changes the value which is written to <a href="../asm/40101.html">Time</a> 
 </table>
 </div>
 </div>
-<div><span id="points_to_win__p1_"></span></div>
+<div><span id="points_to_win_p1"></span></div>
 <div class="box box-2">
 <div class="box-title">Points to win (P1)</div>
 <div class="paragraph">
-POKE <a href="../asm/44094.html#44331">44332</a>,<em>nn</em>
+POKE <a href="../asm/44312.html#44331">44332</a>,<em>nn</em>
 </div>
 <div class="paragraph">
-This alters the check ("compare") for how many points 1UP has when a round finishes to determine whether the match is
-over.
+This changes how many yin-yangs 1UP needs to win a bout in a one player game. Each half yin-yang counts as one, so the
+usual 4 is two full yin-yangs.
 </div>
 <div class="paragraph">
 <table>
 <tbody>
 <tr>
-<td class="address-1"><a href="../asm/44094.html#44331">44331</a></td>
+<td class="address-1"><a href="../asm/44312.html#44331">44331</a></td>
 <td class="instruction">CP 4</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<div><span id="points_to_win__p2_"></span></div>
+<div><span id="points_to_win_p2"></span></div>
 <div class="box box-1">
 <div class="box-title">Points to win (P2)</div>
 <div class="paragraph">
-POKE <a href="../asm/44094.html#44338">44339</a>,<em>nn</em>
+POKE <a href="../asm/44312.html#44338">44339</a>,<em>nn</em>
 </div>
 <div class="paragraph">
-This alters the check ("compare") for how many points 2UP has when a round finishes to determine whether the match is
-over.
+This changes how many yin-yangs 2UP needs to win a bout in a one player game. Each half yin-yang counts as one, so the
+usual 4 is two full yin-yangs.
 </div>
 <div class="paragraph">
 <table>
 <tbody>
 <tr>
-<td class="address-1"><a href="../asm/44094.html#44338">44338</a></td>
+<td class="address-1"><a href="../asm/44312.html#44338">44338</a></td>
 <td class="instruction">CP 4</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<div><span id="cpu_doesn't_score"></span></div>
+<div><span id="cpu_doesnt_score"></span></div>
 <div class="box box-2">
 <div class="box-title">CPU doesn't score</div>
 <div class="paragraph">
 POKE <a href="../asm/36878.html#36951">36951</a>,201
+</div>
+<div class="paragraph">
+This stops 2UP from being given any yin-yangs. In a two player game that's player 2, so it's only meant for one player
+games.
 </div>
 <div class="paragraph">
 This changes the block of code which handles CPU scoring from:
@@ -204,29 +208,11 @@ To simply just return.
 <div class="box box-1">
 <div class="box-title">Win on draw</div>
 <div class="paragraph">
-POKE <a href="../asm/44094.html#44365">44366</a>,16
+POKE <a href="../asm/44312.html#44365">44366</a>,16
 </div>
 <div class="paragraph">
-<table>
-<tbody>
-<tr>
-<td class="address-1"><a href="../asm/44094.html#44365">44365</a></td>
-<td class="instruction">JR Z,<a href="../asm/44094.html#44369">44369</a></td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="paragraph">
-TBC.
-</div>
-</div>
-<div><span id="combat_without_time"></span></div>
-<div class="box box-2">
-<div class="box-title">Combat without time</div>
-<div class="paragraph">
-<div>POKE <a href="../asm/44094.html#44418">44418</a>,175</div>
-<div>POKE <a href="../asm/40102.html#40181">40181</a>,182</div>
-<div>POKE <a href="../asm/40096.html#40099">40099</a>,182</div>
+When time runs out in a one player game and both fighters have the same number of yin-yangs, this makes 1UP win the bout.
+Without it, the fighter who scored the most points wins, or the bout is a draw if those are the same too.
 </div>
 <div class="paragraph">
 This changes:
@@ -235,8 +221,8 @@ This changes:
 <table>
 <tbody>
 <tr>
-<td class="address-1"><a href="../asm/44094.html#44418">44418</a></td>
-<td class="instruction">AND <span class="register">A</span></td>
+<td class="address-1"><a href="../asm/44312.html#44365">44365</a></td>
+<td class="instruction">JR Z,<a href="../asm/44312.html#44369">44369</a></td>
 </tr>
 </tbody>
 </table>
@@ -248,19 +234,81 @@ To:
 <table>
 <tbody>
 <tr>
-<td class="address-1"><a href="../asm/44094.html#44418">44418</a></td>
-<td class="instruction">XOR <span class="register">A</span></td>
+<td class="address-1"><a href="../asm/44312.html#44365">44365</a></td>
+<td class="instruction">JR Z,<a href="../asm/44312.html#44383">44383</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div><span id="combat_without_time"></span></div>
+<div class="box box-2">
+<div class="box-title">Combat without time</div>
+<div class="paragraph">
+<div>POKE <a href="../asm/44312.html#44418">44418</a>,175</div>
+<div>POKE <a href="../asm/40047.html#40069">40069</a>,182</div>
+<div>POKE <a href="../asm/40096.html#40099">40099</a>,182</div>
+</div>
+<div class="paragraph">
+This stops the clock, so a bout only ends when a fighter has enough yin-yangs to win.
+</div>
+<div class="paragraph">
+This is only meant for one player games. The bouts in a two player game only end when the time runs out, so with the
+clock stopped the first one never finishes. Hold "G" and "H" to quit.
+</div>
+<div class="paragraph">
+The poke at <a href="../asm/40047.html#40069">40069</a> stops the counter which times each second, and the one at <a href="../asm/40096.html#40099">40099</a> stops the seconds being taken off.
+</div>
+<div class="paragraph">
+At the end of a one player bout, 1UP gets 100 points for each second left as the clock counts down to zero. With the clock
+stopped that would go on forever, so the poke at <a href="../asm/44312.html#44418">44418</a> ends it after the first 100 points.
+</div>
+<div class="paragraph">
+This changes:
+</div>
+<div class="paragraph">
+<table>
+<tbody>
+<tr>
+<td class="address-1"><a href="../asm/44312.html#44418">44418</a></td>
+<td class="instruction">AND <span class="register">A</span></td>
+</tr>
+<tr>
+<td class="address-1"><a href="../asm/40047.html#40069">40069</a></td>
+<td class="instruction">DEC (<span class="register">HL</span>)</td>
+</tr>
+<tr>
+<td class="address-1"><a href="../asm/40096.html#40099">40099</a></td>
+<td class="instruction">DEC (<span class="register">HL</span>)</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="paragraph">
-TBC.
+To:
+</div>
+<div class="paragraph">
+<table>
+<tbody>
+<tr>
+<td class="address-1"><a href="../asm/44312.html#44418">44418</a></td>
+<td class="instruction">XOR <span class="register">A</span></td>
+</tr>
+<tr>
+<td class="address-1"><a href="../asm/40047.html#40069">40069</a></td>
+<td class="instruction">OR (<span class="register">HL</span>)</td>
+</tr>
+<tr>
+<td class="address-1"><a href="../asm/40096.html#40099">40099</a></td>
+<td class="instruction">OR (<span class="register">HL</span>)</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../reference/pokes.html">Switch to hexadecimal</a>.</div>

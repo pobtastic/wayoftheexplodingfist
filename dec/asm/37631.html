@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -98,35 +98,41 @@ Next: <a href="37676.html">37676</a>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
+<div class="paragraph">
+Turns the remaining time into five ASCII digits. The data here is the amount to take off for each digit. These are negative numbers, so that they can be added.
+</div>
 </div>
 </td>
 </tr>
 <tr>
 <td class="asm-label">Time_Counter</td>
 <td class="address-2"><span id="37631"></span>37631</td>
-<td class="instruction">DEFB 240,216</td>
-<td class="comment-1" rowspan="4">Guessing at the length.</td>
+<td class="instruction">DEFW <a href="50380.html#55536">55536</a></td>
+<td class="comment-1" rowspan="1">Minus 10000, for the first digit.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37633"></span>37633</td>
-<td class="instruction">DEFB 24,252</td>
+<td class="instruction">DEFW <a href="63280.html#64536">64536</a></td>
+<td class="comment-1" rowspan="1">Minus 1000, for the second digit.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37635"></span>37635</td>
-<td class="instruction">DEFB 156,255</td>
+<td class="instruction">DEFW 65436</td>
+<td class="comment-1" rowspan="1">Minus 0100, for the third digit.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37637"></span>37637</td>
-<td class="instruction">DEFB 246,255</td>
+<td class="instruction">DEFW 65526</td>
+<td class="comment-1" rowspan="1">Minus 0010, for the fourth digit.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37639"></span>37639</td>
-<td class="instruction">DEFB 255,255</td>
-<td class="comment-1" rowspan="1">Terminator.</td>
+<td class="instruction">DEFW 65535</td>
+<td class="comment-1" rowspan="1">Minus 0001, for the last digit. This is the only one with a low byte of 255, which ends the loop.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -136,7 +142,7 @@ Next: <a href="37676.html">37676</a>
 This entry point is used by the routine at <a href="37676.html">Time_Buffer</a>.
 </div>
 <div class="paragraph">
-On entry <span class="register">HL</span> contains the time as the LSB, e.g. for 30s <span class="register">HL</span> will be 0030.
+Convert the time in <span class="register">HL</span>, and write the digits to the buffer at <span class="register">IX</span>.
 </div>
 </div>
 </td>
@@ -145,7 +151,7 @@ On entry <span class="register">HL</span> contains the time as the LSB, e.g. for
 <td class="asm-label">Process_Time</td>
 <td class="address-2"><span id="37641"></span>37641</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="3">Pushes <span class="register">HL</span>, <span class="register">DE</span> and <span class="register">BC</span> onto the stack.</td>
+<td class="comment-1" rowspan="3">Stash <span class="register">HL</span>, <span class="register">DE</span> and <span class="register">BC</span> on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -161,13 +167,13 @@ On entry <span class="register">HL</span> contains the time as the LSB, e.g. for
 <td class="asm-label"></td>
 <td class="address-1"><span id="37644"></span>37644</td>
 <td class="instruction">LD DE,37631</td>
-<td class="comment-1" rowspan="1">Point to <a href="37631.html">Time_Counter</a>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">DE</span> at <a href="37631.html">Time_Counter</a>.</td>
 </tr>
 <tr>
 <td class="asm-label">Process_Time_Loop</td>
 <td class="address-2"><span id="37647"></span>37647</td>
 <td class="instruction">LD A,(DE)</td>
-<td class="comment-1" rowspan="5">Load the next byte pair from the address pointer into <span class="register">BC</span>.</td>
+<td class="comment-1" rowspan="7">Fetch the amount for this digit into <span class="register">BC</span>, and stash the position in the table on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -193,7 +199,6 @@ On entry <span class="register">HL</span> contains the time as the LSB, e.g. for
 <td class="asm-label"></td>
 <td class="address-1"><span id="37652"></span>37652</td>
 <td class="instruction">INC DE</td>
-<td class="comment-1" rowspan="2">Increase the address pointer by one and stash it on the stack for later.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -204,29 +209,19 @@ On entry <span class="register">HL</span> contains the time as the LSB, e.g. for
 <td class="asm-label"></td>
 <td class="address-1"><span id="37654"></span>37654</td>
 <td class="instruction">LD A,47</td>
-<td class="comment-1" rowspan="1">Store 47 in <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="1">Start from the character before "0".</td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="37656"></span>
-<div class="comments">
-<div class="paragraph">
-Count "up" from ASCII "0" until the correct representation is reached.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Process_Time_Char</td>
+<td class="asm-label">Process_Time_Character</td>
 <td class="address-2"><span id="37656"></span>37656</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Increment <span class="register">A</span> by one (so on the first pass <span class="register">A</span> will now contain ASCII "0").</td>
+<td class="comment-1" rowspan="1">Move on to the next character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37657"></span>37657</td>
 <td class="instruction">LD D,H</td>
-<td class="comment-1" rowspan="2">Copy the remaining time into <span class="register">DE</span>.</td>
+<td class="comment-1" rowspan="2">Keep a copy of the time in <span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -237,43 +232,41 @@ Count "up" from ASCII "0" until the correct representation is reached.
 <td class="asm-label"></td>
 <td class="address-1"><span id="37659"></span>37659</td>
 <td class="instruction">ADD HL,BC</td>
-<td class="comment-1" rowspan="1">Adds the remaining time to the 16-bit number held in <span class="register">BC</span>.</td>
+<td class="comment-1" rowspan="2">Take the amount off, and jump to <a href="37631.html#37656">Process_Time_Character</a> if there was enough time left.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37660"></span>37660</td>
-<td class="instruction">JR C,<a href="37631.html#37656">Process_Time_Char</a></td>
-<td class="comment-1" rowspan="1">If the carry flag is set loop back to <a href="37631.html#37656">Process_Time_Char</a>.</td>
+<td class="instruction">JR C,<a href="37631.html#37656">Process_Time_Character</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37662"></span>37662</td>
 <td class="instruction">EX DE,HL</td>
-<td class="comment-1" rowspan="1">Swap the <span class="register">DE</span> and <span class="register">HL</span> registers.</td>
+<td class="comment-1" rowspan="1">Go back to the time before it went below zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37663"></span>37663</td>
 <td class="instruction">LD (IX+0),A</td>
-<td class="comment-1" rowspan="1">Write the processed ASCII number character to the time print buffer.</td>
+<td class="comment-1" rowspan="2">Write the digit to the buffer, and move on to the next one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37666"></span>37666</td>
 <td class="instruction">INC IX</td>
-<td class="comment-1" rowspan="1">Increment <span class="register">IX</span> by one to process the next character in the time buffer once looped around.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37668"></span>37668</td>
 <td class="instruction">POP DE</td>
-<td class="comment-1" rowspan="1">Restore the byte pair address pointer from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the position in the table from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37669"></span>37669</td>
 <td class="instruction">INC C</td>
-<td class="comment-1" rowspan="2">Loop back to <a href="37631.html#37647">Process_Time_Loop</a> until the terminator is reached (255+1 will set the zero flag).</td>
+<td class="comment-1" rowspan="2">Jump to <a href="37631.html#37647">Process_Time_Loop</a> until the last digit is done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -284,7 +277,7 @@ Count "up" from ASCII "0" until the correct representation is reached.
 <td class="asm-label"></td>
 <td class="address-1"><span id="37672"></span>37672</td>
 <td class="instruction">POP BC</td>
-<td class="comment-1" rowspan="3">Restores <span class="register">BC</span>, <span class="register">DE</span> and <span class="register">HL</span> from the stack.</td>
+<td class="comment-1" rowspan="3">Restore <span class="register">BC</span>, <span class="register">DE</span> and <span class="register">HL</span> from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -316,7 +309,7 @@ Next: <a href="37676.html">37676</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/92FF.html">Switch to hexadecimal</a>.</div>

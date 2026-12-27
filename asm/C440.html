@@ -73,13 +73,13 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-g">
 <table class="header">
 <tr>
 <td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
-<td class="page-header">Game status buffer</td>
+<td class="page-header">Game Status Buffer</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -99,7 +99,7 @@ Next: <a href="C4B6.html">C4B6</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-3B words, one for each fighter frame. <a href="BF13.html">Draw_Sprites</a> adds the word to a fixed base.
+Where to find the graphics for each of the 3B fighter frames. Each word is 8000 more than the distance from <a href="C4CC.html">Frame_0</a> to the frame, and <a href="BF13.html">Draw_Sprites</a> turns it into an address.
 </div>
 </div>
 </td>
@@ -185,7 +185,7 @@ Next: <a href="C4B6.html">C4B6</a>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c45a"></span>C45A</td>
-<td class="instruction">DEFW <a href="8C54.html#8cc7">Game_Configs_Sound_Off</a></td>
+<td class="instruction">DEFW <a href="8C54.html#8cc7">Game_Settings_Sound_Off</a></td>
 <td class="comment-1" rowspan="1">0D: <a href="C4CC.html#d193">Frame_13</a>.</td>
 </tr>
 <tr>
@@ -221,7 +221,7 @@ Next: <a href="C4B6.html">C4B6</a>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c466"></span>C466</td>
-<td class="instruction">DEFW $91F1</td>
+<td class="instruction">DEFW <a href="90D0.html#91f1">$91F1</a></td>
 <td class="comment-1" rowspan="1">13: <a href="C4CC.html#d6bd">Frame_19</a>.</td>
 </tr>
 <tr>
@@ -239,13 +239,13 @@ Next: <a href="C4B6.html">C4B6</a>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c46c"></span>C46C</td>
-<td class="instruction">DEFW <a href="9368.html#9483">$9483</a></td>
+<td class="instruction">DEFW $9483</td>
 <td class="comment-1" rowspan="1">16: <a href="C4CC.html#d94f">Frame_22</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c46e"></span>C46E</td>
-<td class="instruction">DEFW <a href="9368.html#954b">$954B</a></td>
+<td class="instruction">DEFW $954B</td>
 <td class="comment-1" rowspan="1">17: <a href="C4CC.html#da17">Frame_23</a>.</td>
 </tr>
 <tr>
@@ -311,7 +311,7 @@ Next: <a href="C4B6.html">C4B6</a>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c484"></span>C484</td>
-<td class="instruction">DEFW <a href="9CA6.html#9e6d">$9E6D</a></td>
+<td class="instruction">DEFW <a href="9D29.html#9e6d">$9E6D</a></td>
 <td class="comment-1" rowspan="1">22: <a href="C4CC.html#e339">Frame_34</a>.</td>
 </tr>
 <tr>
@@ -323,13 +323,13 @@ Next: <a href="C4B6.html">C4B6</a>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c488"></span>C488</td>
-<td class="instruction">DEFW <a href="9ED2.html#a056">$A056</a></td>
+<td class="instruction">DEFW <a href="9ED2.html#a056">2UP_Attack_Fall_Backwards</a></td>
 <td class="comment-1" rowspan="1">24: <a href="C4CC.html#e522">Frame_36</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c48a"></span>C48A</td>
-<td class="instruction">DEFW <a href="9ED2.html#a14f">$A14F</a></td>
+<td class="instruction">DEFW <a href="A090.html#a14f">$A14F</a></td>
 <td class="comment-1" rowspan="1">25: <a href="C4CC.html#e61b">Frame_37</a>.</td>
 </tr>
 <tr>
@@ -359,7 +359,7 @@ Next: <a href="C4B6.html">C4B6</a>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c494"></span>C494</td>
-<td class="instruction">DEFW <a href="A402.html#a505">$A505</a></td>
+<td class="instruction">DEFW <a href="A4FE.html#a505">$A505</a></td>
 <td class="comment-1" rowspan="1">2A: <a href="C4CC.html#e9d1">Frame_42</a>.</td>
 </tr>
 <tr>
@@ -377,7 +377,7 @@ Next: <a href="C4B6.html">C4B6</a>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c49a"></span>C49A</td>
-<td class="instruction">DEFW <a href="A6B7.html#a717">$A717</a></td>
+<td class="instruction">DEFW $A717</td>
 <td class="comment-1" rowspan="1">2D: <a href="C4CC.html#ebe3">Frame_45</a>.</td>
 </tr>
 <tr>
@@ -395,13 +395,13 @@ Next: <a href="C4B6.html">C4B6</a>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4a0"></span>C4A0</td>
-<td class="instruction">DEFW <a href="A6B7.html#a947">$A947</a></td>
+<td class="instruction">DEFW <a href="A90D.html#a947">$A947</a></td>
 <td class="comment-1" rowspan="1">30: <a href="C4CC.html#ee13">Frame_48</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4a2"></span>C4A2</td>
-<td class="instruction">DEFW <a href="AA06.html#aa18">$AA18</a></td>
+<td class="instruction">DEFW <a href="AA06.html#aa18">1UP_Vertical_Position</a></td>
 <td class="comment-1" rowspan="1">31: <a href="C4CC.html#eee4">Frame_49</a>.</td>
 </tr>
 <tr>
@@ -425,7 +425,7 @@ Next: <a href="C4B6.html">C4B6</a>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4aa"></span>C4AA</td>
-<td class="instruction">DEFW <a href="AC3E.html#ad65">$AD65</a></td>
+<td class="instruction">DEFW <a href="AD18.html#ad65">$AD65</a></td>
 <td class="comment-1" rowspan="1">35: <a href="C4CC.html#f231">Frame_53</a>.</td>
 </tr>
 <tr>
@@ -472,7 +472,7 @@ Next: <a href="C4B6.html">C4B6</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/50240.html">Switch to decimal</a>.</div>

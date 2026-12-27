@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Routine at 9D29</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Routine at 9D29. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Routine at 9D29" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Routine at 9D29. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/9D29.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/9D29.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Routine at 9D29",
+"name": "The Way Of The Exploding Fist: Routine at 9D29",
+"description": "The Way Of The Exploding Fist: Routine at 9D29. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/9D29.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Routine at 9D29"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/9D29.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Google Analytics, loaded only after cookie consent -->
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+</head>
+<body class="Asm-c">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Routines</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="9CA8.html">9CA8</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#9d29">Map</a></td>
+<td class="next">
+Next: <a href="9ED2.html">9ED2</a>
+</td>
+</tr>
+</table>
+<div class="description">9D29: Check 1UP Attack</div>
+<table class="disassembly">
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="details">
+<div class="paragraph">
+Used by the routine at <a href="9745.html">Update_Fight</a>.
+</div>
+<div class="paragraph">
+Checks if 1UP's attack has hit 2UP, and if so awards the points and chooses how 2UP falls.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9d29"></span>
+<div class="comments">
+<div class="paragraph">
+Both this routine and <a href="9ED2.html">Check_2UP_Attack</a> use these copies of the positions. <a href="9745.html">Update_Fight</a> calls <a href="9ED2.html">Check_2UP_Attack</a> first, so 2UP's attack is checked with the positions from the previous pass.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Check_1UP_Attack</td>
+<td class="address-2"><span id="9d29"></span>9D29</td>
+<td class="instruction">LD A,($AA19)</td>
+<td class="comment-1" rowspan="2">Write *<a href="AA06.html#aa19">1UP_Horizontal_Position</a> to *<a href="A06F.html#a071">1UP_Working_Position</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d2c"></span>9D2C</td>
+<td class="instruction">LD ($A071),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d2f"></span>9D2F</td>
+<td class="instruction">LD A,($AA59)</td>
+<td class="comment-1" rowspan="2">Write *<a href="AA41.html#aa59">2UP_Horizontal_Position</a> to *<a href="A06F.html#a072">2UP_Working_Position</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d32"></span>9D32</td>
+<td class="instruction">LD ($A072),A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9d35"></span>
+<div class="comments">
+<div class="paragraph">
+Rule out everything which can't be a hit.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">1UP_Attack_Test_Move</td>
+<td class="address-1"><span id="9d35"></span>9D35</td>
+<td class="instruction">LD A,($AA04)</td>
+<td class="comment-1" rowspan="9">Return if *<a href="AA01.html#aa04">1UP_Current_Move</a> isn't an attack, according to <a href="A90D.html">Move_Is_Attack</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d38"></span>9D38</td>
+<td class="instruction">LD D,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d39"></span>9D39</td>
+<td class="instruction">LD HL,$A90D</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d3c"></span>9D3C</td>
+<td class="instruction">LD A,D</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d3d"></span>9D3D</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d3e"></span>9D3E</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d3f"></span>9D3F</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d40"></span>9D40</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d41"></span>9D41</td>
+<td class="instruction">RET Z</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d42"></span>9D42</td>
+<td class="instruction">LD A,($AA13)</td>
+<td class="comment-1" rowspan="3">Return if *<a href="AA06.html#aa13">1UP_Copied_Frame</a> is zero.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d45"></span>9D45</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d46"></span>9D46</td>
+<td class="instruction">RET Z</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d47"></span>9D47</td>
+<td class="instruction">LD A,($AA16)</td>
+<td class="comment-1" rowspan="3">Return if *<a href="AA06.html#aa16">1UP_Playing_Backwards</a> is set, as the attack is being pulled back.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d4a"></span>9D4A</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d4b"></span>9D4B</td>
+<td class="instruction">RET NZ</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d4c"></span>9D4C</td>
+<td class="instruction">LD A,($AA09)</td>
+<td class="comment-1" rowspan="3">Return if *<a href="AA06.html#aa09">1UP_Move_Held</a> is set, as the attack has already had its chance to land.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d4f"></span>9D4F</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d50"></span>9D50</td>
+<td class="instruction">RET NZ</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9d51"></span>
+<div class="comments">
+<div class="paragraph">
+An attack can only land on the frame where it's fully extended.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d51"></span>9D51</td>
+<td class="instruction">LD HL,$A971</td>
+<td class="comment-1" rowspan="8">Return if *<a href="AA06.html#aa12">1UP_Current_Frame</a> isn't this move's frame from <a href="A90D.html#a971">Move_Hit_Frame</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d54"></span>9D54</td>
+<td class="instruction">LD A,D</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d55"></span>9D55</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d56"></span>9D56</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d57"></span>9D57</td>
+<td class="instruction">LD B,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d58"></span>9D58</td>
+<td class="instruction">LD A,($AA12)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d5b"></span>9D5B</td>
+<td class="instruction">CP B</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d5c"></span>9D5C</td>
+<td class="instruction">RET NZ</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9d5d"></span>
+<div class="comments">
+<div class="paragraph">
+The reach depends on whether 1UP is facing 2UP or both are facing the same way.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d5d"></span>9D5D</td>
+<td class="instruction">LD A,($AA17)</td>
+<td class="comment-1" rowspan="4">Jump to <a href="9D29.html#9d7c">1UP_Attack_Same_Direction</a> if *<a href="AA06.html#aa17">1UP_Direction</a> is the same as *<a href="AA41.html#aa57">2UP_Direction</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d60"></span>9D60</td>
+<td class="instruction">LD HL,$AA57</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d63"></span>9D63</td>
+<td class="instruction">CP (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d64"></span>9D64</td>
+<td class="instruction">JR Z,<a href="9D29.html#9d7c">1UP_Attack_Same_Direction</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d66"></span>9D66</td>
+<td class="instruction">LD A,D</td>
+<td class="comment-1" rowspan="12">Write this move's reach table from <a href="A90D.html#a98a">Move_Reach_Opposite_Directions</a> to *<a href="A06F.html">Working_Variables</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d67"></span>9D67</td>
+<td class="instruction">SLA A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d69"></span>9D69</td>
+<td class="instruction">EXX</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d6a"></span>9D6A</td>
+<td class="instruction">LD HL,$A98A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d6d"></span>9D6D</td>
+<td class="instruction">LD B,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d6f"></span>9D6F</td>
+<td class="instruction">LD C,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d70"></span>9D70</td>
+<td class="instruction">ADD HL,BC</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d71"></span>9D71</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d72"></span>9D72</td>
+<td class="instruction">LD ($A06F),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d75"></span>9D75</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d76"></span>9D76</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d77"></span>9D77</td>
+<td class="instruction">LD ($A070),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d7a"></span>9D7A</td>
+<td class="instruction">JR <a href="9D29.html#9d93">1UP_Attack_Opposite_Directions</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="9D29.html#9d93">1UP_Attack_Opposite_Directions</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9d7c"></span>
+<div class="comments">
+<div class="paragraph">
+Both fighters are facing the same way.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">1UP_Attack_Same_Direction</td>
+<td class="address-2"><span id="9d7c"></span>9D7C</td>
+<td class="instruction">LD A,D</td>
+<td class="comment-1" rowspan="12">Write this move's reach table from <a href="A90D.html#a9bc">Move_Reach_Same_Direction</a> to *<a href="A06F.html">Working_Variables</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d7d"></span>9D7D</td>
+<td class="instruction">SLA A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d7f"></span>9D7F</td>
+<td class="instruction">EXX</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d80"></span>9D80</td>
+<td class="instruction">LD HL,$A9BC</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d83"></span>9D83</td>
+<td class="instruction">LD B,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d85"></span>9D85</td>
+<td class="instruction">LD C,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d86"></span>9D86</td>
+<td class="instruction">ADD HL,BC</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d87"></span>9D87</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d88"></span>9D88</td>
+<td class="instruction">LD ($A06F),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d8b"></span>9D8B</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d8c"></span>9D8C</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d8d"></span>9D8D</td>
+<td class="instruction">LD ($A070),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d90"></span>9D90</td>
+<td class="instruction">JP <a href="9D29.html#9e12">1UP_Attack_Same_Direction_Reach</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="9D29.html#9e12">1UP_Attack_Same_Direction_Reach</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9d93"></span>
+<div class="comments">
+<div class="paragraph">
+The fighters are facing in opposite directions. How far the attack reaches depends on what 2UP is doing.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">1UP_Attack_Opposite_Directions</td>
+<td class="address-2"><span id="9d93"></span>9D93</td>
+<td class="instruction">LD A,($AA52)</td>
+<td class="comment-1" rowspan="7">Fetch the reach for 2UP's frame (*<a href="AA41.html#aa52">2UP_Current_Frame</a>) from the table at *<a href="A06F.html">Working_Variables</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d96"></span>9D96</td>
+<td class="instruction">LD C,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d97"></span>9D97</td>
+<td class="instruction">LD B,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d99"></span>9D99</td>
+<td class="instruction">LD HL,($A06F)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d9c"></span>9D9C</td>
+<td class="instruction">ADD HL,BC</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d9d"></span>9D9D</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d9e"></span>9D9E</td>
+<td class="instruction">EXX</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9d9f"></span>9D9F</td>
+<td class="instruction">CP $80</td>
+<td class="comment-1" rowspan="2">Return if this is 80, as 2UP can't be hit in this frame.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9da1"></span>9DA1</td>
+<td class="instruction">RET Z</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9da2"></span>9DA2</td>
+<td class="instruction">ADD A,$80</td>
+<td class="comment-1" rowspan="2">Add 80 to the reach so negative distances compare correctly, and store it in <span class="register">E</span>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9da4"></span>9DA4</td>
+<td class="instruction">LD E,A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9da5"></span>
+<div class="comments">
+<div class="paragraph">
+Work out how far 2UP is in front of 1UP.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9da5"></span>9DA5</td>
+<td class="instruction">LD A,($AA17)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="9D29.html#9db4">1UP_Attack_Opposite_Facing_Left</a> if *<a href="AA06.html#aa17">1UP_Direction</a> shows 1UP is facing left.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9da8"></span>9DA8</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9da9"></span>9DA9</td>
+<td class="instruction">JR NZ,<a href="9D29.html#9db4">1UP_Attack_Opposite_Facing_Left</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dab"></span>9DAB</td>
+<td class="instruction">LD A,($A072)</td>
+<td class="comment-1" rowspan="3">Subtract 1UP's position from 2UP's position.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dae"></span>9DAE</td>
+<td class="instruction">LD HL,$A071</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9db1"></span>9DB1</td>
+<td class="instruction">SUB (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9db2"></span>9DB2</td>
+<td class="instruction">JR <a href="9D29.html#9dbb">1UP_Attack_Opposite_Compare</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="9D29.html#9dbb">1UP_Attack_Opposite_Compare</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9db4"></span>
+<div class="comments">
+<div class="paragraph">
+1UP is facing left, so the distance is the other way around.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">1UP_Attack_Opposite_Facing_Left</td>
+<td class="address-2"><span id="9db4"></span>9DB4</td>
+<td class="instruction">LD A,($A071)</td>
+<td class="comment-1" rowspan="3">Subtract 2UP's position from 1UP's position.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9db7"></span>9DB7</td>
+<td class="instruction">LD HL,$A072</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dba"></span>9DBA</td>
+<td class="instruction">SUB (HL)</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9dbb"></span>
+<div class="comments">
+<div class="paragraph">
+Compare the distance with the reach.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">1UP_Attack_Opposite_Compare</td>
+<td class="address-2"><span id="9dbb"></span>9DBB</td>
+<td class="instruction">ADD A,$80</td>
+<td class="comment-1" rowspan="2">Add 80 to the distance as well, and store it in <span class="register">C</span>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dbd"></span>9DBD</td>
+<td class="instruction">LD C,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dbe"></span>9DBE</td>
+<td class="instruction">LD HL,$B47E</td>
+<td class="comment-1" rowspan="7">Jump to <a href="9D29.html#9de6">1UP_Attack_Opposite_Behind</a> if <a href="B300.html#b47e">Move_Strikes_Behind</a> shows this move strikes behind.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dc1"></span>9DC1</td>
+<td class="instruction">LD A,D</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dc2"></span>9DC2</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dc3"></span>9DC3</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dc4"></span>9DC4</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dc5"></span>9DC5</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dc6"></span>9DC6</td>
+<td class="instruction">JR NZ,<a href="9D29.html#9de6">1UP_Attack_Opposite_Behind</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dc8"></span>9DC8</td>
+<td class="instruction">LD A,C</td>
+<td class="comment-1" rowspan="3">Jump to <a href="9D29.html#9dcf">1UP_Attack_Opposite_Front</a> if the distance is less than the reach.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dc9"></span>9DC9</td>
+<td class="instruction">CP E</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dca"></span>9DCA</td>
+<td class="instruction">JR C,<a href="9D29.html#9dcf">1UP_Attack_Opposite_Front</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dcc"></span>9DCC</td>
+<td class="instruction">JR Z,<a href="9D29.html#9e02">1UP_Attack_Award_Full_Point</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="9D29.html#9e02">1UP_Attack_Award_Full_Point</a> if the distance is exactly right.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dce"></span>9DCE</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return, as 2UP is too far away.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9dcf"></span>
+<div class="comments">
+<div class="paragraph">
+2UP is closer than the full reach, so see if they're too close.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">1UP_Attack_Opposite_Front</td>
+<td class="address-2"><span id="9dcf"></span>9DCF</td>
+<td class="instruction">LD HL,$A93F</td>
+<td class="comment-1" rowspan="8">Jump to <a href="9D29.html#9e02">1UP_Attack_Award_Full_Point</a> if the difference is within this move's limit from <a href="A90D.html#a93f">Move_Full_Point_Limit</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dd2"></span>9DD2</td>
+<td class="instruction">LD A,D</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dd3"></span>9DD3</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dd4"></span>9DD4</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dd5"></span>9DD5</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dd6"></span>9DD6</td>
+<td class="instruction">ADD A,C</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dd7"></span>9DD7</td>
+<td class="instruction">CP E</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dd8"></span>9DD8</td>
+<td class="instruction">JR NC,<a href="9D29.html#9e02">1UP_Attack_Award_Full_Point</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dda"></span>9DDA</td>
+<td class="instruction">LD A,D</td>
+<td class="comment-1" rowspan="8">Jump to <a href="9D29.html#9e0a">1UP_Attack_Award_Half_Point</a> if the difference is within this move's limit from <a href="A90D.html#a958">Move_Half_Point_Limit</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9ddb"></span>9DDB</td>
+<td class="instruction">LD HL,$A958</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dde"></span>9DDE</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9ddf"></span>9DDF</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9de0"></span>9DE0</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9de1"></span>9DE1</td>
+<td class="instruction">ADD A,C</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9de2"></span>9DE2</td>
+<td class="instruction">CP E</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9de3"></span>9DE3</td>
+<td class="instruction">JR NC,<a href="9D29.html#9e0a">1UP_Attack_Award_Half_Point</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9de5"></span>9DE5</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return, as the attack missed.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9de6"></span>
+<div class="comments">
+<div class="paragraph">
+The move strikes behind, so everything is compared the other way around.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">1UP_Attack_Opposite_Behind</td>
+<td class="address-2"><span id="9de6"></span>9DE6</td>
+<td class="instruction">LD A,C</td>
+<td class="comment-1" rowspan="3">Jump to <a href="9D29.html#9e02">1UP_Attack_Award_Full_Point</a> if the distance is exactly right.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9de7"></span>9DE7</td>
+<td class="instruction">CP E</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9de8"></span>9DE8</td>
+<td class="instruction">JR Z,<a href="9D29.html#9e02">1UP_Attack_Award_Full_Point</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dea"></span>9DEA</td>
+<td class="instruction">RET C</td>
+<td class="comment-1" rowspan="1">Return if 2UP is too far away.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9deb"></span>9DEB</td>
+<td class="instruction">LD A,D</td>
+<td class="comment-1" rowspan="8">Jump to <a href="9D29.html#9e02">1UP_Attack_Award_Full_Point</a> if the difference is less than this move's limit from <a href="A90D.html#a93f">Move_Full_Point_Limit</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dec"></span>9DEC</td>
+<td class="instruction">LD HL,$A93F</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9def"></span>9DEF</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9df0"></span>9DF0</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9df1"></span>9DF1</td>
+<td class="instruction">LD A,C</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9df2"></span>9DF2</td>
+<td class="instruction">SUB (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9df3"></span>9DF3</td>
+<td class="instruction">CP E</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9df4"></span>9DF4</td>
+<td class="instruction">JR C,<a href="9D29.html#9e02">1UP_Attack_Award_Full_Point</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9df6"></span>9DF6</td>
+<td class="instruction">LD A,D</td>
+<td class="comment-1" rowspan="8">Jump to <a href="9D29.html#9e0a">1UP_Attack_Award_Half_Point</a> if the difference is less than this move's limit from <a href="A90D.html#a958">Move_Half_Point_Limit</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9df7"></span>9DF7</td>
+<td class="instruction">LD HL,$A958</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dfa"></span>9DFA</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dfb"></span>9DFB</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dfc"></span>9DFC</td>
+<td class="instruction">LD A,C</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dfd"></span>9DFD</td>
+<td class="instruction">SUB (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dfe"></span>9DFE</td>
+<td class="instruction">CP E</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9dff"></span>9DFF</td>
+<td class="instruction">JR C,<a href="9D29.html#9e0a">1UP_Attack_Award_Half_Point</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e01"></span>9E01</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return, as the attack missed.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9e02"></span>
+<div class="comments">
+<div class="paragraph">
+A clean hit is worth a full yin-yang.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">1UP_Attack_Award_Full_Point</td>
+<td class="address-2"><span id="9e02"></span>9E02</td>
+<td class="instruction">LD A,$02</td>
+<td class="comment-1" rowspan="2">Write 02 to *<a href="AA06.html#aa08">1UP_Points_Awarded</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e04"></span>9E04</td>
+<td class="instruction">LD ($AA08),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e07"></span>9E07</td>
+<td class="instruction">JP <a href="9D29.html#9e7f">1UP_Attack_Landed</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="9D29.html#9e7f">1UP_Attack_Landed</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9e0a"></span>
+<div class="comments">
+<div class="paragraph">
+A less accurate hit is worth half a yin-yang.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">1UP_Attack_Award_Half_Point</td>
+<td class="address-2"><span id="9e0a"></span>9E0A</td>
+<td class="instruction">LD A,$01</td>
+<td class="comment-1" rowspan="2">Write 01 to *<a href="AA06.html#aa08">1UP_Points_Awarded</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e0c"></span>9E0C</td>
+<td class="instruction">LD ($AA08),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e0f"></span>9E0F</td>
+<td class="instruction">JP <a href="9D29.html#9e7f">1UP_Attack_Landed</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="9D29.html#9e7f">1UP_Attack_Landed</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9e12"></span>
+<div class="comments">
+<div class="paragraph">
+Both fighters are facing the same way.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">1UP_Attack_Same_Direction_Reach</td>
+<td class="address-2"><span id="9e12"></span>9E12</td>
+<td class="instruction">LD HL,($A06F)</td>
+<td class="comment-1" rowspan="7">Fetch the reach for 2UP's frame (*<a href="AA41.html#aa52">2UP_Current_Frame</a>) from the table at *<a href="A06F.html">Working_Variables</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e15"></span>9E15</td>
+<td class="instruction">LD A,($AA52)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e18"></span>9E18</td>
+<td class="instruction">LD C,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e19"></span>9E19</td>
+<td class="instruction">LD B,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e1b"></span>9E1B</td>
+<td class="instruction">ADD HL,BC</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e1c"></span>9E1C</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e1d"></span>9E1D</td>
+<td class="instruction">EXX</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e1e"></span>9E1E</td>
+<td class="instruction">CP $80</td>
+<td class="comment-1" rowspan="2">Return if this is 80, as 2UP can't be hit in this frame.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e20"></span>9E20</td>
+<td class="instruction">RET Z</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e21"></span>9E21</td>
+<td class="instruction">ADD A,$80</td>
+<td class="comment-1" rowspan="2">Add 80 to the reach so negative distances compare correctly, and store it in <span class="register">E</span>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e23"></span>9E23</td>
+<td class="instruction">LD E,A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9e24"></span>
+<div class="comments">
+<div class="paragraph">
+Work out how far 1UP is ahead of 2UP. It's negative when 2UP is the one in front.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e24"></span>9E24</td>
+<td class="instruction">LD A,($AA17)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="9D29.html#9e33">1UP_Attack_Same_Facing_Right</a> if *<a href="AA06.html#aa17">1UP_Direction</a> shows 1UP is facing right.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e27"></span>9E27</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e28"></span>9E28</td>
+<td class="instruction">JR Z,<a href="9D29.html#9e33">1UP_Attack_Same_Facing_Right</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e2a"></span>9E2A</td>
+<td class="instruction">LD A,($A072)</td>
+<td class="comment-1" rowspan="3">Subtract 1UP's position from 2UP's position.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e2d"></span>9E2D</td>
+<td class="instruction">LD HL,$A071</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e30"></span>9E30</td>
+<td class="instruction">SUB (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e31"></span>9E31</td>
+<td class="instruction">JR <a href="9D29.html#9e3a">1UP_Attack_Same_Compare</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="9D29.html#9e3a">1UP_Attack_Same_Compare</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9e33"></span>
+<div class="comments">
+<div class="paragraph">
+1UP is facing right, so the distance is the other way around.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">1UP_Attack_Same_Facing_Right</td>
+<td class="address-2"><span id="9e33"></span>9E33</td>
+<td class="instruction">LD A,($A071)</td>
+<td class="comment-1" rowspan="3">Subtract 2UP's position from 1UP's position.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e36"></span>9E36</td>
+<td class="instruction">LD HL,$A072</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e39"></span>9E39</td>
+<td class="instruction">SUB (HL)</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9e3a"></span>
+<div class="comments">
+<div class="paragraph">
+Compare the distance with the reach.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">1UP_Attack_Same_Compare</td>
+<td class="address-2"><span id="9e3a"></span>9E3A</td>
+<td class="instruction">ADD A,$80</td>
+<td class="comment-1" rowspan="2">Add 80 to the distance as well, and store it in <span class="register">C</span>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e3c"></span>9E3C</td>
+<td class="instruction">LD C,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e3d"></span>9E3D</td>
+<td class="instruction">LD HL,$B47E</td>
+<td class="comment-1" rowspan="7">Jump to <a href="9D29.html#9e63">1UP_Attack_Same_Behind</a> if <a href="B300.html#b47e">Move_Strikes_Behind</a> shows this move strikes behind.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e40"></span>9E40</td>
+<td class="instruction">LD A,D</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e41"></span>9E41</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e42"></span>9E42</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e43"></span>9E43</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e44"></span>9E44</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e45"></span>9E45</td>
+<td class="instruction">JR NZ,<a href="9D29.html#9e63">1UP_Attack_Same_Behind</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e47"></span>9E47</td>
+<td class="instruction">LD A,C</td>
+<td class="comment-1" rowspan="3">Jump to <a href="9D29.html#9e02">1UP_Attack_Award_Full_Point</a> if the distance is exactly right.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e48"></span>9E48</td>
+<td class="instruction">CP E</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e49"></span>9E49</td>
+<td class="instruction">JR Z,<a href="9D29.html#9e02">1UP_Attack_Award_Full_Point</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e4b"></span>9E4B</td>
+<td class="instruction">RET C</td>
+<td class="comment-1" rowspan="1">Return if 2UP is too far away.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e4c"></span>9E4C</td>
+<td class="instruction">LD A,D</td>
+<td class="comment-1" rowspan="8">Jump to <a href="9D29.html#9e02">1UP_Attack_Award_Full_Point</a> if the difference is less than this move's limit from <a href="A90D.html#a93f">Move_Full_Point_Limit</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e4d"></span>9E4D</td>
+<td class="instruction">LD HL,$A93F</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e50"></span>9E50</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e51"></span>9E51</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e52"></span>9E52</td>
+<td class="instruction">LD A,C</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e53"></span>9E53</td>
+<td class="instruction">SUB (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e54"></span>9E54</td>
+<td class="instruction">CP E</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e55"></span>9E55</td>
+<td class="instruction">JR C,<a href="9D29.html#9e02">1UP_Attack_Award_Full_Point</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e57"></span>9E57</td>
+<td class="instruction">LD A,D</td>
+<td class="comment-1" rowspan="8">Jump to <a href="9D29.html#9e0a">1UP_Attack_Award_Half_Point</a> if the difference is less than this move's limit from <a href="A90D.html#a958">Move_Half_Point_Limit</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e58"></span>9E58</td>
+<td class="instruction">LD HL,$A958</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e5b"></span>9E5B</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e5c"></span>9E5C</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e5d"></span>9E5D</td>
+<td class="instruction">LD A,C</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e5e"></span>9E5E</td>
+<td class="instruction">SUB (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e5f"></span>9E5F</td>
+<td class="instruction">CP E</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e60"></span>9E60</td>
+<td class="instruction">JR C,<a href="9D29.html#9e0a">1UP_Attack_Award_Half_Point</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e62"></span>9E62</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return, as the attack missed.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9e63"></span>
+<div class="comments">
+<div class="paragraph">
+The move strikes behind, so everything is compared the other way around.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">1UP_Attack_Same_Behind</td>
+<td class="address-2"><span id="9e63"></span>9E63</td>
+<td class="instruction">LD A,C</td>
+<td class="comment-1" rowspan="3">Jump to <a href="9D29.html#9e02">1UP_Attack_Award_Full_Point</a> if the distance is exactly right.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e64"></span>9E64</td>
+<td class="instruction">CP E</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e65"></span>9E65</td>
+<td class="instruction">JR Z,<a href="9D29.html#9e02">1UP_Attack_Award_Full_Point</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e67"></span>9E67</td>
+<td class="instruction">RET NC</td>
+<td class="comment-1" rowspan="1">Return if 2UP is too far away.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e68"></span>9E68</td>
+<td class="instruction">LD A,D</td>
+<td class="comment-1" rowspan="8">Jump to <a href="9D29.html#9e02">1UP_Attack_Award_Full_Point</a> if the difference is within this move's limit from <a href="A90D.html#a93f">Move_Full_Point_Limit</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e69"></span>9E69</td>
+<td class="instruction">LD HL,$A93F</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e6c"></span>9E6C</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e6d"></span>9E6D</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e6e"></span>9E6E</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e6f"></span>9E6F</td>
+<td class="instruction">ADD A,C</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e70"></span>9E70</td>
+<td class="instruction">CP E</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e71"></span>9E71</td>
+<td class="instruction">JR NC,<a href="9D29.html#9e02">1UP_Attack_Award_Full_Point</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e73"></span>9E73</td>
+<td class="instruction">LD A,D</td>
+<td class="comment-1" rowspan="8">Jump to <a href="9D29.html#9e0a">1UP_Attack_Award_Half_Point</a> if the difference is within this move's limit from <a href="A90D.html#a958">Move_Half_Point_Limit</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e74"></span>9E74</td>
+<td class="instruction">LD HL,$A958</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e77"></span>9E77</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e78"></span>9E78</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e79"></span>9E79</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e7a"></span>9E7A</td>
+<td class="instruction">ADD A,C</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e7b"></span>9E7B</td>
+<td class="instruction">CP E</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e7c"></span>9E7C</td>
+<td class="instruction">JR NC,<a href="9D29.html#9e0a">1UP_Attack_Award_Half_Point</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e7e"></span>9E7E</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return, as the attack missed.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9e7f"></span>
+<div class="comments">
+<div class="paragraph">
+The attack landed.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">1UP_Attack_Landed</td>
+<td class="address-2"><span id="9e7f"></span>9E7F</td>
+<td class="instruction">LD A,D</td>
+<td class="comment-1" rowspan="2">Write the move to *<a href="AA06.html#aa3f">1UP_Last_Landed_Move</a>, which <a href="AF36.html">Award_1UP_Points</a> uses to look up its score.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e80"></span>9E80</td>
+<td class="instruction">LD ($AA3F),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e83"></span>9E83</td>
+<td class="instruction">LD HL,$A073</td>
+<td class="comment-1" rowspan="6">Write this move's sound effect from <a href="A06F.html#a073">Move_Sound_Effects</a> to *<a href="B144.html#b150">Sound_Effect</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e86"></span>9E86</td>
+<td class="instruction">LD C,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e87"></span>9E87</td>
+<td class="instruction">LD B,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e89"></span>9E89</td>
+<td class="instruction">ADD HL,BC</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e8a"></span>9E8A</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e8b"></span>9E8B</td>
+<td class="instruction">LD ($B150),A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9e8e"></span>
+<div class="comments">
+<div class="paragraph">
+Choose how 2UP falls. It depends on which side they were hit from.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e8e"></span>9E8E</td>
+<td class="instruction">LD A,($AA17)</td>
+<td class="comment-1" rowspan="4">Jump to <a href="9D29.html#9ec5">1UP_Attack_Fall_Same_Direction</a> if *<a href="AA06.html#aa17">1UP_Direction</a> is the same as *<a href="AA41.html#aa57">2UP_Direction</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e91"></span>9E91</td>
+<td class="instruction">LD HL,$AA57</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e94"></span>9E94</td>
+<td class="instruction">CP (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e95"></span>9E95</td>
+<td class="instruction">JR Z,<a href="9D29.html#9ec5">1UP_Attack_Fall_Same_Direction</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e97"></span>9E97</td>
+<td class="instruction">LD A,D</td>
+<td class="comment-1" rowspan="7">Jump to <a href="9D29.html#9ebf">1UP_Attack_Fall_Forwards</a> if <a href="B300.html#b47e">Move_Strikes_Behind</a> shows this move strikes behind.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e98"></span>9E98</td>
+<td class="instruction">LD HL,$B47E</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e9b"></span>9E9B</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e9c"></span>9E9C</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e9d"></span>9E9D</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e9e"></span>9E9E</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9e9f"></span>9E9F</td>
+<td class="instruction">JR NZ,<a href="9D29.html#9ebf">1UP_Attack_Fall_Forwards</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9ea1"></span>
+<div class="comments">
+<div class="paragraph">
+2UP was hit from the front. Some moves make them double over instead of knocking them backwards.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9ea1"></span>9EA1</td>
+<td class="instruction">LD A,D</td>
+<td class="comment-1" rowspan="7">Jump to <a href="9D29.html#9eb9">1UP_Attack_Fall_Backwards</a> unless this is move 18, 07 or 0C.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9ea2"></span>9EA2</td>
+<td class="instruction">CP $18</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9ea4"></span>9EA4</td>
+<td class="instruction">JR Z,<a href="9D29.html#9eae">1UP_Attack_Double_Over</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9ea6"></span>9EA6</td>
+<td class="instruction">CP $07</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9ea8"></span>9EA8</td>
+<td class="instruction">JR Z,<a href="9D29.html#9eae">1UP_Attack_Double_Over</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9eaa"></span>9EAA</td>
+<td class="instruction">CP $0C</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9eac"></span>9EAC</td>
+<td class="instruction">JR NZ,<a href="9D29.html#9eb9">1UP_Attack_Fall_Backwards</a></td>
+</tr>
+<tr>
+<td class="asm-label">1UP_Attack_Double_Over</td>
+<td class="address-2"><span id="9eae"></span>9EAE</td>
+<td class="instruction">LD A,$1B</td>
+<td class="comment-1" rowspan="2">Write 1B to *<a href="AA41.html#aa43">2UP_Forced_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9eb0"></span>9EB0</td>
+<td class="instruction">LD ($AA43),A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9eb3"></span>
+<div class="comments">
+<div class="paragraph">
+<audio controls="" src="../audio/pulse.wav">
+<p>Your browser doesn't support HTML5 audio. Here is a <a href="../audio/pulse.wav">link to the audio</a> instead.</p>
+</audio>
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9eb3"></span>9EB3</td>
+<td class="instruction">LD A,$04</td>
+<td class="comment-1" rowspan="2">Write 04 to *<a href="B144.html#b150">Sound_Effect</a>, replacing the move's own sound effect.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9eb5"></span>9EB5</td>
+<td class="instruction">LD ($B150),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9eb8"></span>9EB8</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9eb9"></span>
+<div class="comments">
+<div class="paragraph">
+Knock 2UP onto their back.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">1UP_Attack_Fall_Backwards</td>
+<td class="address-2"><span id="9eb9"></span>9EB9</td>
+<td class="instruction">LD A,$16</td>
+<td class="comment-1" rowspan="2">Write 16 to *<a href="AA41.html#aa43">2UP_Forced_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9ebb"></span>9EBB</td>
+<td class="instruction">LD ($AA43),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9ebe"></span>9EBE</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9ebf"></span>
+<div class="comments">
+<div class="paragraph">
+2UP was hit from behind, so knock them onto their front.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">1UP_Attack_Fall_Forwards</td>
+<td class="address-2"><span id="9ebf"></span>9EBF</td>
+<td class="instruction">LD A,$1A</td>
+<td class="comment-1" rowspan="2">Write 1A to *<a href="AA41.html#aa43">2UP_Forced_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9ec1"></span>9EC1</td>
+<td class="instruction">LD ($AA43),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9ec4"></span>9EC4</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9ec5"></span>
+<div class="comments">
+<div class="paragraph">
+Both fighters are facing the same way, so a normal move hits 2UP from behind and one which strikes behind hits them from the front.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">1UP_Attack_Fall_Same_Direction</td>
+<td class="address-2"><span id="9ec5"></span>9EC5</td>
+<td class="instruction">LD A,D</td>
+<td class="comment-1" rowspan="7">Jump to <a href="9D29.html#9ebf">1UP_Attack_Fall_Forwards</a> unless <a href="B300.html#b47e">Move_Strikes_Behind</a> shows this move strikes behind.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9ec6"></span>9EC6</td>
+<td class="instruction">LD HL,$B47E</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9ec9"></span>9EC9</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9eca"></span>9ECA</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9ecb"></span>9ECB</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9ecc"></span>9ECC</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9ecd"></span>9ECD</td>
+<td class="instruction">JR Z,<a href="9D29.html#9ebf">1UP_Attack_Fall_Forwards</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9ecf"></span>9ECF</td>
+<td class="instruction">JP <a href="9D29.html#9eb9">1UP_Attack_Fall_Backwards</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="9D29.html#9eb9">1UP_Attack_Fall_Backwards</a>.</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="9CA8.html">9CA8</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#9d29">Map</a></td>
+<td class="next">
+Next: <a href="9ED2.html">9ED2</a>
+</td>
+</tr>
+</table>
+<footer>
+<div class="release"></div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../dec/asm/40233.html">Switch to decimal</a>.</div>
+</footer>
+</body>
+</html>

@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -93,99 +93,135 @@ Next: <a href="40083.html">40083</a>
 </td>
 </tr>
 </table>
-<div class="description">40047: Routine at 9C6F</div>
+<div class="description">40047: Update Time</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="38725.html">Game_Over</a>.
+Used by the routine at <a href="38725.html">Update_Fight</a>.
+</div>
+<div class="paragraph">
+Takes one off the time whenever <a href="40102.html">Time_Countdown</a> runs out, unless the clock is stopped.
 </div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Update_Time</td>
 <td class="address-2"><span id="40047"></span>40047</td>
 <td class="instruction">LD A,(39979)</td>
-<td class="comment-1" rowspan="3">Return if <a href="39979.html">39979</a> is not zero.</td>
+<td class="comment-1" rowspan="3">Return if *<a href="39979.html">Time_Up</a> shows the clock is stopped.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="40050"></span>40050</td>
 <td class="instruction">AND A</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="40051"></span>40051</td>
 <td class="instruction">RET NZ</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="40052"></span>40052</td>
 <td class="instruction">LD A,(43523)</td>
-<td class="comment-1" rowspan="4">Return if <a href="43521.html#43523">43523</a> or <a href="43585.html#43587">43587</a> is not zero.</td>
+<td class="comment-1" rowspan="4">Return if *<a href="43521.html#43523">1UP_Forced_Move</a> or *<a href="43585.html#43587">2UP_Forced_Move</a> shows a fighter has been hit.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="40055"></span>40055</td>
 <td class="instruction">LD HL,43587</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="40058"></span>40058</td>
 <td class="instruction">OR (HL)</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="40059"></span>40059</td>
 <td class="instruction">RET NZ</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="40060"></span>40060</td>
 <td class="instruction">LD A,(43524)</td>
-<td class="comment-1" rowspan="3">Return if <a href="43521.html#43524">43524</a> is 23.</td>
+<td class="comment-1" rowspan="3">Return if *<a href="43521.html#43524">1UP_Current_Move</a> is 23 (bow).</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="40063"></span>40063</td>
 <td class="instruction">CP 23</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="40065"></span>40065</td>
 <td class="instruction">RET Z</td>
 </tr>
 <tr>
-<td class="address-1"><span id="40066"></span>40066</td>
-<td class="instruction">LD HL,40102</td>
-<td class="comment-1" rowspan="3">Decrease <a href="40102.html">40102</a> by one, return if it is not zero.</td>
+<td class="routine-comment" colspan="5">
+<span id="40066"></span>
+<div class="comments">
+<div class="paragraph">
+See <a href="../reference/pokes.html#combat_without_time">Combat without time</a>.
+</div>
+</div>
+</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40066"></span>40066</td>
+<td class="instruction">LD HL,40102</td>
+<td class="comment-1" rowspan="3">Take one off *<a href="40102.html">Time_Countdown</a>, and return if it isn't zero yet.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="40069"></span>40069</td>
 <td class="instruction">DEC (HL)</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="40070"></span>40070</td>
 <td class="instruction">RET NZ</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="40071"></span>40071</td>
 <td class="instruction">LD (HL),13</td>
-<td class="comment-1" rowspan="1">Write 13 to; <ul class="">
-<li><a href="40102.html">40102</a></li>
-</ul></td>
+<td class="comment-1" rowspan="1">Write 13 to *<a href="40102.html">Time_Countdown</a>, to start the count again.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="40073"></span>40073</td>
 <td class="instruction">CALL <a href="40096.html">Time_Tick</a></td>
-<td class="comment-1" rowspan="2">Call <a href="40096.html">Time_Tick</a> and jump to <a href="40083.html">Print_Time</a> if it is not zero.</td>
+<td class="comment-1" rowspan="2">Call <a href="40096.html">Time_Tick</a>, and jump to <a href="40083.html">Print_Time</a> if there's still time left.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="40076"></span>40076</td>
 <td class="instruction">JR NZ,<a href="40083.html">Print_Time</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="40078"></span>40078</td>
 <td class="instruction">LD A,1</td>
-<td class="comment-1" rowspan="2">Write 1 to; <ul class="">
-<li><a href="39979.html">39979</a></li>
-</ul></td>
+<td class="comment-1" rowspan="2">Write 1 to *<a href="39979.html">Time_Up</a>, as the time has run out.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="40080"></span>40080</td>
 <td class="instruction">LD (39979),A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="comments">
+<div class="paragraph">
+Continue on to <a href="40083.html">Print_Time</a>.
+</div>
+</div>
+</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -201,7 +237,7 @@ Next: <a href="40083.html">40083</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/9C6F.html">Switch to hexadecimal</a>.</div>

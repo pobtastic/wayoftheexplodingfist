@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Routine at 42138</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Routine at 42138. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Routine at 42138" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Routine at 42138. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/42138.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/42138.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Routine at 42138",
+"name": "The Way Of The Exploding Fist: Routine at 42138",
+"description": "The Way Of The Exploding Fist: Routine at 42138. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/42138.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Routine at 42138"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/42138.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Google Analytics, loaded only after cookie consent -->
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+</head>
+<body class="Asm-c">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Routines</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="42108.html">42108</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#42138">Map</a></td>
+<td class="next">
+Next: <a href="42184.html">42184</a>
+</td>
+</tr>
+</table>
+<div class="description">42138: Plan: Wait Then Sweep</div>
+<table class="disassembly">
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="details">
+<div class="paragraph">
+Used by the routine at <a href="42336.html">Plan_Counter_Flying_Kick</a>.
+</div>
+<div class="paragraph">
+Plan 1. Crouches until the opponent lands or stands, then sweeps them.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Plan_Wait_Then_Sweep</td>
+<td class="address-2"><span id="42138"></span>42138</td>
+<td class="instruction">LD A,(42516)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="42138.html#42174">Plan_Wait_Then_Sweep_Slow</a> if *<a href="42476.html#42516">Computer_Skill_Level</a> is less than 7.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42141"></span>42141</td>
+<td class="instruction">CP 7</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42143"></span>42143</td>
+<td class="instruction">JR C,<a href="42138.html#42174">Plan_Wait_Then_Sweep_Slow</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42145"></span>42145</td>
+<td class="instruction">LD A,(42557)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="42138.html#42161">Plan_Wait_Then_Sweep_Attack</a> if *<a href="42476.html#42557">Opponent_Current_Frame</a> is frame 25, which jumps and somersaults start and end with.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42148"></span>42148</td>
+<td class="instruction">CP 25</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42150"></span>42150</td>
+<td class="instruction">JR Z,<a href="42138.html#42161">Plan_Wait_Then_Sweep_Attack</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="42152"></span>
+<div class="comments">
+<div class="paragraph">
+It's too soon, so stay in the crouch.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Plan_Wait_Then_Sweep_Crouch</td>
+<td class="address-2"><span id="42152"></span>42152</td>
+<td class="instruction">LD A,4</td>
+<td class="comment-1" rowspan="3">Write 4 (crouch) to *<a href="42476.html#42486">Fighter_Requested_Move</a> and *<a href="42476.html#42481">Fighter_Last_Computer_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42154"></span>42154</td>
+<td class="instruction">LD (42486),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42157"></span>42157</td>
+<td class="instruction">LD (42481),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42160"></span>42160</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="42161"></span>
+<div class="comments">
+<div class="paragraph">
+Now sweep.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Plan_Wait_Then_Sweep_Attack</td>
+<td class="address-2"><span id="42161"></span>42161</td>
+<td class="instruction">LD A,10</td>
+<td class="comment-1" rowspan="3">Write 10 (low sweep) to *<a href="42476.html#42486">Fighter_Requested_Move</a> and *<a href="42476.html#42481">Fighter_Last_Computer_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42163"></span>42163</td>
+<td class="instruction">LD (42486),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42166"></span>42166</td>
+<td class="instruction">LD (42481),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42169"></span>42169</td>
+<td class="instruction">XOR A</td>
+<td class="comment-1" rowspan="2">Write 0 to *<a href="42476.html#42520">Computer_Current_Plan</a>, as the plan is finished.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42170"></span>42170</td>
+<td class="instruction">LD (42520),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42173"></span>42173</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="42174"></span>
+<div class="comments">
+<div class="paragraph">
+Lower levels react more slowly, by waiting for the opponent to stand.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Plan_Wait_Then_Sweep_Slow</td>
+<td class="address-2"><span id="42174"></span>42174</td>
+<td class="instruction">LD A,(42543)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="42138.html#42152">Plan_Wait_Then_Sweep_Crouch</a> if *<a href="42476.html#42543">Opponent_Current_Move</a> isn't 1 (stand).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42177"></span>42177</td>
+<td class="instruction">CP 1</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42179"></span>42179</td>
+<td class="instruction">JR NZ,<a href="42138.html#42152">Plan_Wait_Then_Sweep_Crouch</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42181"></span>42181</td>
+<td class="instruction">JP <a href="42138.html#42161">Plan_Wait_Then_Sweep_Attack</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="42138.html#42161">Plan_Wait_Then_Sweep_Attack</a>.</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="42108.html">42108</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#42138">Map</a></td>
+<td class="next">
+Next: <a href="42184.html">42184</a>
+</td>
+</tr>
+</table>
+<footer>
+<div class="release"></div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../../asm/A49A.html">Switch to hexadecimal</a>.</div>
+</footer>
+</body>
+</html>

@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -101,6 +101,9 @@ Next: <a href="44826.html">44826</a>
 <div class="paragraph">
 Used by the routines at <a href="44094.html">Start_1UP_Game</a> and <a href="44444.html">Start_2UP_Game</a>.
 </div>
+<div class="paragraph">
+Clears both players' scores.
+</div>
 </div>
 </td>
 </tr>
@@ -108,7 +111,7 @@ Used by the routines at <a href="44094.html">Start_1UP_Game</a> and <a href="444
 <td class="asm-label">Reset_Score</td>
 <td class="address-2"><span id="44811"></span>44811</td>
 <td class="instruction">LD HL,45101</td>
-<td class="comment-1" rowspan="6">Writes 0 to the memory locations between <a href="45092.html#45100">45101</a>-45106.</td>
+<td class="comment-1" rowspan="6">Write 0 to all of <a href="45092.html#45101">1UP_Score</a> and <a href="45092.html#45104">2UP_Score</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -155,7 +158,7 @@ Next: <a href="44826.html">44826</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/AF0B.html">Switch to hexadecimal</a>.</div>

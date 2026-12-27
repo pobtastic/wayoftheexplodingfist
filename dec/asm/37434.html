@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -93,7 +93,7 @@ Next: <a href="37461.html">37461</a>
 </td>
 </tr>
 </table>
-<div class="description">37434: Routine at 923A</div>
+<div class="description">37434: Print Character</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -101,90 +101,117 @@ Next: <a href="37461.html">37461</a>
 <div class="paragraph">
 Used by the routine at <a href="37604.html">Print_String</a>.
 </div>
+<div class="paragraph">
+Prints one character, using the font in the ROM at <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/asm/15616.html">CHARSET</a>.
 </div>
+</div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">Character</td>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">Screen buffer address</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Print_Character</td>
 <td class="address-2"><span id="37434"></span>37434</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Stash the screen address on the stack.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="37435"></span>37435</td>
 <td class="instruction">SUB 32</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Subtract 32, as the font starts with a space.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="37437"></span>37437</td>
 <td class="instruction">LD E,A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Multiply this by 8, the number of bytes in each character.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="37438"></span>37438</td>
 <td class="instruction">LD D,8</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="37440"></span>37440</td>
-<td class="instruction">CALL <a href="49945.html">49945</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="49945.html">Multiply</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="37443"></span>37443</td>
 <td class="instruction">LD DE,15616</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Add the start of the font, to point <span class="register">HL</span> at the character.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="37446"></span>37446</td>
 <td class="instruction">ADD HL,DE</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="37447"></span>37447</td>
 <td class="instruction">POP DE</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Restore the screen address from the stack.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="37448"></span>37448</td>
 <td class="instruction">LD B,8</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Set a counter for 8 pixel rows.</td>
 </tr>
 <tr>
+<td class="asm-label">Print_Character_Loop</td>
 <td class="address-2"><span id="37450"></span>37450</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Copy one row to the screen.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="37451"></span>37451</td>
 <td class="instruction">LD (DE),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="37452"></span>37452</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Move on to the next row of the character.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="37453"></span>37453</td>
 <td class="instruction">EX DE,HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Move the screen address down one pixel row, using <a href="37417.html">Screen_Address_One_Pixel_Below</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="37454"></span>37454</td>
-<td class="instruction">CALL <a href="37417.html">ScreenPos1PixelBelow</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="37417.html">Screen_Address_One_Pixel_Below</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="37457"></span>37457</td>
 <td class="instruction">EX DE,HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="37458"></span>37458</td>
-<td class="instruction">DJNZ <a href="37434.html#37450">37450</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">DJNZ <a href="37434.html#37450">Print_Character_Loop</a></td>
+<td class="comment-1" rowspan="1">Repeat for all of the rows.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="37460"></span>37460</td>
 <td class="instruction">RET</td>
 <td class="comment-1" rowspan="1">Return.</td>
@@ -203,7 +230,7 @@ Next: <a href="37461.html">37461</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/923A.html">Switch to hexadecimal</a>.</div>

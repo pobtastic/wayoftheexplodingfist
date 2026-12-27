@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -98,14 +98,17 @@ Next: <a href="37376.html">37376</a>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
+<div class="paragraph">
+Plays the intro music, unless the sound is turned off.
+</div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">Intro_Music_Port</td>
 <td class="address-2"><span id="37072"></span>37072</td>
 <td class="instruction">DEFB %00011101</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">The border is CYAN. Bits 3 and 4 are set for the sound.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -113,6 +116,11 @@ Next: <a href="37376.html">37376</a>
 <div class="comments">
 <div class="paragraph">
 This entry point is used by the routines at <a href="44094.html">Start_1UP_Game</a> and <a href="44444.html">Start_2UP_Game</a>.
+</div>
+<div class="paragraph">
+<audio controls="" src="../../audio/intro-music.wav">
+<p>Your browser doesn't support HTML5 audio. Here is a <a href="../../audio/intro-music.wav">link to the audio</a> instead.</p>
+</audio>
 </div>
 </div>
 </td>
@@ -127,7 +135,7 @@ This entry point is used by the routines at <a href="44094.html">Start_1UP_Game<
 <td class="asm-label"></td>
 <td class="address-1"><span id="37074"></span>37074</td>
 <td class="instruction">LD A,(45818)</td>
-<td class="comment-1" rowspan="3">If <a href="45818.html">Flag_Sound</a> is zero then return.</td>
+<td class="comment-1" rowspan="3">Return if *<a href="45818.html">Flag_Sound</a> shows the sound is turned off.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -143,7 +151,7 @@ This entry point is used by the routines at <a href="44094.html">Start_1UP_Game<
 <td class="asm-label"></td>
 <td class="address-1"><span id="37079"></span>37079</td>
 <td class="instruction">LD A,(37072)</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>=<a href="37072.html">37072</a>.</td>
+<td class="comment-1" rowspan="1">Fetch *<a href="37072.html">Intro_Music_Port</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -155,32 +163,32 @@ This entry point is used by the routines at <a href="44094.html">Start_1UP_Game<
 <td class="asm-label"></td>
 <td class="address-1"><span id="37084"></span>37084</td>
 <td class="instruction">LD H,A</td>
-<td class="comment-1" rowspan="1"><span class="register">H</span>=<span class="register">A</span>.</td>
+<td class="comment-1" rowspan="1">Store this in <span class="register">H</span>, for turning the speaker on.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37085"></span>37085</td>
 <td class="instruction">AND %00000111</td>
-<td class="comment-1" rowspan="1">Keep only bits 0-2.</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-2, the border colour.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37087"></span>37087</td>
 <td class="instruction">LD L,A</td>
-<td class="comment-1" rowspan="1"><span class="register">L</span>=<span class="register">A</span>.</td>
+<td class="comment-1" rowspan="1">Store this in <span class="register">L</span>, for turning the speaker off.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37088"></span>37088</td>
 <td class="instruction">LD IX,37160</td>
-<td class="comment-1" rowspan="1"><span class="register">IX</span>=<a href="37072.html#37160">Intro_Music_Data</a></td>
+<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at <a href="37072.html#37160">Intro_Music_Data</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="37092"></span>
 <div class="comments">
 <div class="paragraph">
-The
+Fetch the next note. The first two bytes are its pitch delay and the last two are its length.
 </div>
 </div>
 </td>
@@ -189,13 +197,12 @@ The
 <td class="asm-label">Intro_Music_Loop</td>
 <td class="address-2"><span id="37092"></span>37092</td>
 <td class="instruction">LD C,(IX+0)</td>
-<td class="comment-1" rowspan="1"><span class="register">C</span>=the next note byte from <span class="register">IX</span>+0.</td>
+<td class="comment-1" rowspan="4">Fetch the low byte of the pitch, and return if it's zero as the music has finished.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37095"></span>37095</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="3">If the current note is 0 then return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -211,86 +218,77 @@ The
 <td class="asm-label"></td>
 <td class="address-1"><span id="37098"></span>37098</td>
 <td class="instruction">INC IX</td>
-<td class="comment-1" rowspan="1">Move the index onto the next note.</td>
+<td class="comment-1" rowspan="3">Fetch the high byte of the pitch, so it's all in <span class="register">BC</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37100"></span>37100</td>
 <td class="instruction">LD B,(IX+0)</td>
-<td class="comment-1" rowspan="1"><span class="register">B</span>=the next note byte from <span class="register">IX</span>+0.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37103"></span>37103</td>
 <td class="instruction">INC IX</td>
-<td class="comment-1" rowspan="1">Move the index onto the next note.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37105"></span>37105</td>
 <td class="instruction">LD E,(IX+0)</td>
-<td class="comment-1" rowspan="1"><span class="register">E</span>=the next note byte from <span class="register">IX</span>+0.</td>
+<td class="comment-1" rowspan="4">Fetch the length into <span class="register">DE</span>, and move on to the next note.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37108"></span>37108</td>
 <td class="instruction">INC IX</td>
-<td class="comment-1" rowspan="1">Move the index onto the next note.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37110"></span>37110</td>
 <td class="instruction">LD D,(IX+0)</td>
-<td class="comment-1" rowspan="1"><span class="register">D</span>=the next note byte from <span class="register">IX</span>+0.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37113"></span>37113</td>
 <td class="instruction">INC IX</td>
-<td class="comment-1" rowspan="1">Move the index onto the next note.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37115"></span>37115</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Jump to <a href="37072.html#37133">Intro_Music_Play</a> if the high byte of the pitch isn't zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37116"></span>37116</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37117"></span>37117</td>
 <td class="instruction">JR NZ,<a href="37072.html#37133">Intro_Music_Play</a></td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37119"></span>37119</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Jump to <a href="37072.html#37133">Intro_Music_Play</a> unless the pitch is 0001, which is a rest.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37120"></span>37120</td>
 <td class="instruction">CP C</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37121"></span>37121</td>
 <td class="instruction">JR NZ,<a href="37072.html#37133">Intro_Music_Play</a></td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="37123"></span>
 <div class="comments">
 <div class="paragraph">
-Introduce a small delay.
+This is a rest, so wait without making a sound.
 </div>
 </div>
 </td>
@@ -299,19 +297,18 @@ Introduce a small delay.
 <td class="asm-label"></td>
 <td class="address-1"><span id="37123"></span>37123</td>
 <td class="instruction">LD BC,2804</td>
-<td class="comment-1" rowspan="1"><span class="register">BC</span>=2804.</td>
+<td class="comment-1" rowspan="1">Set a counter of 2804.</td>
 </tr>
 <tr>
 <td class="asm-label">Intro_Music_Delay</td>
 <td class="address-2"><span id="37126"></span>37126</td>
 <td class="instruction">DEC BC</td>
-<td class="comment-1" rowspan="1">Decrease <span class="register">BC</span> by one.</td>
+<td class="comment-1" rowspan="4">Count down to zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37127"></span>37127</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="3">Jump back to <a href="37072.html#37126">Intro_Music_Delay</a> until <span class="register">BC</span> is zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -324,16 +321,6 @@ Introduce a small delay.
 <td class="instruction">JR NZ,<a href="37072.html#37126">Intro_Music_Delay</a></td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="37131"></span>
-<div class="comments">
-<div class="paragraph">
-Jump back to continue playing the music.
-</div>
-</div>
-</td>
-</tr>
-<tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37131"></span>37131</td>
 <td class="instruction">JR <a href="37072.html#37092">Intro_Music_Loop</a></td>
@@ -344,7 +331,7 @@ Jump back to continue playing the music.
 <span id="37133"></span>
 <div class="comments">
 <div class="paragraph">
-Process the note data and create the sounds.
+Play the note, by turning the speaker on and off. The pitch is how long to wait each time.
 </div>
 </div>
 </td>
@@ -353,31 +340,29 @@ Process the note data and create the sounds.
 <td class="asm-label">Intro_Music_Play</td>
 <td class="address-2"><span id="37133"></span>37133</td>
 <td class="instruction">PUSH BC</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">BC</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the pitch on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37134"></span>37134</td>
 <td class="instruction">LD A,H</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Turn the speaker on, using <span class="register">H</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37135"></span>37135</td>
 <td class="instruction">OUT (254),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
-<td class="asm-label">Intro_Music_Delay_1</td>
+<td class="asm-label">Intro_Music_On_Delay</td>
 <td class="address-2"><span id="37137"></span>37137</td>
 <td class="instruction">DEC BC</td>
-<td class="comment-1" rowspan="1">Decrease <span class="register">BC</span> by one.</td>
+<td class="comment-1" rowspan="4">Count the pitch down to zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37138"></span>37138</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="3">Jump back to <a href="37072.html#37137">Intro_Music_Delay_1</a> until <span class="register">BC</span> is zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -387,43 +372,40 @@ Process the note data and create the sounds.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37140"></span>37140</td>
-<td class="instruction">JR NZ,<a href="37072.html#37137">Intro_Music_Delay_1</a></td>
+<td class="instruction">JR NZ,<a href="37072.html#37137">Intro_Music_On_Delay</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37142"></span>37142</td>
 <td class="instruction">LD A,L</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Turn the speaker off, using <span class="register">L</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37143"></span>37143</td>
 <td class="instruction">OUT (254),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37145"></span>37145</td>
 <td class="instruction">POP BC</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">BC</span> from the stack.</td>
+<td class="comment-1" rowspan="2">Restore the pitch from the stack, but leave it there.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37146"></span>37146</td>
 <td class="instruction">PUSH BC</td>
-<td class="comment-1" rowspan="1">But stash a copy of it back on the stack for the next loop.</td>
 </tr>
 <tr>
-<td class="asm-label">Intro_Music_Delay_2</td>
+<td class="asm-label">Intro_Music_Off_Delay</td>
 <td class="address-2"><span id="37147"></span>37147</td>
 <td class="instruction">DEC BC</td>
-<td class="comment-1" rowspan="1">Decrease <span class="register">BC</span> by one.</td>
+<td class="comment-1" rowspan="4">Count the pitch down to zero again.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37148"></span>37148</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="3">Jump back to <a href="37072.html#37147">Intro_Music_Delay_2</a> until <span class="register">BC</span> is zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -433,25 +415,24 @@ Process the note data and create the sounds.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37150"></span>37150</td>
-<td class="instruction">JR NZ,<a href="37072.html#37147">Intro_Music_Delay_2</a></td>
+<td class="instruction">JR NZ,<a href="37072.html#37147">Intro_Music_Off_Delay</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37152"></span>37152</td>
 <td class="instruction">POP BC</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">BC</span> from the stack again.</td>
+<td class="comment-1" rowspan="1">Restore the pitch from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37153"></span>37153</td>
 <td class="instruction">DEC DE</td>
-<td class="comment-1" rowspan="1">Decrease <span class="register">DE</span> by one.</td>
+<td class="comment-1" rowspan="4">Take one off the length, and jump to <a href="37072.html#37133">Intro_Music_Play</a> until the note has finished.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37154"></span>37154</td>
 <td class="instruction">LD A,D</td>
-<td class="comment-1" rowspan="3">Jump back to <a href="37072.html#37133">Intro_Music_Play</a> until <span class="register">DE</span> is zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -468,6 +449,16 @@ Process the note data and create the sounds.
 <td class="address-1"><span id="37158"></span>37158</td>
 <td class="instruction">JR <a href="37072.html#37092">Intro_Music_Loop</a></td>
 <td class="comment-1" rowspan="1">Jump to <a href="37072.html#37092">Intro_Music_Loop</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="37160"></span>
+<div class="comments">
+<div class="paragraph">
+Four bytes for each note, ending with 0.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Intro_Music_Data</td>
@@ -724,73 +715,53 @@ Process the note data and create the sounds.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37328"></span>37328</td>
-<td class="instruction">DEFB 0,31,1,0</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="37329"></span>
+<div class="comments">
+<div class="paragraph">
+A copy of part of <a href="26714.html">26833</a>, which nothing uses.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="37329"></span>37329</td>
+<td class="instruction">DEFB 31,1,0,0,0,0,0,0</td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
-<td class="address-1"><span id="37332"></span>37332</td>
-<td class="instruction">DEFB 0,0,0,0</td>
+<td class="address-1"><span id="37337"></span>37337</td>
+<td class="instruction">DEFB 255,240,0,0,0,0,0,0</td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
-<td class="address-1"><span id="37336"></span>37336</td>
-<td class="instruction">DEFB 0,255,240,0</td>
+<td class="address-1"><span id="37345"></span>37345</td>
+<td class="instruction">DEFB 255,0,1,3,6,13,27,0</td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
-<td class="address-1"><span id="37340"></span>37340</td>
-<td class="instruction">DEFB 0,0,0,0</td>
+<td class="address-1"><span id="37353"></span>37353</td>
+<td class="instruction">DEFB 0,0,182,109,219,182,109,219</td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
-<td class="address-1"><span id="37344"></span>37344</td>
-<td class="instruction">DEFB 0,255,0,1</td>
+<td class="address-1"><span id="37361"></span>37361</td>
+<td class="instruction">DEFB 54,0,192,182,109,219,182,109</td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
-<td class="address-1"><span id="37348"></span>37348</td>
-<td class="instruction">DEFB 3,6,13,27</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="37352"></span>37352</td>
-<td class="instruction">DEFB 0,0,0,182</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="37356"></span>37356</td>
-<td class="instruction">DEFB 109,219,182,109</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="37360"></span>37360</td>
-<td class="instruction">DEFB 219,54,0,192</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="37364"></span>37364</td>
-<td class="instruction">DEFB 182,109,219,182</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="37368"></span>37368</td>
-<td class="instruction">DEFB 109,219,1,0</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="37372"></span>37372</td>
-<td class="instruction">DEFB 216,182,109,219</td>
+<td class="address-1"><span id="37369"></span>37369</td>
+<td class="instruction">DEFB 219,1,0,216,182,109,219</td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 </table>
@@ -807,7 +778,7 @@ Next: <a href="37376.html">37376</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/90D0.html">Switch to hexadecimal</a>.</div>

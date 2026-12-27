@@ -73,13 +73,13 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-g">
 <table class="header">
 <tr>
 <td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
-<td class="page-header">Game status buffer</td>
+<td class="page-header">Game Status Buffer</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -93,18 +93,28 @@ Next: <a href="50211.html">50211</a>
 </td>
 </tr>
 </table>
-<div class="description">50209: Game status buffer entry at C421</div>
+<div class="description">50209: Player Shading</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
+<div class="paragraph">
+Player 2 is always shaded and player 1 never is.
+</div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Player_Shading</td>
 <td class="address-1"><span id="50209"></span>50209</td>
-<td class="instruction">DEFB 0,1</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Player 1.</td>
+</tr>
+<tr>
+<td class="asm-label">Player_2_Shading</td>
+<td class="address-1"><span id="50210"></span>50210</td>
+<td class="instruction">DEFB 1</td>
+<td class="comment-1" rowspan="1">Player 2.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -120,7 +130,7 @@ Next: <a href="50211.html">50211</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/C421.html">Switch to hexadecimal</a>.</div>

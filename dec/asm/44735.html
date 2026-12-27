@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -85,7 +85,7 @@
 <table class="asm-navigation">
 <tr>
 <td class="prev">
-Prev: <a href="44582.html">44582</a>
+Prev: <a href="44666.html">44666</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#44735">Map</a></td>
 <td class="next">
@@ -93,7 +93,7 @@ Next: <a href="44792.html">44792</a>
 </td>
 </tr>
 </table>
-<div class="description">44735: Print The Current Dan (or "NOVICE") Message</div>
+<div class="description">44735: Print Rank</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -101,15 +101,8 @@ Next: <a href="44792.html">44792</a>
 <div class="paragraph">
 Used by the routine at <a href="44094.html">Start_1UP_Game</a>.
 </div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="routine-comment" colspan="5">
-<span id="44735"></span>
-<div class="comments">
 <div class="paragraph">
-Should this be a Dan, or just "novice"?
+Prints the current Dan, or "NOVICE" when the rank is zero.
 </div>
 </div>
 </td>
@@ -118,7 +111,7 @@ Should this be a Dan, or just "novice"?
 <td class="asm-label">Show_Rank</td>
 <td class="address-2"><span id="44735"></span>44735</td>
 <td class="instruction">LD HL,290</td>
-<td class="comment-1" rowspan="2">Grab <a href="45150.html#45151">Current_Rank</a>.</td>
+<td class="comment-1" rowspan="2">Set the screen position to 290, and fetch *<a href="45151.html">Current_Rank</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -128,14 +121,14 @@ Should this be a Dan, or just "novice"?
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44741"></span>44741</td>
-<td class="instruction">AND 31</td>
-<td class="comment-1" rowspan="1">Mask bits d0-d4.</td>
+<td class="instruction">AND %00011111</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-4.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44743"></span>44743</td>
 <td class="instruction">JR NZ,<a href="44735.html#44752">Rank_Is_Dan</a></td>
-<td class="comment-1" rowspan="1">If the rank is higher than zero jump to <a href="44735.html#44752">Rank_Is_Dan</a>.</td>
+<td class="comment-1" rowspan="1">Jump to <a href="44735.html#44752">Rank_Is_Dan</a> if the rank is higher than zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -159,7 +152,7 @@ Should this be a Dan, or just "novice"?
 <span id="44752"></span>
 <div class="comments">
 <div class="paragraph">
-Handle "ST" suffix.
+The player is a Dan, so find the ending for the number.
 </div>
 </div>
 </td>
@@ -181,16 +174,6 @@ Handle "ST" suffix.
 <td class="instruction">JR Z,<a href="44735.html#44776">Print_Rank</a></td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="44759"></span>
-<div class="comments">
-<div class="paragraph">
-Handle "ND" suffix.
-</div>
-</div>
-</td>
-</tr>
-<tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44759"></span>44759</td>
 <td class="instruction">LD DE,45136</td>
@@ -205,16 +188,6 @@ Handle "ND" suffix.
 <td class="asm-label"></td>
 <td class="address-1"><span id="44764"></span>44764</td>
 <td class="instruction">JR Z,<a href="44735.html#44776">Print_Rank</a></td>
-</tr>
-<tr>
-<td class="routine-comment" colspan="5">
-<span id="44766"></span>
-<div class="comments">
-<div class="paragraph">
-Handle "RD" suffix.
-</div>
-</div>
-</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -233,27 +206,17 @@ Handle "RD" suffix.
 <td class="instruction">JR Z,<a href="44735.html#44776">Print_Rank</a></td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="44773"></span>
-<div class="comments">
-<div class="paragraph">
-Handle "TH" suffix.
-</div>
-</div>
-</td>
-</tr>
-<tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44773"></span>44773</td>
 <td class="instruction">LD DE,45142</td>
-<td class="comment-1" rowspan="1">Else use <a href="45133.html#45142">Text_TH_Suffix</a> for every"th"ing else.</td>
+<td class="comment-1" rowspan="1">Use <a href="45133.html#45142">Text_TH_Suffix</a> for all of the others.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44776"></span>
 <div class="comments">
 <div class="paragraph">
-Print the result to screen.
+Print the ending, and then <a href="45145.html">Text_Dan</a>.
 </div>
 </div>
 </td>
@@ -295,7 +258,7 @@ Print the result to screen.
 <table class="asm-navigation">
 <tr>
 <td class="prev">
-Prev: <a href="44582.html">44582</a>
+Prev: <a href="44666.html">44666</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#44735">Map</a></td>
 <td class="next">
@@ -305,7 +268,7 @@ Next: <a href="44792.html">44792</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/AEBF.html">Switch to hexadecimal</a>.</div>

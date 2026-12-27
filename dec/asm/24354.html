@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -99,10 +99,10 @@ Next: <a href="24448.html">24448</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="37376.html">DrawBackground</a>.
+Used by the routine at <a href="37376.html">Draw_Background</a>.
 </div>
 <div class="paragraph">
-Takes the background reference from <a href="24320.html">Background_Reference</a> and executes the appropriate routine to copy the background data addresses to the buffer at <a href="24336.html">Background_Data_Buffer</a>. <div>Used by the routine at <a href="37376.html">DrawBackground</a>.</div>
+Clears the screen and draws the background chosen by *<a href="24320.html">Background_Reference</a>.
 </div>
 </div>
 </td>
@@ -112,7 +112,7 @@ Takes the background reference from <a href="24320.html">Background_Reference</a
 <span id="24354"></span>
 <div class="comments">
 <div class="paragraph">
-Blanks the screen.
+Clear the screen.
 </div>
 </div>
 </td>
@@ -121,20 +121,7 @@ Blanks the screen.
 <td class="asm-label">Change_Background</td>
 <td class="address-2"><span id="24354"></span>24354</td>
 <td class="instruction">LD HL,22528</td>
-<td class="comment-1" rowspan="7">Writes 63 to all 768 locations of the attributes buffer. <table class="default">
-<tr>
-<th colspan="1" rowspan="1">Value</th>
-<th colspan="1" rowspan="1">Ink</th>
-<th colspan="1" rowspan="1">Paper</th>
-<th colspan="1" rowspan="1">Bright</th>
-</tr>
-<tr>
-<td class="centre" colspan="1" rowspan="1">63</td>
-<td class="centre" colspan="1" rowspan="1">7</td>
-<td class="centre" colspan="1" rowspan="1">7</td>
-<td class="centre" colspan="1" rowspan="1">0</td>
-</tr>
-</table> This is white ink on white paper.</td>
+<td class="comment-1" rowspan="7">Write INK:WHITE, PAPER:WHITE to all 768 bytes of the attribute buffer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -170,7 +157,7 @@ Blanks the screen.
 <td class="asm-label"></td>
 <td class="address-1"><span id="24367"></span>24367</td>
 <td class="instruction">LD HL,16384</td>
-<td class="comment-1" rowspan="7">Writes 0 to all 6144 locations of the screen buffer.</td>
+<td class="comment-1" rowspan="7">Write 0 to all 6144 bytes of the screen buffer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -207,7 +194,7 @@ Blanks the screen.
 <span id="24380"></span>
 <div class="comments">
 <div class="paragraph">
-Fetch the background reference from <a href="24320.html">Background_Reference</a> and use it to calculate the address for the copy-to-buffer routine.
+Find the routine for this background.
 </div>
 </div>
 </td>
@@ -216,7 +203,7 @@ Fetch the background reference from <a href="24320.html">Background_Reference</a
 <td class="asm-label"></td>
 <td class="address-1"><span id="24380"></span>24380</td>
 <td class="instruction">LD HL,24320</td>
-<td class="comment-1" rowspan="2">Loads <span class="register">A</span> with the contents of <a href="24320.html">Background_Reference</a>.</td>
+<td class="comment-1" rowspan="2">Fetch *<a href="24320.html">Background_Reference</a>, keeping its address in <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -227,7 +214,7 @@ Fetch the background reference from <a href="24320.html">Background_Reference</a
 <td class="asm-label"></td>
 <td class="address-1"><span id="24384"></span>24384</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="2">Decrease it by one, then double it.</td>
+<td class="comment-1" rowspan="4">Subtract one as the backgrounds start from 1, and double it to get an offset into a table of addresses.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -238,7 +225,6 @@ Fetch the background reference from <a href="24320.html">Background_Reference</a
 <td class="asm-label"></td>
 <td class="address-1"><span id="24386"></span>24386</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="2">Store it as the LSB of <span class="register">BC</span> (MSB is 0).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -249,42 +235,24 @@ Fetch the background reference from <a href="24320.html">Background_Reference</a
 <td class="asm-label"></td>
 <td class="address-1"><span id="24389"></span>24389</td>
 <td class="instruction">LD (HL),B</td>
-<td class="comment-1" rowspan="1">Write 0 to <a href="24320.html">Background_Reference</a>.</td>
+<td class="comment-1" rowspan="1">Write 0 back to *<a href="24320.html">Background_Reference</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="24390"></span>24390</td>
 <td class="instruction">LD HL,24330</td>
-<td class="comment-1" rowspan="1"><span class="register">HL</span>=The beginning of three address references for the copy routines which populate <a href="24336.html">Background_Data_Buffer</a> at <a href="24322.html#24330">$5F0A</a>.</td>
+<td class="comment-1" rowspan="2">Point <span class="register">HL</span> at the entry for this background in <a href="24322.html#24330">Copy_Background_1</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="24393"></span>24393</td>
 <td class="instruction">ADD HL,BC</td>
-<td class="comment-1" rowspan="1">Add <span class="register">BC</span> to <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="24394"></span>24394</td>
 <td class="instruction">LD E,(HL)</td>
-<td class="comment-1" rowspan="3"><span class="register">DE</span>=One of the three background address references; <table class="default">
-<tr>
-<th colspan="1" rowspan="1"><a href="24320.html">Background_Reference</a></th>
-<th colspan="1" rowspan="1">Address Reference</th>
-</tr>
-<tr>
-<td class="centre" colspan="1" rowspan="1">1</td>
-<td class="centre" colspan="1" rowspan="1"><a href="24322.html#24330">$5F0A</a></td>
-</tr>
-<tr>
-<td class="centre" colspan="1" rowspan="1">2</td>
-<td class="centre" colspan="1" rowspan="1"><a href="24322.html#24332">$5F0C</a></td>
-</tr>
-<tr>
-<td class="centre" colspan="1" rowspan="1">3</td>
-<td class="centre" colspan="1" rowspan="1"><a href="24322.html#24334">$5F0E</a></td>
-</tr>
-</table></td>
+<td class="comment-1" rowspan="4">Fetch the address of the routine into <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -300,7 +268,6 @@ Fetch the background reference from <a href="24320.html">Background_Reference</a
 <td class="asm-label"></td>
 <td class="address-1"><span id="24397"></span>24397</td>
 <td class="instruction">EX DE,HL</td>
-<td class="comment-1" rowspan="1">Swap the <span class="register">DE</span> and <span class="register">HL</span> registers.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -309,7 +276,7 @@ Fetch the background reference from <a href="24320.html">Background_Reference</a
 <td class="comment-1" rowspan="1">Call <a href="24354.html#24402">Indirect_Jump</a>.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">Change_Background_Return</td>
 <td class="address-1"><span id="24401"></span>24401</td>
 <td class="instruction">RET</td>
 <td class="comment-1" rowspan="1">Return.</td>
@@ -319,7 +286,7 @@ Fetch the background reference from <a href="24320.html">Background_Reference</a
 <span id="24402"></span>
 <div class="comments">
 <div class="paragraph">
-Indirect jump to copy-to-buffer routine.
+The routine it jumps to returns to <a href="24354.html#24401">Change_Background_Return</a>.
 </div>
 </div>
 </td>
@@ -328,22 +295,22 @@ Indirect jump to copy-to-buffer routine.
 <td class="asm-label">Indirect_Jump</td>
 <td class="address-2"><span id="24402"></span>24402</td>
 <td class="instruction">JP (HL)</td>
-<td class="comment-1" rowspan="1">Indirect jump to address held by <span class="register">HL</span>. <table class="default">
+<td class="comment-1" rowspan="1">Jump to the routine for this background. <table class="default">
 <tr>
-<th colspan="1" rowspan="1"><a href="24320.html">Background_Reference</a></th>
-<th colspan="1" rowspan="1">Jumps To...</th>
+<th colspan="1" rowspan="1">Background</th>
+<th colspan="1" rowspan="1">Routine</th>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">1</td>
-<td class="centre" colspan="1" rowspan="1"><a href="24354.html#24403">24403</a></td>
+<td class="centre" colspan="1" rowspan="1"><a href="24354.html#24403">Set_Up_Background_One</a></td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">2</td>
-<td class="centre" colspan="1" rowspan="1"><a href="24354.html#24418">24418</a></td>
+<td class="centre" colspan="1" rowspan="1"><a href="24354.html#24418">Set_Up_Background_Two</a></td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">3</td>
-<td class="centre" colspan="1" rowspan="1"><a href="24354.html#24433">24433</a></td>
+<td class="centre" colspan="1" rowspan="1"><a href="24354.html#24433">Set_Up_Background_Three</a></td>
 </tr>
 </table></td>
 </tr>
@@ -358,10 +325,10 @@ Set up background 1.
 </td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">Set_Up_Background_One</td>
 <td class="address-1"><span id="24403"></span>24403</td>
 <td class="instruction">LD HL,24619</td>
-<td class="comment-1" rowspan="4">Copies 18 bytes of data from <a href="24619.html">Background_1_Addresses</a> to <a href="24336.html">Background_Data_Buffer</a>.</td>
+<td class="comment-1" rowspan="4">Copy the addresses for this background from <a href="24619.html">Background_1_Addresses</a> to <a href="24336.html">Background_Data_Buffer</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -401,10 +368,10 @@ Set up background 2.
 </td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">Set_Up_Background_Two</td>
 <td class="address-1"><span id="24418"></span>24418</td>
 <td class="instruction">LD HL,24637</td>
-<td class="comment-1" rowspan="4">Copies 18 bytes of data from <a href="24637.html">Background_2_Addresses</a> to <a href="24336.html">Background_Data_Buffer</a>.</td>
+<td class="comment-1" rowspan="4">Copy the addresses for this background from <a href="24637.html">Background_2_Addresses</a> to <a href="24336.html">Background_Data_Buffer</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -444,10 +411,10 @@ Set up background 3.
 </td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">Set_Up_Background_Three</td>
 <td class="address-1"><span id="24433"></span>24433</td>
 <td class="instruction">LD HL,24655</td>
-<td class="comment-1" rowspan="4">Copies 18 bytes of data from <a href="24655.html">Background_3_Addresses</a> to <a href="24336.html">Background_Data_Buffer</a>.</td>
+<td class="comment-1" rowspan="4">Copy the addresses for this background from <a href="24655.html">Background_3_Addresses</a> to <a href="24336.html">Background_Data_Buffer</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -490,7 +457,7 @@ Next: <a href="24448.html">24448</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/5F22.html">Switch to hexadecimal</a>.</div>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Routine at A47C</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Routine at A47C. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Routine at A47C" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Routine at A47C. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A47C.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A47C.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Routine at A47C",
+"name": "The Way Of The Exploding Fist: Routine at A47C",
+"description": "The Way Of The Exploding Fist: Routine at A47C. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A47C.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Routine at A47C"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A47C.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Google Analytics, loaded only after cookie consent -->
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+</head>
+<body class="Asm-c">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Routines</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="A402.html">A402</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#a47c">Map</a></td>
+<td class="next">
+Next: <a href="A49A.html">A49A</a>
+</td>
+</tr>
+</table>
+<div class="description">A47C: Change Attack For Low Opponent</div>
+<table class="disassembly">
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="details">
+<div class="paragraph">
+Used by the routine at <a href="A090.html">Handler_ComputerPlayer</a>.
+</div>
+<div class="paragraph">
+Swaps a move for a lower one if the opponent is close to the ground.
+</div>
+</div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">Move</td>
+</tr>
+</table>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">Move to use</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Change_Attack_Low_Opponent</td>
+<td class="address-2"><span id="a47c"></span>A47C</td>
+<td class="instruction">LD B,A</td>
+<td class="comment-1" rowspan="1">Store the move in <span class="register">B</span>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a47d"></span>A47D</td>
+<td class="instruction">LD A,($A62F)</td>
+<td class="comment-1" rowspan="9">Jump to <a href="A47C.html#a492">Change_Attack_Low_Opponent_Fetch</a> if *<a href="A5EC.html#a62f">Opponent_Current_Move</a> is 0A, 10, 04 or 07.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a480"></span>A480</td>
+<td class="instruction">CP $0A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a482"></span>A482</td>
+<td class="instruction">JR Z,<a href="A47C.html#a492">Change_Attack_Low_Opponent_Fetch</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a484"></span>A484</td>
+<td class="instruction">CP $10</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a486"></span>A486</td>
+<td class="instruction">JR Z,<a href="A47C.html#a492">Change_Attack_Low_Opponent_Fetch</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a488"></span>A488</td>
+<td class="instruction">CP $04</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a48a"></span>A48A</td>
+<td class="instruction">JR Z,<a href="A47C.html#a492">Change_Attack_Low_Opponent_Fetch</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a48c"></span>A48C</td>
+<td class="instruction">CP $07</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a48e"></span>A48E</td>
+<td class="instruction">JR Z,<a href="A47C.html#a492">Change_Attack_Low_Opponent_Fetch</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a490"></span>A490</td>
+<td class="instruction">LD A,B</td>
+<td class="comment-1" rowspan="1">Restore the move from <span class="register">B</span>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a491"></span>A491</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a492"></span>
+<div class="comments">
+<div class="paragraph">
+The opponent is low.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Change_Attack_Low_Opponent_Fetch</td>
+<td class="address-2"><span id="a492"></span>A492</td>
+<td class="instruction">LD A,B</td>
+<td class="comment-1" rowspan="5">Fetch the replacement move from <a href="B300.html#b449">Move_Against_Low_Opponent</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a493"></span>A493</td>
+<td class="instruction">LD HL,$B449</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a496"></span>A496</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a497"></span>A497</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a498"></span>A498</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a499"></span>A499</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="A402.html">A402</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#a47c">Map</a></td>
+<td class="next">
+Next: <a href="A49A.html">A49A</a>
+</td>
+</tr>
+</table>
+<footer>
+<div class="release"></div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../dec/asm/42108.html">Switch to decimal</a>.</div>
+</footer>
+</body>
+</html>

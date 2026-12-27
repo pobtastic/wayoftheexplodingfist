@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -93,128 +93,165 @@ Next: <a href="C407.html">C407</a>
 </td>
 </tr>
 </table>
-<div class="description">C3E4: Routine at C3E4</div>
+<div class="description">C3E4: Copy Fighter Buffer To Screen</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="BF13.html">Draw_Sprites</a> and <a href="C101.html">C101</a>.
+Used by the routines at <a href="BF13.html">Draw_Sprites</a> and <a href="C101.html">Draw_Sprites_Separately</a>.
+</div>
+<div class="paragraph">
+Copies the finished fighter buffer to the screen.
+</div>
+</div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">DE</td>
+<td class="register-desc">Screen buffer address</td>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">Fighter buffer</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Copy_FighterBuffer_ToScreen</td>
+<td class="address-2"><span id="c3e4"></span>C3E4</td>
+<td class="instruction">LD A,($C409)</td>
+<td class="comment-1" rowspan="4">Fetch the height from *<a href="C409.html">FighterBuffer_Height</a> into <span class="register">B</span>, and the width from *<a href="C40A.html">FighterBuffer_Width</a> into <span class="register">C</span>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c3e7"></span>C3E7</td>
+<td class="instruction">LD B,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c3e8"></span>C3E8</td>
+<td class="instruction">LD A,($C40A)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c3eb"></span>C3EB</td>
+<td class="instruction">LD C,A</td>
+</tr>
+<tr>
+<td class="asm-label">Copy_FighterBuffer_ToScreen_Loop</td>
+<td class="address-2"><span id="c3ec"></span>C3EC</td>
+<td class="instruction">PUSH BC</td>
+<td class="comment-1" rowspan="2">Stash the counters and the screen address on the stack.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c3ed"></span>C3ED</td>
+<td class="instruction">PUSH DE</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c3ee"></span>C3EE</td>
+<td class="instruction">LD B,$00</td>
+<td class="comment-1" rowspan="2">Copy one row.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c3f0"></span>C3F0</td>
+<td class="instruction">LDIR</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c3f2"></span>C3F2</td>
+<td class="instruction">POP DE</td>
+<td class="comment-1" rowspan="2">Restore the screen address and the counters from the stack.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="c3f3"></span>C3F3</td>
+<td class="instruction">POP BC</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="c3f4"></span>
+<div class="comments">
+<div class="paragraph">
+Move the screen address down by one row.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="address-2"><span id="c3e4"></span>C3E4</td>
-<td class="instruction">LD A,($C409)</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c3e7"></span>C3E7</td>
-<td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c3e8"></span>C3E8</td>
-<td class="instruction">LD A,($C40A)</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c3eb"></span>C3EB</td>
-<td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-2"><span id="c3ec"></span>C3EC</td>
-<td class="instruction">PUSH BC</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c3ed"></span>C3ED</td>
-<td class="instruction">PUSH DE</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c3ee"></span>C3EE</td>
-<td class="instruction">LD B,$00</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c3f0"></span>C3F0</td>
-<td class="instruction">LDIR</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c3f2"></span>C3F2</td>
-<td class="instruction">POP DE</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="c3f3"></span>C3F3</td>
-<td class="instruction">POP BC</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c3f4"></span>C3F4</td>
 <td class="instruction">INC D</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Move down by one pixel row.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c3f5"></span>C3F5</td>
 <td class="instruction">LD A,D</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c3f6"></span>C3F6</td>
-<td class="instruction">AND $07</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">AND %00000111</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-2.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c3f8"></span>C3F8</td>
-<td class="instruction">JR NZ,<a href="C3E4.html#c404">$C404</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NZ,<a href="C3E4.html#c404">Copy_FighterBuffer_ToScreen_Next_Row</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="C3E4.html#c404">Copy_FighterBuffer_ToScreen_Next_Row</a> if this is still the same character row.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c3fa"></span>C3FA</td>
 <td class="instruction">LD A,$20</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Move to the next character row, and jump to <a href="C3E4.html#c404">Copy_FighterBuffer_ToScreen_Next_Row</a> if it's in the next third of the screen.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c3fc"></span>C3FC</td>
 <td class="instruction">ADD A,E</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c3fd"></span>C3FD</td>
 <td class="instruction">LD E,A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c3fe"></span>C3FE</td>
-<td class="instruction">JR C,<a href="C3E4.html#c404">$C404</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR C,<a href="C3E4.html#c404">Copy_FighterBuffer_ToScreen_Next_Row</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c400"></span>C400</td>
 <td class="instruction">LD A,D</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Stay in the same third of the screen.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c401"></span>C401</td>
 <td class="instruction">SUB $08</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c403"></span>C403</td>
 <td class="instruction">LD D,A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label">Copy_FighterBuffer_ToScreen_Next_Row</td>
 <td class="address-2"><span id="c404"></span>C404</td>
-<td class="instruction">DJNZ <a href="C3E4.html#c3ec">$C3EC</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">DJNZ <a href="C3E4.html#c3ec">Copy_FighterBuffer_ToScreen_Loop</a></td>
+<td class="comment-1" rowspan="1">Repeat for all of the rows.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c406"></span>C406</td>
 <td class="instruction">RET</td>
 <td class="comment-1" rowspan="1">Return.</td>
@@ -233,7 +270,7 @@ Next: <a href="C407.html">C407</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/50148.html">Switch to decimal</a>.</div>

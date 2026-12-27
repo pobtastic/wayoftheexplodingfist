@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -93,7 +93,7 @@ Next: <a href="A697.html">A697</a>
 </td>
 </tr>
 </table>
-<div class="description">A685: Print Hi-Score</div>
+<div class="description">A685: Print High Score</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -101,14 +101,26 @@ Next: <a href="A697.html">A697</a>
 <div class="paragraph">
 Used by the routines at <a href="AB70.html">Demo_Mode</a>, <a href="AC3E.html">Start_1UP_Game</a> and <a href="AD9C.html">Start_2UP_Game</a>.
 </div>
+<div class="paragraph">
+Prints a high score.
 </div>
+</div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">Last byte of the high score</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
 <td class="asm-label">Print_HighScore</td>
 <td class="address-2"><span id="a685"></span>A685</td>
 <td class="instruction">LD B,$03</td>
-<td class="comment-1" rowspan="1">Set a counter = 03 digits.</td>
+<td class="comment-1" rowspan="1">Set a counter for the 03 bytes of the score.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -119,8 +131,8 @@ Used by the routines at <a href="AB70.html">Demo_Mode</a>, <a href="AC3E.html">S
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="a68a"></span>A68A</td>
-<td class="instruction">CALL <a href="AFDA.html#afed">Write_00</a></td>
-<td class="comment-1" rowspan="1">Call <a href="AFDA.html#afed">Write_00</a>.</td>
+<td class="instruction">CALL <a href="AFDA.html#afed">Score_Write_Zeroes</a></td>
+<td class="comment-1" rowspan="1">Call <a href="AFDA.html#afed">Score_Write_Zeroes</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -158,7 +170,7 @@ Next: <a href="A697.html">A697</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/42629.html">Switch to decimal</a>.</div>

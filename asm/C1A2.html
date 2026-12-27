@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -93,111 +93,122 @@ Next: <a href="C1CC.html">C1CC</a>
 </td>
 </tr>
 </table>
-<div class="description">C1A2: Routine at C1A2</div>
+<div class="description">C1A2: Draw Player 1</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="BF13.html">Draw_Sprites</a> and <a href="C101.html">C101</a>.
+Used by the routines at <a href="BF13.html">Draw_Sprites</a> and <a href="C101.html">Draw_Sprites_Separately</a>.
+</div>
+<div class="paragraph">
+Draws player 1 into the fighter buffer, using their position within it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Draw_Player_1</td>
 <td class="address-2"><span id="c1a2"></span>C1A2</td>
 <td class="instruction">LD A,($C421)</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Write *<a href="C421.html">Player_Shading</a> to *<a href="C411.html">Frame_Shading</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c1a5"></span>C1A5</td>
 <td class="instruction">LD ($C411),A</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c1a8"></span>C1A8</td>
 <td class="instruction">LD A,($C41F)</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Write *<a href="C41F.html">Player_1_Direction</a> to *<a href="C410.html">Frame_Direction</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c1ab"></span>C1AB</td>
 <td class="instruction">LD ($C410),A</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c1ae"></span>C1AE</td>
 <td class="instruction">LD A,($C434)</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Fetch *<a href="C434.html">Player_1_Edge_Left</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c1b1"></span>C1B1</td>
-<td class="instruction">AND $FC</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">AND %11111100</td>
+<td class="comment-1" rowspan="1">Round it down to a multiple of 04.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c1b3"></span>C1B3</td>
 <td class="instruction">LD D,A</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Subtract this from *<a href="C41B.html">Player_1_Horizontal</a> and store the result in <span class="register">B</span>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c1b4"></span>C1B4</td>
 <td class="instruction">LD A,($C41B)</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c1b7"></span>C1B7</td>
 <td class="instruction">SUB D</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c1b8"></span>C1B8</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c1b9"></span>C1B9</td>
 <td class="instruction">LD A,($C436)</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="5">Subtract *<a href="C436.html">Player_1_Top</a> from *<a href="C41C.html">Player_1_Vertical</a> and store the result in <span class="register">C</span>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c1bc"></span>C1BC</td>
 <td class="instruction">LD D,A</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c1bd"></span>C1BD</td>
 <td class="instruction">LD A,($C41C)</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c1c0"></span>C1C0</td>
 <td class="instruction">SUB D</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c1c1"></span>C1C1</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c1c2"></span>C1C2</td>
 <td class="instruction">LD HL,($C428)</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Call <a href="C34F.html">Draw_Frame</a> to draw *<a href="C428.html">Player_1_Frame_Address</a> into <a href="F730.html">Fighter_Buffer</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c1c5"></span>C1C5</td>
 <td class="instruction">LD DE,$F730</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c1c8"></span>C1C8</td>
-<td class="instruction">CALL <a href="C34F.html">$C34F</a></td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">CALL <a href="C34F.html">Draw_Frame</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c1cb"></span>C1CB</td>
 <td class="instruction">RET</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Return.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -213,7 +224,7 @@ Next: <a href="C1CC.html">C1CC</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/49570.html">Switch to decimal</a>.</div>

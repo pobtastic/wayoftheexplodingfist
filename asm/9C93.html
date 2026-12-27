@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -99,7 +99,10 @@ Next: <a href="9CA0.html">9CA0</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="9C6F.html">9C6F</a>, <a href="AC3E.html">Start_1UP_Game</a> and <a href="AEF8.html">Init_Time</a>.
+Used by the routines at <a href="9C6F.html">Update_Time</a>, <a href="AD18.html">Play_1UP_Bout</a> and <a href="AEF8.html">Initialise_Time</a>.
+</div>
+<div class="paragraph">
+Prints the time held at <a href="9CA5.html">Time</a>.
 </div>
 </div>
 </td>
@@ -108,7 +111,7 @@ Used by the routines at <a href="9C6F.html">9C6F</a>, <a href="AC3E.html">Start_
 <td class="asm-label">Print_Time</td>
 <td class="address-2"><span id="9c93"></span>9C93</td>
 <td class="instruction">LD A,($9CA5)</td>
-<td class="comment-1" rowspan="3">Stores <a href="9CA5.html">Time</a> as the LSB in <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="3">Fetch *<a href="9CA5.html">Time</a> into <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -124,7 +127,7 @@ Used by the routines at <a href="9C6F.html">9C6F</a>, <a href="AC3E.html">Start_
 <td class="asm-label"></td>
 <td class="address-1"><span id="9c99"></span>9C99</td>
 <td class="instruction">LD DE,$0B00</td>
-<td class="comment-1" rowspan="1">Store 0B00 in <span class="register">DE</span> for the screen position.</td>
+<td class="comment-1" rowspan="1">Set the screen position to 0B00.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -152,7 +155,7 @@ Next: <a href="9CA0.html">9CA0</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/40083.html">Switch to decimal</a>.</div>

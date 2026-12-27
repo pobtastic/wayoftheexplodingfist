@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Sounds</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Sounds. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Sounds" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Sounds. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/sound/sounds.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/sound/sounds.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Sounds",
+"name": "The Way Of The Exploding Fist: Sounds",
+"description": "The Way Of The Exploding Fist: Sounds. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/sound/sounds.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Sounds"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/sound/sounds.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Google Analytics, loaded only after cookie consent -->
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+</head>
+<body class="Sounds">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Sounds</td>
+</tr>
+</table>
+<ul class="contents">
+<li><a href="#intro-music">Intro Music</a></li>
+<li><a href="#slow-sweep">Slow Sweep</a></li>
+<li><a href="#short-burst">Short Burst</a></li>
+<li><a href="#long-burst">Long Burst</a></li>
+<li><a href="#pulse">Pulse</a></li>
+<li><a href="#two-tones">Two Tones</a></li>
+<li><a href="#quick-sweep">Quick Sweep</a></li>
+</ul>
+<div><span id="intro-music"></span></div>
+<div class="box box-1">
+<div class="box-title">Intro Music</div>
+<div class="paragraph">
+Played by <a href="../asm/37072.html#37073">Intro_Music</a> at the start of a two player game and after each of its
+bouts. A one player game plays it whenever the background changes.
+</div>
+<div class="paragraph">
+<audio controls="" src="../../audio/intro-music.wav">
+<p>Your browser doesn't support HTML5 audio. Here is a <a href="../../audio/intro-music.wav">link to the audio</a> instead.</p>
+</audio>
+</div>
+</div>
+<div><span id="slow-sweep"></span></div>
+<div class="box box-2">
+<div class="box-title">Slow Sweep</div>
+<div class="paragraph">
+Played by <a href="../asm/45445.html">Play_Slow_Sweep</a> when a low sweep (in front or behind), low kick, flying kick
+or kick behind lands.
+</div>
+<div class="paragraph">
+<audio controls="" src="../../audio/slow-sweep.wav">
+<p>Your browser doesn't support HTML5 audio. Here is a <a href="../../audio/slow-sweep.wav">link to the audio</a> instead.</p>
+</audio>
+</div>
+</div>
+<div><span id="short-burst"></span></div>
+<div class="box box-1">
+<div class="box-title">Short Burst</div>
+<div class="paragraph">
+Played by <a href="../asm/45457.html">Play_Short_Burst</a> when a punch or high kick lands.
+</div>
+<div class="paragraph">
+<audio controls="" src="../../audio/short-burst.wav">
+<p>Your browser doesn't support HTML5 audio. Here is a <a href="../../audio/short-burst.wav">link to the audio</a> instead.</p>
+</audio>
+</div>
+</div>
+<div><span id="long-burst"></span></div>
+<div class="box box-2">
+<div class="box-title">Long Burst</div>
+<div class="paragraph">
+Played by <a href="../asm/45601.html">Play_Long_Burst</a> when a turning kick lands. It's also used for a low punch or
+kick which hits the opponent from behind.
+</div>
+<div class="paragraph">
+<audio controls="" src="../../audio/long-burst.wav">
+<p>Your browser doesn't support HTML5 audio. Here is a <a href="../../audio/long-burst.wav">link to the audio</a> instead.</p>
+</audio>
+</div>
+</div>
+<div><span id="pulse"></span></div>
+<div class="box box-1">
+<div class="box-title">Pulse</div>
+<div class="paragraph">
+Played by <a href="../asm/45469.html">Play_Pulse</a> when a fighter doubles over, after a short punch, low punch
+or kick hits them from the front. The lengths of the pulses are scrambled by
+<a href="../asm/45783.html">Scramble_Sound_Bytes</a>, so it's slightly different each time.
+</div>
+<div class="paragraph">
+<audio controls="" src="../../audio/pulse.wav">
+<p>Your browser doesn't support HTML5 audio. Here is a <a href="../../audio/pulse.wav">link to the audio</a> instead.</p>
+</audio>
+</div>
+</div>
+<div><span id="two-tones"></span></div>
+<div class="box box-2">
+<div class="box-title">Two Tones</div>
+<div class="paragraph">
+Played by <a href="../asm/45563.html">Play_Two_Tones</a> when a fighter who has been hit lands on the ground.
+</div>
+<div class="paragraph">
+<audio controls="" src="../../audio/two-tones.wav">
+<p>Your browser doesn't support HTML5 audio. Here is a <a href="../../audio/two-tones.wav">link to the audio</a> instead.</p>
+</audio>
+</div>
+</div>
+<div><span id="quick-sweep"></span></div>
+<div class="box box-1">
+<div class="box-title">Quick Sweep</div>
+<div class="paragraph">
+Played by <a href="../asm/45433.html">Play_Quick_Sweep</a>, but nothing in the game uses it.
+</div>
+<div class="paragraph">
+<audio controls="" src="../../audio/quick-sweep.wav">
+<p>Your browser doesn't support HTML5 audio. Here is a <a href="../../audio/quick-sweep.wav">link to the audio</a> instead.</p>
+</audio>
+</div>
+</div>
+<footer>
+<div class="release"></div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../../sound/sounds.html">Switch to hexadecimal</a>.</div>
+</footer>
+</body>
+</html>

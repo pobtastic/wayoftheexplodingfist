@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Unused RAM at A6B8</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Unused RAM at A6B8. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Unused RAM at A6B8" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Unused RAM at A6B8. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A6B8.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A6B8.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Unused RAM at A6B8",
+"name": "The Way Of The Exploding Fist: Unused RAM at A6B8",
+"description": "The Way Of The Exploding Fist: Unused RAM at A6B8. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A6B8.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Unused RAM at A6B8"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A6B8.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Google Analytics, loaded only after cookie consent -->
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+</head>
+<body class="Asm-u">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Unused</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="A6B7.html">A6B7</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#a6b8">Map</a></td>
+<td class="next">
+Next: <a href="A900.html">A900</a>
+</td>
+</tr>
+</table>
+<div class="description">A6B8: Unused</div>
+<table class="disassembly">
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="details">
+</div>
+</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a6b8"></span>A6B8</td>
+<td class="instruction">DEFB $F8,$40,$40,$40,$40,$F0,$0F,$F0</td>
+<td class="comment-1" rowspan="63">A copy of part of the tiles from <a href="7D09.html">7DB8</a>.</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a6c0"></span>A6C0</td>
+<td class="instruction">DEFB $0F,$01,$01,$01,$01,$01,$81,$7F</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a6c8"></span>A6C8</td>
+<td class="instruction">DEFB $80,$40,$40,$40,$40,$F8,$07,$F8</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a6d0"></span>A6D0</td>
+<td class="instruction">DEFB $07,$01,$01,$01,$01,$01,$C1,$3F</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a6d8"></span>A6D8</td>
+<td class="instruction">DEFB $C0,$40,$40,$40,$40,$70,$0F,$F0</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a6e0"></span>A6E0</td>
+<td class="instruction">DEFB $0F,$40,$40,$40,$40,$60,$1F,$E0</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a6e8"></span>A6E8</td>
+<td class="instruction">DEFB $1F,$0B,$0B,$0B,$0B,$0B,$0B,$FB</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a6f0"></span>A6F0</td>
+<td class="instruction">DEFB $03,$80,$80,$80,$80,$80,$80,$80</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a6f8"></span>A6F8</td>
+<td class="instruction">DEFB $80,$E9,$E9,$E9,$EB,$EC,$EC,$E8</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a700"></span>A700</td>
+<td class="instruction">DEFB $F8,$FF,$00,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a708"></span>A708</td>
+<td class="instruction">DEFB $00,$C4,$C7,$C6,$43,$40,$70,$30</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a710"></span>A710</td>
+<td class="instruction">DEFB $3B,$03,$83,$F6,$9E,$68,$C8,$89</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a718"></span>A718</td>
+<td class="instruction">DEFB $9E,$3F,$20,$20,$20,$20,$60,$C0</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a720"></span>A720</td>
+<td class="instruction">DEFB $70,$FF,$00,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a728"></span>A728</td>
+<td class="instruction">DEFB $1F,$FF,$00,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a730"></span>A730</td>
+<td class="instruction">DEFB $FF,$00,$00,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a738"></span>A738</td>
+<td class="instruction">DEFB $FF,$00,$00,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a740"></span>A740</td>
+<td class="instruction">DEFB $80,$7F,$00,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a748"></span>A748</td>
+<td class="instruction">DEFB $FF,$00,$00,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a750"></span>A750</td>
+<td class="instruction">DEFB $01,$00,$00,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a758"></span>A758</td>
+<td class="instruction">DEFB $03,$3F,$00,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a760"></span>A760</td>
+<td class="instruction">DEFB $FF,$00,$00,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a768"></span>A768</td>
+<td class="instruction">DEFB $FE,$00,$00,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a770"></span>A770</td>
+<td class="instruction">DEFB $FC,$FF,$06,$07,$03,$01,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a778"></span>A778</td>
+<td class="instruction">DEFB $00,$80,$40,$20,$90,$C8,$E4,$E2</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a780"></span>A780</td>
+<td class="instruction">DEFB $71,$01,$01,$01,$01,$03,$02,$04</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a788"></span>A788</td>
+<td class="instruction">DEFB $0C,$00,$00,$00,$00,$01,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a790"></span>A790</td>
+<td class="instruction">DEFB $00,$00,$00,$6D,$DB,$B6,$6D,$1B</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a798"></span>A798</td>
+<td class="instruction">DEFB $00,$00,$C1,$B1,$6D,$DB,$B6,$6D</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a7a0"></span>A7A0</td>
+<td class="instruction">DEFB $DB,$7F,$C3,$80,$80,$03,$9F,$F9</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a7a8"></span>A7A8</td>
+<td class="instruction">DEFB $E1,$61,$87,$7C,$F0,$00,$80,$80</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a7b0"></span>A7B0</td>
+<td class="instruction">DEFB $C7,$CE,$01,$01,$00,$01,$07,$3E</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a7b8"></span>A7B8</td>
+<td class="instruction">DEFB $F1,$00,$00,$00,$80,$80,$00,$01</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a7c0"></span>A7C0</td>
+<td class="instruction">DEFB $01,$20,$20,$40,$40,$80,$80,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a7c8"></span>A7C8</td>
+<td class="instruction">DEFB $FF,$00,$00,$00,$01,$01,$01,$02</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a7d0"></span>A7D0</td>
+<td class="instruction">DEFB $FE,$80,$80,$80,$00,$01,$01,$01</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a7d8"></span>A7D8</td>
+<td class="instruction">DEFB $01,$80,$80,$80,$80,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a7e0"></span>A7E0</td>
+<td class="instruction">DEFB $FF,$01,$01,$01,$01,$01,$01,$01</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a7e8"></span>A7E8</td>
+<td class="instruction">DEFB $FF,$01,$01,$01,$01,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a7f0"></span>A7F0</td>
+<td class="instruction">DEFB $FF,$02,$02,$01,$01,$81,$80,$80</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a7f8"></span>A7F8</td>
+<td class="instruction">DEFB $80,$00,$00,$00,$00,$00,$80,$80</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a800"></span>A800</td>
+<td class="instruction">DEFB $FF,$02,$02,$01,$01,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a808"></span>A808</td>
+<td class="instruction">DEFB $FF,$01,$01,$00,$00,$80,$80,$40</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a810"></span>A810</td>
+<td class="instruction">DEFB $C0,$00,$00,$80,$80,$40,$40,$20</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a818"></span>A818</td>
+<td class="instruction">DEFB $3F,$04,$02,$02,$01,$01,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a820"></span>A820</td>
+<td class="instruction">DEFB $FF,$00,$00,$00,$00,$00,$80,$80</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a828"></span>A828</td>
+<td class="instruction">DEFB $80,$38,$1C,$0E,$07,$03,$01,$01</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a830"></span>A830</td>
+<td class="instruction">DEFB $00,$87,$87,$87,$87,$87,$87,$C7</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a838"></span>A838</td>
+<td class="instruction">DEFB $E7,$10,$20,$60,$80,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a840"></span>A840</td>
+<td class="instruction">DEFB $00,$00,$00,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a848"></span>A848</td>
+<td class="instruction">DEFB $00,$07,$00,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a850"></span>A850</td>
+<td class="instruction">DEFB $00,$83,$FC,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a858"></span>A858</td>
+<td class="instruction">DEFB $00,$FC,$00,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a860"></span>A860</td>
+<td class="instruction">DEFB $00,$7E,$00,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a868"></span>A868</td>
+<td class="instruction">DEFB $00,$01,$01,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a870"></span>A870</td>
+<td class="instruction">DEFB $00,$55,$FF,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a878"></span>A878</td>
+<td class="instruction">DEFB $00,$56,$FE,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a880"></span>A880</td>
+<td class="instruction">DEFB $00,$80,$80,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a888"></span>A888</td>
+<td class="instruction">DEFB $00,$AA,$FF,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a890"></span>A890</td>
+<td class="instruction">DEFB $00,$C0,$C0,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a898"></span>A898</td>
+<td class="instruction">DEFB $00,$35,$3F,$00,$00,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a8a0"></span>A8A0</td>
+<td class="instruction">DEFB $00,$77,$3F,$3F,$1F,$00,$00,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a8a8"></span>A8A8</td>
+<td class="instruction">DEFB $00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a8a9"></span>A8A9</td>
+<td class="instruction">DEFB $84,$D8,$C9,$F7,$1E,$84,$30,$11</td>
+<td class="comment-1" rowspan="11">A copy of part of <a href="C4CC.html#e522">Frame_36</a>.</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a8b1"></span>A8B1</td>
+<td class="instruction">DEFB $F0,$FC,$84,$18,$0F,$F7,$F8,$84</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a8b9"></span>A8B9</td>
+<td class="instruction">DEFB $1E,$1F,$F1,$F8,$84,$3F,$FF,$E6</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a8c1"></span>A8C1</td>
+<td class="instruction">DEFB $F0,$84,$3F,$FF,$DF,$70,$84,$7F</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a8c9"></span>A8C9</td>
+<td class="instruction">DEFB $FF,$DF,$E0,$84,$7F,$FF,$BF,$E0</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a8d1"></span>A8D1</td>
+<td class="instruction">DEFB $84,$FF,$C7,$7F,$C0,$84,$FF,$00</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a8d9"></span>A8D9</td>
+<td class="instruction">DEFB $FF,$C0,$84,$FF,$00,$3F,$C0,$84</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a8e1"></span>A8E1</td>
+<td class="instruction">DEFB $7E,$00,$3F,$C0,$84,$7E,$00,$3F</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a8e9"></span>A8E9</td>
+<td class="instruction">DEFB $C0,$84,$3F,$00,$3F,$C0,$84,$3F</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a8f1"></span>A8F1</td>
+<td class="instruction">DEFB $00,$3F,$C0,$84,$19,$00,$1F,$C0</td>
+</tr>
+<tr>
+<td class="address-1"><span id="a8f9"></span>A8F9</td>
+<td class="instruction">DEFB $84,$09,$00,$1F,$E0,$84,$08</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="A6B7.html">A6B7</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#a6b8">Map</a></td>
+<td class="next">
+Next: <a href="A900.html">A900</a>
+</td>
+</tr>
+</table>
+<footer>
+<div class="release"></div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../dec/asm/42680.html">Switch to decimal</a>.</div>
+</footer>
+</body>
+</html>

@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-b">
 <table class="header">
@@ -93,13 +93,72 @@ Next: <a href="F728.html">F728</a>
 </td>
 </tr>
 </table>
-<div class="description">C4CC: Fighter Frames</div>
+<div class="description">C4CC: Graphics: Fighter Frames</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each frame is 38 pixels wide and 46 pixels tall. The first byte is the piece count, the second is that width in two-pixel units (1C) and the third is the height 46. 25 frames are one piece, 0F are two pieces and 07 are three. The extra pieces are smaller strips drawn over the body. A piece gives its horizontal offset, its vertical offset and the length of the graphic that follows. Every horizontal offset here is 00. A vertical offset of FF is placed from the ground line. The graphic begins with the width byte 07, then a control byte for each scanline, and ends with 00. Bit 7 of the control byte is set. Bits 0-2 count the pixel bytes that follow. When bit 6 is set, bits 5-3 are a left indent in bytes. Most scanlines carry 02, 03 or 04 pixel bytes. One that uses the full width is 08 bytes. The first pixel byte is masked with <a href="B500.html">Left_Mask</a> and the last with <a href="B600.html">Right_Mask</a>. The bytes between them replace the background. The first frame is an upright figure with one arm out and striped trousers.
+The graphics for the 3B fighter frames. <a href="C440.html">Frame_Table</a> is used to find each one. A frame starts with three bytes; <table class="default">
+<tr>
+<th colspan="1" rowspan="1">Byte</th>
+<th colspan="1" rowspan="1">Meaning</th>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">01</td>
+<td class="centre" colspan="1" rowspan="1">How many pieces the frame is made from</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">02</td>
+<td class="centre" colspan="1" rowspan="1">Width, in units of two pixels</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">03</td>
+<td class="centre" colspan="1" rowspan="1">Height in pixels</td>
+</tr>
+</table> There are up to three pieces. Each one starts with five bytes; <table class="default">
+<tr>
+<th colspan="1" rowspan="1">Byte</th>
+<th colspan="1" rowspan="1">Meaning</th>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">01</td>
+<td class="centre" colspan="1" rowspan="1">Horizontal offset, which is always 00</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">02</td>
+<td class="centre" colspan="1" rowspan="1">Vertical offset, or FF to stay on the ground during a jump</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">03-04</td>
+<td class="centre" colspan="1" rowspan="1">Length of the rest of the piece</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">05</td>
+<td class="centre" colspan="1" rowspan="1">Width in bytes</td>
+</tr>
+</table> Next are the scanlines. Each one is a control byte followed by its pixels, and a control byte of 00 ends the piece; <table class="default">
+<tr>
+<th colspan="1" rowspan="1">Control Bits</th>
+<th colspan="1" rowspan="1">Meaning</th>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">0-2</td>
+<td class="centre" colspan="1" rowspan="1">How many bytes of pixels follow</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">3-5</td>
+<td class="centre" colspan="1" rowspan="1">How many bytes to leave empty on the left, if bit 6 is set</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">6</td>
+<td class="centre" colspan="1" rowspan="1">Set if there's an empty space on the left</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">7</td>
+<td class="centre" colspan="1" rowspan="1">Always set</td>
+</tr>
+</table> The eight bytes after each frame aren't used.
 </div>
 </div>
 </td>
@@ -784,7 +843,7 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="c59a"></span>C59A</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -934,7 +993,7 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="c5b8"></span>C5B8</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1012,13 +1071,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="c5c6"></span>C5C6</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c5c7"></span>C5C7</td>
 <td class="instruction">DEFB $00,$DD,$E5,$DD,$E1,$00,$DD,$E5</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -1700,7 +1759,7 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="c69b"></span>C69B</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1814,7 +1873,7 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6b6"></span>C6B6</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1880,13 +1939,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6c2"></span>C6C2</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6c3"></span>C6C3</td>
 <td class="instruction">DEFB $01,$CD,$75,$82,$DA,$05,$82,$3A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -2568,7 +2627,7 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="c784"></span>C784</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -2718,7 +2777,7 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="c7a8"></span>C7A8</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -2796,13 +2855,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="c7b6"></span>C7B6</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c7b7"></span>C7B7</td>
 <td class="instruction">DEFB $C5,$01,$9F,$15,$0B,$78,$B1,$C2</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -3484,7 +3543,7 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="c880"></span>C880</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -3646,7 +3705,7 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="c8a4"></span>C8A4</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -3712,13 +3771,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="c8b0"></span>C8B0</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c8b1"></span>C8B1</td>
 <td class="instruction">DEFB $32,$A0,$86,$AF,$32,$AC,$86,$32</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -4388,13 +4447,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="c982"></span>C982</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c983"></span>C983</td>
 <td class="instruction">DEFB $0C,$85,$32,$AD,$86,$D5,$11,$AF</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -5052,13 +5111,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="ca91"></span>CA91</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ca92"></span>CA92</td>
 <td class="instruction">DEFB $7E,$17,$77,$2B,$10,$FA,$E1,$7E</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -5740,13 +5799,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb6a"></span>CB6A</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb6b"></span>CB6B</td>
 <td class="instruction">DEFB $00,$00,$00,$00,$00,$00,$00,$00</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -6428,7 +6487,7 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc3c"></span>CC3C</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -6554,7 +6613,7 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc5a"></span>CC5A</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -6668,13 +6727,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc73"></span>CC73</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc74"></span>CC74</td>
 <td class="instruction">DEFB $8E,$8B,$FD,$56,$01,$82,$32,$8F</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -7344,7 +7403,7 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd50"></span>CD50</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -7482,13 +7541,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd72"></span>CD72</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd73"></span>CD73</td>
 <td class="instruction">DEFB $3A,$94,$8B,$4F,$32,$89,$8B,$CD</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -7642,7 +7701,7 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="cdab"></span>CDAB</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -8200,7 +8259,7 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="ce57"></span>CE57</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -8350,13 +8409,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="ce78"></span>CE78</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ce79"></span>CE79</td>
 <td class="instruction">DEFB $17,$83,$CB,$3F,$CB,$3F,$5F,$16</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -8522,7 +8581,7 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="cebc"></span>CEBC</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -9020,13 +9079,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="cf83"></span>CF83</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cf84"></span>CF84</td>
 <td class="instruction">DEFB $82,$1F,$CB,$1B,$67,$6B,$C9,$78</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -9708,7 +9767,7 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="d066"></span>D066</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -9894,7 +9953,7 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="d09c"></span>D09C</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -10116,13 +10175,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="d0c8"></span>D0C8</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d0c9"></span>D0C9</td>
 <td class="instruction">DEFB $00,$80,$01,$00,$08,$ED,$B0,$11</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -10696,13 +10755,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="d18a"></span>D18A</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d18b"></span>D18B</td>
 <td class="instruction">DEFB $DD,$21,$B4,$8C,$CD,$91,$8C,$DD</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -11264,13 +11323,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="d260"></span>D260</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d261"></span>D261</td>
 <td class="instruction">DEFB $79,$D2,$0B,$84,$3A,$27,$91,$47</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -11964,13 +12023,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="d353"></span>D353</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d354"></span>D354</td>
 <td class="instruction">DEFB $36,$01,$00,$FD,$36,$02,$00,$E1</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -12472,13 +12531,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="d411"></span>D411</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d412"></span>D412</td>
 <td class="instruction">DEFB $2B,$FD,$7E,$02,$77,$2B,$FD,$7E</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -12908,13 +12967,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4c4"></span>D4C4</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4c5"></span>D4C5</td>
 <td class="instruction">DEFB $28,$1B,$FE,$23,$D8,$FE,$26,$38</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -13596,13 +13655,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="d59f"></span>D59F</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d5a0"></span>D5A0</td>
 <td class="instruction">DEFB $4E,$C3,$12,$C3,$13,$50,$CF,$14</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -14236,13 +14295,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="d6b4"></span>D6B4</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d6b5"></span>D6B5</td>
 <td class="instruction">DEFB $60,$7E,$FE,$2F,$28,$04,$ED,$A0</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -14924,7 +14983,7 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="d79a"></span>D79A</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -14990,13 +15049,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="d7a7"></span>D7A7</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d7a8"></span>D7A8</td>
 <td class="instruction">DEFB $3D,$CD,$EE,$92,$18,$08,$E3,$CB</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -15138,7 +15197,7 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="d7d4"></span>D7D4</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -15780,13 +15839,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="d899"></span>D899</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d89a"></span>D89A</td>
 <td class="instruction">DEFB $94,$32,$5C,$94,$32,$6E,$94,$32</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -15928,7 +15987,7 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="d8cb"></span>D8CB</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -16258,13 +16317,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="d946"></span>D946</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d947"></span>D947</td>
 <td class="instruction">DEFB $1B,$B7,$C9,$47,$F5,$95,$90,$4F</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -16382,7 +16441,7 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="d970"></span>D970</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -16856,13 +16915,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="da0e"></span>DA0E</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="da0f"></span>DA0F</td>
 <td class="instruction">DEFB $CD,$52,$97,$D4,$07,$97,$E1,$18</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -16992,7 +17051,7 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="da3d"></span>DA3D</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -17478,13 +17537,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="dad7"></span>DAD7</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="dad8"></span>DAD8</td>
 <td class="instruction">DEFB $00,$7E,$FE,$21,$38,$05,$ED,$A0</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -18154,13 +18213,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="dbdc"></span>DBDC</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="dbdd"></span>DBDD</td>
 <td class="instruction">DEFB $81,$97,$21,$00,$00,$23,$22,$14</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -18818,13 +18877,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="dcb4"></span>DCB4</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="dcb5"></span>DCB5</td>
 <td class="instruction">DEFB $0E,$50,$41,$47,$45,$20,$30,$30</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -19518,13 +19577,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="dd5b"></span>DD5B</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="dd5c"></span>DD5C</td>
 <td class="instruction">DEFB $E5,$D5,$C5,$21,$00,$68,$11,$37</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -20218,13 +20277,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="de3a"></span>DE3A</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="de3b"></span>DE3B</td>
 <td class="instruction">DEFB $E1,$11,$00,$68,$01,$00,$01,$ED</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -20870,13 +20929,13 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="def4"></span>DEF4</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="def5"></span>DEF5</td>
 <td class="instruction">DEFB $36,$00,$E1,$C9,$21,$00,$68,$11</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -21498,7 +21557,7 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="dfc8"></span>DFC8</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -21696,21 +21755,18 @@ The graphics for the 3B frames in <a href="C440.html">Frame_Table</a>. Each fram
 <td class="asm-label"></td>
 <td class="address-1"><span id="dff5"></span>DFF5</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="dff6"></span>DFF6</td>
 <td class="instruction">DEFB $80,$80,$80,$80,$80,$80,$80,$80</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="dffe"></span>
 <div class="comments">
-<div class="paragraph">
-Frame 1E is a kick, with the leg out to the side.
-</div>
 <div class="paragraph">
 <img alt="fighter_30" src="../images/fighters/fighter_30.png" />
 </div>
@@ -22303,13 +22359,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e0e3"></span>E0E3</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e0e4"></span>E0E4</td>
 <td class="instruction">DEFB $03,$00,$00,$00,$01,$00,$00,$00</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -22931,7 +22987,7 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e19e"></span>E19E</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -23129,13 +23185,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e1c7"></span>E1C7</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e1c8"></span>E1C8</td>
 <td class="instruction">DEFB $01,$00,$00,$FF,$00,$80,$40,$C0</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -23253,7 +23309,7 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e1f0"></span>E1F0</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -23787,13 +23843,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e28a"></span>E28A</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e28b"></span>E28B</td>
 <td class="instruction">DEFB $FD,$03,$83,$43,$C3,$23,$A3,$63</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -24439,13 +24495,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e330"></span>E330</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e331"></span>E331</td>
 <td class="instruction">DEFB $64,$66,$66,$68,$68,$6A,$6A,$6C</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -25139,13 +25195,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e427"></span>E427</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e428"></span>E428</td>
 <td class="instruction">DEFB $5C,$5D,$5E,$5D,$60,$61,$62,$63</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -25827,13 +25883,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e519"></span>E519</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e51a"></span>E51A</td>
 <td class="instruction">DEFB $3F,$C0,$84,$7E,$00,$3F,$C0,$84</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -26431,13 +26487,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e612"></span>E612</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e613"></span>E613</td>
 <td class="instruction">DEFB $F0,$CB,$3F,$BB,$F0,$CB,$3F,$FF</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -27107,13 +27163,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e709"></span>E709</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e70a"></span>E70A</td>
 <td class="instruction">DEFB $37,$FF,$8C,$FE,$84,$2F,$FF,$5B</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -27663,13 +27719,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e7cb"></span>E7CB</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e7cc"></span>E7CC</td>
 <td class="instruction">DEFB $3F,$20,$84,$9F,$7F,$EF,$FE,$87</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -28135,13 +28191,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e88d"></span>E88D</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e88e"></span>E88E</td>
 <td class="instruction">DEFB $3C,$07,$DC,$3F,$01,$FC,$11,$DC</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -28331,13 +28387,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e8ef"></span>E8EF</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e8f0"></span>E8F0</td>
 <td class="instruction">DEFB $01,$FC,$E2,$01,$FC,$E9,$FC,$E9</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -29091,13 +29147,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e9c8"></span>E9C8</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e9c9"></span>E9C9</td>
 <td class="instruction">DEFB $F8,$31,$E3,$01,$F8,$18,$E3,$01</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -29671,13 +29727,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="eaa5"></span>EAA5</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eaa6"></span>EAA6</td>
 <td class="instruction">DEFB $B6,$DF,$06,$CE,$6D,$B6,$DB,$6D</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -30095,13 +30151,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb63"></span>EB63</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb64"></span>EB64</td>
 <td class="instruction">DEFB $E0,$CB,$0F,$F9,$F0,$CB,$1F,$F1</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -30351,13 +30407,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ebda"></span>EBDA</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ebdb"></span>EBDB</td>
 <td class="instruction">DEFB $C0,$84,$1F,$F8,$1F,$C0,$84,$3F</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -30991,13 +31047,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ecb5"></span>ECB5</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ecb6"></span>ECB6</td>
 <td class="instruction">DEFB $3C,$CA,$0C,$C4,$CA,$09,$1C,$CA</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -31559,13 +31615,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed68"></span>ED68</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed69"></span>ED69</td>
 <td class="instruction">DEFB $F0,$CA,$03,$08,$CA,$04,$E4,$CA</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -32079,13 +32135,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee0a"></span>EE0A</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee0b"></span>EE0B</td>
 <td class="instruction">DEFB $6C,$CC,$26,$D8,$76,$DB,$CC,$25</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -32767,7 +32823,7 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="eecd"></span>EECD</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -32845,13 +32901,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="eedb"></span>EEDB</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eedc"></span>EEDC</td>
 <td class="instruction">DEFB $F9,$B6,$DA,$85,$01,$15,$87,$6D</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -33533,7 +33589,7 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="efa1"></span>EFA1</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -33599,13 +33655,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="efad"></span>EFAD</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="efae"></span>EFAE</td>
 <td class="instruction">DEFB $F7,$F0,$CB,$03,$F7,$F0,$CC,$03</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -34287,7 +34343,7 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="f083"></span>F083</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -34365,13 +34421,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="f091"></span>F091</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f092"></span>F092</td>
 <td class="instruction">DEFB $D3,$05,$B6,$DA,$83,$01,$B6,$FF</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -35041,7 +35097,7 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="f14d"></span>F14D</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -35107,13 +35163,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="f159"></span>F159</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f15a"></span>F15A</td>
 <td class="instruction">DEFB $09,$01,$10,$85,$F0,$6D,$B9,$01</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -35627,13 +35683,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="f228"></span>F228</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f229"></span>F229</td>
 <td class="instruction">DEFB $CA,$3E,$3E,$CA,$3A,$3E,$CA,$16</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -36327,13 +36383,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="f2fa"></span>F2FA</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f2fb"></span>F2FB</td>
 <td class="instruction">DEFB $FE,$CA,$FE,$FC,$CA,$3E,$FC,$CA</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -37027,13 +37083,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="f3cb"></span>F3CB</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f3cc"></span>F3CC</td>
 <td class="instruction">DEFB $7E,$7E,$CA,$7E,$3E,$CA,$7E,$3E</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -37727,13 +37783,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="f4a9"></span>F4A9</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f4aa"></span>F4AA</td>
 <td class="instruction">DEFB $0D,$A1,$E1,$D8,$84,$1B,$41,$20</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -38343,13 +38399,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="f56c"></span>F56C</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f56d"></span>F56D</td>
 <td class="instruction">DEFB $E0,$20,$CE,$FF,$FE,$02,$1C,$46</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -38767,13 +38823,13 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="f61c"></span>F61C</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f61d"></span>F61D</td>
 <td class="instruction">DEFB $F8,$F6,$FF,$FF,$C0,$85,$3E,$C7</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -38939,7 +38995,7 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="f660"></span>F660</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -39437,7 +39493,7 @@ Frame 1E is a kick, with the leg out to the side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="f727"></span>F727</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">End of the graphic.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -39453,7 +39509,7 @@ Next: <a href="F728.html">F728</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/50380.html">Switch to decimal</a>.</div>

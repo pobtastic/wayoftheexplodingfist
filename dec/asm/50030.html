@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -93,328 +93,413 @@ Next: <a href="50148.html">50148</a>
 </td>
 </tr>
 </table>
-<div class="description">50030: Routine at C36E</div>
+<div class="description">50030: Draw Frame Piece</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="49999.html">49999</a>.
+Used by the routine at <a href="49999.html">Draw_Frame</a>.
+</div>
+<div class="paragraph">
+Draws one piece of a fighter's frame.
+</div>
+</div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">DE</td>
+<td class="register-desc">Fighter buffer</td>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">Piece</td>
+</tr>
+</table>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">Next piece</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Frame_Piece</td>
+<td class="address-2"><span id="50030"></span>50030</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="3">Write the piece's horizontal offset to *<a href="50196.html">Frame_Piece</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50031"></span>50031</td>
+<td class="instruction">LD (50196),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50034"></span>50034</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50035"></span>50035</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="3">Write its vertical offset to *<a href="50196.html#50197">Piece_Vertical_Offset</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50036"></span>50036</td>
+<td class="instruction">LD (50197),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50039"></span>50039</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50040"></span>50040</td>
+<td class="instruction">LD C,(HL)</td>
+<td class="comment-1" rowspan="5">Write the length of its graphic to *<a href="50196.html#50200">Piece_Length</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50041"></span>50041</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50042"></span>50042</td>
+<td class="instruction">LD B,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50043"></span>50043</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50044"></span>50044</td>
+<td class="instruction">LD (50200),BC</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50048"></span>50048</td>
+<td class="instruction">PUSH HL</td>
+<td class="comment-1" rowspan="1">Stash the graphic address on the stack.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50049"></span>50049</td>
+<td class="instruction">LD A,(50191)</td>
+<td class="comment-1" rowspan="2">Write *<a href="50191.html">Drawing_FighterBuffer_Width</a> to *<a href="50187.html#50189">Piece_FighterBuffer_Width</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50052"></span>50052</td>
+<td class="instruction">LD (50189),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50055"></span>50055</td>
+<td class="instruction">LD A,(50192)</td>
+<td class="comment-1" rowspan="2">Write *<a href="50192.html">Frame_Direction</a> to *<a href="50187.html#50188">Piece_Mirrored</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50058"></span>50058</td>
+<td class="instruction">LD (50188),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50061"></span>50061</td>
+<td class="instruction">LD A,(50193)</td>
+<td class="comment-1" rowspan="2">Write *<a href="50193.html">Frame_Shading</a> to *<a href="50187.html">Piece_Shading</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="50064"></span>50064</td>
+<td class="instruction">LD (50187),A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="50067"></span>
+<div class="comments">
+<div class="paragraph">
+Work out the vertical position.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="address-2"><span id="50030"></span>50030</td>
-<td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="50031"></span>50031</td>
-<td class="instruction">LD (50196),A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="50034"></span>50034</td>
-<td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="50035"></span>50035</td>
-<td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="50036"></span>50036</td>
-<td class="instruction">LD (50197),A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="50039"></span>50039</td>
-<td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="50040"></span>50040</td>
-<td class="instruction">LD C,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="50041"></span>50041</td>
-<td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="50042"></span>50042</td>
-<td class="instruction">LD B,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="50043"></span>50043</td>
-<td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="50044"></span>50044</td>
-<td class="instruction">LD (50200),BC</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="50048"></span>50048</td>
-<td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="50049"></span>50049</td>
-<td class="instruction">LD A,(50191)</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="50052"></span>50052</td>
-<td class="instruction">LD (50189),A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="50055"></span>50055</td>
-<td class="instruction">LD A,(50192)</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="50058"></span>50058</td>
-<td class="instruction">LD (50188),A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="50061"></span>50061</td>
-<td class="instruction">LD A,(50193)</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="50064"></span>50064</td>
-<td class="instruction">LD (50187),A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50067"></span>50067</td>
 <td class="instruction">LD A,(50195)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="5">Add *<a href="50196.html#50197">Piece_Vertical_Offset</a> to *<a href="50194.html#50195">Frame_Vertical_Position</a> and store the result in <span class="register">C</span>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50070"></span>50070</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50071"></span>50071</td>
 <td class="instruction">LD A,(50197)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50074"></span>50074</td>
 <td class="instruction">ADD A,C</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50075"></span>50075</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50076"></span>50076</td>
 <td class="instruction">LD A,(50197)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Jump to <a href="50030.html#50096">Draw_Frame_Piece_Horizontal</a> if *<a href="50196.html#50197">Piece_Vertical_Offset</a> isn't 255.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50079"></span>50079</td>
 <td class="instruction">CP 255</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50081"></span>50081</td>
-<td class="instruction">JP NZ,<a href="50030.html#50096">50096</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JP NZ,<a href="50030.html#50096">Draw_Frame_Piece_Horizontal</a></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="50084"></span>
+<div class="comments">
+<div class="paragraph">
+An offset of 255 means the piece stays on the ground. This is used for the shadow when a fighter jumps.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50084"></span>50084</td>
 <td class="instruction">PUSH BC</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="8">Set <span class="register">C</span> to 12 rows above the ground at 190, taking away the top of the fighter buffer at *<a href="50202.html">FighterBuffer_Top</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50085"></span>50085</td>
 <td class="instruction">LD A,(50202)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50088"></span>50088</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50089"></span>50089</td>
 <td class="instruction">LD A,190</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50091"></span>50091</td>
 <td class="instruction">SUB B</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50092"></span>50092</td>
 <td class="instruction">SUB 12</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50094"></span>50094</td>
 <td class="instruction">POP BC</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50095"></span>50095</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="50096"></span>
+<div class="comments">
+<div class="paragraph">
+Work out the horizontal position.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Frame_Piece_Horizontal</td>
 <td class="address-2"><span id="50096"></span>50096</td>
 <td class="instruction">LD A,(50192)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Jump to <a href="50030.html#50115">Draw_Frame_Piece_Mirrored</a> if *<a href="50192.html">Frame_Direction</a> shows the fighter is facing left.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50099"></span>50099</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50100"></span>50100</td>
-<td class="instruction">JP NZ,<a href="50030.html#50115">50115</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JP NZ,<a href="50030.html#50115">Draw_Frame_Piece_Mirrored</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50103"></span>50103</td>
 <td class="instruction">LD A,(50194)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="5">Add *<a href="50196.html">Frame_Piece</a> to *<a href="50194.html">Frame_Position</a> and store the result in <span class="register">B</span>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50106"></span>50106</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50107"></span>50107</td>
 <td class="instruction">LD A,(50196)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50110"></span>50110</td>
 <td class="instruction">ADD A,B</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50111"></span>50111</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50112"></span>50112</td>
-<td class="instruction">JP <a href="50030.html#50138">50138</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JP <a href="50030.html#50138">Draw_Frame_Piece_Draw</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="50030.html#50138">Draw_Frame_Piece_Draw</a>.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="50115"></span>
+<div class="comments">
+<div class="paragraph">
+The fighter is facing left, so measure the offset from the other side of the frame.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Frame_Piece_Mirrored</td>
 <td class="address-2"><span id="50115"></span>50115</td>
 <td class="instruction">PUSH BC</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Stash the position on the stack, and fetch *<a href="50196.html">Frame_Piece</a> into <span class="register">B</span>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50116"></span>50116</td>
 <td class="instruction">LD A,(50196)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50119"></span>50119</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50120"></span>50120</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Fetch the graphic's width in bytes into <span class="register">C</span>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50121"></span>50121</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50122"></span>50122</td>
 <td class="instruction">LD A,(50198)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="7">Subtract the offset and the graphic's width from *<a href="50196.html#50198">Frame_Width</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50125"></span>50125</td>
 <td class="instruction">SLA C</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50127"></span>50127</td>
 <td class="instruction">SLA C</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50129"></span>50129</td>
 <td class="instruction">SUB B</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50130"></span>50130</td>
 <td class="instruction">SUB C</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50131"></span>50131</td>
 <td class="instruction">POP BC</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50132"></span>50132</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50133"></span>50133</td>
 <td class="instruction">LD A,(50194)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Add *<a href="50194.html">Frame_Position</a> and store the result in <span class="register">B</span>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50136"></span>50136</td>
 <td class="instruction">ADD A,B</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50137"></span>50137</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label">Draw_Frame_Piece_Draw</td>
 <td class="address-2"><span id="50138"></span>50138</td>
-<td class="instruction">CALL <a href="49845.html">49845</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="49845.html">Position_Graphic</a></td>
+<td class="comment-1" rowspan="1">Call <a href="49845.html">Position_Graphic</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50141"></span>50141</td>
 <td class="instruction">LD BC,(50200)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Restore the graphic address from the stack, and add *<a href="50196.html#50200">Piece_Length</a> to point to the next piece.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50145"></span>50145</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50146"></span>50146</td>
 <td class="instruction">ADD HL,BC</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="50147"></span>50147</td>
 <td class="instruction">RET</td>
 <td class="comment-1" rowspan="1">Return.</td>
@@ -433,7 +518,7 @@ Next: <a href="50148.html">50148</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/C36E.html">Switch to hexadecimal</a>.</div>

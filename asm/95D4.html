@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -93,36 +93,44 @@ Next: <a href="9745.html">9745</a>
 </td>
 </tr>
 </table>
-<div class="description">95D4: Routine at 95D4</div>
+<div class="description">95D4: Advance Animations</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="9745.html">Game_Over</a>, <a href="AC3E.html">Start_1UP_Game</a> and <a href="AE26.html">AE26</a>.
+Used by the routines at <a href="9745.html">Update_Fight</a>, <a href="ACE8.html">Play_Draw_Animation</a> and <a href="AE7A.html">Play_1UP_Victory</a>.
+</div>
+<div class="paragraph">
+Moves both fighters on to the next part of their animation.
 </div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Advance_Animations</td>
 <td class="address-2"><span id="95d4"></span>95D4</td>
 <td class="instruction">LD HL,$AA16</td>
-<td class="comment-1" rowspan="2">Call <a href="95D4.html#95e1">95E1</a> using <a href="AA06.html#aa16">AA16</a>.</td>
+<td class="comment-1" rowspan="2">Call <a href="95D4.html#95e1">Advance_Animation</a> using <a href="AA06.html#aa16">1UP_Playing_Backwards</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95d7"></span>95D7</td>
-<td class="instruction">CALL <a href="95D4.html#95e1">$95E1</a></td>
+<td class="instruction">CALL <a href="95D4.html#95e1">Advance_Animation</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95da"></span>95DA</td>
 <td class="instruction">LD HL,$AA56</td>
-<td class="comment-1" rowspan="2">Call <a href="95D4.html#95e1">95E1</a> using <a href="AA41.html#aa56">AA56</a>.</td>
+<td class="comment-1" rowspan="2">Call <a href="95D4.html#95e1">Advance_Animation</a> using <a href="AA41.html#aa56">2UP_Playing_Backwards</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95dd"></span>95DD</td>
-<td class="instruction">CALL <a href="95D4.html#95e1">$95E1</a></td>
+<td class="instruction">CALL <a href="95D4.html#95e1">Advance_Animation</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95e0"></span>95E0</td>
 <td class="instruction">RET</td>
 <td class="comment-1" rowspan="1">Return.</td>
@@ -132,1252 +140,1537 @@ Used by the routines at <a href="9745.html">Game_Over</a>, <a href="AC3E.html">S
 <span id="95e1"></span>
 <div class="comments">
 <div class="paragraph">
-fffff
+Advance one fighter's animation. <span class="register">HL</span> points to their "playing backwards" flag. The comments below give the 1UP addresses, but 2UP's are used in the same way.
 </div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Advance_Animation</td>
 <td class="address-2"><span id="95e1"></span>95E1</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Copy the flag to *<a href="95D4.html#9743">Animation_Reverse</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95e2"></span>95E2</td>
 <td class="instruction">LD ($9743),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95e5"></span>95E5</td>
 <td class="instruction">LD BC,$000A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Point <span class="register">HL</span> at the next animation (see <a href="AA06.html#aa0c">1UP_Next_Animation</a>).</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95e8"></span>95E8</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95e9"></span>95E9</td>
 <td class="instruction">SBC HL,BC</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95eb"></span>95EB</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Return if there isn't one.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95ec"></span>95EC</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95ed"></span>95ED</td>
 <td class="instruction">RET Z</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95ee"></span>95EE</td>
 <td class="instruction">DEC HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="5">Jump to <a href="95D4.html#96ce">Start_Animation</a> to start it if there's no current animation (see <a href="AA06.html#aa0b">1UP_Current_Animation</a>).</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95ef"></span>95EF</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95f0"></span>95F0</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95f1"></span>95F1</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95f2"></span>95F2</td>
-<td class="instruction">JP Z,<a href="95D4.html#96ce">$96CE</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JP Z,<a href="95D4.html#96ce">Start_Animation</a></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="95f5"></span>
+<div class="comments">
+<div class="paragraph">
+The animation is already running, so see if it's time for the next step.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95f5"></span>95F5</td>
 <td class="instruction">LD BC,$0004</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Point <span class="register">HL</span> and <span class="register">DE</span> at the step counter (see <a href="AA06.html#aa10">1UP_Step_Counter</a>).</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95f8"></span>95F8</td>
 <td class="instruction">ADD HL,BC</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95f9"></span>95F9</td>
 <td class="instruction">LD E,L</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95fa"></span>95FA</td>
 <td class="instruction">LD D,H</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95fb"></span>95FB</td>
 <td class="instruction">LD A,($9743)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Jump to <a href="95D4.html#961a">Advance_Animation_Backwards</a> if the animation is playing backwards.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95fe"></span>95FE</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="95ff"></span>95FF</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9600"></span>9600</td>
-<td class="instruction">JR NZ,<a href="95D4.html#961a">$961A</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NZ,<a href="95D4.html#961a">Advance_Animation_Backwards</a></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="9602"></span>
+<div class="comments">
+<div class="paragraph">
+Forwards, both counters count down to zero.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9602"></span>9602</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Jump to <a href="95D4.html#9609">Advance_Animation_Next_Step</a> if this step has finished.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9603"></span>9603</td>
-<td class="instruction">JR Z,<a href="95D4.html#9609">$9609</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR Z,<a href="95D4.html#9609">Advance_Animation_Next_Step</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9605"></span>9605</td>
 <td class="instruction">DEC (HL)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Decrease the step counter by one.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9606"></span>9606</td>
-<td class="instruction">JP <a href="95D4.html#9698">$9698</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JP <a href="95D4.html#9698">Advance_Animation_Move</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="95D4.html#9698">Advance_Animation_Move</a>.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="9609"></span>
+<div class="comments">
+<div class="paragraph">
+The step has finished, so move on to the next one.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Advance_Animation_Next_Step</td>
 <td class="address-2"><span id="9609"></span>9609</td>
 <td class="instruction">DEC HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="5">Jump to <a href="95D4.html#9613">Advance_Animation_Finished</a> if there are no steps left (see <a href="AA06.html#aa0e">1UP_Steps_Left</a>).</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="960a"></span>960A</td>
 <td class="instruction">DEC HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="960b"></span>960B</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="960c"></span>960C</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="960d"></span>960D</td>
-<td class="instruction">JR Z,<a href="95D4.html#9613">$9613</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR Z,<a href="95D4.html#9613">Advance_Animation_Finished</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="960f"></span>960F</td>
 <td class="instruction">DEC (HL)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Decrease the number of steps left by one.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9610"></span>9610</td>
-<td class="instruction">JP <a href="95D4.html#962b">$962B</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JP <a href="95D4.html#962b">Advance_Animation_Change_Step</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="95D4.html#962b">Advance_Animation_Change_Step</a>.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="9613"></span>
+<div class="comments">
+<div class="paragraph">
+That was the last step.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Advance_Animation_Finished</td>
 <td class="address-2"><span id="9613"></span>9613</td>
 <td class="instruction">DEC HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Set the "finished" flag (see <a href="AA06.html#aa0d">1UP_Animation_Finished</a>).</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9614"></span>9614</td>
 <td class="instruction">LD (HL),$01</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9616"></span>9616</td>
 <td class="instruction">DEC HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Clear the next animation (see <a href="AA06.html#aa0c">1UP_Next_Animation</a>).</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9617"></span>9617</td>
 <td class="instruction">LD (HL),$00</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9619"></span>9619</td>
 <td class="instruction">RET</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Return.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="961a"></span>
+<div class="comments">
+<div class="paragraph">
+Backwards, both counters count up instead.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Advance_Animation_Backwards</td>
 <td class="address-2"><span id="961a"></span>961A</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Jump to <a href="95D4.html#9623">Advance_Animation_Previous_Step</a> if the step counter has reached this step's full time (see <a href="AA06.html#aa11">1UP_Step_Time</a>).</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="961b"></span>961B</td>
 <td class="instruction">CP (HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="961c"></span>961C</td>
 <td class="instruction">DEC HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="961d"></span>961D</td>
-<td class="instruction">JR Z,<a href="95D4.html#9623">$9623</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR Z,<a href="95D4.html#9623">Advance_Animation_Previous_Step</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="961f"></span>961F</td>
 <td class="instruction">INC (HL)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Increase the step counter by one.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9620"></span>9620</td>
-<td class="instruction">JP <a href="95D4.html#9698">$9698</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JP <a href="95D4.html#9698">Advance_Animation_Move</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="95D4.html#9698">Advance_Animation_Move</a>.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="9623"></span>
+<div class="comments">
+<div class="paragraph">
+The step has finished, so move on to the previous one.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Advance_Animation_Previous_Step</td>
 <td class="address-2"><span id="9623"></span>9623</td>
 <td class="instruction">DEC HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="6">Jump to <a href="95D4.html#9613">Advance_Animation_Finished</a> if this was the animation's first step (see <a href="AA06.html#aa0e">1UP_Steps_Left</a> and <a href="AA06.html#aa0f">1UP_Total_Steps</a>).</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9624"></span>9624</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9625"></span>9625</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9626"></span>9626</td>
 <td class="instruction">DEC HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9627"></span>9627</td>
 <td class="instruction">CP (HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9628"></span>9628</td>
-<td class="instruction">JR Z,<a href="95D4.html#9613">$9613</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR Z,<a href="95D4.html#9613">Advance_Animation_Finished</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="962a"></span>962A</td>
 <td class="instruction">INC (HL)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Increase the number of steps left by one.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="962b"></span>
+<div class="comments">
+<div class="paragraph">
+Point to the new step.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Advance_Animation_Change_Step</td>
 <td class="address-2"><span id="962b"></span>962B</td>
 <td class="instruction">LD BC,$0005</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Clear the copy of the current frame (see <a href="AA06.html#aa13">1UP_Copied_Frame</a>).</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="962e"></span>962E</td>
 <td class="instruction">ADD HL,BC</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="962f"></span>962F</td>
 <td class="instruction">LD (HL),$00</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9631"></span>9631</td>
 <td class="instruction">LD A,($9743)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="5">Fetch the low byte of the step pointer (see <a href="AA06.html#aa14">1UP_Step_Pointer</a>), and jump to <a href="95D4.html#9642">Advance_Animation_Change_Step_Forwards</a> if the animation is playing forwards.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9634"></span>9634</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9635"></span>9635</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9636"></span>9636</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9637"></span>9637</td>
-<td class="instruction">JR Z,<a href="95D4.html#9642">$9642</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR Z,<a href="95D4.html#9642">Advance_Animation_Change_Step_Forwards</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9639"></span>9639</td>
 <td class="instruction">SUB $04</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="6">Move the pointer back by four bytes and jump to <a href="95D4.html#9649">Advance_Animation_Start_Step</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="963b"></span>963B</td>
 <td class="instruction">LD (HL),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="963c"></span>963C</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="963d"></span>963D</td>
-<td class="instruction">JR NC,<a href="95D4.html#9649">$9649</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NC,<a href="95D4.html#9649">Advance_Animation_Start_Step</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="963f"></span>963F</td>
 <td class="instruction">DEC (HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9640"></span>9640</td>
-<td class="instruction">JR <a href="95D4.html#9649">$9649</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR <a href="95D4.html#9649">Advance_Animation_Start_Step</a></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="9642"></span>
+<div class="comments">
+<div class="paragraph">
+The animation is playing forwards.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Advance_Animation_Change_Step_Forwards</td>
 <td class="address-2"><span id="9642"></span>9642</td>
 <td class="instruction">ADD A,$04</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="5">Move the pointer on by four bytes.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9644"></span>9644</td>
 <td class="instruction">LD (HL),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9645"></span>9645</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9646"></span>9646</td>
-<td class="instruction">JR NC,<a href="95D4.html#9649">$9649</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NC,<a href="95D4.html#9649">Advance_Animation_Start_Step</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9648"></span>9648</td>
 <td class="instruction">INC (HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="9649"></span>
+<div class="comments">
+<div class="paragraph">
+Set up the new step.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Advance_Animation_Start_Step</td>
 <td class="address-2"><span id="9649"></span>9649</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Stash the address of the step counter on the stack.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="964a"></span>964A</td>
 <td class="instruction">LD C,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Fetch the step pointer into <span class="register">HL</span>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="964b"></span>964B</td>
 <td class="instruction">DEC HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="964c"></span>964C</td>
 <td class="instruction">LD L,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="964d"></span>964D</td>
 <td class="instruction">LD H,C</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="964e"></span>964E</td>
 <td class="instruction">LD A,$01</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Set the step counter to 01, for playing backwards.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9650"></span>9650</td>
 <td class="instruction">LD (DE),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9651"></span>9651</td>
 <td class="instruction">LD A,($9743)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Fetch how long to show the step for, and jump to <a href="95D4.html#965c">Advance_Animation_Set_Frame</a> if the animation is playing backwards.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9654"></span>9654</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9655"></span>9655</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9656"></span>9656</td>
-<td class="instruction">JR NZ,<a href="95D4.html#965c">$965C</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NZ,<a href="95D4.html#965c">Advance_Animation_Set_Frame</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9658"></span>9658</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Set the step counter to one less than this instead.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9659"></span>9659</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="965a"></span>965A</td>
 <td class="instruction">LD (DE),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="965b"></span>965B</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label">Advance_Animation_Set_Frame</td>
 <td class="address-2"><span id="965c"></span>965C</td>
 <td class="instruction">INC DE</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Store the step's full time (see <a href="AA06.html#aa11">1UP_Step_Time</a>).</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="965d"></span>965D</td>
 <td class="instruction">LD (DE),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="965e"></span>965E</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="6">Store the step's frame as both the current frame (see <a href="AA06.html#aa12">1UP_Current_Frame</a>) and its copy (see <a href="AA06.html#aa13">1UP_Copied_Frame</a>).</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="965f"></span>965F</td>
 <td class="instruction">INC DE</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9660"></span>9660</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9661"></span>9661</td>
 <td class="instruction">LD (DE),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9662"></span>9662</td>
 <td class="instruction">INC DE</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9663"></span>9663</td>
 <td class="instruction">LD (DE),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="9664"></span>
+<div class="comments">
+<div class="paragraph">
+Copy nine pairs of bytes for this frame to <a href="AA06.html#aa1a">1UP_Unused_Step_Data</a>. The addresses are in the ROM, so the values are meaningless, but nothing else uses them.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9664"></span>9664</td>
 <td class="instruction">LD HL,$0007</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="5">Point <span class="register">DE</span> at <a href="AA06.html#aa1a">1UP_Unused_Step_Data</a>, and <span class="register">HL</span> at 3100 plus the frame.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9667"></span>9667</td>
 <td class="instruction">ADD HL,DE</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9668"></span>9668</td>
 <td class="instruction">EX DE,HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9669"></span>9669</td>
 <td class="instruction">LD L,A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="966a"></span>966A</td>
 <td class="instruction">LD H,$31</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="966c"></span>966C</td>
 <td class="instruction">LD A,$09</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Write 09 to *<a href="95D4.html#9744">Animation_Pair_Counter</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="966e"></span>966E</td>
 <td class="instruction">LD ($9744),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label">Advance_Animation_Copy_Loop</td>
 <td class="address-2"><span id="9671"></span>9671</td>
 <td class="instruction">LD B,$39</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Point <span class="register">BC</span> at 3900 plus the byte at <span class="register">HL</span>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9673"></span>9673</td>
 <td class="instruction">LD C,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9674"></span>9674</td>
 <td class="instruction">LD A,(BC)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="7">Copy the byte at <span class="register">BC</span>, and the one 0100 bytes after it.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9675"></span>9675</td>
 <td class="instruction">LD (DE),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9676"></span>9676</td>
 <td class="instruction">INC DE</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9677"></span>9677</td>
 <td class="instruction">INC B</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9678"></span>9678</td>
 <td class="instruction">LD A,(BC)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9679"></span>9679</td>
 <td class="instruction">LD (DE),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="967a"></span>967A</td>
 <td class="instruction">INC DE</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="967b"></span>967B</td>
 <td class="instruction">LD A,($9744)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Decrease *<a href="95D4.html#9744">Animation_Pair_Counter</a> by one, and jump to <a href="95D4.html#968b">Advance_Animation_Copy_Done</a> once it reaches zero.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="967e"></span>967E</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="967f"></span>967F</td>
 <td class="instruction">LD ($9744),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9682"></span>9682</td>
-<td class="instruction">JR Z,<a href="95D4.html#968b">$968B</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR Z,<a href="95D4.html#968b">Advance_Animation_Copy_Done</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9684"></span>9684</td>
 <td class="instruction">LD BC,$003B</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Move <span class="register">HL</span> on by 3B bytes and jump to <a href="95D4.html#9671">Advance_Animation_Copy_Loop</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9687"></span>9687</td>
 <td class="instruction">ADD HL,BC</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9688"></span>9688</td>
-<td class="instruction">JP <a href="95D4.html#9671">$9671</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JP <a href="95D4.html#9671">Advance_Animation_Copy_Loop</a></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="968b"></span>
+<div class="comments">
+<div class="paragraph">
+Swap some of the pairs over if the fighter is facing left.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Advance_Animation_Copy_Done</td>
 <td class="address-2"><span id="968b"></span>968B</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Fetch the address of the step counter from the stack, but leave it there.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="968c"></span>968C</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="968d"></span>968D</td>
 <td class="instruction">LD BC,$0007</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="5">Call <a href="95D4.html#971e">Swap_Pairs</a> if the fighter is facing left (see <a href="AA06.html#aa17">1UP_Direction</a>).</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9690"></span>9690</td>
 <td class="instruction">ADD HL,BC</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9691"></span>9691</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9692"></span>9692</td>
 <td class="instruction">CP $01</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9694"></span>9694</td>
-<td class="instruction">CALL Z,<a href="95D4.html#971e">$971E</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL Z,<a href="95D4.html#971e">Swap_Pairs</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9697"></span>9697</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Restore the address of the step counter from the stack.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="9698"></span>
+<div class="comments">
+<div class="paragraph">
+Move the fighter. This happens every time, not just when the step changes.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Advance_Animation_Move</td>
 <td class="address-2"><span id="9698"></span>9698</td>
 <td class="instruction">LD BC,$0004</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="6">Fetch the step pointer into <span class="register">DE</span> (see <a href="AA06.html#aa14">1UP_Step_Pointer</a>).</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="969b"></span>969B</td>
 <td class="instruction">ADD HL,BC</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="969c"></span>969C</td>
 <td class="instruction">LD E,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="969d"></span>969D</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="969e"></span>969E</td>
 <td class="instruction">LD D,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="969f"></span>969F</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96a0"></span>96A0</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Combine the "playing backwards" flag with the direction (see <a href="AA06.html#aa17">1UP_Direction</a>), and write the result to *<a href="95D4.html#9743">Animation_Reverse</a>. It's 01 if the horizontal movement needs to be reversed.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96a1"></span>96A1</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96a2"></span>96A2</td>
 <td class="instruction">XOR (HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96a3"></span>96A3</td>
 <td class="instruction">LD ($9743),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96a6"></span>96A6</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="6">Add the step's vertical movement to the vertical position (see <a href="AA06.html#aa18">1UP_Vertical_Position</a>).</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96a7"></span>96A7</td>
 <td class="instruction">INC DE</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96a8"></span>96A8</td>
 <td class="instruction">INC DE</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96a9"></span>96A9</td>
 <td class="instruction">LD A,(DE)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96aa"></span>96AA</td>
 <td class="instruction">ADD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96ab"></span>96AB</td>
 <td class="instruction">LD (HL),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96ac"></span>96AC</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="8">Fetch the horizontal movement into <span class="register">B</span> and the horizontal position into <span class="register">A</span> (see <a href="AA06.html#aa19">1UP_Horizontal_Position</a>). Jump to <a href="95D4.html#96ba">Advance_Animation_Move_Right</a> if the movement isn't reversed.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96ad"></span>96AD</td>
 <td class="instruction">INC DE</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96ae"></span>96AE</td>
 <td class="instruction">LD A,($9743)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96b1"></span>96B1</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96b2"></span>96B2</td>
 <td class="instruction">LD A,(DE)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96b3"></span>96B3</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96b4"></span>96B4</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96b5"></span>96B5</td>
-<td class="instruction">JR Z,<a href="95D4.html#96ba">$96BA</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR Z,<a href="95D4.html#96ba">Advance_Animation_Move_Right</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96b7"></span>96B7</td>
 <td class="instruction">SUB B</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Subtract the movement and jump to <a href="95D4.html#96bb">Advance_Animation_Test_Edges</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96b8"></span>96B8</td>
-<td class="instruction">JR <a href="95D4.html#96bb">$96BB</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR <a href="95D4.html#96bb">Advance_Animation_Test_Edges</a></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="96ba"></span>
+<div class="comments">
+<div class="paragraph">
+The movement isn't reversed.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Advance_Animation_Move_Right</td>
 <td class="address-2"><span id="96ba"></span>96BA</td>
 <td class="instruction">ADD A,B</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Add the movement.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="96bb"></span>
+<div class="comments">
+<div class="paragraph">
+Keep the fighter on the screen.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Advance_Animation_Test_Edges</td>
 <td class="address-2"><span id="96bb"></span>96BB</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Jump to <a href="95D4.html#96c1">Advance_Animation_Test_Right_Edge</a>. The carry flag is always clear here.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96bc"></span>96BC</td>
-<td class="instruction">JR NC,<a href="95D4.html#96c1">$96C1</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NC,<a href="95D4.html#96c1">Advance_Animation_Test_Right_Edge</a></td>
 </tr>
 <tr>
+<td class="asm-label">Advance_Animation_Left_Edge</td>
 <td class="address-2"><span id="96be"></span>96BE</td>
 <td class="instruction">LD (HL),$00</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Write 00 to the horizontal position.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96c0"></span>96C0</td>
 <td class="instruction">RET</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Return.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="96c1"></span>
+<div class="comments">
+<div class="paragraph">
+Check both edges.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Advance_Animation_Test_Right_Edge</td>
 <td class="address-2"><span id="96c1"></span>96C1</td>
 <td class="instruction">CP $5F</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Jump to <a href="95D4.html#96cc">Advance_Animation_Store_Position</a> if the position is less than 5F.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96c3"></span>96C3</td>
-<td class="instruction">JR C,<a href="95D4.html#96cc">$96CC</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR C,<a href="95D4.html#96cc">Advance_Animation_Store_Position</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96c5"></span>96C5</td>
 <td class="instruction">CP $C8</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Jump to <a href="95D4.html#96be">Advance_Animation_Left_Edge</a> if it's C8 or more, as the fighter has gone past the left edge.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96c7"></span>96C7</td>
-<td class="instruction">JR NC,<a href="95D4.html#96be">$96BE</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NC,<a href="95D4.html#96be">Advance_Animation_Left_Edge</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96c9"></span>96C9</td>
 <td class="instruction">LD (HL),$5F</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Write 5F to the horizontal position, as they've reached the right edge.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96cb"></span>96CB</td>
 <td class="instruction">RET</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Return.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="96cc"></span>
+<div class="comments">
+<div class="paragraph">
+The position is fine as it is.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Advance_Animation_Store_Position</td>
 <td class="address-2"><span id="96cc"></span>96CC</td>
 <td class="instruction">LD (HL),A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Store the horizontal position.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96cd"></span>96CD</td>
 <td class="instruction">RET</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Return.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="96ce"></span>
+<div class="comments">
+<div class="paragraph">
+Start a new animation. <span class="register">HL</span> points to the next animation (see <a href="AA06.html#aa0c">1UP_Next_Animation</a>).
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Start_Animation</td>
 <td class="address-2"><span id="96ce"></span>96CE</td>
 <td class="instruction">LD C,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Make it the current animation too (see <a href="AA06.html#aa0b">1UP_Current_Animation</a>).</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96cf"></span>96CF</td>
 <td class="instruction">DEC HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96d0"></span>96D0</td>
 <td class="instruction">LD (HL),C</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96d1"></span>96D1</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Clear the "finished" flag (see <a href="AA06.html#aa0d">1UP_Animation_Finished</a>).</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96d2"></span>96D2</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96d3"></span>96D3</td>
 <td class="instruction">LD (HL),$00</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96d5"></span>96D5</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Stash the address of the number of steps left on the stack (see <a href="AA06.html#aa0e">1UP_Steps_Left</a>).</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96d6"></span>96D6</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96d7"></span>96D7</td>
 <td class="instruction">LD DE,$0006</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Point <span class="register">DE</span> at the step pointer (see <a href="AA06.html#aa14">1UP_Step_Pointer</a>).</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96da"></span>96DA</td>
 <td class="instruction">ADD HL,DE</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96db"></span>96DB</td>
 <td class="instruction">EX DE,HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96dc"></span>96DC</td>
 <td class="instruction">LD HL,$9368</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Point <span class="register">HL</span> at the animation's entry in <a href="9368.html">Animation_Data</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96df"></span>96DF</td>
 <td class="instruction">ADD HL,BC</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96e0"></span>96E0</td>
 <td class="instruction">ADD HL,BC</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96e1"></span>96E1</td>
 <td class="instruction">LD C,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Fetch the address of its first step into <span class="register">BC</span>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96e2"></span>96E2</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96e3"></span>96E3</td>
 <td class="instruction">LD B,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96e4"></span>96E4</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96e5"></span>96E5</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Fetch the address of the animation after it into <span class="register">HL</span>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96e6"></span>96E6</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96e7"></span>96E7</td>
 <td class="instruction">LD H,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96e8"></span>96E8</td>
 <td class="instruction">LD L,A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96e9"></span>96E9</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Work out the animation's length, and stash it on the stack.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96ea"></span>96EA</td>
 <td class="instruction">SBC HL,BC</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96ec"></span>96EC</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96ed"></span>96ED</td>
 <td class="instruction">LD A,($9743)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Jump to <a href="95D4.html#96fc">Start_Animation_Set_Step</a> if the animation is playing forwards.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96f0"></span>96F0</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96f1"></span>96F1</td>
-<td class="instruction">JR Z,<a href="95D4.html#96fc">$96FC</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR Z,<a href="95D4.html#96fc">Start_Animation_Set_Step</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96f3"></span>96F3</td>
 <td class="instruction">ADD HL,BC</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="6">Point <span class="register">BC</span> at the last step instead of the first.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96f4"></span>96F4</td>
 <td class="instruction">LD BC,$0004</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96f7"></span>96F7</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96f8"></span>96F8</td>
 <td class="instruction">SBC HL,BC</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96fa"></span>96FA</td>
 <td class="instruction">LD C,L</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96fb"></span>96FB</td>
 <td class="instruction">LD B,H</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label">Start_Animation_Set_Step</td>
 <td class="address-2"><span id="96fc"></span>96FC</td>
 <td class="instruction">LD A,C</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="5">Store the step pointer.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96fd"></span>96FD</td>
 <td class="instruction">LD (DE),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96fe"></span>96FE</td>
 <td class="instruction">INC DE</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="96ff"></span>96FF</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9700"></span>9700</td>
 <td class="instruction">LD (DE),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9701"></span>9701</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="6">Divide the length by four, to get the number of steps in <span class="register">B</span>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9702"></span>9702</td>
 <td class="instruction">SRL H</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9704"></span>9704</td>
 <td class="instruction">RR L</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9706"></span>9706</td>
 <td class="instruction">SRL H</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9708"></span>9708</td>
 <td class="instruction">RR L</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="970a"></span>970A</td>
 <td class="instruction">LD B,L</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="970b"></span>970B</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Restore the address of the number of steps left from the stack.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="970c"></span>970C</td>
 <td class="instruction">LD (HL),$00</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Set the number of steps left to 00, for playing backwards.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="970e"></span>970E</td>
 <td class="instruction">LD A,($9743)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Jump to <a href="95D4.html#9717">Start_Animation_Set_Total</a> if the animation is playing backwards.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9711"></span>9711</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9712"></span>9712</td>
-<td class="instruction">JR NZ,<a href="95D4.html#9717">$9717</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NZ,<a href="95D4.html#9717">Start_Animation_Set_Total</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9714"></span>9714</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Set the number of steps left to one less than the total.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9715"></span>9715</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9716"></span>9716</td>
 <td class="instruction">LD (HL),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label">Start_Animation_Set_Total</td>
 <td class="address-2"><span id="9717"></span>9717</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Store the total number of steps (see <a href="AA06.html#aa0f">1UP_Total_Steps</a>).</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9718"></span>9718</td>
 <td class="instruction">LD (HL),B</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9719"></span>9719</td>
 <td class="instruction">EX DE,HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Point <span class="register">HL</span> at the high byte of the step pointer, and <span class="register">DE</span> at the step counter (see <a href="AA06.html#aa10">1UP_Step_Counter</a>).</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="971a"></span>971A</td>
 <td class="instruction">INC DE</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="971b"></span>971B</td>
-<td class="instruction">JP <a href="95D4.html#9649">$9649</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JP <a href="95D4.html#9649">Advance_Animation_Start_Step</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="95D4.html#9649">Advance_Animation_Start_Step</a>.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="971e"></span>
+<div class="comments">
+<div class="paragraph">
+The nine pairs are in three groups. Swap the first and last pair of each group. <span class="register">HL</span> points to the fighter's direction (see <a href="AA06.html#aa17">1UP_Direction</a>).
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Swap_Pairs</td>
 <td class="address-2"><span id="971e"></span>971E</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Point <span class="register">HL</span> just before <a href="AA06.html#aa1a">1UP_Unused_Step_Data</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="971f"></span>971F</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9720"></span>9720</td>
 <td class="instruction">LD A,$03</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Write 03 to *<a href="95D4.html#9744">Animation_Pair_Counter</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9722"></span>9722</td>
 <td class="instruction">LD ($9744),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9725"></span>9725</td>
 <td class="instruction">LD C,$04</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">The last pair of each group is 04 bytes after the first.</td>
 </tr>
 <tr>
+<td class="asm-label">Swap_Pairs_Loop</td>
 <td class="address-2"><span id="9727"></span>9727</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="5">Point <span class="register">DE</span> at the first pair, and <span class="register">HL</span> at the last pair.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9728"></span>9728</td>
 <td class="instruction">LD D,H</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9729"></span>9729</td>
 <td class="instruction">LD E,L</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="972a"></span>972A</td>
 <td class="instruction">LD B,$00</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="972c"></span>972C</td>
 <td class="instruction">ADD HL,BC</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="972d"></span>972D</td>
 <td class="instruction">LD A,(DE)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="5">Swap the first byte of each pair.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="972e"></span>972E</td>
 <td class="instruction">LD B,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="972f"></span>972F</td>
 <td class="instruction">LD (HL),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9730"></span>9730</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9731"></span>9731</td>
 <td class="instruction">LD (DE),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9732"></span>9732</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Move on to the second bytes.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9733"></span>9733</td>
 <td class="instruction">INC DE</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9734"></span>9734</td>
 <td class="instruction">LD A,(DE)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="5">Swap them too.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9735"></span>9735</td>
 <td class="instruction">LD B,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9736"></span>9736</td>
 <td class="instruction">LD (HL),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9737"></span>9737</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9738"></span>9738</td>
 <td class="instruction">LD (DE),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9739"></span>9739</td>
 <td class="instruction">LD A,($9744)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Decrease *<a href="95D4.html#9744">Animation_Pair_Counter</a> by one, and jump to <a href="95D4.html#9727">Swap_Pairs_Loop</a> until it reaches zero.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="973c"></span>973C</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="973d"></span>973D</td>
 <td class="instruction">LD ($9744),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9740"></span>9740</td>
-<td class="instruction">JR NZ,<a href="95D4.html#9727">$9727</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NZ,<a href="95D4.html#9727">Swap_Pairs_Loop</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="9742"></span>9742</td>
 <td class="instruction">RET</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Return.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="9743"></span>
+<div class="comments">
+<div class="paragraph">
+Set when the animation is playing backwards, and later when the horizontal movement needs to be reversed.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Animation_Reverse</td>
 <td class="address-1"><span id="9743"></span>9743</td>
 <td class="instruction">DEFB $00</td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="9744"></span>
+<div class="comments">
+<div class="paragraph">
+Counts the pairs being copied or swapped.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Animation_Pair_Counter</td>
 <td class="address-1"><span id="9744"></span>9744</td>
 <td class="instruction">DEFB $00</td>
 <td class="comment-1" rowspan="1"></td>
@@ -1396,7 +1689,7 @@ Next: <a href="9745.html">9745</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/38356.html">Switch to decimal</a>.</div>

@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -93,22 +93,22 @@ Next: <a href="B2F0.html">B2F0</a>
 </td>
 </tr>
 </table>
-<div class="description">B2D7: Shift Sound Bytes</div>
+<div class="description">B2D7: Scramble Sound Bytes</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="B22D.html">Output_Speaker</a> and <a href="B244.html">Mute_Speaker</a>.
+Used by the routines at <a href="B22D.html">Turn_Speaker_On</a> and <a href="B244.html">Turn_Speaker_Off</a>.
 </div>
 <div class="paragraph">
-Shifts <a href="B144.html#b153">Sound_Shift</a>, <a href="B144.html#b154">Sound_Shift_Middle</a> and <a href="B144.html#b155">Sound_Shift_High</a> one bit right. The bit shifted into <a href="B144.html#b153">Sound_Shift</a> comes from rotating <a href="B144.html#b154">Sound_Shift_Middle</a> and mixing it with <a href="B144.html#b155">Sound_Shift_High</a>.
+Scrambles the three bytes at <a href="B144.html#b153">Sound_Shift</a>, so that each pulse in <a href="B19D.html">Play_Pulse</a> is a different length. All three are shifted right by one bit, and the new bit at the start is worked out from <a href="B144.html#b154">Sound_Shift_Middle</a> and <a href="B144.html#b155">Sound_Shift_High</a>.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Shift_Sound_Bytes</td>
+<td class="asm-label">Scramble_Sound_Bytes</td>
 <td class="address-2"><span id="b2d7"></span>B2D7</td>
 <td class="instruction">PUSH HL</td>
 <td class="comment-1" rowspan="1">Stash <span class="register">HL</span> on the stack.</td>
@@ -117,7 +117,7 @@ Shifts <a href="B144.html#b153">Sound_Shift</a>, <a href="B144.html#b154">Sound_
 <td class="asm-label"></td>
 <td class="address-1"><span id="b2d8"></span>B2D8</td>
 <td class="instruction">LD A,($B154)</td>
-<td class="comment-1" rowspan="3">Rotate <a href="B144.html#b154">Sound_Shift_Middle</a> left through the carry, and hold it.</td>
+<td class="comment-1" rowspan="3">Fetch *<a href="B144.html#b154">Sound_Shift_Middle</a>, and move its bits along by one to line them up with the next byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -133,7 +133,7 @@ Shifts <a href="B144.html#b153">Sound_Shift</a>, <a href="B144.html#b154">Sound_
 <td class="asm-label"></td>
 <td class="address-1"><span id="b2dd"></span>B2DD</td>
 <td class="instruction">LD A,($B155)</td>
-<td class="comment-1" rowspan="4">Mix in <a href="B144.html#b155">Sound_Shift_High</a> and rotate left twice more.</td>
+<td class="comment-1" rowspan="4">Combine this with *<a href="B144.html#b155">Sound_Shift_High</a>, and move bit 6 of the result into the carry flag. This is the new bit.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -154,7 +154,7 @@ Shifts <a href="B144.html#b153">Sound_Shift</a>, <a href="B144.html#b154">Sound_
 <td class="asm-label"></td>
 <td class="address-1"><span id="b2e3"></span>B2E3</td>
 <td class="instruction">LD HL,$B153</td>
-<td class="comment-1" rowspan="2">Point at <a href="B144.html#b153">Sound_Shift</a> and shift it right, bringing that bit in.</td>
+<td class="comment-1" rowspan="2">Shift *<a href="B144.html#b153">Sound_Shift</a> right, with the new bit going in at the start.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -165,7 +165,7 @@ Shifts <a href="B144.html#b153">Sound_Shift</a>, <a href="B144.html#b154">Sound_
 <td class="asm-label"></td>
 <td class="address-1"><span id="b2e8"></span>B2E8</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="2">Shift <a href="B144.html#b154">Sound_Shift_Middle</a> right.</td>
+<td class="comment-1" rowspan="2">Shift *<a href="B144.html#b154">Sound_Shift_Middle</a> right, taking in the bit which came out of the first byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -176,7 +176,7 @@ Shifts <a href="B144.html#b153">Sound_Shift</a>, <a href="B144.html#b154">Sound_
 <td class="asm-label"></td>
 <td class="address-1"><span id="b2eb"></span>B2EB</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="2">Shift <a href="B144.html#b155">Sound_Shift_High</a> right.</td>
+<td class="comment-1" rowspan="2">Shift *<a href="B144.html#b155">Sound_Shift_High</a> right, taking in the bit which came out of the second byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -209,7 +209,7 @@ Next: <a href="B2F0.html">B2F0</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/45783.html">Switch to decimal</a>.</div>

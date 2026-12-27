@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Game status buffer entry at 35561</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Game status buffer entry at 35561. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Game status buffer entry at 35561" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Game status buffer entry at 35561. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/35561.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/35561.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Game status buffer entry at 35561",
+"name": "The Way Of The Exploding Fist: Game status buffer entry at 35561",
+"description": "The Way Of The Exploding Fist: Game status buffer entry at 35561. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/35561.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Game status buffer entry at 35561"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/35561.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Google Analytics, loaded only after cookie consent -->
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+</head>
+<body class="Asm-g">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Game Status Buffer</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="35537.html">35537</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#35561">Map</a></td>
+<td class="next">
+Next: <a href="35615.html">35615</a>
+</td>
+</tr>
+</table>
+<div class="description">35561: Sprite Drawing Variables</div>
+<table class="disassembly">
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="details">
+<div class="paragraph">
+Buffers and variables used by <a href="34819.html">Draw_Graphic</a> and <a href="34867.html">Draw_Scanline</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="35561"></span>
+<div class="comments">
+<div class="paragraph">
+Receives a control byte and the pixel bytes which follow it.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Sprite_Drawing_Variables</td>
+<td class="address-1"><span id="35561"></span>35561</td>
+<td class="instruction">DEFB 0,0,0,0,0,0,0,0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35569"></span>35569</td>
+<td class="instruction">DEFB 0,0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="35571"></span>
+<div class="comments">
+<div class="paragraph">
+Flipped by <a href="34867.html">Draw_Scanline</a> on each scanline. <a href="35537.html">Shade_Pixels</a> looks up <a href="47104.html">First_Shading</a> when it's set and <a href="47360.html">Second_Shading</a> when it's zero.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Shading_Table_Flag</td>
+<td class="address-1"><span id="35571"></span>35571</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="35572"></span>
+<div class="comments">
+<div class="paragraph">
+A copy of the scanline after it's been shaded.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Shaded_Scanline</td>
+<td class="address-1"><span id="35572"></span>35572</td>
+<td class="instruction">DEFB 0,0,0,0,0,0,0,0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35580"></span>35580</td>
+<td class="instruction">DEFB 0,0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label">First_Byte_Empty</td>
+<td class="address-1"><span id="35582"></span>35582</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Set when a shift leaves the first byte empty.</td>
+</tr>
+<tr>
+<td class="asm-label">Last_Byte_Empty</td>
+<td class="address-1"><span id="35583"></span>35583</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Set when a shift leaves the last byte empty.</td>
+</tr>
+<tr>
+<td class="asm-label">Shifted_Byte_Count</td>
+<td class="address-1"><span id="35584"></span>35584</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Number of pixel bytes being shifted.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="35585"></span>
+<div class="comments">
+<div class="paragraph">
+A copy of the scanline after it's been shifted.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Shifted_Scanline</td>
+<td class="address-1"><span id="35585"></span>35585</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Control byte.</td>
+</tr>
+<tr>
+<td class="asm-label">Shifted_Scanline_Pixels</td>
+<td class="address-1"><span id="35586"></span>35586</td>
+<td class="instruction">DEFB 0,0,0,0,0,0,0,0</td>
+<td class="comment-1" rowspan="1">Pixel bytes.</td>
+</tr>
+<tr>
+<td class="asm-label">Graphic_Shifted</td>
+<td class="address-1"><span id="35594"></span>35594</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Set when the graphic is shifted.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="35595"></span>
+<div class="comments">
+<div class="paragraph">
+A copy of the scanline after it's been mirrored.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Mirrored_Scanline</td>
+<td class="address-1"><span id="35595"></span>35595</td>
+<td class="instruction">DEFB 0,0,0,0,0,0,0,0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35603"></span>35603</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label">Next_Scanline_Address</td>
+<td class="address-1"><span id="35604"></span>35604</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1">Address of the next scanline.</td>
+</tr>
+<tr>
+<td class="asm-label">Next_Drawing_Address</td>
+<td class="address-1"><span id="35606"></span>35606</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1">Where to draw the next scanline.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35608"></span>35608</td>
+<td class="instruction">DEFB 0,0,192</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label">Graphic_Width</td>
+<td class="address-1"><span id="35611"></span>35611</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Width of the graphic in bytes.</td>
+</tr>
+<tr>
+<td class="asm-label">Shifted_Graphic_Width</td>
+<td class="address-1"><span id="35612"></span>35612</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">The same, plus one if it's shifted.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35613"></span>35613</td>
+<td class="instruction">DEFB 0,0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="35537.html">35537</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#35561">Map</a></td>
+<td class="next">
+Next: <a href="35615.html">35615</a>
+</td>
+</tr>
+</table>
+<footer>
+<div class="release"></div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../../asm/8AE9.html">Switch to hexadecimal</a>.</div>
+</footer>
+</body>
+</html>

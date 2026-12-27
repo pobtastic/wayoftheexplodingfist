@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -93,38 +93,52 @@ Next: <a href="44811.html">44811</a>
 </td>
 </tr>
 </table>
-<div class="description">44801: Routine at AF01</div>
+<div class="description">44801: Check For Hit</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="38725.html">Game_Over</a>, <a href="43976.html">43976</a> and <a href="44094.html">Start_1UP_Game</a>.
+Used by the routines at <a href="38725.html">Update_Fight</a>, <a href="43976.html">Play_Demo_Bout</a> and <a href="44312.html">Play_1UP_Bout</a>.
+</div>
+<div class="paragraph">
+Checks if one fighter has been hit. If both have been hit at the same time then it doesn't count.
 </div>
 </div>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">16 if only one fighter has been hit, or 0 if not</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Check_For_Hit</td>
 <td class="address-2"><span id="44801"></span>44801</td>
 <td class="instruction">LD A,(43523)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Compare *<a href="43521.html#43523">1UP_Forced_Move</a> with *<a href="43585.html#43587">2UP_Forced_Move</a>. Every fall has bit 4 set.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44804"></span>44804</td>
 <td class="instruction">LD HL,43587</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44807"></span>44807</td>
 <td class="instruction">XOR (HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44808"></span>44808</td>
-<td class="instruction">AND 16</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">AND %00010000</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44810"></span>44810</td>
 <td class="instruction">RET</td>
 <td class="comment-1" rowspan="1">Return.</td>
@@ -143,7 +157,7 @@ Next: <a href="44811.html">44811</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/AF01.html">Switch to hexadecimal</a>.</div>

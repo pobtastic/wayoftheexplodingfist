@@ -73,13 +73,13 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-g">
 <table class="header">
 <tr>
 <td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
-<td class="page-header">Game status buffer</td>
+<td class="page-header">Game Status Buffer</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -93,11 +93,14 @@ Next: <a href="24336.html">24336</a>
 </td>
 </tr>
 </table>
-<div class="description">24322: Background screen buffer</div>
+<div class="description">24322: Background Variables</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
+<div class="paragraph">
+Used by the routines at <a href="24354.html">Change_Background</a> and <a href="24448.html">Create_Background</a>.
+</div>
 </div>
 </td>
 </tr>
@@ -105,31 +108,32 @@ Next: <a href="24336.html">24336</a>
 <td class="asm-label">Background_Screen_Address</td>
 <td class="address-1"><span id="24322"></span>24322</td>
 <td class="instruction">DEFW 0</td>
-<td class="comment-1" rowspan="1">Holds current screen location</td>
+<td class="comment-1" rowspan="1">Screen address of the block being drawn.</td>
 </tr>
 <tr>
-<td class="asm-label">Background_Current_UDG</td>
+<td class="asm-label">Background_Current_Tile</td>
 <td class="address-1"><span id="24324"></span>24324</td>
 <td class="instruction">DEFW 0</td>
-<td class="comment-1" rowspan="2">Background UDG reference buffer.</td>
+<td class="comment-1" rowspan="1">Address of the tile being drawn.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="24326"></span>24326</td>
 <td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1">Not used.</td>
 </tr>
 <tr>
-<td class="asm-label">Background_UDG_Data</td>
+<td class="asm-label">Background_Tiles</td>
 <td class="address-1"><span id="24328"></span>24328</td>
 <td class="instruction">DEFW 0</td>
-<td class="comment-1" rowspan="1">Holds currently processed UDG data block.</td>
+<td class="comment-1" rowspan="1">Address of the tiles for the block being drawn.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="24330"></span>
 <div class="comments">
 <div class="paragraph">
-Used with the indirect jump at <a href="24354.html#24390">24390</a>/ <a href="24354.html#24402">Indirect_Jump</a>.
+The routine which sets up each background. <a href="24354.html">Change_Background</a> jumps to one of these.
 </div>
 </div>
 </td>
@@ -137,20 +141,20 @@ Used with the indirect jump at <a href="24354.html#24390">24390</a>/ <a href="24
 <tr>
 <td class="asm-label">Copy_Background_1</td>
 <td class="address-1"><span id="24330"></span>24330</td>
-<td class="instruction">DEFW <a href="24354.html#24403">24403</a></td>
-<td class="comment-1" rowspan="1">Location of code to copy background 1 reference data.</td>
+<td class="instruction">DEFW <a href="24354.html#24403">Set_Up_Background_One</a></td>
+<td class="comment-1" rowspan="1">Background 1: <a href="24354.html#24403">Set_Up_Background_One</a>.</td>
 </tr>
 <tr>
 <td class="asm-label">Copy_Background_2</td>
 <td class="address-1"><span id="24332"></span>24332</td>
-<td class="instruction">DEFW <a href="24354.html#24418">24418</a></td>
-<td class="comment-1" rowspan="1">Location of code to copy background 2 reference data.</td>
+<td class="instruction">DEFW <a href="24354.html#24418">Set_Up_Background_Two</a></td>
+<td class="comment-1" rowspan="1">Background 2: <a href="24354.html#24418">Set_Up_Background_Two</a>.</td>
 </tr>
 <tr>
 <td class="asm-label">Copy_Background_3</td>
 <td class="address-1"><span id="24334"></span>24334</td>
-<td class="instruction">DEFW <a href="24354.html#24433">24433</a></td>
-<td class="comment-1" rowspan="1">Location of code to copy background 3 reference data.</td>
+<td class="instruction">DEFW <a href="24354.html#24433">Set_Up_Background_Three</a></td>
+<td class="comment-1" rowspan="1">Background 3: <a href="24354.html#24433">Set_Up_Background_Three</a>.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -166,7 +170,7 @@ Next: <a href="24336.html">24336</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/5F02.html">Switch to hexadecimal</a>.</div>

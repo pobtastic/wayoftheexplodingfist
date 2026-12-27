@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Routine at 44264</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Routine at 44264. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Routine at 44264" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Routine at 44264. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/44264.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/44264.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Routine at 44264",
+"name": "The Way Of The Exploding Fist: Routine at 44264",
+"description": "The Way Of The Exploding Fist: Routine at 44264. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/44264.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Routine at 44264"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/44264.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Google Analytics, loaded only after cookie consent -->
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+</head>
+<body class="Asm-c">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Routines</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="44094.html">44094</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#44264">Map</a></td>
+<td class="next">
+Next: <a href="44312.html">44312</a>
+</td>
+</tr>
+</table>
+<div class="description">44264: Play Draw Animation</div>
+<table class="disassembly">
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="details">
+<div class="paragraph">
+Used by the routines at <a href="44094.html">Start_1UP_Game</a> and <a href="44444.html">Start_2UP_Game</a>.
+</div>
+<div class="paragraph">
+Shows both fighters facing the front.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Draw_Animation</td>
+<td class="address-2"><span id="44264"></span>44264</td>
+<td class="instruction">LD A,25</td>
+<td class="comment-1" rowspan="3">Write 25 to; <ul class="">
+<li>*<a href="43526.html#43532">1UP_Next_Animation</a></li>
+<li>*<a href="43585.html#43596">2UP_Next_Animation</a></li>
+</ul></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44266"></span>44266</td>
+<td class="instruction">LD (43532),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44269"></span>44269</td>
+<td class="instruction">LD (43596),A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44272"></span>
+<div class="comments">
+<div class="paragraph">
+This entry point is used by the routine at <a href="44582.html">Play_Round</a>.
+</div>
+<div class="paragraph">
+This part is also used by <a href="44582.html">Play_Round</a>, with a different animation.
+</div>
+<div class="paragraph">
+*<a href="43526.html#43533">1UP_Animation_Finished</a> is cleared twice here. One of them looks like it was meant to be *<a href="43585.html#43597">2UP_Animation_Finished</a>, which is the same flag for 2UP. It doesn't cause any problems, as <a href="38356.html">Advance_Animations</a> clears the flag whenever it starts an animation.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Animation</td>
+<td class="address-2"><span id="44272"></span>44272</td>
+<td class="instruction">XOR A</td>
+<td class="comment-1" rowspan="7">Write 0 to; <ul class="">
+<li>*<a href="43526.html#43533">1UP_Animation_Finished</a></li>
+<li>*<a href="43526.html#43531">1UP_Current_Animation</a></li>
+<li>*<a href="43585.html#43595">2UP_Current_Animation</a></li>
+<li>*<a href="43526.html#43542">1UP_Playing_Backwards</a></li>
+<li>*<a href="43585.html#43606">2UP_Playing_Backwards</a></li>
+<li>*<a href="43526.html#43533">1UP_Animation_Finished</a></li>
+</ul></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44273"></span>44273</td>
+<td class="instruction">LD (43533),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44276"></span>44276</td>
+<td class="instruction">LD (43531),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44279"></span>44279</td>
+<td class="instruction">LD (43595),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44282"></span>44282</td>
+<td class="instruction">LD (43542),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44285"></span>44285</td>
+<td class="instruction">LD (43606),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44288"></span>44288</td>
+<td class="instruction">LD (43533),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44291"></span>44291</td>
+<td class="instruction">LD A,122</td>
+<td class="comment-1" rowspan="3">Write 122 to; <ul class="">
+<li>*<a href="43526.html#43544">1UP_Vertical_Position</a></li>
+<li>*<a href="43585.html#43608">2UP_Vertical_Position</a></li>
+</ul></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44293"></span>44293</td>
+<td class="instruction">LD (43544),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44296"></span>44296</td>
+<td class="instruction">LD (43608),A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44299"></span>
+<div class="comments">
+<div class="paragraph">
+Keep going until 1UP's animation has finished.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Animation_Loop</td>
+<td class="address-2"><span id="44299"></span>44299</td>
+<td class="instruction">CALL <a href="38356.html">Advance_Animations</a></td>
+<td class="comment-1" rowspan="1">Call <a href="38356.html">Advance_Animations</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44302"></span>44302</td>
+<td class="instruction">CALL <a href="48915.html">Draw_Sprites</a></td>
+<td class="comment-1" rowspan="1">Call <a href="48915.html">Draw_Sprites</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44305"></span>44305</td>
+<td class="instruction">LD A,(43533)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="44264.html#44299">Play_Animation_Loop</a> until *<a href="43526.html#43533">1UP_Animation_Finished</a> is set.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44308"></span>44308</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44309"></span>44309</td>
+<td class="instruction">JR Z,<a href="44264.html#44299">Play_Animation_Loop</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="44311"></span>44311</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="44094.html">44094</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#44264">Map</a></td>
+<td class="next">
+Next: <a href="44312.html">44312</a>
+</td>
+</tr>
+</table>
+<footer>
+<div class="release"></div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../../asm/ACE8.html">Switch to hexadecimal</a>.</div>
+</footer>
+</body>
+</html>

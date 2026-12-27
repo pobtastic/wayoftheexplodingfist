@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -93,22 +93,25 @@ Next: <a href="45380.html">45380</a>
 </td>
 </tr>
 </table>
-<div class="description">45368: Game Initialisation</div>
+<div class="description">45368: Initialise Sound</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="39982.html">Game_Start</a>.
+Used by the routine at <a href="39982.html">Start_Game</a>.
+</div>
+<div class="paragraph">
+Sets the starting values for the sound effects.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Game_Initialisation</td>
+<td class="asm-label">Initialise_Sound</td>
 <td class="address-2"><span id="45368"></span>45368</td>
 <td class="instruction">LD A,1</td>
-<td class="comment-1" rowspan="2">Write 1 to <a href="45380.html#45395">Sound_Shift</a>.</td>
+<td class="comment-1" rowspan="2">Write 1 to *<a href="45380.html#45395">Sound_Shift</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -119,7 +122,7 @@ Used by the routine at <a href="39982.html">Game_Start</a>.
 <td class="asm-label"></td>
 <td class="address-1"><span id="45373"></span>45373</td>
 <td class="instruction">LD HL,65535</td>
-<td class="comment-1" rowspan="2">Write 65535 to <a href="45380.html#45393">Sound_Delay_Count</a>.</td>
+<td class="comment-1" rowspan="2">Write 65535 to *<a href="45380.html#45393">Sound_Delay_Count</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -146,7 +149,7 @@ Next: <a href="45380.html">45380</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/B138.html">Switch to hexadecimal</a>.</div>

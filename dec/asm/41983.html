@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -85,7 +85,7 @@
 <table class="asm-navigation">
 <tr>
 <td class="prev">
-Prev: <a href="40658.html">40658</a>
+Prev: <a href="41104.html">41104</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#41983">Map</a></td>
 <td class="next">
@@ -99,7 +99,7 @@ Next: <a href="41986.html">41986</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="40658.html">40658</a>, <a href="41986.html">41986</a>, <a href="43888.html">Demo_Mode</a> and <a href="44094.html">Start_1UP_Game</a>.
+Used by the routines at <a href="41104.html">Handler_ComputerPlayer</a>, <a href="42238.html">Plan_Punch</a>, <a href="42336.html">Plan_Counter_Flying_Kick</a>, <a href="43888.html">Demo_Mode</a> and <a href="44094.html">Start_1UP_Game</a>.
 </div>
 <div class="paragraph">
 Semi-random number generator using the refresh register.
@@ -108,10 +108,20 @@ Semi-random number generator using the refresh register.
 </td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="41983"></span>
+<div class="comments">
+<div class="paragraph">
+Nothing in the game writes to the refresh register, so bit 7 never changes. Any test of bit 7 will always go the same way. See <a href="../reference/bugs.html#the_stuck_random_bit">The Stuck Random Bit</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Random_Number</td>
 <td class="address-2"><span id="41983"></span>41983</td>
 <td class="instruction">LD A,R</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>=0-127 (the contents of the refresh register).</td>
+<td class="comment-1" rowspan="1">Fetch the refresh register.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -123,7 +133,7 @@ Semi-random number generator using the refresh register.
 <table class="asm-navigation">
 <tr>
 <td class="prev">
-Prev: <a href="40658.html">40658</a>
+Prev: <a href="41104.html">41104</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#41983">Map</a></td>
 <td class="next">
@@ -133,7 +143,7 @@ Next: <a href="41986.html">41986</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/A3FF.html">Switch to hexadecimal</a>.</div>

@@ -73,13 +73,13 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-g">
 <table class="header">
 <tr>
 <td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
-<td class="page-header">Game status buffer</td>
+<td class="page-header">Game Status Buffer</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -93,18 +93,46 @@ Next: <a href="C41A.html">C41A</a>
 </td>
 </tr>
 </table>
-<div class="description">C414: Game status buffer entry at C414</div>
+<div class="description">C414: Frame Piece</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
+<div class="paragraph">
+Used by the routines at <a href="C34F.html">Draw_Frame</a> and <a href="C36E.html">Draw_Frame_Piece</a>.
+</div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Frame_Piece</td>
 <td class="address-1"><span id="c414"></span>C414</td>
-<td class="instruction">DEFB $00,$00,$00,$00,$00,$00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Horizontal offset of the piece.</td>
+</tr>
+<tr>
+<td class="asm-label">Piece_Vertical_Offset</td>
+<td class="address-1"><span id="c415"></span>C415</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Vertical offset of the piece.</td>
+</tr>
+<tr>
+<td class="asm-label">Frame_Width</td>
+<td class="address-1"><span id="c416"></span>C416</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Width of the frame.</td>
+</tr>
+<tr>
+<td class="asm-label">Frame_Height</td>
+<td class="address-1"><span id="c417"></span>C417</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Height of the frame, which nothing uses.</td>
+</tr>
+<tr>
+<td class="asm-label">Piece_Length</td>
+<td class="address-1"><span id="c418"></span>C418</td>
+<td class="instruction">DEFW $0000</td>
+<td class="comment-1" rowspan="1">Length of the piece's graphic.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -120,7 +148,7 @@ Next: <a href="C41A.html">C41A</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/50196.html">Switch to decimal</a>.</div>

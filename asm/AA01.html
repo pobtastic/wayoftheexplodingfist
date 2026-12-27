@@ -73,13 +73,13 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-g">
 <table class="header">
 <tr>
 <td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
-<td class="page-header">Game status buffer</td>
+<td class="page-header">Game Status Buffer</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -93,43 +93,46 @@ Next: <a href="AA06.html">AA06</a>
 </td>
 </tr>
 </table>
-<div class="description">AA01: 1UP Yin-yang count.</div>
+<div class="description">AA01: 1UP Yin-Yang Count</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
+<div class="paragraph">
+Used by the routines at <a href="900E.html">Yin_Yang_1UP</a>, <a href="909E.html">New_Round</a>, <a href="9745.html">Update_Fight</a>, <a href="9920.html">Handler_FighterMoves</a>, <a href="9C6F.html">Update_Time</a>, <a href="9CA8.html">Initialise_Round</a>, <a href="9D29.html">Check_1UP_Attack</a>, <a href="9ED2.html">Check_2UP_Attack</a>, <a href="ABC8.html">Play_Demo_Bout</a>, <a href="AC3E.html">Start_1UP_Game</a>, <a href="ACE8.html">Play_Draw_Animation</a>, <a href="AD18.html">Play_1UP_Bout</a>, <a href="AE26.html">Play_Round</a>, <a href="AE7A.html">Play_1UP_Victory</a>, <a href="AF01.html">Check_For_Hit</a> and <a href="AF36.html">Award_1UP_Points</a>.
+</div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">P1_Yin_Yang</td>
+<td class="asm-label">1UP_Yin_Yang</td>
 <td class="address-1"><span id="aa01"></span>AA01</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">1UP_Bout_Points</td>
 <td class="address-1"><span id="aa02"></span>AA02</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Points scored in this bout.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">1UP_Forced_Move</td>
 <td class="address-1"><span id="aa03"></span>AA03</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Move forced by being hit, or 00 if not hit.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">1UP_Current_Move</td>
 <td class="address-1"><span id="aa04"></span>AA04</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Current move.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">1UP_Requested_Move</td>
 <td class="address-1"><span id="aa05"></span>AA05</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Requested move.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -145,7 +148,7 @@ Next: <a href="AA06.html">AA06</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/43521.html">Switch to decimal</a>.</div>

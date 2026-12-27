@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -89,305 +89,2452 @@ Prev: <a href="8803.html">8803</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#8833">Map</a></td>
 <td class="next">
-Next: <a href="8898.html">8898</a>
+Next: <a href="8AD1.html">8AD1</a>
 </td>
 </tr>
 </table>
-<div class="description">8833: Routine at 8833</div>
+<div class="description">8833: Draw Scanlines</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="8A30.html">8A30</a>.
+Draws each scanline of a graphic, until a control byte of 00. See <a href="C4CC.html">Frame_0</a> for the format.
+</div>
+</div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">DE</td>
+<td class="register-desc">Where to draw it</td>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">Scanline</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="8833"></span>
+<div class="comments">
+<div class="paragraph">
+Swap between the two shading tables on each scanline.
 </div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Draw_Scanline</td>
 <td class="address-2"><span id="8833"></span>8833</td>
 <td class="instruction">LD A,($8AF3)</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Flip bit 0 of *<a href="8AE9.html#8af3">Shading_Table_Flag</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8836"></span>8836</td>
-<td class="instruction">XOR $01</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">XOR %00000001</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8838"></span>8838</td>
 <td class="instruction">LD ($8AF3),A</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="883b"></span>883B</td>
 <td class="instruction">XOR A</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Write 00 to *<a href="8AE9.html#8aff">Last_Byte_Empty</a> and *<a href="8AE9.html#8afe">First_Byte_Empty</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="883c"></span>883C</td>
 <td class="instruction">LD ($8AFF),A</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="883f"></span>883F</td>
 <td class="instruction">LD ($8AFE),A</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8842"></span>8842</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Jump to <a href="8833.html#8ad0">Draw_Scanline_Finished</a> if this is the end of the graphic.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8843"></span>8843</td>
 <td class="instruction">AND A</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8844"></span>8844</td>
-<td class="instruction">JP Z,<a href="8A30.html#8ad0">$8AD0</a></td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">JP Z,<a href="8833.html#8ad0">Draw_Scanline_Finished</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8847"></span>8847</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="7">Work out where the next scanline is drawn, using the fighter buffer width in *<a href="C407.html#c408">Graphic_FighterBuffer_Width</a>, and write it to *<a href="8AE9.html#8b16">Next_Drawing_Address</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8848"></span>8848</td>
 <td class="instruction">LD A,($C408)</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="884b"></span>884B</td>
 <td class="instruction">LD L,A</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="884c"></span>884C</td>
 <td class="instruction">LD H,$00</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="884e"></span>884E</td>
 <td class="instruction">ADD HL,DE</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="884f"></span>884F</td>
 <td class="instruction">LD ($8B16),HL</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8852"></span>8852</td>
 <td class="instruction">POP HL</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8853"></span>8853</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Jump to <a href="8833.html#8875">Draw_Scanline_Control_Byte</a> if the control byte has bit 7 set.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8854"></span>8854</td>
 <td class="instruction">RLA</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8855"></span>8855</td>
-<td class="instruction">JP C,<a href="8833.html#8875">$8875</a></td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">JP C,<a href="8833.html#8875">Draw_Scanline_Control_Byte</a></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="8858"></span>
+<div class="comments">
+<div class="paragraph">
+Without bit 7 there's no control byte, only a full row of pixels. None of the fighter frames use this.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8858"></span>8858</td>
 <td class="instruction">LD A,($8B1B)</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Set <span class="register">BC</span> to the graphic's width from *<a href="8AE9.html#8b1b">Graphic_Width</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="885b"></span>885B</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="885c"></span>885C</td>
 <td class="instruction">LD B,$00</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="885e"></span>885E</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Write the address of the scanline after this one to *<a href="8AE9.html#8b14">Next_Scanline_Address</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="885f"></span>885F</td>
 <td class="instruction">ADD HL,BC</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8860"></span>8860</td>
 <td class="instruction">LD ($8B14),HL</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8863"></span>8863</td>
 <td class="instruction">POP HL</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8864"></span>8864</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Stash the drawing address on the stack, and point <span class="register">DE</span> at <a href="8AE9.html">Sprite_Drawing_Variables</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8865"></span>8865</td>
 <td class="instruction">LD DE,$8AE9</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8868"></span>8868</td>
-<td class="instruction">OR $80</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">OR %10000000</td>
+<td class="comment-1" rowspan="1">Set bit 7, to make a control byte from the width.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="886a"></span>886A</td>
 <td class="instruction">LD (DE),A</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Write the control byte to the buffer, followed by the pixels.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="886b"></span>886B</td>
 <td class="instruction">INC DE</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="886c"></span>886C</td>
 <td class="instruction">LDIR</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="886e"></span>886E</td>
 <td class="instruction">LD HL,$8AE9</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Point <span class="register">HL</span> at <a href="8AE9.html">Sprite_Drawing_Variables</a>, and restore the drawing address from the stack.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8871"></span>8871</td>
 <td class="instruction">POP DE</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8872"></span>8872</td>
-<td class="instruction">JP <a href="8833.html#8882">$8882</a></td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">JP <a href="8833.html#8882">Draw_Scanline_Test_Shading</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8833.html#8882">Draw_Scanline_Test_Shading</a>.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="8875"></span>
+<div class="comments">
+<div class="paragraph">
+Find the scanline after this one.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Control_Byte</td>
 <td class="address-2"><span id="8875"></span>8875</td>
 <td class="instruction">RRA</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Restore the control byte.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8876"></span>8876</td>
-<td class="instruction">AND $07</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">AND %00000111</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-2, the number of pixel bytes.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8878"></span>8878</td>
 <td class="instruction">INC A</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Add one for the control byte itself, and store the result in <span class="register">BC</span>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8879"></span>8879</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="887a"></span>887A</td>
 <td class="instruction">LD B,$00</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="887c"></span>887C</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Write the address of the scanline after this one to *<a href="8AE9.html#8b14">Next_Scanline_Address</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="887d"></span>887D</td>
 <td class="instruction">ADD HL,BC</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="887e"></span>887E</td>
 <td class="instruction">LD ($8B14),HL</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8881"></span>8881</td>
 <td class="instruction">POP HL</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="8882"></span>
+<div class="comments">
+<div class="paragraph">
+2UP's clothes are shaded, to tell the fighters apart.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Test_Shading</td>
 <td class="address-2"><span id="8882"></span>8882</td>
 <td class="instruction">LD A,($C407)</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Jump to <a href="8833.html#88a5">Draw_Scanline_Test_Mirror</a> if *<a href="C407.html">Graphic_Shading</a> is zero.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8885"></span>8885</td>
 <td class="instruction">AND A</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8886"></span>8886</td>
-<td class="instruction">JP Z,<a href="8898.html#88a5">$88A5</a></td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">JP Z,<a href="8833.html#88a5">Draw_Scanline_Test_Mirror</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8889"></span>8889</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Stash the drawing address on the stack.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="888a"></span>888A</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="5">Copy the control byte to <a href="8AE9.html#8af4">Shaded_Scanline</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="888b"></span>888B</td>
 <td class="instruction">LD DE,$8AF4</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="888e"></span>888E</td>
 <td class="instruction">LD (DE),A</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="888f"></span>888F</td>
 <td class="instruction">INC DE</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8890"></span>8890</td>
 <td class="instruction">INC HL</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8891"></span>8891</td>
-<td class="instruction">AND $07</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">AND %00000111</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-2, the number of pixel bytes.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8893"></span>8893</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Jump to <a href="8833.html#88a1">Draw_Scanline_Shaded</a> if there aren't any.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8894"></span>8894</td>
 <td class="instruction">AND A</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="8895"></span>8895</td>
-<td class="instruction">JP Z,<a href="8898.html#88a1">$88A1</a></td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">JP Z,<a href="8833.html#88a1">Draw_Scanline_Shaded</a></td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Shade_Loop</td>
+<td class="address-2"><span id="8898"></span>8898</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="5">Copy a pixel byte to the buffer, using <a href="8AD1.html">Shade_Pixels</a> to shade it.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8899"></span>8899</td>
+<td class="instruction">CALL <a href="8AD1.html">Shade_Pixels</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="889c"></span>889C</td>
+<td class="instruction">LD (DE),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="889d"></span>889D</td>
+<td class="instruction">INC DE</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="889e"></span>889E</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="889f"></span>889F</td>
+<td class="instruction">DJNZ <a href="8833.html#8898">Draw_Scanline_Shade_Loop</a></td>
+<td class="comment-1" rowspan="1">Repeat for all of the pixel bytes.</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Shaded</td>
+<td class="address-2"><span id="88a1"></span>88A1</td>
+<td class="instruction">LD HL,$8AF4</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at <a href="8AE9.html#8af4">Shaded_Scanline</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88a4"></span>88A4</td>
+<td class="instruction">POP DE</td>
+<td class="comment-1" rowspan="1">Restore the drawing address from the stack.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="88a5"></span>
+<div class="comments">
+<div class="paragraph">
+The graphics all face right, so mirror them for a fighter who's facing left.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Test_Mirror</td>
+<td class="address-2"><span id="88a5"></span>88A5</td>
+<td class="instruction">LD A,($C40E)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="8833.html#88f7">Draw_Scanline_Test_Shift_Two</a> if bit 0 of *<a href="C40B.html#c40e">Graphic_Position</a> isn't set.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88a8"></span>88A8</td>
+<td class="instruction">BIT 0,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88aa"></span>88AA</td>
+<td class="instruction">JP Z,<a href="8833.html#88f7">Draw_Scanline_Test_Shift_Two</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88ad"></span>88AD</td>
+<td class="instruction">PUSH DE</td>
+<td class="comment-1" rowspan="2">Stash the drawing address on the stack, and point <span class="register">DE</span> at <a href="8AE9.html#8b0b">Mirrored_Scanline</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88ae"></span>88AE</td>
+<td class="instruction">LD DE,$8B0B</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88b1"></span>88B1</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="1">Fetch the control byte.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88b2"></span>88B2</td>
+<td class="instruction">AND %00000111</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-2, the number of pixel bytes.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88b4"></span>88B4</td>
+<td class="instruction">LD C,A</td>
+<td class="comment-1" rowspan="1">Store it in <span class="register">C</span>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88b5"></span>88B5</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="4">Move the indent into bits 0-2.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88b6"></span>88B6</td>
+<td class="instruction">RRA</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88b7"></span>88B7</td>
+<td class="instruction">RRA</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88b8"></span>88B8</td>
+<td class="instruction">RRA</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88b9"></span>88B9</td>
+<td class="instruction">AND %00000111</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-2.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88bb"></span>88BB</td>
+<td class="instruction">LD B,A</td>
+<td class="comment-1" rowspan="1">Store the indent in <span class="register">B</span>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="88bc"></span>
+<div class="comments">
+<div class="paragraph">
+The new indent is whatever was left on the other side.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88bc"></span>88BC</td>
+<td class="instruction">LD A,($8B1B)</td>
+<td class="comment-1" rowspan="3">Subtract the indent and the number of pixel bytes from *<a href="8AE9.html#8b1b">Graphic_Width</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88bf"></span>88BF</td>
+<td class="instruction">SUB B</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88c0"></span>88C0</td>
+<td class="instruction">SUB C</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88c1"></span>88C1</td>
+<td class="instruction">SLA A</td>
+<td class="comment-1" rowspan="3">Move the new indent into bits 3-5.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88c3"></span>88C3</td>
+<td class="instruction">SLA A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88c5"></span>88C5</td>
+<td class="instruction">SLA A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88c7"></span>88C7</td>
+<td class="instruction">AND A</td>
+<td class="comment-1" rowspan="2">Jump to <a href="8833.html#88cd">Draw_Scanline_Mirror_Control_Byte</a> if it's zero.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88c8"></span>88C8</td>
+<td class="instruction">JP Z,<a href="8833.html#88cd">Draw_Scanline_Mirror_Control_Byte</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88cb"></span>88CB</td>
+<td class="instruction">OR %01000000</td>
+<td class="comment-1" rowspan="1">Set bit 6, as there's an indent.</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Mirror_Control_Byte</td>
+<td class="address-2"><span id="88cd"></span>88CD</td>
+<td class="instruction">OR %10000000</td>
+<td class="comment-1" rowspan="1">Set bit 7.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88cf"></span>88CF</td>
+<td class="instruction">LD B,A</td>
+<td class="comment-1" rowspan="2">Store this in <span class="register">B</span>, and fetch the old control byte.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88d0"></span>88D0</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88d1"></span>88D1</td>
+<td class="instruction">AND %00000111</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-2, the number of pixel bytes.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88d3"></span>88D3</td>
+<td class="instruction">OR B</td>
+<td class="comment-1" rowspan="3">Merge in the new bits, and write the new control byte to the buffer.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88d4"></span>88D4</td>
+<td class="instruction">LD (DE),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88d5"></span>88D5</td>
+<td class="instruction">INC DE</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88d6"></span>88D6</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="1">Fetch the old control byte again.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88d7"></span>88D7</td>
+<td class="instruction">AND %00000111</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-2, the number of pixel bytes.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88d9"></span>88D9</td>
+<td class="instruction">LD C,A</td>
+<td class="comment-1" rowspan="7">Point <span class="register">HL</span> at the first pixel byte, and <span class="register">DE</span> at the last one in the buffer.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88da"></span>88DA</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88db"></span>88DB</td>
+<td class="instruction">LD B,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88dd"></span>88DD</td>
+<td class="instruction">EX DE,HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88de"></span>88DE</td>
+<td class="instruction">ADD HL,BC</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88df"></span>88DF</td>
+<td class="instruction">EX DE,HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88e0"></span>88E0</td>
+<td class="instruction">DEC DE</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88e1"></span>88E1</td>
+<td class="instruction">LD B,C</td>
+<td class="comment-1" rowspan="4">Jump to <a href="8833.html#88f3">Draw_Scanline_Mirrored</a> if there aren't any pixel bytes.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88e2"></span>88E2</td>
+<td class="instruction">LD A,B</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88e3"></span>88E3</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88e4"></span>88E4</td>
+<td class="instruction">JP Z,<a href="8833.html#88f3">Draw_Scanline_Mirrored</a></td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Mirror_Loop</td>
+<td class="address-2"><span id="88e7"></span>88E7</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="6">Fetch a pixel byte, and reverse it using <a href="B700.html">Bit_Reverse</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88e8"></span>88E8</td>
+<td class="instruction">PUSH HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88e9"></span>88E9</td>
+<td class="instruction">LD H,$B7</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88eb"></span>88EB</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88ec"></span>88EC</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88ed"></span>88ED</td>
+<td class="instruction">POP HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88ee"></span>88EE</td>
+<td class="instruction">LD (DE),A</td>
+<td class="comment-1" rowspan="4">Write it to the buffer, and repeat from right to left for all of the pixel bytes.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88ef"></span>88EF</td>
+<td class="instruction">DEC DE</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88f0"></span>88F0</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88f1"></span>88F1</td>
+<td class="instruction">DJNZ <a href="8833.html#88e7">Draw_Scanline_Mirror_Loop</a></td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Mirrored</td>
+<td class="address-2"><span id="88f3"></span>88F3</td>
+<td class="instruction">POP DE</td>
+<td class="comment-1" rowspan="2">Restore the drawing address from the stack, and point <span class="register">HL</span> at <a href="8AE9.html#8b0b">Mirrored_Scanline</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88f4"></span>88F4</td>
+<td class="instruction">LD HL,$8B0B</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="88f7"></span>
+<div class="comments">
+<div class="paragraph">
+Positions are in units of two pixels, so a scanline may need to be shifted right by two, four or six pixels.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Test_Shift_Two</td>
+<td class="address-2"><span id="88f7"></span>88F7</td>
+<td class="instruction">LD A,($C40E)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="8833.html#8965">Draw_Scanline_Test_Shift_Four</a> if bit 1 of *<a href="C40B.html#c40e">Graphic_Position</a> isn't set.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88fa"></span>88FA</td>
+<td class="instruction">BIT 1,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88fc"></span>88FC</td>
+<td class="instruction">JP Z,<a href="8833.html#8965">Draw_Scanline_Test_Shift_Four</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="88ff"></span>
+<div class="comments">
+<div class="paragraph">
+Shift the scanline right by two pixels.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="88ff"></span>88FF</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="6">Copy the control byte to <a href="8AE9.html#8b01">Shifted_Scanline</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8900"></span>8900</td>
+<td class="instruction">PUSH HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8901"></span>8901</td>
+<td class="instruction">LD HL,$8B01</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8904"></span>8904</td>
+<td class="instruction">LD (HL),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8905"></span>8905</td>
+<td class="instruction">POP HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8906"></span>8906</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8907"></span>8907</td>
+<td class="instruction">AND %00000111</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-2, the number of pixel bytes.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8909"></span>8909</td>
+<td class="instruction">JP Z,<a href="8833.html#895f">Draw_Scanline_Shift_Empty</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8833.html#895f">Draw_Scanline_Shift_Empty</a> if there aren't any.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="890c"></span>890C</td>
+<td class="instruction">LD ($8B00),A</td>
+<td class="comment-1" rowspan="1">Write the number to *<a href="8AE9.html#8b00">Shifted_Byte_Count</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="890f"></span>890F</td>
+<td class="instruction">PUSH DE</td>
+<td class="comment-1" rowspan="4">Stash the drawing address on the stack, point <span class="register">DE</span> at <a href="8AE9.html#8b02">Shifted_Scanline_Pixels</a> and set <span class="register">BC</span> to the number.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8910"></span>8910</td>
+<td class="instruction">LD DE,$8B02</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8913"></span>8913</td>
+<td class="instruction">LD C,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8914"></span>8914</td>
+<td class="instruction">LD B,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8916"></span>8916</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="8833.html#8921">Draw_Scanline_Shift_Two_Copy</a> unless the first byte will be empty after the shift.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8917"></span>8917</td>
+<td class="instruction">CP $04</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8919"></span>8919</td>
+<td class="instruction">JP NC,<a href="8833.html#8921">Draw_Scanline_Shift_Two_Copy</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="891c"></span>891C</td>
+<td class="instruction">LD A,$01</td>
+<td class="comment-1" rowspan="2">Write 01 to *<a href="8AE9.html#8afe">First_Byte_Empty</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="891e"></span>891E</td>
+<td class="instruction">LD ($8AFE),A</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Shift_Two_Copy</td>
+<td class="address-2"><span id="8921"></span>8921</td>
+<td class="instruction">PUSH DE</td>
+<td class="comment-1" rowspan="4">Stash the buffer address on the stack. The jump to <a href="8833.html#895a">Draw_Scanline_Shift_Unused</a> is never taken, as the number isn't zero.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8922"></span>8922</td>
+<td class="instruction">LD A,C</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8923"></span>8923</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8924"></span>8924</td>
+<td class="instruction">JP Z,<a href="8833.html#895a">Draw_Scanline_Shift_Unused</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8927"></span>8927</td>
+<td class="instruction">LDIR</td>
+<td class="comment-1" rowspan="1">Copy the pixel bytes to the buffer.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8929"></span>8929</td>
+<td class="instruction">POP HL</td>
+<td class="comment-1" rowspan="4">Restore both addresses from the stack, and add an empty byte to the end of the buffer.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="892a"></span>892A</td>
+<td class="instruction">XOR A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="892b"></span>892B</td>
+<td class="instruction">LD (DE),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="892c"></span>892C</td>
+<td class="instruction">POP DE</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="892d"></span>892D</td>
+<td class="instruction">LD A,($8B00)</td>
+<td class="comment-1" rowspan="4">Set both <span class="register">B</span> and <span class="register">C</span> to the number of bytes, including the extra one.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8930"></span>8930</td>
+<td class="instruction">INC A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8931"></span>8931</td>
+<td class="instruction">LD C,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8932"></span>8932</td>
+<td class="instruction">LD B,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8933"></span>8933</td>
+<td class="instruction">XOR A</td>
+<td class="comment-1" rowspan="4">Clear the carry flag. The jump to <a href="8833.html#8954">Draw_Scanline_Shift_Two_Done</a> is never taken, as the number isn't zero.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8934"></span>8934</td>
+<td class="instruction">LD A,B</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8935"></span>8935</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8936"></span>8936</td>
+<td class="instruction">JP Z,<a href="8833.html#8954">Draw_Scanline_Shift_Two_Done</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8939"></span>8939</td>
+<td class="instruction">PUSH HL</td>
+<td class="comment-1" rowspan="1">Stash the buffer address on the stack.</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Shift_Two_First_Loop</td>
+<td class="address-2"><span id="893a"></span>893A</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="5">Shift the whole row right by one pixel.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="893b"></span>893B</td>
+<td class="instruction">RRA</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="893c"></span>893C</td>
+<td class="instruction">LD (HL),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="893d"></span>893D</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="893e"></span>893E</td>
+<td class="instruction">DJNZ <a href="8833.html#893a">Draw_Scanline_Shift_Two_First_Loop</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8940"></span>8940</td>
+<td class="instruction">POP HL</td>
+<td class="comment-1" rowspan="3">Restore the buffer address from the stack, reset the counter and clear the carry flag.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8941"></span>8941</td>
+<td class="instruction">LD B,C</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8942"></span>8942</td>
+<td class="instruction">XOR A</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Shift_Two_Second_Loop</td>
+<td class="address-2"><span id="8943"></span>8943</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="5">Shift the whole row right by one more pixel.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8944"></span>8944</td>
+<td class="instruction">RRA</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8945"></span>8945</td>
+<td class="instruction">LD (HL),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8946"></span>8946</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8947"></span>8947</td>
+<td class="instruction">DJNZ <a href="8833.html#8943">Draw_Scanline_Shift_Two_Second_Loop</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8949"></span>8949</td>
+<td class="instruction">DEC HL</td>
+<td class="comment-1" rowspan="4">Jump to <a href="8833.html#8954">Draw_Scanline_Shift_Two_Done</a> if the last byte isn't empty.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="894a"></span>894A</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="894b"></span>894B</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="894c"></span>894C</td>
+<td class="instruction">JP NZ,<a href="8833.html#8954">Draw_Scanline_Shift_Two_Done</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="894f"></span>894F</td>
+<td class="instruction">LD A,$01</td>
+<td class="comment-1" rowspan="2">Write 01 to *<a href="8AE9.html#8aff">Last_Byte_Empty</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8951"></span>8951</td>
+<td class="instruction">LD ($8AFF),A</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Shift_Two_Done</td>
+<td class="address-2"><span id="8954"></span>8954</td>
+<td class="instruction">LD HL,$8B01</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at <a href="8AE9.html#8b01">Shifted_Scanline</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8957"></span>8957</td>
+<td class="instruction">JP <a href="8833.html#8a30">Draw_Scanline_Merge</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8833.html#8a30">Draw_Scanline_Merge</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="895a"></span>
+<div class="comments">
+<div class="paragraph">
+This is never used, as there's always at least one byte here.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Shift_Unused</td>
+<td class="address-2"><span id="895a"></span>895A</td>
+<td class="instruction">POP DE</td>
+<td class="comment-1" rowspan="2">Restore the stack.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="895b"></span>895B</td>
+<td class="instruction">POP DE</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="895c"></span>895C</td>
+<td class="instruction">JP <a href="8833.html#8a30">Draw_Scanline_Merge</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8833.html#8a30">Draw_Scanline_Merge</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="895f"></span>
+<div class="comments">
+<div class="paragraph">
+There aren't any pixel bytes to shift.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Shift_Empty</td>
+<td class="address-2"><span id="895f"></span>895F</td>
+<td class="instruction">LD HL,$8B01</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at <a href="8AE9.html#8b01">Shifted_Scanline</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8962"></span>8962</td>
+<td class="instruction">JP <a href="8833.html#8a30">Draw_Scanline_Merge</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8833.html#8a30">Draw_Scanline_Merge</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="8965"></span>
+<div class="comments">
+<div class="paragraph">
+Not two pixels, so try four.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Test_Shift_Four</td>
+<td class="address-2"><span id="8965"></span>8965</td>
+<td class="instruction">LD A,($C40E)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="8833.html#89c2">Draw_Scanline_Test_Shift_Six</a> if bit 2 of *<a href="C40B.html#c40e">Graphic_Position</a> isn't set.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8968"></span>8968</td>
+<td class="instruction">BIT 2,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="896a"></span>896A</td>
+<td class="instruction">JP Z,<a href="8833.html#89c2">Draw_Scanline_Test_Shift_Six</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="896d"></span>
+<div class="comments">
+<div class="paragraph">
+Shift the scanline right by four pixels.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="896d"></span>896D</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="6">Copy the control byte to <a href="8AE9.html#8b01">Shifted_Scanline</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="896e"></span>896E</td>
+<td class="instruction">PUSH HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="896f"></span>896F</td>
+<td class="instruction">LD HL,$8B01</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8972"></span>8972</td>
+<td class="instruction">LD (HL),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8973"></span>8973</td>
+<td class="instruction">POP HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8974"></span>8974</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8975"></span>8975</td>
+<td class="instruction">AND %00000111</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-2, the number of pixel bytes.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8977"></span>8977</td>
+<td class="instruction">JP Z,<a href="8833.html#89bc">Draw_Scanline_Shift_Four_Empty</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8833.html#89bc">Draw_Scanline_Shift_Four_Empty</a> if there aren't any.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="897a"></span>897A</td>
+<td class="instruction">LD ($8B00),A</td>
+<td class="comment-1" rowspan="1">Write the number to *<a href="8AE9.html#8b00">Shifted_Byte_Count</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="897d"></span>897D</td>
+<td class="instruction">PUSH DE</td>
+<td class="comment-1" rowspan="4">Stash the drawing address on the stack, point <span class="register">DE</span> at <a href="8AE9.html#8b02">Shifted_Scanline_Pixels</a> and set <span class="register">BC</span> to the number.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="897e"></span>897E</td>
+<td class="instruction">LD DE,$8B02</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8981"></span>8981</td>
+<td class="instruction">LD C,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8982"></span>8982</td>
+<td class="instruction">LD B,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8984"></span>8984</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="8833.html#898f">Draw_Scanline_Shift_Four_Copy</a> unless the first byte will be empty after the shift.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8985"></span>8985</td>
+<td class="instruction">CP $10</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8987"></span>8987</td>
+<td class="instruction">JP NC,<a href="8833.html#898f">Draw_Scanline_Shift_Four_Copy</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="898a"></span>898A</td>
+<td class="instruction">LD A,$01</td>
+<td class="comment-1" rowspan="2">Write 01 to *<a href="8AE9.html#8afe">First_Byte_Empty</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="898c"></span>898C</td>
+<td class="instruction">LD ($8AFE),A</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Shift_Four_Copy</td>
+<td class="address-2"><span id="898f"></span>898F</td>
+<td class="instruction">PUSH DE</td>
+<td class="comment-1" rowspan="4">Stash the buffer address on the stack. The jump to <a href="8833.html#89b7">Draw_Scanline_Shift_Four_Unused</a> is never taken, as the number isn't zero.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8990"></span>8990</td>
+<td class="instruction">LD A,C</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8991"></span>8991</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8992"></span>8992</td>
+<td class="instruction">JP Z,<a href="8833.html#89b7">Draw_Scanline_Shift_Four_Unused</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8995"></span>8995</td>
+<td class="instruction">LDIR</td>
+<td class="comment-1" rowspan="1">Copy the pixel bytes to the buffer.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8997"></span>8997</td>
+<td class="instruction">POP HL</td>
+<td class="comment-1" rowspan="4">Restore both addresses from the stack, and add an empty byte to the end of the buffer.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8998"></span>8998</td>
+<td class="instruction">XOR A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8999"></span>8999</td>
+<td class="instruction">LD (DE),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="899a"></span>899A</td>
+<td class="instruction">POP DE</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="899b"></span>899B</td>
+<td class="instruction">LD A,($8B00)</td>
+<td class="comment-1" rowspan="4">Set <span class="register">B</span> to the number of bytes, including the extra one, and clear <span class="register">A</span>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="899e"></span>899E</td>
+<td class="instruction">INC A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="899f"></span>899F</td>
+<td class="instruction">LD B,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89a0"></span>89A0</td>
+<td class="instruction">XOR A</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Shift_Four_Loop</td>
+<td class="address-2"><span id="89a1"></span>89A1</td>
+<td class="instruction">RRD</td>
+<td class="comment-1" rowspan="3">Shift the whole row right by four pixels.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89a3"></span>89A3</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89a4"></span>89A4</td>
+<td class="instruction">DJNZ <a href="8833.html#89a1">Draw_Scanline_Shift_Four_Loop</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89a6"></span>89A6</td>
+<td class="instruction">DEC HL</td>
+<td class="comment-1" rowspan="4">Jump to <a href="8833.html#89b1">Draw_Scanline_Shift_Four_Done</a> if the last byte isn't empty.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89a7"></span>89A7</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89a8"></span>89A8</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89a9"></span>89A9</td>
+<td class="instruction">JP NZ,<a href="8833.html#89b1">Draw_Scanline_Shift_Four_Done</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89ac"></span>89AC</td>
+<td class="instruction">LD A,$01</td>
+<td class="comment-1" rowspan="2">Write 01 to *<a href="8AE9.html#8aff">Last_Byte_Empty</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89ae"></span>89AE</td>
+<td class="instruction">LD ($8AFF),A</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Shift_Four_Done</td>
+<td class="address-2"><span id="89b1"></span>89B1</td>
+<td class="instruction">LD HL,$8B01</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at <a href="8AE9.html#8b01">Shifted_Scanline</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89b4"></span>89B4</td>
+<td class="instruction">JP <a href="8833.html#8a30">Draw_Scanline_Merge</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8833.html#8a30">Draw_Scanline_Merge</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="89b7"></span>
+<div class="comments">
+<div class="paragraph">
+This is never used, as there's always at least one byte here.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Shift_Four_Unused</td>
+<td class="address-2"><span id="89b7"></span>89B7</td>
+<td class="instruction">POP DE</td>
+<td class="comment-1" rowspan="2">Restore the stack.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89b8"></span>89B8</td>
+<td class="instruction">POP DE</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89b9"></span>89B9</td>
+<td class="instruction">JP <a href="8833.html#8a30">Draw_Scanline_Merge</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8833.html#8a30">Draw_Scanline_Merge</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="89bc"></span>
+<div class="comments">
+<div class="paragraph">
+There aren't any pixel bytes to shift.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Shift_Four_Empty</td>
+<td class="address-2"><span id="89bc"></span>89BC</td>
+<td class="instruction">LD HL,$8B01</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at <a href="8AE9.html#8b01">Shifted_Scanline</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89bf"></span>89BF</td>
+<td class="instruction">JP <a href="8833.html#8a30">Draw_Scanline_Merge</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8833.html#8a30">Draw_Scanline_Merge</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="89c2"></span>
+<div class="comments">
+<div class="paragraph">
+Not four pixels either, so try six.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Test_Shift_Six</td>
+<td class="address-2"><span id="89c2"></span>89C2</td>
+<td class="instruction">LD A,($C40E)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="8833.html#8a30">Draw_Scanline_Merge</a> if bit 3 of *<a href="C40B.html#c40e">Graphic_Position</a> isn't set.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89c5"></span>89C5</td>
+<td class="instruction">BIT 3,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89c7"></span>89C7</td>
+<td class="instruction">JP Z,<a href="8833.html#8a30">Draw_Scanline_Merge</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="89ca"></span>
+<div class="comments">
+<div class="paragraph">
+Move the scanline right by a whole byte and then shift it left by two pixels, which is the same as shifting it right by six.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89ca"></span>89CA</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="6">Copy the control byte to <a href="8AE9.html#8b01">Shifted_Scanline</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89cb"></span>89CB</td>
+<td class="instruction">PUSH HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89cc"></span>89CC</td>
+<td class="instruction">LD HL,$8B01</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89cf"></span>89CF</td>
+<td class="instruction">LD (HL),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89d0"></span>89D0</td>
+<td class="instruction">POP HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89d1"></span>89D1</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89d2"></span>89D2</td>
+<td class="instruction">AND %00000111</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-2, the number of pixel bytes.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89d4"></span>89D4</td>
+<td class="instruction">JP Z,<a href="8833.html#895f">Draw_Scanline_Shift_Empty</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8833.html#895f">Draw_Scanline_Shift_Empty</a> if there aren't any.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89d7"></span>89D7</td>
+<td class="instruction">LD ($8B00),A</td>
+<td class="comment-1" rowspan="1">Write the number to *<a href="8AE9.html#8b00">Shifted_Byte_Count</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89da"></span>89DA</td>
+<td class="instruction">PUSH DE</td>
+<td class="comment-1" rowspan="4">Stash the drawing address on the stack, point <span class="register">DE</span> at <a href="8AE9.html#8b02">Shifted_Scanline_Pixels</a> and set <span class="register">BC</span> to the number.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89db"></span>89DB</td>
+<td class="instruction">LD DE,$8B02</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89de"></span>89DE</td>
+<td class="instruction">LD C,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89df"></span>89DF</td>
+<td class="instruction">LD B,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89e1"></span>89E1</td>
+<td class="instruction">PUSH DE</td>
+<td class="comment-1" rowspan="4">Stash the buffer address on the stack, and add an empty byte to the start of the buffer.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89e2"></span>89E2</td>
+<td class="instruction">XOR A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89e3"></span>89E3</td>
+<td class="instruction">LD (DE),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89e4"></span>89E4</td>
+<td class="instruction">INC DE</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89e5"></span>89E5</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="8833.html#89f0">Draw_Scanline_Shift_Six_Copy</a> unless the first byte will be empty after the shift.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89e6"></span>89E6</td>
+<td class="instruction">CP $40</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89e8"></span>89E8</td>
+<td class="instruction">JP NC,<a href="8833.html#89f0">Draw_Scanline_Shift_Six_Copy</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89eb"></span>89EB</td>
+<td class="instruction">LD A,$01</td>
+<td class="comment-1" rowspan="2">Write 01 to *<a href="8AE9.html#8afe">First_Byte_Empty</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89ed"></span>89ED</td>
+<td class="instruction">LD ($8AFE),A</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Shift_Six_Copy</td>
+<td class="address-2"><span id="89f0"></span>89F0</td>
+<td class="instruction">LD A,C</td>
+<td class="comment-1" rowspan="3">The jump to <a href="8833.html#895a">Draw_Scanline_Shift_Unused</a> is never taken, as the number isn't zero.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89f1"></span>89F1</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89f2"></span>89F2</td>
+<td class="instruction">JP Z,<a href="8833.html#895a">Draw_Scanline_Shift_Unused</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89f5"></span>89F5</td>
+<td class="instruction">LDIR</td>
+<td class="comment-1" rowspan="1">Copy the pixel bytes to the buffer.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89f7"></span>89F7</td>
+<td class="instruction">POP HL</td>
+<td class="comment-1" rowspan="2">Restore both addresses from the stack.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89f8"></span>89F8</td>
+<td class="instruction">POP DE</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89f9"></span>89F9</td>
+<td class="instruction">LD A,($8B00)</td>
+<td class="comment-1" rowspan="4">Set both <span class="register">B</span> and <span class="register">C</span> to the number of bytes, including the extra one.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89fc"></span>89FC</td>
+<td class="instruction">INC A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89fd"></span>89FD</td>
+<td class="instruction">LD C,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89fe"></span>89FE</td>
+<td class="instruction">LD B,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="89ff"></span>89FF</td>
+<td class="instruction">LD A,B</td>
+<td class="comment-1" rowspan="3">The jump to <a href="8833.html#8a2a">Draw_Scanline_Shift_Six_Done</a> is never taken, as the number isn't zero.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a00"></span>8A00</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a01"></span>8A01</td>
+<td class="instruction">JP Z,<a href="8833.html#8a2a">Draw_Scanline_Shift_Six_Done</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a04"></span>8A04</td>
+<td class="instruction">PUSH DE</td>
+<td class="comment-1" rowspan="6">Point <span class="register">HL</span> at the last byte in the buffer.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a05"></span>8A05</td>
+<td class="instruction">LD A,($8B00)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a08"></span>8A08</td>
+<td class="instruction">LD E,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a09"></span>8A09</td>
+<td class="instruction">LD D,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a0b"></span>8A0B</td>
+<td class="instruction">ADD HL,DE</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a0c"></span>8A0C</td>
+<td class="instruction">POP DE</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a0d"></span>8A0D</td>
+<td class="instruction">PUSH HL</td>
+<td class="comment-1" rowspan="3">Stash this address on the stack twice, and clear the carry flag.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a0e"></span>8A0E</td>
+<td class="instruction">PUSH HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a0f"></span>8A0F</td>
+<td class="instruction">XOR A</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Shift_Six_First_Loop</td>
+<td class="address-2"><span id="8a10"></span>8A10</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="5">Shift the whole row left by one pixel.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a11"></span>8A11</td>
+<td class="instruction">RLA</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a12"></span>8A12</td>
+<td class="instruction">LD (HL),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a13"></span>8A13</td>
+<td class="instruction">DEC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a14"></span>8A14</td>
+<td class="instruction">DJNZ <a href="8833.html#8a10">Draw_Scanline_Shift_Six_First_Loop</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a16"></span>8A16</td>
+<td class="instruction">POP HL</td>
+<td class="comment-1" rowspan="3">Restore the address from the stack, reset the counter and clear the carry flag.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a17"></span>8A17</td>
+<td class="instruction">LD B,C</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a18"></span>8A18</td>
+<td class="instruction">XOR A</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Shift_Six_Second_Loop</td>
+<td class="address-2"><span id="8a19"></span>8A19</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="5">Shift the whole row left by one more pixel.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a1a"></span>8A1A</td>
+<td class="instruction">RLA</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a1b"></span>8A1B</td>
+<td class="instruction">LD (HL),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a1c"></span>8A1C</td>
+<td class="instruction">DEC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a1d"></span>8A1D</td>
+<td class="instruction">DJNZ <a href="8833.html#8a19">Draw_Scanline_Shift_Six_Second_Loop</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a1f"></span>8A1F</td>
+<td class="instruction">POP HL</td>
+<td class="comment-1" rowspan="1">Restore the address of the last byte from the stack.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a20"></span>8A20</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="8833.html#8a2a">Draw_Scanline_Shift_Six_Done</a> if the last byte isn't empty.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a21"></span>8A21</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a22"></span>8A22</td>
+<td class="instruction">JP NZ,<a href="8833.html#8a2a">Draw_Scanline_Shift_Six_Done</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a25"></span>8A25</td>
+<td class="instruction">LD A,$01</td>
+<td class="comment-1" rowspan="2">Write 01 to *<a href="8AE9.html#8aff">Last_Byte_Empty</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a27"></span>8A27</td>
+<td class="instruction">LD ($8AFF),A</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Shift_Six_Done</td>
+<td class="address-2"><span id="8a2a"></span>8A2A</td>
+<td class="instruction">LD HL,$8B01</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at <a href="8AE9.html#8b01">Shifted_Scanline</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a2d"></span>8A2D</td>
+<td class="instruction">JP <a href="8833.html#8a30">Draw_Scanline_Merge</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8833.html#8a30">Draw_Scanline_Merge</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="8a30"></span>
+<div class="comments">
+<div class="paragraph">
+The scanline is ready to draw. Start with the indent.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Merge</td>
+<td class="address-2"><span id="8a30"></span>8A30</td>
+<td class="instruction">LD A,($8B1C)</td>
+<td class="comment-1" rowspan="2">Fetch *<a href="8AE9.html#8b1c">Shifted_Graphic_Width</a> into <span class="register">B</span>, although nothing uses it.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a33"></span>8A33</td>
+<td class="instruction">LD B,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a34"></span>8A34</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="4">Jump to <a href="8833.html#8a4b">Draw_Scanline_Merge_Count</a> if bit 6 of the control byte isn't set, as there's no indent.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a35"></span>8A35</td>
+<td class="instruction">RLA</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a36"></span>8A36</td>
+<td class="instruction">RLA</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a37"></span>8A37</td>
+<td class="instruction">JP NC,<a href="8833.html#8a4b">Draw_Scanline_Merge_Count</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a3a"></span>8A3A</td>
+<td class="instruction">PUSH BC</td>
+<td class="comment-1" rowspan="5">Move the indent into bits 0-2.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a3b"></span>8A3B</td>
+<td class="instruction">RLA</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a3c"></span>8A3C</td>
+<td class="instruction">RLA</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a3d"></span>8A3D</td>
+<td class="instruction">RLA</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a3e"></span>8A3E</td>
+<td class="instruction">RLA</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a3f"></span>8A3F</td>
+<td class="instruction">AND %00000111</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-2.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a41"></span>8A41</td>
+<td class="instruction">LD C,A</td>
+<td class="comment-1" rowspan="6">Move the drawing address right by the indent.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a42"></span>8A42</td>
+<td class="instruction">LD B,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a44"></span>8A44</td>
+<td class="instruction">EX DE,HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a45"></span>8A45</td>
+<td class="instruction">ADD HL,BC</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a46"></span>8A46</td>
+<td class="instruction">EX DE,HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a47"></span>8A47</td>
+<td class="instruction">POP BC</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a48"></span>8A48</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="3">Fetch the control byte again.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a49"></span>8A49</td>
+<td class="instruction">RLA</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a4a"></span>8A4A</td>
+<td class="instruction">RLA</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Merge_Count</td>
+<td class="address-2"><span id="8a4b"></span>8A4B</td>
+<td class="instruction">RRA</td>
+<td class="comment-1" rowspan="2">Put the control byte back as it was.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a4c"></span>8A4C</td>
+<td class="instruction">RRA</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a4d"></span>8A4D</td>
+<td class="instruction">AND %00000111</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-2, the number of pixel bytes.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a4f"></span>8A4F</td>
+<td class="instruction">JP Z,<a href="8833.html#8ac6">Draw_Scanline_Merge_Empty</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8833.html#8ac6">Draw_Scanline_Merge_Empty</a> if there aren't any.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a52"></span>8A52</td>
+<td class="instruction">LD B,A</td>
+<td class="comment-1" rowspan="4">Store the number in <span class="register">B</span>, and jump to <a href="8833.html#8a5b">Draw_Scanline_Merge_Skip_Empty</a> if *<a href="8AE9.html#8b0a">Graphic_Shifted</a> shows the scanline wasn't shifted.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a53"></span>8A53</td>
+<td class="instruction">LD A,($8B0A)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a56"></span>8A56</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a57"></span>8A57</td>
+<td class="instruction">JP Z,<a href="8833.html#8a5b">Draw_Scanline_Merge_Skip_Empty</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a5a"></span>8A5A</td>
+<td class="instruction">INC B</td>
+<td class="comment-1" rowspan="1">Count the extra byte too.</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Merge_Skip_Empty</td>
+<td class="address-2"><span id="8a5b"></span>8A5B</td>
+<td class="instruction">INC HL</td>
+<td class="comment-1" rowspan="2">Point to the first pixel byte, and leave it out of the count.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a5c"></span>8A5C</td>
+<td class="instruction">DEC B</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a5d"></span>8A5D</td>
+<td class="instruction">LD A,($8AFF)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="8833.html#8a65">Draw_Scanline_Merge_Skip_First</a> if *<a href="8AE9.html#8aff">Last_Byte_Empty</a> shows the last byte isn't empty.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a60"></span>8A60</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a61"></span>8A61</td>
+<td class="instruction">JP Z,<a href="8833.html#8a65">Draw_Scanline_Merge_Skip_First</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a64"></span>8A64</td>
+<td class="instruction">DEC B</td>
+<td class="comment-1" rowspan="1">Leave the last byte out.</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Merge_Skip_First</td>
+<td class="address-2"><span id="8a65"></span>8A65</td>
+<td class="instruction">LD A,($8AFE)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="8833.html#8a6f">Draw_Scanline_Merge_Test_Single</a> if *<a href="8AE9.html#8afe">First_Byte_Empty</a> shows the first byte isn't empty.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a68"></span>8A68</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a69"></span>8A69</td>
+<td class="instruction">JP Z,<a href="8833.html#8a6f">Draw_Scanline_Merge_Test_Single</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a6c"></span>8A6C</td>
+<td class="instruction">INC DE</td>
+<td class="comment-1" rowspan="3">Skip the first byte.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a6d"></span>8A6D</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a6e"></span>8A6E</td>
+<td class="instruction">DEC B</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Merge_Test_Single</td>
+<td class="address-2"><span id="8a6f"></span>8A6F</td>
+<td class="instruction">LD A,B</td>
+<td class="comment-1" rowspan="3">Jump to <a href="8833.html#8aa5">Draw_Scanline_Merge_Single</a> if there's only one byte to draw.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a70"></span>8A70</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a71"></span>8A71</td>
+<td class="instruction">JP Z,<a href="8833.html#8aa5">Draw_Scanline_Merge_Single</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="8a74"></span>
+<div class="comments">
+<div class="paragraph">
+The first and last bytes keep whatever is already in the fighter buffer beside the fighter. The bytes between them replace it.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a74"></span>8A74</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="13">Mask the byte in the fighter buffer using <a href="B500.html">Left_Mask</a>, and merge in the first pixel byte.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a75"></span>8A75</td>
+<td class="instruction">EX AF,AF'</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a76"></span>8A76</td>
+<td class="instruction">LD A,(DE)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a77"></span>8A77</td>
+<td class="instruction">EX AF,AF'</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a78"></span>8A78</td>
+<td class="instruction">EXX</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a79"></span>8A79</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a7a"></span>8A7A</td>
+<td class="instruction">LD H,$B5</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a7c"></span>8A7C</td>
+<td class="instruction">LD L,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a7d"></span>8A7D</td>
+<td class="instruction">EX AF,AF'</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a7e"></span>8A7E</td>
+<td class="instruction">AND L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a7f"></span>8A7F</td>
+<td class="instruction">EXX</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a80"></span>8A80</td>
+<td class="instruction">OR (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a81"></span>8A81</td>
+<td class="instruction">LD (DE),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a82"></span>8A82</td>
+<td class="instruction">INC DE</td>
+<td class="comment-1" rowspan="2">Move on to the next byte.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a83"></span>8A83</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a84"></span>8A84</td>
+<td class="instruction">DEC B</td>
+<td class="comment-1" rowspan="2">Jump to <a href="8833.html#8a8d">Draw_Scanline_Merge_Last</a> if this is the last byte.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a85"></span>8A85</td>
+<td class="instruction">JP Z,<a href="8833.html#8a8d">Draw_Scanline_Merge_Last</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a88"></span>8A88</td>
+<td class="instruction">LD C,B</td>
+<td class="comment-1" rowspan="3">Copy all of the bytes between the first and the last.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a89"></span>8A89</td>
+<td class="instruction">LD B,$00</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a8b"></span>8A8B</td>
+<td class="instruction">LDIR</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Merge_Last</td>
+<td class="address-2"><span id="8a8d"></span>8A8D</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="13">Mask the byte in the fighter buffer using <a href="B600.html">Right_Mask</a>, and merge in the last pixel byte.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a8e"></span>8A8E</td>
+<td class="instruction">EX AF,AF'</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a8f"></span>8A8F</td>
+<td class="instruction">LD A,(DE)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a90"></span>8A90</td>
+<td class="instruction">EX AF,AF'</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a91"></span>8A91</td>
+<td class="instruction">EXX</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a92"></span>8A92</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a93"></span>8A93</td>
+<td class="instruction">LD H,$B6</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a95"></span>8A95</td>
+<td class="instruction">LD L,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a96"></span>8A96</td>
+<td class="instruction">EX AF,AF'</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a97"></span>8A97</td>
+<td class="instruction">AND L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a98"></span>8A98</td>
+<td class="instruction">EXX</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a99"></span>8A99</td>
+<td class="instruction">OR (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a9a"></span>8A9A</td>
+<td class="instruction">LD (DE),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a9b"></span>8A9B</td>
+<td class="instruction">LD HL,($8B14)</td>
+<td class="comment-1" rowspan="2">Fetch the addresses for the next scanline from *<a href="8AE9.html#8b14">Next_Scanline_Address</a> and *<a href="8AE9.html#8b16">Next_Drawing_Address</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8a9e"></span>8A9E</td>
+<td class="instruction">LD DE,($8B16)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8aa2"></span>8AA2</td>
+<td class="instruction">JP <a href="8833.html#8833">Draw_Scanline</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8833.html">Draw_Scanline</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="8aa5"></span>
+<div class="comments">
+<div class="paragraph">
+There's only one byte, so it needs both masks.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Merge_Single</td>
+<td class="address-2"><span id="8aa5"></span>8AA5</td>
+<td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="20">Combine the masks from <a href="B500.html">Left_Mask</a> and <a href="B600.html">Right_Mask</a>, use them on the byte in the fighter buffer and merge in the pixel byte.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8aa6"></span>8AA6</td>
+<td class="instruction">EX AF,AF'</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8aa7"></span>8AA7</td>
+<td class="instruction">LD A,(DE)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8aa8"></span>8AA8</td>
+<td class="instruction">EX AF,AF'</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8aa9"></span>8AA9</td>
+<td class="instruction">EXX</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8aaa"></span>8AAA</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8aab"></span>8AAB</td>
+<td class="instruction">LD H,$B5</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8aad"></span>8AAD</td>
+<td class="instruction">LD C,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8aae"></span>8AAE</td>
+<td class="instruction">LD H,$B6</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8ab0"></span>8AB0</td>
+<td class="instruction">LD L,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8ab1"></span>8AB1</td>
+<td class="instruction">EX AF,AF'</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8ab2"></span>8AB2</td>
+<td class="instruction">PUSH AF</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8ab3"></span>8AB3</td>
+<td class="instruction">LD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8ab4"></span>8AB4</td>
+<td class="instruction">OR C</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8ab5"></span>8AB5</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8ab6"></span>8AB6</td>
+<td class="instruction">POP AF</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8ab7"></span>8AB7</td>
+<td class="instruction">AND L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8ab8"></span>8AB8</td>
+<td class="instruction">EXX</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8ab9"></span>8AB9</td>
+<td class="instruction">OR (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8aba"></span>8ABA</td>
+<td class="instruction">LD (DE),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8abb"></span>8ABB</td>
+<td class="instruction">EX AF,AF'</td>
+<td class="comment-1" rowspan="1">Switch back to the main accumulator.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8abc"></span>8ABC</td>
+<td class="instruction">LD HL,($8B14)</td>
+<td class="comment-1" rowspan="2">Fetch the addresses for the next scanline from *<a href="8AE9.html#8b14">Next_Scanline_Address</a> and *<a href="8AE9.html#8b16">Next_Drawing_Address</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8abf"></span>8ABF</td>
+<td class="instruction">LD DE,($8B16)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8ac3"></span>8AC3</td>
+<td class="instruction">JP <a href="8833.html#8833">Draw_Scanline</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8833.html">Draw_Scanline</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="8ac6"></span>
+<div class="comments">
+<div class="paragraph">
+This scanline is empty.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Merge_Empty</td>
+<td class="address-2"><span id="8ac6"></span>8AC6</td>
+<td class="instruction">LD HL,($8B14)</td>
+<td class="comment-1" rowspan="2">Fetch the addresses for the next scanline from *<a href="8AE9.html#8b14">Next_Scanline_Address</a> and *<a href="8AE9.html#8b16">Next_Drawing_Address</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8ac9"></span>8AC9</td>
+<td class="instruction">LD DE,($8B16)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="8acd"></span>8ACD</td>
+<td class="instruction">JP <a href="8833.html#8833">Draw_Scanline</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8833.html">Draw_Scanline</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="8ad0"></span>
+<div class="comments">
+<div class="paragraph">
+The whole graphic has been drawn.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Draw_Scanline_Finished</td>
+<td class="address-2"><span id="8ad0"></span>8AD0</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -397,13 +2544,13 @@ Prev: <a href="8803.html">8803</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#8833">Map</a></td>
 <td class="next">
-Next: <a href="8898.html">8898</a>
+Next: <a href="8AD1.html">8AD1</a>
 </td>
 </tr>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/34867.html">Switch to decimal</a>.</div>

@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Routine at 35615</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Routine at 35615. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Routine at 35615" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Routine at 35615. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/35615.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/35615.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Routine at 35615",
+"name": "The Way Of The Exploding Fist: Routine at 35615",
+"description": "The Way Of The Exploding Fist: Routine at 35615. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/35615.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Routine at 35615"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/35615.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Google Analytics, loaded only after cookie consent -->
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+</head>
+<body class="Asm-c">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Routines</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="35561.html">35561</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#35615">Map</a></td>
+<td class="next">
+Next: <a href="35794.html">35794</a>
+</td>
+</tr>
+</table>
+<div class="description">35615: Read Controls</div>
+<table class="disassembly">
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="details">
+<div class="paragraph">
+Used by the routine at <a href="38725.html">Update_Fight</a>.
+</div>
+<div class="paragraph">
+Reads the keys or joystick a player is using.
+</div>
+</div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">Player number</td>
+</tr>
+</table>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">Controls being pressed (bit 0 is up, bit 1 is down, bit 2 is left, bit 3 is right and bit 4 is fire)</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Read_Controls</td>
+<td class="address-2"><span id="35615"></span>35615</td>
+<td class="instruction">CP 1</td>
+<td class="comment-1" rowspan="2">Jump to <a href="35615.html#35626">Read_Controls_Player_Two</a> if this is for player 2.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35617"></span>35617</td>
+<td class="instruction">JP NZ,<a href="35615.html#35626">Read_Controls_Player_Two</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35620"></span>35620</td>
+<td class="instruction">LD HL,(35794)</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at player 1's controls, using *<a href="35794.html">Player_1_Controls</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35623"></span>35623</td>
+<td class="instruction">JP <a href="35615.html#35629">Read_Controls_Test_Kempston</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="35615.html#35629">Read_Controls_Test_Kempston</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="35626"></span>
+<div class="comments">
+<div class="paragraph">
+Player 2 has their own controls.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Read_Controls_Player_Two</td>
+<td class="address-2"><span id="35626"></span>35626</td>
+<td class="instruction">LD HL,(35814)</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at player 2's controls, using *<a href="35814.html">Player_2_Controls</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="35629"></span>
+<div class="comments">
+<div class="paragraph">
+A Kempston joystick is read differently to the keyboard, so find out if this is one.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Read_Controls_Test_Kempston</td>
+<td class="address-2"><span id="35629"></span>35629</td>
+<td class="instruction">LD A,0</td>
+<td class="comment-1" rowspan="2">Write 0 to *<a href="36877.html">Flag_Kempston</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35631"></span>35631</td>
+<td class="instruction">LD (36877),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35634"></span>35634</td>
+<td class="instruction">PUSH DE</td>
+<td class="comment-1" rowspan="2">Stash <span class="register">DE</span> and the controls pointer on the stack.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35635"></span>35635</td>
+<td class="instruction">PUSH HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35636"></span>35636</td>
+<td class="instruction">LD DE,35906</td>
+<td class="comment-1" rowspan="4">Jump to <a href="35615.html#35650">Read_Controls_Start</a> if the controls aren't <a href="35906.html">Kempston</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35639"></span>35639</td>
+<td class="instruction">XOR A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35640"></span>35640</td>
+<td class="instruction">SBC HL,DE</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35642"></span>35642</td>
+<td class="instruction">JP NZ,<a href="35615.html#35650">Read_Controls_Start</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35645"></span>35645</td>
+<td class="instruction">LD A,1</td>
+<td class="comment-1" rowspan="2">Write 1 to *<a href="36877.html">Flag_Kempston</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35647"></span>35647</td>
+<td class="instruction">LD (36877),A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="35650"></span>
+<div class="comments">
+<div class="paragraph">
+Test each control in turn. The diagonals have their own keys, which set two bits at once.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Read_Controls_Start</td>
+<td class="address-2"><span id="35650"></span>35650</td>
+<td class="instruction">POP HL</td>
+<td class="comment-1" rowspan="2">Restore the controls pointer and <span class="register">DE</span> from the stack.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35651"></span>35651</td>
+<td class="instruction">POP DE</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35652"></span>35652</td>
+<td class="instruction">LD C,0</td>
+<td class="comment-1" rowspan="1">Start with nothing pressed in <span class="register">C</span>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35654"></span>35654</td>
+<td class="instruction">CALL <a href="35615.html#35752">Test_Control</a></td>
+<td class="comment-1" rowspan="2">Jump to <a href="35615.html#35662">Read_Controls_Up_Right</a> if "up" isn't pressed.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35657"></span>35657</td>
+<td class="instruction">JP Z,<a href="35615.html#35662">Read_Controls_Up_Right</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35660"></span>35660</td>
+<td class="instruction">SET 0,C</td>
+<td class="comment-1" rowspan="1">Set bit 0.</td>
+</tr>
+<tr>
+<td class="asm-label">Read_Controls_Up_Right</td>
+<td class="address-2"><span id="35662"></span>35662</td>
+<td class="instruction">INC HL</td>
+<td class="comment-1" rowspan="4">Move on to the next control. Jump to <a href="35615.html#35674">Read_Controls_Right</a> if "up and right" isn't pressed.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35663"></span>35663</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35664"></span>35664</td>
+<td class="instruction">CALL <a href="35615.html#35752">Test_Control</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35667"></span>35667</td>
+<td class="instruction">JP Z,<a href="35615.html#35674">Read_Controls_Right</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35670"></span>35670</td>
+<td class="instruction">SET 0,C</td>
+<td class="comment-1" rowspan="2">Set bits 0 and 3.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35672"></span>35672</td>
+<td class="instruction">SET 3,C</td>
+</tr>
+<tr>
+<td class="asm-label">Read_Controls_Right</td>
+<td class="address-2"><span id="35674"></span>35674</td>
+<td class="instruction">INC HL</td>
+<td class="comment-1" rowspan="4">Move on to the next control. Jump to <a href="35615.html#35684">Read_Controls_Down_Right</a> if "right" isn't pressed.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35675"></span>35675</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35676"></span>35676</td>
+<td class="instruction">CALL <a href="35615.html#35752">Test_Control</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35679"></span>35679</td>
+<td class="instruction">JP Z,<a href="35615.html#35684">Read_Controls_Down_Right</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35682"></span>35682</td>
+<td class="instruction">SET 3,C</td>
+<td class="comment-1" rowspan="1">Set bit 3.</td>
+</tr>
+<tr>
+<td class="asm-label">Read_Controls_Down_Right</td>
+<td class="address-2"><span id="35684"></span>35684</td>
+<td class="instruction">INC HL</td>
+<td class="comment-1" rowspan="4">Move on to the next control. Jump to <a href="35615.html#35696">Read_Controls_Down</a> if "down and right" isn't pressed.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35685"></span>35685</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35686"></span>35686</td>
+<td class="instruction">CALL <a href="35615.html#35752">Test_Control</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35689"></span>35689</td>
+<td class="instruction">JP Z,<a href="35615.html#35696">Read_Controls_Down</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35692"></span>35692</td>
+<td class="instruction">SET 1,C</td>
+<td class="comment-1" rowspan="2">Set bits 1 and 3.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35694"></span>35694</td>
+<td class="instruction">SET 3,C</td>
+</tr>
+<tr>
+<td class="asm-label">Read_Controls_Down</td>
+<td class="address-2"><span id="35696"></span>35696</td>
+<td class="instruction">INC HL</td>
+<td class="comment-1" rowspan="4">Move on to the next control. Jump to <a href="35615.html#35706">Read_Controls_Down_Left</a> if "down" isn't pressed.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35697"></span>35697</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35698"></span>35698</td>
+<td class="instruction">CALL <a href="35615.html#35752">Test_Control</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35701"></span>35701</td>
+<td class="instruction">JP Z,<a href="35615.html#35706">Read_Controls_Down_Left</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35704"></span>35704</td>
+<td class="instruction">SET 1,C</td>
+<td class="comment-1" rowspan="1">Set bit 1.</td>
+</tr>
+<tr>
+<td class="asm-label">Read_Controls_Down_Left</td>
+<td class="address-2"><span id="35706"></span>35706</td>
+<td class="instruction">INC HL</td>
+<td class="comment-1" rowspan="4">Move on to the next control. Jump to <a href="35615.html#35718">Read_Controls_Left</a> if "down and left" isn't pressed.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35707"></span>35707</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35708"></span>35708</td>
+<td class="instruction">CALL <a href="35615.html#35752">Test_Control</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35711"></span>35711</td>
+<td class="instruction">JP Z,<a href="35615.html#35718">Read_Controls_Left</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35714"></span>35714</td>
+<td class="instruction">SET 1,C</td>
+<td class="comment-1" rowspan="2">Set bits 1 and 2.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35716"></span>35716</td>
+<td class="instruction">SET 2,C</td>
+</tr>
+<tr>
+<td class="asm-label">Read_Controls_Left</td>
+<td class="address-2"><span id="35718"></span>35718</td>
+<td class="instruction">INC HL</td>
+<td class="comment-1" rowspan="4">Move on to the next control. Jump to <a href="35615.html#35728">Read_Controls_Up_Left</a> if "left" isn't pressed.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35719"></span>35719</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35720"></span>35720</td>
+<td class="instruction">CALL <a href="35615.html#35752">Test_Control</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35723"></span>35723</td>
+<td class="instruction">JP Z,<a href="35615.html#35728">Read_Controls_Up_Left</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35726"></span>35726</td>
+<td class="instruction">SET 2,C</td>
+<td class="comment-1" rowspan="1">Set bit 2.</td>
+</tr>
+<tr>
+<td class="asm-label">Read_Controls_Up_Left</td>
+<td class="address-2"><span id="35728"></span>35728</td>
+<td class="instruction">INC HL</td>
+<td class="comment-1" rowspan="4">Move on to the next control. Jump to <a href="35615.html#35740">Read_Controls_Fire</a> if "up and left" isn't pressed.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35729"></span>35729</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35730"></span>35730</td>
+<td class="instruction">CALL <a href="35615.html#35752">Test_Control</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35733"></span>35733</td>
+<td class="instruction">JP Z,<a href="35615.html#35740">Read_Controls_Fire</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35736"></span>35736</td>
+<td class="instruction">SET 0,C</td>
+<td class="comment-1" rowspan="2">Set bits 0 and 2.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35738"></span>35738</td>
+<td class="instruction">SET 2,C</td>
+</tr>
+<tr>
+<td class="asm-label">Read_Controls_Fire</td>
+<td class="address-2"><span id="35740"></span>35740</td>
+<td class="instruction">INC HL</td>
+<td class="comment-1" rowspan="4">Move on to the next control. Jump to <a href="35615.html#35750">Read_Controls_Return</a> if "fire" isn't pressed.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35741"></span>35741</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35742"></span>35742</td>
+<td class="instruction">CALL <a href="35615.html#35752">Test_Control</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35745"></span>35745</td>
+<td class="instruction">JP Z,<a href="35615.html#35750">Read_Controls_Return</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35748"></span>35748</td>
+<td class="instruction">SET 4,C</td>
+<td class="comment-1" rowspan="1">Set bit 4.</td>
+</tr>
+<tr>
+<td class="asm-label">Read_Controls_Return</td>
+<td class="address-2"><span id="35750"></span>35750</td>
+<td class="instruction">LD A,C</td>
+<td class="comment-1" rowspan="1">Copy the result to <span class="register">A</span>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35751"></span>35751</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="35752"></span>
+<div class="comments">
+<div class="paragraph">
+Tests one control. The first byte is the bit to test, and the second is the high byte of the keyboard port. The zero flag is set if the control isn't pressed.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Test_Control</td>
+<td class="address-2"><span id="35752"></span>35752</td>
+<td class="instruction">PUSH HL</td>
+<td class="comment-1" rowspan="3">Stash the controls pointer, the result and <span class="register">DE</span> on the stack.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35753"></span>35753</td>
+<td class="instruction">PUSH BC</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35754"></span>35754</td>
+<td class="instruction">PUSH DE</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35755"></span>35755</td>
+<td class="instruction">LD D,(HL)</td>
+<td class="comment-1" rowspan="3">Fetch the bit into <span class="register">D</span>, and the port into <span class="register">B</span>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35756"></span>35756</td>
+<td class="instruction">INC HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35757"></span>35757</td>
+<td class="instruction">LD B,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35758"></span>35758</td>
+<td class="instruction">LD A,B</td>
+<td class="comment-1" rowspan="8">Jump to <a href="35615.html#35775">Test_Control_Kempston</a> if *<a href="36877.html">Flag_Kempston</a> is set, keeping the port in <span class="register">A</span>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35759"></span>35759</td>
+<td class="instruction">PUSH BC</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35760"></span>35760</td>
+<td class="instruction">LD B,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35761"></span>35761</td>
+<td class="instruction">LD A,(36877)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35764"></span>35764</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35765"></span>35765</td>
+<td class="instruction">LD A,B</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35766"></span>35766</td>
+<td class="instruction">POP BC</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35767"></span>35767</td>
+<td class="instruction">JP NZ,<a href="35615.html#35775">Test_Control_Kempston</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35770"></span>35770</td>
+<td class="instruction">IN A,(254)</td>
+<td class="comment-1" rowspan="1">Read from the keyboard.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35772"></span>35772</td>
+<td class="instruction">JP <a href="35615.html#35779">Test_Control_Check</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="35615.html#35779">Test_Control_Check</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="35775"></span>
+<div class="comments">
+<div class="paragraph">
+Read the joystick instead.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Test_Control_Kempston</td>
+<td class="address-2"><span id="35775"></span>35775</td>
+<td class="instruction">LD A,0</td>
+<td class="comment-1" rowspan="2">Read from the Kempston joystick.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35777"></span>35777</td>
+<td class="instruction">IN A,(31)</td>
+</tr>
+<tr>
+<td class="asm-label">Test_Control_Check</td>
+<td class="address-2"><span id="35779"></span>35779</td>
+<td class="instruction">LD B,A</td>
+<td class="comment-1" rowspan="5">Jump to <a href="35615.html#35789">Test_Control_Return</a> if *<a href="36877.html">Flag_Kempston</a> is set, keeping the reading in <span class="register">A</span>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35780"></span>35780</td>
+<td class="instruction">LD A,(36877)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35783"></span>35783</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35784"></span>35784</td>
+<td class="instruction">LD A,B</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35785"></span>35785</td>
+<td class="instruction">JP NZ,<a href="35615.html#35789">Test_Control_Return</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35788"></span>35788</td>
+<td class="instruction">CPL</td>
+<td class="comment-1" rowspan="1">Flip all of the bits, as a pressed key reads as zero.</td>
+</tr>
+<tr>
+<td class="asm-label">Test_Control_Return</td>
+<td class="address-2"><span id="35789"></span>35789</td>
+<td class="instruction">AND D</td>
+<td class="comment-1" rowspan="1">Keep only the bit for this control.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35790"></span>35790</td>
+<td class="instruction">POP DE</td>
+<td class="comment-1" rowspan="3">Restore <span class="register">DE</span>, the result and the controls pointer from the stack.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35791"></span>35791</td>
+<td class="instruction">POP BC</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35792"></span>35792</td>
+<td class="instruction">POP HL</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="35793"></span>35793</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="35561.html">35561</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#35615">Map</a></td>
+<td class="next">
+Next: <a href="35794.html">35794</a>
+</td>
+</tr>
+</table>
+<footer>
+<div class="release"></div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../../asm/8B1F.html">Switch to hexadecimal</a>.</div>
+</footer>
+</body>
+</html>

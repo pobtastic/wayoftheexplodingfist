@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Data at 43277</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Data at 43277. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Data at 43277" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Data at 43277. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/43277.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/43277.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Data at 43277",
+"name": "The Way Of The Exploding Fist: Data at 43277",
+"description": "The Way Of The Exploding Fist: Data at 43277. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/43277.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Data at 43277"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/43277.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Google Analytics, loaded only after cookie consent -->
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+</head>
+<body class="Asm-b">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Data</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="43272.html">43272</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#43277">Map</a></td>
+<td class="next">
+Next: <a href="43502.html">43502</a>
+</td>
+</tr>
+</table>
+<div class="description">43277: Attack Tables</div>
+<table class="disassembly">
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="details">
+<div class="paragraph">
+Each table has one entry for each of the moves 0 to 24. These are the attacks, with the frame they land on; <table class="default">
+<tr>
+<th colspan="1" rowspan="1">Move</th>
+<th colspan="1" rowspan="1">Frame</th>
+<th colspan="1" rowspan="1">Attack</th>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">6</td>
+<td class="centre" colspan="1" rowspan="1">7</td>
+<td class="centre" colspan="1" rowspan="1">Punch</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">7</td>
+<td class="centre" colspan="1" rowspan="1">13</td>
+<td class="centre" colspan="1" rowspan="1">Low punch</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">10</td>
+<td class="centre" colspan="1" rowspan="1">16</td>
+<td class="centre" colspan="1" rowspan="1">Low sweep</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">11</td>
+<td class="centre" colspan="1" rowspan="1">8</td>
+<td class="centre" colspan="1" rowspan="1">Low kick</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">12</td>
+<td class="centre" colspan="1" rowspan="1">5</td>
+<td class="centre" colspan="1" rowspan="1">Kick</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">13</td>
+<td class="centre" colspan="1" rowspan="1">11</td>
+<td class="centre" colspan="1" rowspan="1">High kick</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">14</td>
+<td class="centre" colspan="1" rowspan="1">58</td>
+<td class="centre" colspan="1" rowspan="1">Flying kick</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">15</td>
+<td class="centre" colspan="1" rowspan="1">18</td>
+<td class="centre" colspan="1" rowspan="1">Kick behind</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">16</td>
+<td class="centre" colspan="1" rowspan="1">57</td>
+<td class="centre" colspan="1" rowspan="1">Low sweep behind</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">17</td>
+<td class="centre" colspan="1" rowspan="1">36</td>
+<td class="centre" colspan="1" rowspan="1">Turning kick</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">24</td>
+<td class="centre" colspan="1" rowspan="1">19</td>
+<td class="centre" colspan="1" rowspan="1">Short punch</td>
+</tr>
+</table>
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="43277"></span>
+<div class="comments">
+<div class="paragraph">
+1 if the move is an attack.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Move_Is_Attack</td>
+<td class="address-1"><span id="43277"></span>43277</td>
+<td class="instruction">DEFB 0,0,0,0,0,0,1,1</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43285"></span>43285</td>
+<td class="instruction">DEFB 0,0,1,1,1,1,1,1</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43293"></span>43293</td>
+<td class="instruction">DEFB 1,1,0,0,0,0,0,0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43301"></span>43301</td>
+<td class="instruction">DEFB 1</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="43302"></span>
+<div class="comments">
+<div class="paragraph">
+The move <a href="39200.html">Handler_FighterMoves</a> blocks this attack with.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Move_Block</td>
+<td class="address-1"><span id="43302"></span>43302</td>
+<td class="instruction">DEFB 0,0,0,0,0,0,20,19</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43310"></span>43310</td>
+<td class="instruction">DEFB 0,0,5,19,19,20,20,20</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43318"></span>43318</td>
+<td class="instruction">DEFB 5,20,0,0,0,0,0,0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43326"></span>43326</td>
+<td class="instruction">DEFB 19</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="43327"></span>
+<div class="comments">
+<div class="paragraph">
+How far off the reach can be and still score a full yin-yang.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Move_Full_Point_Limit</td>
+<td class="address-1"><span id="43327"></span>43327</td>
+<td class="instruction">DEFB 0,0,0,0,0,0,2,2</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43335"></span>43335</td>
+<td class="instruction">DEFB 0,0,3,1,2,2,2,2</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43343"></span>43343</td>
+<td class="instruction">DEFB 3,3,0,0,0,0,0,0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43351"></span>43351</td>
+<td class="instruction">DEFB 2</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="43352"></span>
+<div class="comments">
+<div class="paragraph">
+How far off the reach can be and still score half a yin-yang.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Move_Half_Point_Limit</td>
+<td class="address-1"><span id="43352"></span>43352</td>
+<td class="instruction">DEFB 0,0,0,0,0,0,7,8</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43360"></span>43360</td>
+<td class="instruction">DEFB 0,0,10,6,8,5,5,4</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43368"></span>43368</td>
+<td class="instruction">DEFB 10,8,0,0,0,0,0,0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43376"></span>43376</td>
+<td class="instruction">DEFB 5</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="43377"></span>
+<div class="comments">
+<div class="paragraph">
+The frame the attack lands on.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Move_Hit_Frame</td>
+<td class="address-1"><span id="43377"></span>43377</td>
+<td class="instruction">DEFB 0,0,0,0,0,0,7,13</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43385"></span>43385</td>
+<td class="instruction">DEFB 0,0,16,8,5,11,58,18</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43393"></span>43393</td>
+<td class="instruction">DEFB 57,36,0,0,0,0,0,0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43401"></span>43401</td>
+<td class="instruction">DEFB 19</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="43402"></span>
+<div class="comments">
+<div class="paragraph">
+Reach tables for fighters facing in opposite directions.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Move_Reach_Opposite_Directions</td>
+<td class="address-1"><span id="43402"></span>43402</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43404"></span>43404</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43406"></span>43406</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43408"></span>43408</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43410"></span>43410</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43412"></span>43412</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43414"></span>43414</td>
+<td class="instruction">DEFW <a href="47616.html">Attack_Reaches</a></td>
+<td class="comment-1" rowspan="1">Move 6: <a href="47616.html">Attack_Reaches</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43416"></span>43416</td>
+<td class="instruction">DEFW <a href="47616.html#47675">Reach_Opposite_Directions_Low_Punch</a></td>
+<td class="comment-1" rowspan="1">Move 7: <a href="47616.html#47675">Reach_Opposite_Directions_Low_Punch</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43418"></span>43418</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43420"></span>43420</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43422"></span>43422</td>
+<td class="instruction">DEFW <a href="47616.html#47734">Reach_Opposite_Directions_Low_Sweep</a></td>
+<td class="comment-1" rowspan="1">Move 10: <a href="47616.html#47734">Reach_Opposite_Directions_Low_Sweep</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43424"></span>43424</td>
+<td class="instruction">DEFW <a href="47616.html#47793">Reach_Opposite_Directions_Low_Kick</a></td>
+<td class="comment-1" rowspan="1">Move 11: <a href="47616.html#47793">Reach_Opposite_Directions_Low_Kick</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43426"></span>43426</td>
+<td class="instruction">DEFW <a href="47616.html#47852">Reach_Opposite_Directions_Kick</a></td>
+<td class="comment-1" rowspan="1">Move 12: <a href="47616.html#47852">Reach_Opposite_Directions_Kick</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43428"></span>43428</td>
+<td class="instruction">DEFW <a href="47616.html#47911">Reach_Opposite_Directions_High_Kick</a></td>
+<td class="comment-1" rowspan="1">Move 13: <a href="47616.html#47911">Reach_Opposite_Directions_High_Kick</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43430"></span>43430</td>
+<td class="instruction">DEFW <a href="47616.html#47970">Reach_Opposite_Directions_Flying_Kick</a></td>
+<td class="comment-1" rowspan="1">Move 14: <a href="47616.html#47970">Reach_Opposite_Directions_Flying_Kick</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43432"></span>43432</td>
+<td class="instruction">DEFW <a href="47616.html#48029">Reach_Opposite_Directions_Kick_Behind</a></td>
+<td class="comment-1" rowspan="1">Move 15: <a href="47616.html#48029">Reach_Opposite_Directions_Kick_Behind</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43434"></span>43434</td>
+<td class="instruction">DEFW <a href="47616.html#48088">Reach_Opposite_Directions_Low_Sweep_Behind</a></td>
+<td class="comment-1" rowspan="1">Move 16: <a href="47616.html#48088">Reach_Opposite_Directions_Low_Sweep_Behind</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43436"></span>43436</td>
+<td class="instruction">DEFW <a href="47616.html#48147">Reach_Opposite_Directions_Turning_Kick</a></td>
+<td class="comment-1" rowspan="1">Move 17: <a href="47616.html#48147">Reach_Opposite_Directions_Turning_Kick</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43438"></span>43438</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43440"></span>43440</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43442"></span>43442</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43444"></span>43444</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43446"></span>43446</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43448"></span>43448</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43450"></span>43450</td>
+<td class="instruction">DEFW <a href="47616.html#48206">Reach_Opposite_Directions_Short_Punch</a></td>
+<td class="comment-1" rowspan="1">Move 24: <a href="47616.html#48206">Reach_Opposite_Directions_Short_Punch</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="43452"></span>
+<div class="comments">
+<div class="paragraph">
+Reach tables for fighters facing the same way.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Move_Reach_Same_Direction</td>
+<td class="address-1"><span id="43452"></span>43452</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43454"></span>43454</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43456"></span>43456</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43458"></span>43458</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43460"></span>43460</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43462"></span>43462</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43464"></span>43464</td>
+<td class="instruction">DEFW <a href="47616.html#48265">Reach_Same_Direction_Punch</a></td>
+<td class="comment-1" rowspan="1">Move 6: <a href="47616.html#48265">Reach_Same_Direction_Punch</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43466"></span>43466</td>
+<td class="instruction">DEFW <a href="47616.html#48324">Reach_Same_Direction_Low_Punch</a></td>
+<td class="comment-1" rowspan="1">Move 7: <a href="47616.html#48324">Reach_Same_Direction_Low_Punch</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43468"></span>43468</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43470"></span>43470</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43472"></span>43472</td>
+<td class="instruction">DEFW <a href="47616.html#48383">Reach_Same_Direction_Low_Sweep</a></td>
+<td class="comment-1" rowspan="1">Move 10: <a href="47616.html#48383">Reach_Same_Direction_Low_Sweep</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43474"></span>43474</td>
+<td class="instruction">DEFW <a href="47616.html#48442">Reach_Same_Direction_Low_Kick</a></td>
+<td class="comment-1" rowspan="1">Move 11: <a href="47616.html#48442">Reach_Same_Direction_Low_Kick</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43476"></span>43476</td>
+<td class="instruction">DEFW <a href="47616.html#48501">Reach_Same_Direction_Kick</a></td>
+<td class="comment-1" rowspan="1">Move 12: <a href="47616.html#48501">Reach_Same_Direction_Kick</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43478"></span>43478</td>
+<td class="instruction">DEFW <a href="47616.html#48560">Reach_Same_Direction_High_Kick</a></td>
+<td class="comment-1" rowspan="1">Move 13: <a href="47616.html#48560">Reach_Same_Direction_High_Kick</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43480"></span>43480</td>
+<td class="instruction">DEFW <a href="47616.html#48619">Reach_Same_Direction_Flying_Kick</a></td>
+<td class="comment-1" rowspan="1">Move 14: <a href="47616.html#48619">Reach_Same_Direction_Flying_Kick</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="43482"></span>
+<div class="comments">
+<div class="paragraph">
+This is a mistake. The other tables are 59 bytes apart, so this should be <a href="47616.html#48678">Reach_Same_Direction_Kick_Behind</a>. As it stands, move 15 uses the wrong reaches when both fighters are facing the same way, and <a href="47616.html#48678">Reach_Same_Direction_Kick_Behind</a> is never used. See <a href="../reference/bugs.html#the_kick_behind">The Kick Behind</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43482"></span>43482</td>
+<td class="instruction">DEFW 48806</td>
+<td class="comment-1" rowspan="1">Move 15: <a href="47616.html#48796">48806</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="43484"></span>
+<div class="comments">
+<div class="paragraph">
+The rest of the pointers are as expected.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43484"></span>43484</td>
+<td class="instruction">DEFW <a href="47616.html#48737">Reach_Same_Direction_Low_Sweep_Behind</a></td>
+<td class="comment-1" rowspan="1">Move 16: <a href="47616.html#48737">Reach_Same_Direction_Low_Sweep_Behind</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43486"></span>43486</td>
+<td class="instruction">DEFW <a href="47616.html#48796">Reach_Same_Direction_Turning_Kick</a></td>
+<td class="comment-1" rowspan="1">Move 17: <a href="47616.html#48796">Reach_Same_Direction_Turning_Kick</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43488"></span>43488</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43490"></span>43490</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43492"></span>43492</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43494"></span>43494</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43496"></span>43496</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43498"></span>43498</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43500"></span>43500</td>
+<td class="instruction">DEFW <a href="47616.html#48855">Reach_Same_Direction_Short_Punch</a></td>
+<td class="comment-1" rowspan="1">Move 24: <a href="47616.html#48855">Reach_Same_Direction_Short_Punch</a>.</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="43272.html">43272</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#43277">Map</a></td>
+<td class="next">
+Next: <a href="43502.html">43502</a>
+</td>
+</tr>
+</table>
+<footer>
+<div class="release"></div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../../asm/A90D.html">Switch to hexadecimal</a>.</div>
+</footer>
+</body>
+</html>

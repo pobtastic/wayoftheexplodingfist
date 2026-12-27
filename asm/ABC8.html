@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -93,7 +93,7 @@ Next: <a href="AC05.html">AC05</a>
 </td>
 </tr>
 </table>
-<div class="description">ABC8: Routine at ABC8</div>
+<div class="description">ABC8: Play Demo Bout</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -101,158 +101,227 @@ Next: <a href="AC05.html">AC05</a>
 <div class="paragraph">
 Used by the routine at <a href="AB70.html">Demo_Mode</a>.
 </div>
+<div class="paragraph">
+Plays rounds until a fighter has two full yin-yangs, or the time runs out.
+</div>
+</div>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">F</td>
+<td class="register-desc">Sign flag set if a game was started</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Demo_Bout</td>
+<td class="address-2"><span id="abc8"></span>ABC8</td>
+<td class="instruction">CALL <a href="AE26.html">Play_Round</a></td>
+<td class="comment-1" rowspan="3">Call <a href="AE26.html">Play_Round</a> and return if a game was started.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="abcb"></span>ABCB</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="abcc"></span>ABCC</td>
+<td class="instruction">RET M</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="abcd"></span>ABCD</td>
+<td class="instruction">CALL <a href="AF01.html">Check_For_Hit</a></td>
+<td class="comment-1" rowspan="2">Call <a href="AF01.html">Check_For_Hit</a> and jump to <a href="ABC8.html#abf1">Play_Demo_Bout_Next_Round</a> unless one fighter has been hit.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="abd0"></span>ABD0</td>
+<td class="instruction">JR Z,<a href="ABC8.html#abf1">Play_Demo_Bout_Next_Round</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="abd2"></span>ABD2</td>
+<td class="instruction">CALL <a href="900E.html">Yin_Yang_1UP</a></td>
+<td class="comment-1" rowspan="1">Call <a href="900E.html">Yin_Yang_1UP</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="abd5"></span>ABD5</td>
+<td class="instruction">CALL <a href="AF36.html">Award_1UP_Points</a></td>
+<td class="comment-1" rowspan="1">Call <a href="AF36.html">Award_1UP_Points</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="abd8"></span>ABD8</td>
+<td class="instruction">LD A,($AA03)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="ABC8.html#abea">Play_Demo_Bout_Test_1UP</a> if *<a href="AA01.html#aa03">1UP_Forced_Move</a> shows that 1UP wasn't the one who was hit.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="abdb"></span>ABDB</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="abdc"></span>ABDC</td>
+<td class="instruction">JR Z,<a href="ABC8.html#abea">Play_Demo_Bout_Test_1UP</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="abde"></span>
+<div class="comments">
+<div class="paragraph">
+2UP won the round, so check if they've won the bout.
+</div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="address-2"><span id="abc8"></span>ABC8</td>
-<td class="instruction">CALL <a href="AE26.html">$AE26</a></td>
-<td class="comment-1" rowspan="1">Call <a href="AE26.html">AE26</a>.</td>
-</tr>
-<tr>
-<td class="address-1"><span id="abcb"></span>ABCB</td>
-<td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="abcc"></span>ABCC</td>
-<td class="instruction">RET M</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="abcd"></span>ABCD</td>
-<td class="instruction">CALL <a href="AF01.html">$AF01</a></td>
-<td class="comment-1" rowspan="1">Call <a href="AF01.html">AF01</a>.</td>
-</tr>
-<tr>
-<td class="address-1"><span id="abd0"></span>ABD0</td>
-<td class="instruction">JR Z,<a href="ABC8.html#abf1">$ABF1</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="abd2"></span>ABD2</td>
-<td class="instruction">CALL <a href="900E.html">Yin_Yang_1UP</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="abd5"></span>ABD5</td>
-<td class="instruction">CALL <a href="AF36.html">$AF36</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="abd8"></span>ABD8</td>
-<td class="instruction">LD A,($AA03)</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="abdb"></span>ABDB</td>
-<td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
-<td class="address-1"><span id="abdc"></span>ABDC</td>
-<td class="instruction">JR Z,<a href="ABC8.html#abea">$ABEA</a></td>
-<td class="comment-1" rowspan="1"></td>
-</tr>
-<tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="abde"></span>ABDE</td>
 <td class="instruction">LD A,($AA41)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Jump to <a href="ABC8.html#abf1">Play_Demo_Bout_Next_Round</a> if *<a href="AA41.html">2UP_Yin_Yang</a> is less than 04.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="abe1"></span>ABE1</td>
 <td class="instruction">CP $04</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="abe3"></span>ABE3</td>
-<td class="instruction">JR C,<a href="ABC8.html#abf1">$ABF1</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR C,<a href="ABC8.html#abf1">Play_Demo_Bout_Next_Round</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="abe5"></span>ABE5</td>
-<td class="instruction">CALL <a href="AE26.html#ae9d">$AE9D</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="AE7A.html#ae9d">Play_2UP_Victory</a></td>
+<td class="comment-1" rowspan="1">Call <a href="AE7A.html#ae9d">Play_2UP_Victory</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="abe8"></span>ABE8</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Set <span class="register">A</span> to 00.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="abe9"></span>ABE9</td>
 <td class="instruction">RET</td>
 <td class="comment-1" rowspan="1">Return.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="abea"></span>
+<div class="comments">
+<div class="paragraph">
+Check if 1UP's yin-yang total has reached 04.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Demo_Bout_Test_1UP</td>
 <td class="address-2"><span id="abea"></span>ABEA</td>
 <td class="instruction">LD A,($AA01)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Jump to <a href="ABC8.html#ac00">Play_Demo_Bout_1UP_Won</a> if *<a href="AA01.html">1UP_Yin_Yang</a> is 04 or more.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="abed"></span>ABED</td>
 <td class="instruction">CP $04</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="abef"></span>ABEF</td>
-<td class="instruction">JR NC,<a href="ABC8.html#ac00">$AC00</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NC,<a href="ABC8.html#ac00">Play_Demo_Bout_1UP_Won</a></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="abf1"></span>
+<div class="comments">
+<div class="paragraph">
+Nobody has won yet.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Demo_Bout_Next_Round</td>
 <td class="address-2"><span id="abf1"></span>ABF1</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Write 00 to *<a href="AA06.html#aa08">1UP_Points_Awarded</a> and *<a href="AA41.html#aa48">2UP_Points_Awarded</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="abf2"></span>ABF2</td>
 <td class="instruction">LD ($AA08),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="abf5"></span>ABF5</td>
 <td class="instruction">LD ($AA48),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="abf8"></span>ABF8</td>
 <td class="instruction">LD A,($9C2B)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Jump to <a href="ABC8.html">Play_Demo_Bout</a> if *<a href="9C2B.html">Time_Up</a> shows there's still time left.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="abfb"></span>ABFB</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="abfc"></span>ABFC</td>
-<td class="instruction">JR Z,<a href="ABC8.html#abc8">$ABC8</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR Z,<a href="ABC8.html#abc8">Play_Demo_Bout</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="abfe"></span>ABFE</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Set <span class="register">A</span> to 00.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="abff"></span>ABFF</td>
 <td class="instruction">RET</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Return.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="ac00"></span>
+<div class="comments">
+<div class="paragraph">
+1UP has won the bout.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_Demo_Bout_1UP_Won</td>
 <td class="address-2"><span id="ac00"></span>AC00</td>
-<td class="instruction">CALL <a href="AE26.html#ae7a">$AE7A</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="AE7A.html">Play_1UP_Victory</a></td>
+<td class="comment-1" rowspan="1">Call <a href="AE7A.html">Play_1UP_Victory</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="ac03"></span>AC03</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Set <span class="register">A</span> to 00.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="ac04"></span>AC04</td>
 <td class="instruction">RET</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Return.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -268,7 +337,7 @@ Next: <a href="AC05.html">AC05</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/43976.html">Switch to decimal</a>.</div>

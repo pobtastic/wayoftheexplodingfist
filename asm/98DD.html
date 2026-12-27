@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-b">
 <table class="header">
@@ -93,60 +93,203 @@ Next: <a href="9920.html">9920</a>
 </td>
 </tr>
 </table>
-<div class="description">98DD: Data block at 98DD</div>
+<div class="description">98DD: Control Moves</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Read by <a href="9745.html#98a0">Game_Over_11</a>. The index runs from 00 to 1F, and the same index is also used 21 bytes further on.
+The move for each combination of controls, used by <a href="9745.html#98a0">Controls_To_Move</a>. Bits 0-4 of the index are up, down, left, right and fire.
 </div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="98dd"></span>
+<div class="comments">
+<div class="paragraph">
+When the fighter is facing right. <table class="default">
+<tr>
+<th colspan="1" rowspan="1">Direction</th>
+<th colspan="1" rowspan="1">Move</th>
+<th colspan="1" rowspan="1">Move with fire</th>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">None</td>
+<td class="centre" colspan="1" rowspan="1">Stand</td>
+<td class="centre" colspan="1" rowspan="1">Stand</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">Up</td>
+<td class="centre" colspan="1" rowspan="1">Jump</td>
+<td class="centre" colspan="1" rowspan="1">Flying kick</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">Up and right</td>
+<td class="centre" colspan="1" rowspan="1">Punch</td>
+<td class="centre" colspan="1" rowspan="1">High kick</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">Right</td>
+<td class="centre" colspan="1" rowspan="1">Walk forwards</td>
+<td class="centre" colspan="1" rowspan="1">Kick</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">Down and right</td>
+<td class="centre" colspan="1" rowspan="1">Low punch</td>
+<td class="centre" colspan="1" rowspan="1">Low kick</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">Down</td>
+<td class="centre" colspan="1" rowspan="1">Crouch</td>
+<td class="centre" colspan="1" rowspan="1">Low sweep</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">Down and left</td>
+<td class="centre" colspan="1" rowspan="1">Somersault backwards</td>
+<td class="centre" colspan="1" rowspan="1">Low sweep behind</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">Left</td>
+<td class="centre" colspan="1" rowspan="1">Walk backwards</td>
+<td class="centre" colspan="1" rowspan="1">Turning kick</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">Up and left</td>
+<td class="centre" colspan="1" rowspan="1">Somersault forwards</td>
+<td class="centre" colspan="1" rowspan="1">Kick behind</td>
+</tr>
+</table>
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Control_Moves_Facing_Right</td>
 <td class="address-1"><span id="98dd"></span>98DD</td>
 <td class="instruction">DEFB $01,$05,$04,$01,$03,$09,$08,$01</td>
 <td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="98e5"></span>98E5</td>
 <td class="instruction">DEFB $02,$06,$07,$01,$01,$01,$01,$01</td>
 <td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="98ed"></span>98ED</td>
 <td class="instruction">DEFB $01,$0E,$0A,$01,$11,$0F,$10,$01</td>
 <td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="98f5"></span>98F5</td>
 <td class="instruction">DEFB $0C,$0D,$0B,$01,$01,$01,$01,$01</td>
 <td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="98fd"></span>98FD</td>
-<td class="instruction">DEFB $01,$01,$05,$04,$01,$02,$06,$07</td>
+<td class="instruction">DEFB $01</td>
 <td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
-<td class="address-1"><span id="9905"></span>9905</td>
-<td class="instruction">DEFB $01,$03,$09,$08,$01,$01,$01,$01</td>
+<td class="routine-comment" colspan="5">
+<span id="98fe"></span>
+<div class="comments">
+<div class="paragraph">
+When the fighter is facing left. <table class="default">
+<tr>
+<th colspan="1" rowspan="1">Direction</th>
+<th colspan="1" rowspan="1">Move</th>
+<th colspan="1" rowspan="1">Move with fire</th>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">None</td>
+<td class="centre" colspan="1" rowspan="1">Stand</td>
+<td class="centre" colspan="1" rowspan="1">Stand</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">Up</td>
+<td class="centre" colspan="1" rowspan="1">Jump</td>
+<td class="centre" colspan="1" rowspan="1">Flying kick</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">Up and right</td>
+<td class="centre" colspan="1" rowspan="1">Somersault forwards</td>
+<td class="centre" colspan="1" rowspan="1">Kick behind</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">Right</td>
+<td class="centre" colspan="1" rowspan="1">Walk backwards</td>
+<td class="centre" colspan="1" rowspan="1">Turning kick</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">Down and right</td>
+<td class="centre" colspan="1" rowspan="1">Somersault backwards</td>
+<td class="centre" colspan="1" rowspan="1">Low sweep behind</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">Down</td>
+<td class="centre" colspan="1" rowspan="1">Crouch</td>
+<td class="centre" colspan="1" rowspan="1">Low sweep</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">Down and left</td>
+<td class="centre" colspan="1" rowspan="1">Low punch</td>
+<td class="centre" colspan="1" rowspan="1">Low kick</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">Left</td>
+<td class="centre" colspan="1" rowspan="1">Walk forwards</td>
+<td class="centre" colspan="1" rowspan="1">Kick</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">Up and left</td>
+<td class="centre" colspan="1" rowspan="1">Punch</td>
+<td class="centre" colspan="1" rowspan="1">High kick</td>
+</tr>
+</table>
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Control_Moves_Facing_Left</td>
+<td class="address-1"><span id="98fe"></span>98FE</td>
+<td class="instruction">DEFB $01,$05,$04,$01,$02,$06,$07,$01</td>
 <td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
-<td class="address-1"><span id="990d"></span>990D</td>
-<td class="instruction">DEFB $01,$01,$0E,$0A,$01,$0C,$0D,$0B</td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9906"></span>9906</td>
+<td class="instruction">DEFB $03,$09,$08,$01,$01,$01,$01,$01</td>
 <td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
-<td class="address-1"><span id="9915"></span>9915</td>
-<td class="instruction">DEFB $01,$11,$0F,$10,$01,$01,$01,$01</td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="990e"></span>990E</td>
+<td class="instruction">DEFB $01,$0E,$0A,$01,$0C,$0D,$0B,$01</td>
 <td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
-<td class="address-1"><span id="991d"></span>991D</td>
-<td class="instruction">DEFB $01,$01,$00</td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="9916"></span>9916</td>
+<td class="instruction">DEFB $11,$0F,$10,$01,$01,$01,$01,$01</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="991e"></span>991E</td>
+<td class="instruction">DEFB $01</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="991f"></span>991F</td>
+<td class="instruction">DEFB $00</td>
 <td class="comment-0" rowspan="1"></td>
 </tr>
 </table>
@@ -163,7 +306,7 @@ Next: <a href="9920.html">9920</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/39133.html">Switch to decimal</a>.</div>

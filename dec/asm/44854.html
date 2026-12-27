@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -93,139 +93,160 @@ Next: <a href="45018.html">45018</a>
 </td>
 </tr>
 </table>
-<div class="description">44854: Routine at AF36</div>
+<div class="description">44854: Award Points</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="43976.html">43976</a>, <a href="44094.html">Start_1UP_Game</a> and <a href="44444.html">Start_2UP_Game</a>.
+Used by the routines at <a href="43976.html">Play_Demo_Bout</a>, <a href="44312.html">Play_1UP_Bout</a> and <a href="44564.html">Play_2UP_Bout</a>.
+</div>
+<div class="paragraph">
+Turns any points just awarded into score, and prints it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Award_1UP_Points</td>
 <td class="address-2"><span id="44854"></span>44854</td>
 <td class="instruction">LD A,(43528)</td>
-<td class="comment-1" rowspan="3">Jump to <a href="44854.html#44925">44925</a> if <a href="43526.html#43528">P1_Points_Awarded</a> is zero.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="44854.html#44925">Award_2UP_Points</a> if *<a href="43526.html#43528">1UP_Points_Awarded</a> is zero.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44857"></span>44857</td>
 <td class="instruction">CP 0</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44859"></span>44859</td>
-<td class="instruction">JP Z,<a href="44854.html#44925">44925</a></td>
+<td class="instruction">JP Z,<a href="44854.html#44925">Award_2UP_Points</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44862"></span>44862</td>
 <td class="instruction">LD HL,45067</td>
-<td class="comment-1" rowspan="1"><span class="register">HL</span>=<a href="45067.html">45067</a></td>
+<td class="comment-1" rowspan="6">Fetch the points for the move at *<a href="43526.html#43583">1UP_Last_Landed_Move</a> from <a href="45067.html">Move_Points</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44865"></span>44865</td>
 <td class="instruction">LD A,(43583)</td>
-<td class="comment-1" rowspan="3"><span class="register">BC</span>=43583.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44868"></span>44868</td>
 <td class="instruction">LD C,A</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44869"></span>44869</td>
 <td class="instruction">LD B,0</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44871"></span>44871</td>
 <td class="instruction">ADD HL,BC</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44872"></span>44872</td>
 <td class="instruction">LD B,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44873"></span>44873</td>
 <td class="instruction">LD A,(43528)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Jump to <a href="44854.html#44882">Add_1UP_Score</a> if this was a full yin-yang.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44876"></span>44876</td>
 <td class="instruction">CP 1</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44878"></span>44878</td>
-<td class="instruction">JR NZ,<a href="44854.html#44882">44882</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NZ,<a href="44854.html#44882">Add_1UP_Score</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44880"></span>44880</td>
 <td class="instruction">SRL B</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Halve the points, as this was only half a yin-yang.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44882"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routines at <a href="44094.html">Start_1UP_Game</a> and <a href="44444.html">Start_2UP_Game</a>.
+This entry point is used by the routines at <a href="44094.html">Start_1UP_Game</a>, <a href="44312.html">Play_1UP_Bout</a> and <a href="44444.html">Start_2UP_Game</a>.
+</div>
+<div class="paragraph">
+Add the value in <span class="register">B</span> to 1UP's score.
 </div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Add_1UP_Score</td>
 <td class="address-2"><span id="44882"></span>44882</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="1">fff</td>
+<td class="comment-1" rowspan="1">Copy the value into <span class="register">A</span>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44883"></span>44883</td>
 <td class="instruction">LD HL,43522</td>
-<td class="comment-1" rowspan="1"><span class="register">HL</span>=<a href="43521.html#43522">43522</a></td>
+<td class="comment-1" rowspan="3">Add the value to 1UP's points for this bout at *<a href="43521.html#43522">1UP_Bout_Points</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44886"></span>44886</td>
 <td class="instruction">ADD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44887"></span>44887</td>
 <td class="instruction">LD (HL),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44888"></span>44888</td>
 <td class="instruction">LD DE,45101</td>
-<td class="comment-1" rowspan="1"><a href="45092.html#45100">$B02D</a>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">DE</span> at <a href="45092.html#45101">1UP_Score</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44891"></span>44891</td>
-<td class="instruction">CALL <a href="44854.html#44994">44994</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44854.html#44994">44994</a>.</td>
+<td class="instruction">CALL <a href="44854.html#44994">Add_Score</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44854.html#44994">Add_Score</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44894"></span>44894</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="2">Write 0 to; <ul class="">
-<li><a href="43526.html#43528">P1_Points_Awarded</a></li>
-</ul></td>
+<td class="comment-1" rowspan="2">Write 0 to *<a href="43526.html#43528">1UP_Points_Awarded</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44895"></span>44895</td>
 <td class="instruction">LD (43528),A</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44898"></span>44898</td>
 <td class="instruction">LD A,(39980)</td>
-<td class="comment-1" rowspan="3">Return if <a href="39980.html">Num_Players</a> is zero.</td>
+<td class="comment-1" rowspan="3">Return if *<a href="39980.html">Number_Of_Players</a> is zero.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44901"></span>44901</td>
 <td class="instruction">CP 0</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44903"></span>44903</td>
 <td class="instruction">RET Z</td>
 </tr>
@@ -234,113 +255,135 @@ This entry point is used by the routines at <a href="44094.html">Start_1UP_Game<
 <span id="44904"></span>
 <div class="comments">
 <div class="paragraph">
-Player 1 display score.
+Print 1UP's score.
 </div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44904"></span>44904</td>
 <td class="instruction">LD HL,45103</td>
-<td class="comment-1" rowspan="1">Point to <a href="45092.html#45103">Score_P1</a>.</td>
+<td class="comment-1" rowspan="1">Point to the last byte of <a href="45092.html#45101">1UP_Score</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44907"></span>44907</td>
 <td class="instruction">LD B,3</td>
-<td class="comment-1" rowspan="1">Set a counter of 3.</td>
+<td class="comment-1" rowspan="1">Set a counter for the 3 bytes of the score.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44909"></span>44909</td>
 <td class="instruction">CALL <a href="45018.html">Populate_Score_Buffer</a></td>
 <td class="comment-1" rowspan="1">Call <a href="45018.html">Populate_Score_Buffer</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44912"></span>44912</td>
-<td class="instruction">CALL <a href="45018.html#45037">Write_00</a></td>
-<td class="comment-1" rowspan="1">Call <a href="45018.html#45037">Write_00</a>.</td>
+<td class="instruction">CALL <a href="45018.html#45037">Score_Write_Zeroes</a></td>
+<td class="comment-1" rowspan="1">Call <a href="45018.html#45037">Score_Write_Zeroes</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44915"></span>44915</td>
 <td class="instruction">LD DE,45092</td>
 <td class="comment-1" rowspan="3">Point to <a href="45092.html">Score_Buffer</a> and call <a href="37604.html">Print_String</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44918"></span>44918</td>
 <td class="instruction">LD HL,256</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44921"></span>44921</td>
 <td class="instruction">CALL <a href="37604.html">Print_String</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44924"></span>44924</td>
 <td class="instruction">RET</td>
 <td class="comment-1" rowspan="1">Return.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="44925"></span>
+<div class="comments">
+<div class="paragraph">
+1UP has no points to add, so check 2UP.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Award_2UP_Points</td>
 <td class="address-2"><span id="44925"></span>44925</td>
 <td class="instruction">LD A,(43592)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Return if *<a href="43585.html#43592">2UP_Points_Awarded</a> is zero.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44928"></span>44928</td>
 <td class="instruction">CP 0</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44930"></span>44930</td>
 <td class="instruction">RET Z</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44931"></span>44931</td>
 <td class="instruction">LD HL,45067</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="6">Fetch the points for the move at *<a href="43526.html#43583">1UP_Last_Landed_Move</a> from <a href="45067.html">Move_Points</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44934"></span>44934</td>
 <td class="instruction">LD A,(43583)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44937"></span>44937</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44938"></span>44938</td>
 <td class="instruction">LD B,0</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44940"></span>44940</td>
 <td class="instruction">ADD HL,BC</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44941"></span>44941</td>
 <td class="instruction">LD B,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44942"></span>44942</td>
 <td class="instruction">LD A,(43592)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Jump to <a href="44854.html#44951">Add_2UP_Score</a> if this was a full yin-yang.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44945"></span>44945</td>
 <td class="instruction">CP 1</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44947"></span>44947</td>
-<td class="instruction">JR NZ,<a href="44854.html#44951">44951</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NZ,<a href="44854.html#44951">Add_2UP_Score</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44949"></span>44949</td>
 <td class="instruction">SRL B</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Halve the points, as this was only half a yin-yang.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -349,108 +392,125 @@ Player 1 display score.
 <div class="paragraph">
 This entry point is used by the routine at <a href="44444.html">Start_2UP_Game</a>.
 </div>
+<div class="paragraph">
+Add the value in <span class="register">B</span> to 2UP's score.
+</div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Add_2UP_Score</td>
 <td class="address-2"><span id="44951"></span>44951</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Copy the value into <span class="register">A</span>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44952"></span>44952</td>
 <td class="instruction">LD HL,43586</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Add the value to 2UP's points for this bout at *<a href="43585.html#43586">2UP_Bout_Points</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44955"></span>44955</td>
 <td class="instruction">ADD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44956"></span>44956</td>
 <td class="instruction">LD (HL),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44957"></span>44957</td>
 <td class="instruction">LD DE,45104</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Point <span class="register">DE</span> at <a href="45092.html#45104">2UP_Score</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44960"></span>44960</td>
-<td class="instruction">CALL <a href="44854.html#44994">44994</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="44854.html#44994">Add_Score</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44854.html#44994">Add_Score</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44963"></span>44963</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Write 0 to *<a href="43585.html#43592">2UP_Points_Awarded</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44964"></span>44964</td>
 <td class="instruction">LD (43592),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44967"></span>44967</td>
 <td class="instruction">LD A,(39980)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Return if *<a href="39980.html">Number_Of_Players</a> isn't 2.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44970"></span>44970</td>
 <td class="instruction">CP 2</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44972"></span>44972</td>
 <td class="instruction">RET NZ</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44973"></span>
 <div class="comments">
 <div class="paragraph">
-Player 2 display score.
+Print 2UP's score.
 </div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44973"></span>44973</td>
 <td class="instruction">LD HL,45106</td>
-<td class="comment-1" rowspan="1">Point to <a href="45092.html#45106">Score_P2</a>.</td>
+<td class="comment-1" rowspan="1">Point to the last byte of <a href="45092.html#45104">2UP_Score</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44976"></span>44976</td>
 <td class="instruction">LD B,3</td>
-<td class="comment-1" rowspan="1">Set a counter of 3.</td>
+<td class="comment-1" rowspan="1">Set a counter for the 3 bytes of the score.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44978"></span>44978</td>
 <td class="instruction">CALL <a href="45018.html">Populate_Score_Buffer</a></td>
 <td class="comment-1" rowspan="1">Call <a href="45018.html">Populate_Score_Buffer</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44981"></span>44981</td>
-<td class="instruction">CALL <a href="45018.html#45037">Write_00</a></td>
-<td class="comment-1" rowspan="1">Call <a href="45018.html#45037">Write_00</a>.</td>
+<td class="instruction">CALL <a href="45018.html#45037">Score_Write_Zeroes</a></td>
+<td class="comment-1" rowspan="1">Call <a href="45018.html#45037">Score_Write_Zeroes</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44984"></span>44984</td>
 <td class="instruction">LD DE,45092</td>
 <td class="comment-1" rowspan="3">Point to <a href="45092.html">Score_Buffer</a> and call <a href="37604.html">Print_String</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44987"></span>44987</td>
 <td class="instruction">LD HL,5632</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44990"></span>44990</td>
 <td class="instruction">CALL <a href="37604.html">Print_String</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44993"></span>44993</td>
 <td class="instruction">RET</td>
 <td class="comment-1" rowspan="1">Return.</td>
@@ -460,102 +520,107 @@ Player 2 display score.
 <span id="44994"></span>
 <div class="comments">
 <div class="paragraph">
-Calculate score.
+Add the value in <span class="register">B</span> to the score at <span class="register">DE</span>. The score is binary-coded decimal with the lowest byte first, so 10 has to be changed to 16.
 </div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Add_Score</td>
 <td class="address-2"><span id="44994"></span>44994</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Jump to <a href="44854.html#45001">Add_Score_Bytes</a> if the value isn't 10, otherwise change it to 16.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44995"></span>44995</td>
 <td class="instruction">CP 10</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44997"></span>44997</td>
-<td class="instruction">JR NZ,<a href="44854.html#45001">45001</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NZ,<a href="44854.html#45001">Add_Score_Bytes</a></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="44999"></span>44999</td>
 <td class="instruction">LD B,16</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label">Add_Score_Bytes</td>
 <td class="address-2"><span id="45001"></span>45001</td>
 <td class="instruction">LD A,(DE)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="5">Add the value to the first byte.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="45002"></span>45002</td>
 <td class="instruction">ADD A,B</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="45003"></span>45003</td>
 <td class="instruction">DAA</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="45004"></span>45004</td>
 <td class="instruction">LD (DE),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="45005"></span>45005</td>
 <td class="instruction">INC DE</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="45006"></span>45006</td>
 <td class="instruction">LD A,(DE)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="5">Add any carry to the second byte.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="45007"></span>45007</td>
 <td class="instruction">ADC A,0</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="45009"></span>45009</td>
 <td class="instruction">DAA</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="45010"></span>45010</td>
 <td class="instruction">LD (DE),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="45011"></span>45011</td>
 <td class="instruction">INC DE</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="45012"></span>45012</td>
 <td class="instruction">LD A,(DE)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Add any carry to the third byte.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="45013"></span>45013</td>
 <td class="instruction">ADC A,0</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="45015"></span>45015</td>
 <td class="instruction">DAA</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="45016"></span>45016</td>
 <td class="instruction">LD (DE),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="45017"></span>45017</td>
 <td class="instruction">RET</td>
 <td class="comment-1" rowspan="1">Return.</td>
@@ -574,7 +639,7 @@ Next: <a href="45018.html">45018</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/AF36.html">Switch to hexadecimal</a>.</div>

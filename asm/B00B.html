@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-b">
 <table class="header">
@@ -93,30 +93,37 @@ Next: <a href="B024.html">B024</a>
 </td>
 </tr>
 </table>
-<div class="description">B00B: Data block at B00B</div>
+<div class="description">B00B: Move Points</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
+<div class="paragraph">
+The points for a full yin-yang with each move, in hundreds. Half a yin-yang is worth half as much.
+</div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Move_Points</td>
 <td class="address-1"><span id="b00b"></span>B00B</td>
 <td class="instruction">DEFB $00,$00,$00,$00,$00,$00,$08,$08</td>
 <td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="b013"></span>B013</td>
 <td class="instruction">DEFB $00,$00,$04,$02,$02,$08,$0A,$08</td>
 <td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="b01b"></span>B01B</td>
 <td class="instruction">DEFB $08,$0A,$08,$00,$00,$00,$00,$00</td>
 <td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="b023"></span>B023</td>
 <td class="instruction">DEFB $06</td>
 <td class="comment-0" rowspan="1"></td>
@@ -135,7 +142,7 @@ Next: <a href="B024.html">B024</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/45067.html">Switch to decimal</a>.</div>

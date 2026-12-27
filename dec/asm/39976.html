@@ -73,13 +73,13 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-g">
 <table class="header">
 <tr>
 <td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
-<td class="page-header">Game status buffer</td>
+<td class="page-header">Game Status Buffer</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -93,15 +93,19 @@ Next: <a href="39977.html">39977</a>
 </td>
 </tr>
 </table>
-<div class="description">39976: Game status buffer entry at 9C28</div>
+<div class="description">39976: Round Over</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
+<div class="paragraph">
+Used by the routines at <a href="39200.html">Handler_FighterMoves</a>, <a href="40104.html">Initialise_Round</a> and <a href="44582.html">Play_Round</a>.
+</div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Round_Over</td>
 <td class="address-1"><span id="39976"></span>39976</td>
 <td class="instruction">DEFB 0</td>
 <td class="comment-0" rowspan="1"></td>
@@ -120,7 +124,7 @@ Next: <a href="39977.html">39977</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/9C28.html">Switch to hexadecimal</a>.</div>

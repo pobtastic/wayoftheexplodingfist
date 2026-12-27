@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -99,10 +99,10 @@ Next: <a href="C101.html">C101</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="9745.html">Game_Over</a>, <a href="AC3E.html">Start_1UP_Game</a> and <a href="AE26.html">AE26</a>.
+Used by the routines at <a href="9745.html">Update_Fight</a>, <a href="ACE8.html">Play_Draw_Animation</a> and <a href="AE7A.html">Play_1UP_Victory</a>.
 </div>
 <div class="paragraph">
-Redraws both fighters. Within 0B horizontally, one patch is filled from <a href="8000.html">Shadow_Buffer</a>, both frames are stamped on it, and <a href="C3E4.html">C3E4</a> copies it to the screen. <a href="C101.html">C101</a> draws each fighter alone when they are further apart.
+Redraws both fighters. If they're close together then they're drawn together in the fighter buffer, so that one can be in front of the other. Otherwise <a href="C101.html">Draw_Sprites_Separately</a> draws them one at a time.
 </div>
 </div>
 </td>
@@ -111,7 +111,7 @@ Redraws both fighters. Within 0B horizontally, one patch is filled from <a href=
 <td class="asm-label">Draw_Sprites</td>
 <td class="address-2"><span id="bf13"></span>BF13</td>
 <td class="instruction">LD A,($AA52)</td>
-<td class="comment-1" rowspan="4">Copy player 2's frame number to <a href="C425.html">Player_2_Frame</a>.</td>
+<td class="comment-1" rowspan="4">Copy player 2's frame number to *<a href="C425.html">Player_2_Frame</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -132,7 +132,7 @@ Redraws both fighters. Within 0B horizontally, one patch is filled from <a href=
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf1c"></span>BF1C</td>
 <td class="instruction">LD A,($AA59)</td>
-<td class="comment-1" rowspan="2">Copy player 2's horizontal position to <a href="C41D.html">Player_2_Horizontal</a>.</td>
+<td class="comment-1" rowspan="2">Copy player 2's horizontal position to *<a href="C41D.html">Player_2_Horizontal</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -143,7 +143,7 @@ Redraws both fighters. Within 0B horizontally, one patch is filled from <a href=
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf22"></span>BF22</td>
 <td class="instruction">LD A,($AA58)</td>
-<td class="comment-1" rowspan="2">Copy player 2's vertical position to <a href="C41E.html">Player_2_Vertical</a>.</td>
+<td class="comment-1" rowspan="2">Copy player 2's vertical position to *<a href="C41E.html">Player_2_Vertical</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -154,7 +154,7 @@ Redraws both fighters. Within 0B horizontally, one patch is filled from <a href=
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf28"></span>BF28</td>
 <td class="instruction">LD A,($AA57)</td>
-<td class="comment-1" rowspan="2">Copy <a href="AA41.html#aa57">AA57</a> to <a href="C420.html">Player_2_Stamp_Byte</a> for <a href="C1CC.html">C1CC</a>.</td>
+<td class="comment-1" rowspan="2">Copy *<a href="AA41.html#aa57">2UP_Direction</a> to *<a href="C420.html">Player_2_Direction</a> for <a href="C1CC.html">Draw_Player_2</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -165,7 +165,7 @@ Redraws both fighters. Within 0B horizontally, one patch is filled from <a href=
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf2e"></span>BF2E</td>
 <td class="instruction">LD A,($AA12)</td>
-<td class="comment-1" rowspan="4">Copy player 1's frame number to <a href="C423.html">Player_1_Frame</a>.</td>
+<td class="comment-1" rowspan="4">Copy player 1's frame number to *<a href="C423.html">Player_1_Frame</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -186,7 +186,7 @@ Redraws both fighters. Within 0B horizontally, one patch is filled from <a href=
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf37"></span>BF37</td>
 <td class="instruction">LD A,($AA19)</td>
-<td class="comment-1" rowspan="2">Copy player 1's horizontal position to <a href="C41B.html">Player_1_Horizontal</a>.</td>
+<td class="comment-1" rowspan="2">Copy player 1's horizontal position to *<a href="C41B.html">Player_1_Horizontal</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -197,7 +197,7 @@ Redraws both fighters. Within 0B horizontally, one patch is filled from <a href=
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf3d"></span>BF3D</td>
 <td class="instruction">LD A,($AA18)</td>
-<td class="comment-1" rowspan="2">Copy player 1's vertical position to <a href="C41C.html">Player_1_Vertical</a>.</td>
+<td class="comment-1" rowspan="2">Copy player 1's vertical position to *<a href="C41C.html">Player_1_Vertical</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -208,7 +208,7 @@ Redraws both fighters. Within 0B horizontally, one patch is filled from <a href=
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf43"></span>BF43</td>
 <td class="instruction">LD A,($AA17)</td>
-<td class="comment-1" rowspan="2">Copy <a href="AA06.html#aa17">AA17</a> to <a href="C41F.html">Player_1_Stamp_Byte</a> for <a href="C1A2.html">C1A2</a>.</td>
+<td class="comment-1" rowspan="2">Copy *<a href="AA06.html#aa17">1UP_Direction</a> to *<a href="C41F.html">Player_1_Direction</a> for <a href="C1A2.html">Draw_Player_1</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -255,7 +255,7 @@ Turn each frame number into the address of its graphics.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf54"></span>BF54</td>
 <td class="instruction">LD E,(HL)</td>
-<td class="comment-1" rowspan="6">Add the word to a fixed base and store the frame at <a href="C428.html">Player_1_Frame_Address</a>.</td>
+<td class="comment-1" rowspan="6">Turn the word into the address of the frame, and write it to *<a href="C428.html">Player_1_Frame_Address</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -312,7 +312,7 @@ Turn each frame number into the address of its graphics.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf69"></span>BF69</td>
 <td class="instruction">LD E,(HL)</td>
-<td class="comment-1" rowspan="6">Add the word to the same base and store the frame at <a href="C42A.html">Player_2_Frame_Address</a>.</td>
+<td class="comment-1" rowspan="6">Turn the word into the address of the frame, and write it to *<a href="C42A.html">Player_2_Frame_Address</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -353,7 +353,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label">Draw_Sprites_Boxes</td>
 <td class="address-1"><span id="bf73"></span>BF73</td>
 <td class="instruction">LD A,($C41B)</td>
-<td class="comment-1" rowspan="5">Order player 1's horizontal position with its saved left edge.</td>
+<td class="comment-1" rowspan="5">Compare player 1's left edge with where it was last time.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -379,7 +379,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf7e"></span>BF7E</td>
 <td class="instruction">LD A,D</td>
-<td class="comment-1" rowspan="2">Keep the smaller one at <a href="C434.html">Player_1_Edge_Left</a>.</td>
+<td class="comment-1" rowspan="2">Write whichever is further left to *<a href="C434.html">Player_1_Edge_Left</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -396,7 +396,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf86"></span>BF86</td>
 <td class="instruction">LD D,(IX+$01)</td>
-<td class="comment-1" rowspan="7">Add player 1's frame byte at offset 01 and order the sum with its saved right edge.</td>
+<td class="comment-1" rowspan="7">Add the width of the frame to get player 1's right edge, and compare it with where it was last time.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -432,7 +432,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf95"></span>BF95</td>
 <td class="instruction">LD A,E</td>
-<td class="comment-1" rowspan="2">Keep the larger one at <a href="C435.html">Player_1_Edge_Right</a>.</td>
+<td class="comment-1" rowspan="2">Write whichever is further right to *<a href="C435.html">Player_1_Edge_Right</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -443,7 +443,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf99"></span>BF99</td>
 <td class="instruction">LD A,($C41C)</td>
-<td class="comment-1" rowspan="5">Order player 1's vertical position with its saved upper edge.</td>
+<td class="comment-1" rowspan="5">Compare player 1's upper edge with where it was last time.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -469,7 +469,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="bfa4"></span>BFA4</td>
 <td class="instruction">LD A,D</td>
-<td class="comment-1" rowspan="2">Keep the smaller one at <a href="C436.html">Player_1_Top</a>.</td>
+<td class="comment-1" rowspan="2">Write whichever is higher up to *<a href="C436.html">Player_1_Top</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -480,7 +480,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="bfa8"></span>BFA8</td>
 <td class="instruction">LD D,(IX+$02)</td>
-<td class="comment-1" rowspan="7">Add player 1's frame byte at offset 02 and order the sum with its saved lower edge.</td>
+<td class="comment-1" rowspan="7">Add the height of the frame to get player 1's lower edge, and compare it with where it was last time.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -516,7 +516,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="bfb7"></span>BFB7</td>
 <td class="instruction">LD A,E</td>
-<td class="comment-1" rowspan="3">Ignore player 1's sum and write BE to <a href="C437.html">Player_1_Bottom</a>.</td>
+<td class="comment-1" rowspan="3">Ignore the result, and write BE to *<a href="C437.html">Player_1_Bottom</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -532,7 +532,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="bfbd"></span>BFBD</td>
 <td class="instruction">LD A,($C41D)</td>
-<td class="comment-1" rowspan="5">Order player 2's horizontal position with its saved left edge.</td>
+<td class="comment-1" rowspan="5">Compare player 2's left edge with where it was last time.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -558,7 +558,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="bfc8"></span>BFC8</td>
 <td class="instruction">LD A,D</td>
-<td class="comment-1" rowspan="2">Keep the smaller one at <a href="C438.html">Player_2_Edge_Left</a>.</td>
+<td class="comment-1" rowspan="2">Write whichever is further left to *<a href="C438.html">Player_2_Edge_Left</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -575,7 +575,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="bfd0"></span>BFD0</td>
 <td class="instruction">LD D,(IY+$01)</td>
-<td class="comment-1" rowspan="7">Add player 2's frame byte at offset 01 and order the sum with its saved right edge.</td>
+<td class="comment-1" rowspan="7">Add the width of the frame to get player 2's right edge, and compare it with where it was last time.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -611,7 +611,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="bfdf"></span>BFDF</td>
 <td class="instruction">LD A,E</td>
-<td class="comment-1" rowspan="2">Keep the larger one at <a href="C439.html">Player_2_Edge_Right</a>.</td>
+<td class="comment-1" rowspan="2">Write whichever is further right to *<a href="C439.html">Player_2_Edge_Right</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -622,7 +622,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="bfe3"></span>BFE3</td>
 <td class="instruction">LD A,($C41E)</td>
-<td class="comment-1" rowspan="5">Order player 2's vertical position with its saved upper edge.</td>
+<td class="comment-1" rowspan="5">Compare player 2's upper edge with where it was last time.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -648,7 +648,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="bfee"></span>BFEE</td>
 <td class="instruction">LD A,D</td>
-<td class="comment-1" rowspan="2">Keep the smaller one at <a href="C43A.html">Player_2_Top</a>.</td>
+<td class="comment-1" rowspan="2">Write whichever is higher up to *<a href="C43A.html">Player_2_Top</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -659,7 +659,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="bff2"></span>BFF2</td>
 <td class="instruction">LD D,(IY+$02)</td>
-<td class="comment-1" rowspan="7">Add player 2's frame byte at offset 02 and order the sum with its saved lower edge.</td>
+<td class="comment-1" rowspan="7">Add the height of the frame to get player 2's lower edge, and compare it with where it was last time.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -695,7 +695,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="c001"></span>C001</td>
 <td class="instruction">LD A,E</td>
-<td class="comment-1" rowspan="3">Ignore player 2's sum and write BE to <a href="C43B.html">Player_2_Bottom</a>.</td>
+<td class="comment-1" rowspan="3">Ignore the result, and write BE to *<a href="C43B.html">Player_2_Bottom</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -712,19 +712,16 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <span id="c007"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="B2FB.html">B2FB</a>.
-</div>
-<div class="paragraph">
-Remember those positions and sums for the next draw.
+Remember where both fighters are for the next draw.
 </div>
 </div>
 </td>
 </tr>
 <tr>
 <td class="asm-label">Draw_Sprites_Save_Edges</td>
-<td class="address-2"><span id="c007"></span>C007</td>
+<td class="address-1"><span id="c007"></span>C007</td>
 <td class="instruction">LD A,($C41B)</td>
-<td class="comment-1" rowspan="5">Save player 1's horizontal position and that position plus offset 01.</td>
+<td class="comment-1" rowspan="5">Save player 1's left and right edges.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -750,7 +747,7 @@ Remember those positions and sums for the next draw.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c014"></span>C014</td>
 <td class="instruction">LD A,($C41C)</td>
-<td class="comment-1" rowspan="5">Save player 1's vertical position and that position plus offset 02.</td>
+<td class="comment-1" rowspan="5">Save player 1's upper and lower edges.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -776,7 +773,7 @@ Remember those positions and sums for the next draw.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c021"></span>C021</td>
 <td class="instruction">LD A,($C41D)</td>
-<td class="comment-1" rowspan="5">Save player 2's horizontal position and that position plus offset 01.</td>
+<td class="comment-1" rowspan="5">Save player 2's left and right edges.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -802,7 +799,7 @@ Remember those positions and sums for the next draw.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c02e"></span>C02E</td>
 <td class="instruction">LD A,($C41E)</td>
-<td class="comment-1" rowspan="5">Save player 2's vertical position and that position plus offset 02.</td>
+<td class="comment-1" rowspan="5">Save player 2's upper and lower edges.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -829,7 +826,7 @@ Remember those positions and sums for the next draw.
 <span id="c03b"></span>
 <div class="comments">
 <div class="paragraph">
-Join the two boxes when the fighters are close.
+See if the fighters are close enough to be drawn together. Positions are in units of two pixels, so this is when the gap between their boxes is no more than 16 pixels.
 </div>
 </div>
 </td>
@@ -838,7 +835,7 @@ Join the two boxes when the fighters are close.
 <td class="asm-label">Draw_Sprites_Shared_Box</td>
 <td class="address-1"><span id="c03b"></span>C03B</td>
 <td class="instruction">LD A,($C434)</td>
-<td class="comment-1" rowspan="6">Jump to <a href="C101.html">C101</a> if player 2's right edge plus 0B is still left of player 1.</td>
+<td class="comment-1" rowspan="6">Jump to <a href="C101.html">Draw_Sprites_Separately</a> if player 2's right edge plus 0B is still left of player 1.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -863,13 +860,13 @@ Join the two boxes when the fighters are close.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c045"></span>C045</td>
-<td class="instruction">JP C,<a href="C101.html">$C101</a></td>
+<td class="instruction">JP C,<a href="C101.html">Draw_Sprites_Separately</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c048"></span>C048</td>
 <td class="instruction">LD A,($C438)</td>
-<td class="comment-1" rowspan="6">Jump to <a href="C101.html">C101</a> if player 1's right edge plus 0B is still left of player 2.</td>
+<td class="comment-1" rowspan="6">Jump to <a href="C101.html">Draw_Sprites_Separately</a> if player 1's right edge plus 0B is still left of player 2.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -894,13 +891,13 @@ Join the two boxes when the fighters are close.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c052"></span>C052</td>
-<td class="instruction">JP C,<a href="C101.html">$C101</a></td>
+<td class="instruction">JP C,<a href="C101.html">Draw_Sprites_Separately</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c055"></span>C055</td>
 <td class="instruction">LD A,($C434)</td>
-<td class="comment-1" rowspan="5">Order the two left edges.</td>
+<td class="comment-1" rowspan="5">Compare the left edges of the two boxes.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -926,7 +923,7 @@ Join the two boxes when the fighters are close.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c060"></span>C060</td>
 <td class="instruction">LD A,D</td>
-<td class="comment-1" rowspan="2">Keep the smaller one as the shared left edge.</td>
+<td class="comment-1" rowspan="2">Write whichever is further left to *<a href="C434.html">Player_1_Edge_Left</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -937,7 +934,7 @@ Join the two boxes when the fighters are close.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c064"></span>C064</td>
 <td class="instruction">LD A,($C435)</td>
-<td class="comment-1" rowspan="5">Order the two right edges.</td>
+<td class="comment-1" rowspan="5">Compare the right edges.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -963,7 +960,7 @@ Join the two boxes when the fighters are close.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c06f"></span>C06F</td>
 <td class="instruction">LD A,E</td>
-<td class="comment-1" rowspan="2">Keep the larger one as the shared right edge.</td>
+<td class="comment-1" rowspan="2">Write whichever is further right to *<a href="C435.html">Player_1_Edge_Right</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -974,7 +971,7 @@ Join the two boxes when the fighters are close.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c073"></span>C073</td>
 <td class="instruction">LD A,($C436)</td>
-<td class="comment-1" rowspan="5">Order the two upper edges.</td>
+<td class="comment-1" rowspan="5">Compare the upper edges.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1000,7 +997,7 @@ Join the two boxes when the fighters are close.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c07e"></span>C07E</td>
 <td class="instruction">LD A,D</td>
-<td class="comment-1" rowspan="2">Keep the smaller one as the shared upper edge.</td>
+<td class="comment-1" rowspan="2">Write whichever is higher up to *<a href="C436.html">Player_1_Top</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1011,7 +1008,7 @@ Join the two boxes when the fighters are close.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c082"></span>C082</td>
 <td class="instruction">LD A,($C437)</td>
-<td class="comment-1" rowspan="5">Order the two lower edges.</td>
+<td class="comment-1" rowspan="5">Compare the lower edges.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1037,7 +1034,7 @@ Join the two boxes when the fighters are close.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c08d"></span>C08D</td>
 <td class="instruction">LD A,E</td>
-<td class="comment-1" rowspan="2">Keep the larger one as the shared lower edge.</td>
+<td class="comment-1" rowspan="2">Write whichever is lower down to *<a href="C437.html">Player_1_Bottom</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1048,7 +1045,7 @@ Join the two boxes when the fighters are close.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c091"></span>C091</td>
 <td class="instruction">LD A,($C434)</td>
-<td class="comment-1" rowspan="8">Leave the patch width in <span class="register">H</span>. It is the shared width divided by 04, with 02 added.</td>
+<td class="comment-1" rowspan="8">Leave the fighter buffer width in <span class="register">H</span>. It is the shared width divided by 04, with 02 added.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1089,7 +1086,7 @@ Join the two boxes when the fighters are close.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0a0"></span>C0A0</td>
 <td class="instruction">LD ($C40A),A</td>
-<td class="comment-1" rowspan="2">Store that width at <a href="C40A.html">Patch_Width</a> and <a href="C40F.html">Stamp_Width</a>.</td>
+<td class="comment-1" rowspan="2">Write that width to *<a href="C40A.html">FighterBuffer_Width</a> and *<a href="C40F.html">Drawing_FighterBuffer_Width</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1100,7 +1097,7 @@ Join the two boxes when the fighters are close.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0a6"></span>C0A6</td>
 <td class="instruction">LD A,($C436)</td>
-<td class="comment-1" rowspan="6">Store the shared height at <a href="C409.html">Patch_Height</a> for <a href="C3E4.html">C3E4</a>, and leave it in <span class="register">L</span>.</td>
+<td class="comment-1" rowspan="6">Write the shared height to *<a href="C409.html">FighterBuffer_Height</a> for <a href="C3E4.html">Copy_FighterBuffer_ToScreen</a>, and leave it in <span class="register">L</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1149,7 +1146,7 @@ Join the two boxes when the fighters are close.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0b8"></span>C0B8</td>
 <td class="instruction">LD A,($C436)</td>
-<td class="comment-1" rowspan="3">Remember the shared upper edge at <a href="C41A.html">Patch_Top</a>.</td>
+<td class="comment-1" rowspan="3">Remember the shared upper edge at *<a href="C41A.html">FighterBuffer_Top</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1165,7 +1162,7 @@ Join the two boxes when the fighters are close.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0bf"></span>C0BF</td>
 <td class="instruction">LD C,$48</td>
-<td class="comment-1" rowspan="3">Subtract 48, the value <a href="9200.html">DrawBackground</a> passes to <a href="C203.html">Screen_Calc</a>.</td>
+<td class="comment-1" rowspan="3">Subtract 48, as <a href="8000.html">Shadow_Buffer</a> starts from this row.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1180,14 +1177,14 @@ Join the two boxes when the fighters are close.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0c3"></span>C0C3</td>
-<td class="instruction">CALL <a href="C234.html">$C234</a></td>
-<td class="comment-1" rowspan="1">Copy that rectangle of <a href="8000.html">Shadow_Buffer</a> into the patch.</td>
+<td class="instruction">CALL <a href="C234.html">Fill_FighterBuffer</a></td>
+<td class="comment-1" rowspan="1">Copy that rectangle of <a href="8000.html">Shadow_Buffer</a> into the fighter buffer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0c6"></span>C0C6</td>
 <td class="instruction">LD A,($C434)</td>
-<td class="comment-1" rowspan="4">Point both stamps at the shared left and upper edges.</td>
+<td class="comment-1" rowspan="4">Draw both fighters relative to the shared left and upper edges.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1208,7 +1205,7 @@ Join the two boxes when the fighters are close.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0d2"></span>C0D2</td>
 <td class="instruction">LD A,($C427)</td>
-<td class="comment-1" rowspan="3">Jump to <a href="BF13.html#c0e2">Draw_Sprites_Player_One_On_Top</a> if <a href="C427.html">Draw_Order</a> is zero.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="BF13.html#c0e2">Draw_Sprites_Player_One_On_Top</a> if *<a href="C427.html">Draw_Order</a> is zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1223,13 +1220,13 @@ Join the two boxes when the fighters are close.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0d9"></span>C0D9</td>
-<td class="instruction">CALL <a href="C1A2.html">$C1A2</a></td>
-<td class="comment-1" rowspan="2">Stamp player 1 and then player 2, so player 2 is on top.</td>
+<td class="instruction">CALL <a href="C1A2.html">Draw_Player_1</a></td>
+<td class="comment-1" rowspan="2">Draw player 1 and then player 2, so player 2 is on top.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0dc"></span>C0DC</td>
-<td class="instruction">CALL <a href="C1CC.html">$C1CC</a></td>
+<td class="instruction">CALL <a href="C1CC.html">Draw_Player_2</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1250,20 +1247,20 @@ Player 1 is on top.
 <tr>
 <td class="asm-label">Draw_Sprites_Player_One_On_Top</td>
 <td class="address-2"><span id="c0e2"></span>C0E2</td>
-<td class="instruction">CALL <a href="C1CC.html">$C1CC</a></td>
-<td class="comment-1" rowspan="2">Stamp player 2 and then player 1.</td>
+<td class="instruction">CALL <a href="C1CC.html">Draw_Player_2</a></td>
+<td class="comment-1" rowspan="2">Draw player 2 and then player 1.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0e5"></span>C0E5</td>
-<td class="instruction">CALL <a href="C1A2.html">$C1A2</a></td>
+<td class="instruction">CALL <a href="C1A2.html">Draw_Player_1</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c0e8"></span>
 <div class="comments">
 <div class="paragraph">
-Copy the patch to the screen.
+Copy the fighter buffer to the screen.
 </div>
 </div>
 </td>
@@ -1277,7 +1274,7 @@ Copy the patch to the screen.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0eb"></span>C0EB</td>
-<td class="instruction">CALL <a href="C203.html">Screen_Calc</a></td>
+<td class="instruction">CALL <a href="C203.html">Screen_Calculation</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1319,12 +1316,12 @@ Copy the patch to the screen.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0fa"></span>C0FA</td>
 <td class="instruction">LD HL,$F730</td>
-<td class="comment-1" rowspan="2">Copy the patch at <a href="F730.html">Patch_Buffer</a> to that address.</td>
+<td class="comment-1" rowspan="2">Copy the fighter buffer at <a href="F730.html">Fighter_Buffer</a> to that address.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0fd"></span>C0FD</td>
-<td class="instruction">CALL <a href="C3E4.html">$C3E4</a></td>
+<td class="instruction">CALL <a href="C3E4.html">Copy_FighterBuffer_ToScreen</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1346,7 +1343,7 @@ Next: <a href="C101.html">C101</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/48915.html">Switch to decimal</a>.</div>

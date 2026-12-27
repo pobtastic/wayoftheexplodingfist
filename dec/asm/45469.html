@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -99,7 +99,19 @@ Next: <a href="45563.html">45563</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Three bursts of pulses. The first burst is the quickest. Later bursts wait longer, and their delay can run for an extra 256 counts.
+Plays a crackle, by using pulses of irregular lengths from <a href="45613.html">Turn_Speaker_On</a> and <a href="45636.html">Turn_Speaker_Off</a>. It's in three parts, and each part is slower than the one before.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="45469"></span>
+<div class="comments">
+<div class="paragraph">
+<audio controls="" src="../../audio/pulse.wav">
+<p>Your browser doesn't support HTML5 audio. Here is a <a href="../../audio/pulse.wav">link to the audio</a> instead.</p>
+</audio>
 </div>
 </div>
 </td>
@@ -108,14 +120,14 @@ Three bursts of pulses. The first burst is the quickest. Later bursts wait longe
 <td class="asm-label">Play_Pulse</td>
 <td class="address-2"><span id="45469"></span>45469</td>
 <td class="instruction">LD DE,776</td>
-<td class="comment-1" rowspan="1">3 rounds of 8 pulses at the quickest gap.</td>
+<td class="comment-1" rowspan="1">Set the counters for 3 rounds of 8 pulses.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45472"></span>
 <div class="comments">
 <div class="paragraph">
-The round count and the pulse count survive the clicks.
+Each round counts the pulses down to zero, so keep a copy of the counters.
 </div>
 </div>
 </td>
@@ -124,14 +136,14 @@ The round count and the pulse count survive the clicks.
 <td class="asm-label">Play_Pulse_Round</td>
 <td class="address-2"><span id="45472"></span>45472</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-1" rowspan="1">Stash the round count and the pulse count on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the counters on the stack.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45473"></span>
 <div class="comments">
 <div class="paragraph">
-Speaker on, wait, speaker off, wait.
+Play one pulse, by turning the speaker on and then off again.
 </div>
 </div>
 </td>
@@ -139,21 +151,21 @@ Speaker on, wait, speaker off, wait.
 <tr>
 <td class="asm-label">Play_Pulse_Click</td>
 <td class="address-2"><span id="45473"></span>45473</td>
-<td class="instruction">CALL <a href="45613.html">Output_Speaker</a></td>
-<td class="comment-1" rowspan="1">Speaker on, and collect a delay.</td>
+<td class="instruction">CALL <a href="45613.html">Turn_Speaker_On</a></td>
+<td class="comment-1" rowspan="1">Turn the speaker on, and fetch how long to leave it on for.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45476"></span>45476</td>
 <td class="instruction">LD B,0</td>
-<td class="comment-1" rowspan="1">Drop the high byte, so only the low byte is waited.</td>
+<td class="comment-1" rowspan="1">Clear the high byte, to keep the pulses in this part short.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45478"></span>
 <div class="comments">
 <div class="paragraph">
-Wait out the speaker-on time.
+Leave the speaker on for this long.
 </div>
 </div>
 </td>
@@ -162,13 +174,13 @@ Wait out the speaker-on time.
 <td class="asm-label">Play_Pulse_On</td>
 <td class="address-2"><span id="45478"></span>45478</td>
 <td class="instruction">DEC BC</td>
-<td class="comment-1" rowspan="1">Decrease that time by one.</td>
+<td class="comment-1" rowspan="1">Decrease the length by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45479"></span>45479</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="3">Jump back to <a href="45469.html#45478">Play_Pulse_On</a> until the speaker-on time has run out.</td>
+<td class="comment-1" rowspan="3">Jump back to <a href="45469.html#45478">Play_Pulse_On</a> until it's zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -183,21 +195,21 @@ Wait out the speaker-on time.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45483"></span>45483</td>
-<td class="instruction">CALL <a href="45636.html">Mute_Speaker</a></td>
-<td class="comment-1" rowspan="1">Speaker off, and collect another delay.</td>
+<td class="instruction">CALL <a href="45636.html">Turn_Speaker_Off</a></td>
+<td class="comment-1" rowspan="1">Turn the speaker off, and fetch how long to leave it off for.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45486"></span>45486</td>
 <td class="instruction">LD B,0</td>
-<td class="comment-1" rowspan="1">Drop the high byte of the speaker-off time too.</td>
+<td class="comment-1" rowspan="1">Clear the high byte of this length too.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45488"></span>
 <div class="comments">
 <div class="paragraph">
-Wait out the speaker-off time.
+Leave the speaker off for this long.
 </div>
 </div>
 </td>
@@ -206,13 +218,13 @@ Wait out the speaker-off time.
 <td class="asm-label">Play_Pulse_Off</td>
 <td class="address-2"><span id="45488"></span>45488</td>
 <td class="instruction">DEC BC</td>
-<td class="comment-1" rowspan="1">Decrease the speaker-off time by one.</td>
+<td class="comment-1" rowspan="1">Decrease the length by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45489"></span>45489</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="3">Jump back to <a href="45469.html#45488">Play_Pulse_Off</a> until the speaker-off time has run out.</td>
+<td class="comment-1" rowspan="3">Jump back to <a href="45469.html#45488">Play_Pulse_Off</a> until it's zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -228,7 +240,7 @@ Wait out the speaker-off time.
 <td class="asm-label"></td>
 <td class="address-1"><span id="45493"></span>45493</td>
 <td class="instruction">DEC E</td>
-<td class="comment-1" rowspan="2">Decrease the pulse count and repeat until none remain.</td>
+<td class="comment-1" rowspan="2">Repeat for all of the pulses in this round.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -239,13 +251,13 @@ Wait out the speaker-off time.
 <td class="asm-label"></td>
 <td class="address-1"><span id="45496"></span>45496</td>
 <td class="instruction">POP DE</td>
-<td class="comment-1" rowspan="1">Restore the quickest burst's counts from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the counters from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45497"></span>45497</td>
 <td class="instruction">DEC D</td>
-<td class="comment-1" rowspan="2">Decrease the round count and repeat until none remain.</td>
+<td class="comment-1" rowspan="2">Repeat for all of the rounds.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -257,7 +269,7 @@ Wait out the speaker-off time.
 <span id="45500"></span>
 <div class="comments">
 <div class="paragraph">
-Same shape of burst, with a longer gap. The high byte of each delay is kept, so it may add 256 counts.
+The second part is slower. The lengths can also be up to 511 here, as the high byte isn't cleared.
 </div>
 </div>
 </td>
@@ -266,26 +278,26 @@ Same shape of burst, with a longer gap. The high byte of each delay is kept, so 
 <td class="asm-label"></td>
 <td class="address-1"><span id="45500"></span>45500</td>
 <td class="instruction">LD DE,520</td>
-<td class="comment-1" rowspan="1">2 rounds of 8 pulses.</td>
+<td class="comment-1" rowspan="1">Set the counters for 2 rounds of 8 pulses.</td>
 </tr>
 <tr>
 <td class="asm-label">Play_Pulse_Slow_Round</td>
 <td class="address-2"><span id="45503"></span>45503</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-1" rowspan="1">Stash the middle burst's counts on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the counters on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label">Play_Pulse_Slow_Click</td>
 <td class="address-2"><span id="45504"></span>45504</td>
-<td class="instruction">CALL <a href="45613.html">Output_Speaker</a></td>
-<td class="comment-1" rowspan="1">Speaker on for the longer gap, and collect a delay.</td>
+<td class="instruction">CALL <a href="45613.html">Turn_Speaker_On</a></td>
+<td class="comment-1" rowspan="1">Turn the speaker on, and fetch how long to leave it on for.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45507"></span>
 <div class="comments">
 <div class="paragraph">
-One idle instruction makes this gap longer than <a href="45469.html#45478">Play_Pulse_On</a>.
+This loop has an extra instruction, so it's slower than <a href="45469.html#45478">Play_Pulse_On</a>.
 </div>
 </div>
 </td>
@@ -294,7 +306,7 @@ One idle instruction makes this gap longer than <a href="45469.html#45478">Play_
 <td class="asm-label">Play_Pulse_Slow_On</td>
 <td class="address-2"><span id="45507"></span>45507</td>
 <td class="instruction">DEC BC</td>
-<td class="comment-1" rowspan="2">Decrease the speaker-on time, then idle once.</td>
+<td class="comment-1" rowspan="2">Decrease the length by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -305,7 +317,7 @@ One idle instruction makes this gap longer than <a href="45469.html#45478">Play_
 <td class="asm-label"></td>
 <td class="address-1"><span id="45509"></span>45509</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="3">Jump back to <a href="45469.html#45507">Play_Pulse_Slow_On</a> until this longer on-time has run out.</td>
+<td class="comment-1" rowspan="3">Jump back to <a href="45469.html#45507">Play_Pulse_Slow_On</a> until it's zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -320,14 +332,14 @@ One idle instruction makes this gap longer than <a href="45469.html#45478">Play_
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45513"></span>45513</td>
-<td class="instruction">CALL <a href="45636.html">Mute_Speaker</a></td>
-<td class="comment-1" rowspan="1">Speaker off for the longer gap, and collect a delay.</td>
+<td class="instruction">CALL <a href="45636.html">Turn_Speaker_Off</a></td>
+<td class="comment-1" rowspan="1">Turn the speaker off, and fetch how long to leave it off for.</td>
 </tr>
 <tr>
 <td class="asm-label">Play_Pulse_Slow_Off</td>
 <td class="address-2"><span id="45516"></span>45516</td>
 <td class="instruction">DEC BC</td>
-<td class="comment-1" rowspan="2">Decrease the speaker-off time, then idle once.</td>
+<td class="comment-1" rowspan="2">Decrease the length by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -338,7 +350,7 @@ One idle instruction makes this gap longer than <a href="45469.html#45478">Play_
 <td class="asm-label"></td>
 <td class="address-1"><span id="45518"></span>45518</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="3">Jump back to <a href="45469.html#45516">Play_Pulse_Slow_Off</a> until this longer off-time has run out.</td>
+<td class="comment-1" rowspan="3">Jump back to <a href="45469.html#45516">Play_Pulse_Slow_Off</a> until it's zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -354,7 +366,7 @@ One idle instruction makes this gap longer than <a href="45469.html#45478">Play_
 <td class="asm-label"></td>
 <td class="address-1"><span id="45522"></span>45522</td>
 <td class="instruction">DEC E</td>
-<td class="comment-1" rowspan="2">Decrease the pulse count and repeat the longer click.</td>
+<td class="comment-1" rowspan="2">Repeat for all of the pulses in this round.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -365,13 +377,13 @@ One idle instruction makes this gap longer than <a href="45469.html#45478">Play_
 <td class="asm-label"></td>
 <td class="address-1"><span id="45525"></span>45525</td>
 <td class="instruction">POP DE</td>
-<td class="comment-1" rowspan="1">Restore the middle burst's counts from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the counters from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45526"></span>45526</td>
 <td class="instruction">DEC D</td>
-<td class="comment-1" rowspan="2">Decrease the round count and repeat the longer round.</td>
+<td class="comment-1" rowspan="2">Repeat for all of the rounds.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -383,7 +395,7 @@ One idle instruction makes this gap longer than <a href="45469.html#45478">Play_
 <span id="45529"></span>
 <div class="comments">
 <div class="paragraph">
-The last burst. Each wait idles for 3 instructions, the longest gap of the three.
+The last part is the slowest, as it waits for longer on each count.
 </div>
 </div>
 </td>
@@ -392,26 +404,26 @@ The last burst. Each wait idles for 3 instructions, the longest gap of the three
 <td class="asm-label"></td>
 <td class="address-1"><span id="45529"></span>45529</td>
 <td class="instruction">LD DE,520</td>
-<td class="comment-1" rowspan="1">Another 2 rounds of 8 pulses.</td>
+<td class="comment-1" rowspan="1">Set the counters for another 2 rounds of 8 pulses.</td>
 </tr>
 <tr>
 <td class="asm-label">Play_Pulse_Slowest_Round</td>
 <td class="address-2"><span id="45532"></span>45532</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-1" rowspan="1">Stash the slowest burst's counts on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the counters on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label">Play_Pulse_Slowest_Click</td>
 <td class="address-2"><span id="45533"></span>45533</td>
-<td class="instruction">CALL <a href="45613.html">Output_Speaker</a></td>
-<td class="comment-1" rowspan="1">Speaker on for the longest gap, and collect a delay.</td>
+<td class="instruction">CALL <a href="45613.html">Turn_Speaker_On</a></td>
+<td class="comment-1" rowspan="1">Turn the speaker on, and fetch how long to leave it on for.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45536"></span>
 <div class="comments">
 <div class="paragraph">
-3 idle instructions make this the longest on-time.
+This loop has 3 extra instructions, which makes it the slowest.
 </div>
 </div>
 </td>
@@ -420,13 +432,13 @@ The last burst. Each wait idles for 3 instructions, the longest gap of the three
 <td class="asm-label">Play_Pulse_Slowest_On</td>
 <td class="address-2"><span id="45536"></span>45536</td>
 <td class="instruction">DEC BC</td>
-<td class="comment-1" rowspan="1">Decrease the longest speaker-on time by one.</td>
+<td class="comment-1" rowspan="1">Decrease the length by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45537"></span>45537</td>
 <td class="instruction">NOP</td>
-<td class="comment-1" rowspan="3">Idle for 3 instructions while the speaker is on.</td>
+<td class="comment-1" rowspan="3">Waste some time, to slow the loop down.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -442,7 +454,7 @@ The last burst. Each wait idles for 3 instructions, the longest gap of the three
 <td class="asm-label"></td>
 <td class="address-1"><span id="45540"></span>45540</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="3">Jump back to <a href="45469.html#45536">Play_Pulse_Slowest_On</a> until the longest on-time has run out.</td>
+<td class="comment-1" rowspan="3">Jump back to <a href="45469.html#45536">Play_Pulse_Slowest_On</a> until it's zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -457,20 +469,20 @@ The last burst. Each wait idles for 3 instructions, the longest gap of the three
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45544"></span>45544</td>
-<td class="instruction">CALL <a href="45636.html">Mute_Speaker</a></td>
-<td class="comment-1" rowspan="1">Speaker off for the longest gap, and collect a delay.</td>
+<td class="instruction">CALL <a href="45636.html">Turn_Speaker_Off</a></td>
+<td class="comment-1" rowspan="1">Turn the speaker off, and fetch how long to leave it off for.</td>
 </tr>
 <tr>
 <td class="asm-label">Play_Pulse_Slowest_Off</td>
 <td class="address-2"><span id="45547"></span>45547</td>
 <td class="instruction">DEC BC</td>
-<td class="comment-1" rowspan="1">Decrease the longest speaker-off time by one.</td>
+<td class="comment-1" rowspan="1">Decrease the length by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45548"></span>45548</td>
 <td class="instruction">NOP</td>
-<td class="comment-1" rowspan="3">Idle for 3 instructions while the speaker is off.</td>
+<td class="comment-1" rowspan="3">Waste some time, to slow the loop down.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -486,7 +498,7 @@ The last burst. Each wait idles for 3 instructions, the longest gap of the three
 <td class="asm-label"></td>
 <td class="address-1"><span id="45551"></span>45551</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="3">Jump back to <a href="45469.html#45547">Play_Pulse_Slowest_Off</a> until the longest off-time has run out.</td>
+<td class="comment-1" rowspan="3">Jump back to <a href="45469.html#45547">Play_Pulse_Slowest_Off</a> until it's zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -502,7 +514,7 @@ The last burst. Each wait idles for 3 instructions, the longest gap of the three
 <td class="asm-label"></td>
 <td class="address-1"><span id="45555"></span>45555</td>
 <td class="instruction">DEC E</td>
-<td class="comment-1" rowspan="2">Decrease the pulse count and repeat the longest click.</td>
+<td class="comment-1" rowspan="2">Repeat for all of the pulses in this round.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -513,13 +525,13 @@ The last burst. Each wait idles for 3 instructions, the longest gap of the three
 <td class="asm-label"></td>
 <td class="address-1"><span id="45558"></span>45558</td>
 <td class="instruction">POP DE</td>
-<td class="comment-1" rowspan="1">Restore the slowest burst's counts from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the counters from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45559"></span>45559</td>
 <td class="instruction">DEC D</td>
-<td class="comment-1" rowspan="2">Decrease the round count and repeat the slowest round.</td>
+<td class="comment-1" rowspan="2">Repeat for all of the rounds.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -546,7 +558,7 @@ Next: <a href="45563.html">45563</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/B19D.html">Switch to hexadecimal</a>.</div>

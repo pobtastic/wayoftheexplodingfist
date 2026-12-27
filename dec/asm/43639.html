@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Game status buffer entry at 43639</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Game status buffer entry at 43639. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Game status buffer entry at 43639" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Game status buffer entry at 43639. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/43639.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/43639.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Game status buffer entry at 43639",
+"name": "The Way Of The Exploding Fist: Game status buffer entry at 43639",
+"description": "The Way Of The Exploding Fist: Game status buffer entry at 43639. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/43639.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Game status buffer entry at 43639"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/43639.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Google Analytics, loaded only after cookie consent -->
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+</head>
+<body class="Asm-g">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Game Status Buffer</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="43585.html">43585</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#43639">Map</a></td>
+<td class="next">
+Next: <a href="43659.html">43659</a>
+</td>
+</tr>
+</table>
+<div class="description">43639: 2UP Computer Settings</div>
+<table class="disassembly">
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="details">
+<div class="paragraph">
+Used when the computer is controlling 2UP. <a href="43740.html#43856">Workspace_Load_2UP_Settings</a> copies them to <a href="42476.html#42507">Computer_Response_Delay_Limit</a>, and <a href="41986.html">Initialise_ComputerPlayer</a> sets most of them at the start of a round. Each limit is a mask for a random number.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">2UP_Computer_Settings</td>
+<td class="address-1"><span id="43639"></span>43639</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Limit for the delay before responding to an attack.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43640"></span>43640</td>
+<td class="instruction">DEFB 31,127</td>
+<td class="comment-1" rowspan="1">Not used.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43642"></span>43642</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Set when turning around.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43643"></span>43643</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Limit for how long a move is held.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43644"></span>43644</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Count until changing between walking and standing.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43645"></span>43645</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Count until the next attack.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43646"></span>43646</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Limit for how much the choice of attack varies.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43647"></span>43647</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Distance used for choosing an attack.</td>
+</tr>
+<tr>
+<td class="asm-label">2UP_Skill_Level</td>
+<td class="address-1"><span id="43648"></span>43648</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Skill level.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43649"></span>43649</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Limit for the choice made when the opponent is behind.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43650"></span>43650</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Count until standing after hitting the opponent.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43651"></span>43651</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Limit for the delay before attacking.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43652"></span>43652</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Current plan (see <a href="45824.html#45993">Plans_Jump_Table</a>), or 0 if there isn't one.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43653"></span>43653</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Limit for how long to walk.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43654"></span>43654</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Limit for how long to stand between walks.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43655"></span>43655</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Count until responding to an attack.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43656"></span>43656</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Count until letting go of a held move.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43657"></span>43657</td>
+<td class="instruction">DEFB 0,0</td>
+<td class="comment-1" rowspan="1">Not used.</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="43585.html">43585</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#43639">Map</a></td>
+<td class="next">
+Next: <a href="43659.html">43659</a>
+</td>
+</tr>
+</table>
+<footer>
+<div class="release"></div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../../asm/AA77.html">Switch to hexadecimal</a>.</div>
+</footer>
+</body>
+</html>

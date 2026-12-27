@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -99,22 +99,25 @@ Next: <a href="36428.html">36428</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="36059.html">Game_Configs_Controls</a> and <a href="36249.html">Game_Configs_Keys</a>.
+Used by the routines at <a href="36059.html">Game_Settings_Controls</a> and <a href="36249.html">Game_Settings_Keys</a>.
+</div>
+<div class="paragraph">
+Pauses briefly, so one key press isn't read twice.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Configs_Delay</td>
+<td class="asm-label">Settings_Delay</td>
 <td class="address-2"><span id="36418"></span>36418</td>
 <td class="instruction">LD BC,60000</td>
-<td class="comment-1" rowspan="1">Set <span class="register">BC</span>=60000</td>
+<td class="comment-1" rowspan="1">Set a counter of 60000.</td>
 </tr>
 <tr>
-<td class="asm-label">Configs_Delay_Loop</td>
+<td class="asm-label">Settings_Delay_Loop</td>
 <td class="address-2"><span id="36421"></span>36421</td>
 <td class="instruction">DEC BC</td>
-<td class="comment-1" rowspan="4">Countdown <span class="register">BC</span> until #0000.</td>
+<td class="comment-1" rowspan="4">Count down to zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -129,7 +132,7 @@ Used by the routines at <a href="36059.html">Game_Configs_Controls</a> and <a hr
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="36424"></span>36424</td>
-<td class="instruction">JP NZ,<a href="36418.html#36421">Configs_Delay_Loop</a></td>
+<td class="instruction">JP NZ,<a href="36418.html#36421">Settings_Delay_Loop</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -151,7 +154,7 @@ Next: <a href="36428.html">36428</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/8E42.html">Switch to hexadecimal</a>.</div>

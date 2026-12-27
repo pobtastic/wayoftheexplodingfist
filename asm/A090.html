@@ -1,0 +1,2781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Routine at A090</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Routine at A090. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Routine at A090" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Routine at A090. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A090.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A090.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Routine at A090",
+"name": "The Way Of The Exploding Fist: Routine at A090",
+"description": "The Way Of The Exploding Fist: Routine at A090. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A090.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Routine at A090"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A090.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Google Analytics, loaded only after cookie consent -->
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+</head>
+<body class="Asm-c">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Routines</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="A06F.html">A06F</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#a090">Map</a></td>
+<td class="next">
+Next: <a href="A3FF.html">A3FF</a>
+</td>
+</tr>
+</table>
+<div class="description">A090: Handler: Computer Player</div>
+<table class="disassembly">
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="details">
+<div class="paragraph">
+Used by the routine at <a href="9745.html">Update_Fight</a>.
+</div>
+<div class="paragraph">
+Chooses the next move for a fighter controlled by the computer. The fighter's data is at <a href="A5EC.html#a5f1">Fighter_Last_Computer_Move</a>, and their opponent's data is at <a href="A5EC.html#a62b">Opponent_Last_Computer_Move</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a090"></span>
+<div class="comments">
+<div class="paragraph">
+If the fighter has been hit then all they can do is fall.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Handler_ComputerPlayer</td>
+<td class="address-2"><span id="a090"></span>A090</td>
+<td class="instruction">LD A,($A5F4)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="A090.html#a09a">Computer_Player_Positions</a> if *<a href="A5EC.html#a5f4">Fighter_Forced_Move</a> is zero.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a093"></span>A093</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a094"></span>A094</td>
+<td class="instruction">JR Z,<a href="A090.html#a09a">Computer_Player_Positions</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a096"></span>A096</td>
+<td class="instruction">LD ($A5F6),A</td>
+<td class="comment-1" rowspan="1">Write the fall to *<a href="A5EC.html#a5f6">Fighter_Requested_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a099"></span>A099</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a09a"></span>
+<div class="comments">
+<div class="paragraph">
+Store both positions, for working out distances.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Positions</td>
+<td class="address-2"><span id="a09a"></span>A09A</td>
+<td class="instruction">LD A,($A60A)</td>
+<td class="comment-1" rowspan="2">Write *<a href="A5EC.html#a60a">Fighter_Horizontal_Position</a> to *<a href="A5EC.html">Fighter_Workspace</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a09d"></span>A09D</td>
+<td class="instruction">LD ($A5EC),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0a0"></span>A0A0</td>
+<td class="instruction">LD A,($A644)</td>
+<td class="comment-1" rowspan="2">Write *<a href="A5EC.html#a644">Opponent_Horizontal_Position</a> to *<a href="A5EC.html#a5ed">Workspace_Opponent_Position</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0a3"></span>A0A3</td>
+<td class="instruction">LD ($A5ED),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0a6"></span>A0A6</td>
+<td class="instruction">LD A,($A62E)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="A090.html#a0be">Computer_Player_Test_Plan</a> if *<a href="A5EC.html#a62e">Opponent_Forced_Move</a> shows the opponent hasn't been hit.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0a9"></span>A0A9</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0aa"></span>A0AA</td>
+<td class="instruction">JR Z,<a href="A090.html#a0be">Computer_Player_Test_Plan</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a0ac"></span>
+<div class="comments">
+<div class="paragraph">
+The opponent has been hit, so wait a moment and then stand. A flying kick is ended straight away.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0ac"></span>A0AC</td>
+<td class="instruction">LD A,($A5F5)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="A090.html#a0b8">Computer_Player_Opponent_Hit</a> if *<a href="A5EC.html#a5f5">Fighter_Current_Move</a> is 0E (flying kick).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0af"></span>A0AF</td>
+<td class="instruction">CP $0E</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0b1"></span>A0B1</td>
+<td class="instruction">JR Z,<a href="A090.html#a0b8">Computer_Player_Opponent_Hit</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0b3"></span>A0B3</td>
+<td class="instruction">LD HL,$A616</td>
+<td class="comment-1" rowspan="3">Decrease *<a href="A5EC.html#a616">Computer_After_Hit_Count</a> by one, and return until it reaches zero.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0b6"></span>A0B6</td>
+<td class="instruction">DEC (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0b7"></span>A0B7</td>
+<td class="instruction">RET NZ</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Opponent_Hit</td>
+<td class="address-2"><span id="a0b8"></span>A0B8</td>
+<td class="instruction">LD A,$01</td>
+<td class="comment-1" rowspan="2">Write 01 (stand) to *<a href="A5EC.html#a5f6">Fighter_Requested_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0ba"></span>A0BA</td>
+<td class="instruction">LD ($A5F6),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0bd"></span>A0BD</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a0be"></span>
+<div class="comments">
+<div class="paragraph">
+Carry on with a plan, if there is one.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Test_Plan</td>
+<td class="address-2"><span id="a0be"></span>A0BE</td>
+<td class="instruction">LD A,($A618)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="A553.html">Run_Plan</a> if *<a href="A5EC.html#a618">Computer_Current_Plan</a> isn't zero.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0c1"></span>A0C1</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0c2"></span>A0C2</td>
+<td class="instruction">JP NZ,<a href="A553.html">Run_Plan</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a0c5"></span>
+<div class="comments">
+<div class="paragraph">
+See if the opponent is attacking.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0c5"></span>A0C5</td>
+<td class="instruction">LD A,($A641)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="A090.html#a1b5">Computer_Player_No_Threat</a> if *<a href="A5EC.html#a641">Opponent_Playing_Backwards</a> shows the opponent is pulling back.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0c8"></span>A0C8</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0c9"></span>A0C9</td>
+<td class="instruction">JP NZ,<a href="A090.html#a1b5">Computer_Player_No_Threat</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0cc"></span>A0CC</td>
+<td class="instruction">LD A,($A62F)</td>
+<td class="comment-1" rowspan="7">Jump to <a href="A090.html#a1b5">Computer_Player_No_Threat</a> if *<a href="A5EC.html#a62f">Opponent_Current_Move</a> isn't an attack, according to <a href="A90D.html">Move_Is_Attack</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0cf"></span>A0CF</td>
+<td class="instruction">LD HL,$A90D</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0d2"></span>A0D2</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0d3"></span>A0D3</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0d4"></span>A0D4</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0d5"></span>A0D5</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0d6"></span>A0D6</td>
+<td class="instruction">JP Z,<a href="A090.html#a1b5">Computer_Player_No_Threat</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a0d9"></span>
+<div class="comments">
+<div class="paragraph">
+The opponent is attacking. If the fighter is blocking, check it's the right block.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0d9"></span>A0D9</td>
+<td class="instruction">LD A,($A5F5)</td>
+<td class="comment-1" rowspan="5">Jump to <a href="A090.html#a0fc">Computer_Player_Not_Blocking</a> if *<a href="A5EC.html#a5f5">Fighter_Current_Move</a> isn't a block (13 or 14).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0dc"></span>A0DC</td>
+<td class="instruction">CP $13</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0de"></span>A0DE</td>
+<td class="instruction">JR Z,<a href="A090.html#a0e4">Computer_Player_Check_Block</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0e0"></span>A0E0</td>
+<td class="instruction">CP $14</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0e2"></span>A0E2</td>
+<td class="instruction">JR NZ,<a href="A090.html#a0fc">Computer_Player_Not_Blocking</a></td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Check_Block</td>
+<td class="address-2"><span id="a0e4"></span>A0E4</td>
+<td class="instruction">LD A,($A62F)</td>
+<td class="comment-1" rowspan="8">Jump to <a href="A090.html#a13e">Computer_Player_Repeat_Move</a> if <a href="A90D.html#a926">Move_Block</a> shows this block stops the opponent's move.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0e7"></span>A0E7</td>
+<td class="instruction">LD HL,$A926</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0ea"></span>A0EA</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0eb"></span>A0EB</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0ec"></span>A0EC</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0ed"></span>A0ED</td>
+<td class="instruction">LD HL,$A5F5</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0f0"></span>A0F0</td>
+<td class="instruction">CP (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0f1"></span>A0F1</td>
+<td class="instruction">JR Z,<a href="A090.html#a13e">Computer_Player_Repeat_Move</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a0f3"></span>
+<div class="comments">
+<div class="paragraph">
+Stop whatever the fighter is doing.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Stand</td>
+<td class="address-2"><span id="a0f3"></span>A0F3</td>
+<td class="instruction">LD A,$01</td>
+<td class="comment-1" rowspan="3">Write 01 (stand) to *<a href="A5EC.html#a5f6">Fighter_Requested_Move</a> and *<a href="A5EC.html#a5f1">Fighter_Last_Computer_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0f5"></span>A0F5</td>
+<td class="instruction">LD ($A5F6),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0f8"></span>A0F8</td>
+<td class="instruction">LD ($A5F1),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0fb"></span>A0FB</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a0fc"></span>
+<div class="comments">
+<div class="paragraph">
+The fighter isn't blocking.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Not_Blocking</td>
+<td class="address-2"><span id="a0fc"></span>A0FC</td>
+<td class="instruction">LD A,($A5F5)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="A090.html#a1b5">Computer_Player_No_Threat</a> if *<a href="A5EC.html#a5f5">Fighter_Current_Move</a> is 12 (turn).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a0ff"></span>A0FF</td>
+<td class="instruction">CP $12</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a101"></span>A101</td>
+<td class="instruction">JP Z,<a href="A090.html#a1b5">Computer_Player_No_Threat</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a104"></span>A104</td>
+<td class="instruction">CP $01</td>
+<td class="comment-1" rowspan="6">Jump to <a href="A090.html#a145">Computer_Player_Respond</a> if it's 01 (stand), 03 or 02 (walk).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a106"></span>A106</td>
+<td class="instruction">JR Z,<a href="A090.html#a145">Computer_Player_Respond</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a108"></span>A108</td>
+<td class="instruction">CP $03</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a10a"></span>A10A</td>
+<td class="instruction">JR Z,<a href="A090.html#a145">Computer_Player_Respond</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a10c"></span>A10C</td>
+<td class="instruction">CP $02</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a10e"></span>A10E</td>
+<td class="instruction">JR Z,<a href="A090.html#a145">Computer_Player_Respond</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a110"></span>
+<div class="comments">
+<div class="paragraph">
+The fighter is in the middle of another move, so decide whether to carry on.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a110"></span>A110</td>
+<td class="instruction">LD A,($A5FA)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="A090.html#a0f3">Computer_Player_Stand</a> if *<a href="A5EC.html#a5fa">Fighter_Move_Held</a> shows the move is being held.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a113"></span>A113</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a114"></span>A114</td>
+<td class="instruction">JR NZ,<a href="A090.html#a0f3">Computer_Player_Stand</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a116"></span>A116</td>
+<td class="instruction">LD A,($A607)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="A090.html#a0f3">Computer_Player_Stand</a> if *<a href="A5EC.html#a607">Fighter_Playing_Backwards</a> shows the fighter is pulling back.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a119"></span>A119</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a11a"></span>A11A</td>
+<td class="instruction">JR NZ,<a href="A090.html#a0f3">Computer_Player_Stand</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a11c"></span>A11C</td>
+<td class="instruction">LD A,($A62F)</td>
+<td class="comment-1" rowspan="5">Jump to <a href="A090.html#a13e">Computer_Player_Repeat_Move</a> if *<a href="A5EC.html#a62f">Opponent_Current_Move</a> isn't a low sweep (0A or 10).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a11f"></span>A11F</td>
+<td class="instruction">CP $0A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a121"></span>A121</td>
+<td class="instruction">JR Z,<a href="A090.html#a127">Computer_Player_Against_Sweep</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a123"></span>A123</td>
+<td class="instruction">CP $10</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a125"></span>A125</td>
+<td class="instruction">JR NZ,<a href="A090.html#a13e">Computer_Player_Repeat_Move</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a127"></span>
+<div class="comments">
+<div class="paragraph">
+Against a sweep, only carry on with a sweep, a crouch, a low punch or a low kick.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Against_Sweep</td>
+<td class="address-2"><span id="a127"></span>A127</td>
+<td class="instruction">LD A,($A5F5)</td>
+<td class="comment-1" rowspan="11">Jump to <a href="A090.html#a0f3">Computer_Player_Stand</a> unless *<a href="A5EC.html#a5f5">Fighter_Current_Move</a> is 0A, 10, 04, 07 or 0B.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a12a"></span>A12A</td>
+<td class="instruction">CP $0A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a12c"></span>A12C</td>
+<td class="instruction">JR Z,<a href="A090.html#a13e">Computer_Player_Repeat_Move</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a12e"></span>A12E</td>
+<td class="instruction">CP $10</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a130"></span>A130</td>
+<td class="instruction">JR Z,<a href="A090.html#a13e">Computer_Player_Repeat_Move</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a132"></span>A132</td>
+<td class="instruction">CP $04</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a134"></span>A134</td>
+<td class="instruction">JR Z,<a href="A090.html#a13e">Computer_Player_Repeat_Move</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a136"></span>A136</td>
+<td class="instruction">CP $07</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a138"></span>A138</td>
+<td class="instruction">JR Z,<a href="A090.html#a13e">Computer_Player_Repeat_Move</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a13a"></span>A13A</td>
+<td class="instruction">CP $0B</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a13c"></span>A13C</td>
+<td class="instruction">JR NZ,<a href="A090.html#a0f3">Computer_Player_Stand</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a13e"></span>
+<div class="comments">
+<div class="paragraph">
+Carry on with the last move which was chosen.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Repeat_Move</td>
+<td class="address-2"><span id="a13e"></span>A13E</td>
+<td class="instruction">LD A,($A5F1)</td>
+<td class="comment-1" rowspan="2">Write *<a href="A5EC.html#a5f1">Fighter_Last_Computer_Move</a> to *<a href="A5EC.html#a5f6">Fighter_Requested_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a141"></span>A141</td>
+<td class="instruction">LD ($A5F6),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a144"></span>A144</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a145"></span>
+<div class="comments">
+<div class="paragraph">
+The fighter is free to respond to the attack.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Respond</td>
+<td class="address-2"><span id="a145"></span>A145</td>
+<td class="instruction">CALL <a href="A583.html">Check_Threat_Range</a></td>
+<td class="comment-1" rowspan="3">Call <a href="A583.html">Check_Threat_Range</a> and jump to <a href="A090.html#a1b5">Computer_Player_No_Threat</a> if the opponent isn't in range.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a148"></span>A148</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a149"></span>A149</td>
+<td class="instruction">JP Z,<a href="A090.html#a1b5">Computer_Player_No_Threat</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a14c"></span>
+<div class="comments">
+<div class="paragraph">
+Wait before responding. The highest bit of the count is set when a new count is needed.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a14c"></span>A14C</td>
+<td class="instruction">LD A,($A61B)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="A090.html#a16d">Computer_Player_Choose_Response</a> if *<a href="A5EC.html#a61b">Computer_Response_Count</a> is zero.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a14f"></span>A14F</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a150"></span>A150</td>
+<td class="instruction">JR Z,<a href="A090.html#a16d">Computer_Player_Choose_Response</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a152"></span>A152</td>
+<td class="instruction">JP P,<a href="A090.html#a161">Computer_Player_Respond_Wait</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="A090.html#a161">Computer_Player_Respond_Wait</a> if the count has already started.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a155"></span>A155</td>
+<td class="instruction">CALL <a href="A3FF.html">Random_Number</a></td>
+<td class="comment-1" rowspan="4">Call <a href="A3FF.html">Random_Number</a>, keep only the bits set in *<a href="A5EC.html#a60b">Computer_Response_Delay_Limit</a>, and jump to <a href="A090.html#a16d">Computer_Player_Choose_Response</a> if the result is zero.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a158"></span>A158</td>
+<td class="instruction">LD HL,$A60B</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a15b"></span>A15B</td>
+<td class="instruction">AND (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a15c"></span>A15C</td>
+<td class="instruction">JR Z,<a href="A090.html#a16d">Computer_Player_Choose_Response</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a15e"></span>A15E</td>
+<td class="instruction">LD ($A61B),A</td>
+<td class="comment-1" rowspan="1">Write the result to *<a href="A5EC.html#a61b">Computer_Response_Count</a>.</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Respond_Wait</td>
+<td class="address-2"><span id="a161"></span>A161</td>
+<td class="instruction">LD HL,$A61B</td>
+<td class="comment-1" rowspan="3">Decrease *<a href="A5EC.html#a61b">Computer_Response_Count</a> by one, and jump to <a href="A090.html#a1b5">Computer_Player_No_Threat</a> until it reaches zero.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a164"></span>A164</td>
+<td class="instruction">DEC (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a165"></span>A165</td>
+<td class="instruction">JP NZ,<a href="A090.html#a1b5">Computer_Player_No_Threat</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a168"></span>A168</td>
+<td class="instruction">LD A,$80</td>
+<td class="comment-1" rowspan="2">Write 80 to *<a href="A5EC.html#a61b">Computer_Response_Count</a>, so the next response starts a new count.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a16a"></span>A16A</td>
+<td class="instruction">LD ($A61B),A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a16d"></span>
+<div class="comments">
+<div class="paragraph">
+Choose the response at random. <a href="A5EC.html#a646">Computer_Response_Choice_Limit</a> sets how likely each one is.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Choose_Response</td>
+<td class="address-2"><span id="a16d"></span>A16D</td>
+<td class="instruction">CALL <a href="A3FF.html">Random_Number</a></td>
+<td class="comment-1" rowspan="4">Call <a href="A3FF.html">Random_Number</a>, keep only the bits set in *<a href="A5EC.html#a646">Computer_Response_Choice_Limit</a>, and jump to <a href="A090.html#a2e7">Computer_Player_Attack</a> if bit 7 is set.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a170"></span>A170</td>
+<td class="instruction">LD HL,$A646</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a173"></span>A173</td>
+<td class="instruction">AND (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a174"></span>A174</td>
+<td class="instruction">JP M,<a href="A090.html#a2e7">Computer_Player_Attack</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a177"></span>A177</td>
+<td class="instruction">LD B,A</td>
+<td class="comment-1" rowspan="1">Store the result in <span class="register">B</span>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a178"></span>A178</td>
+<td class="instruction">AND %01110000</td>
+<td class="comment-1" rowspan="1">Keep only bits 4-6.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a17a"></span>A17A</td>
+<td class="instruction">JR NZ,<a href="A090.html#a1a5">Computer_Player_Block</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="A090.html#a1a5">Computer_Player_Block</a> if any of them are set.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a17c"></span>A17C</td>
+<td class="instruction">LD A,B</td>
+<td class="comment-1" rowspan="1">Restore the result from <span class="register">B</span>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a17d"></span>A17D</td>
+<td class="instruction">AND %00001111</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-3.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a17f"></span>A17F</td>
+<td class="instruction">JR NZ,<a href="A090.html#a195">Computer_Player_Choose_Counter</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="A090.html#a195">Computer_Player_Choose_Counter</a> if any of them are set.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a181"></span>
+<div class="comments">
+<div class="paragraph">
+Nothing was set, so either kick low or somersault forwards.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a181"></span>A181</td>
+<td class="instruction">CALL <a href="A3FF.html">Random_Number</a></td>
+<td class="comment-1" rowspan="3">Call <a href="A3FF.html">Random_Number</a> and jump to <a href="A090.html#a18c">Computer_Player_Choose_Somersault</a> if bit 7 is set.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a184"></span>A184</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a185"></span>A185</td>
+<td class="instruction">JP M,<a href="A090.html#a18c">Computer_Player_Choose_Somersault</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a188"></span>A188</td>
+<td class="instruction">LD A,$0B</td>
+<td class="comment-1" rowspan="2">Jump to <a href="A090.html#a18e">Computer_Player_Store_Response</a> with 0B (low kick) unless the random number is zero.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a18a"></span>A18A</td>
+<td class="instruction">JR NZ,<a href="A090.html#a18e">Computer_Player_Store_Response</a></td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Choose_Somersault</td>
+<td class="address-2"><span id="a18c"></span>A18C</td>
+<td class="instruction">LD A,$09</td>
+<td class="comment-1" rowspan="1">Set <span class="register">A</span> to 09 (somersault forwards).</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Store_Response</td>
+<td class="address-2"><span id="a18e"></span>A18E</td>
+<td class="instruction">LD ($A5F1),A</td>
+<td class="comment-1" rowspan="2">Write <span class="register">A</span> to *<a href="A5EC.html#a5f6">Fighter_Requested_Move</a> and *<a href="A5EC.html#a5f1">Fighter_Last_Computer_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a191"></span>A191</td>
+<td class="instruction">LD ($A5F6),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a194"></span>A194</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a195"></span>
+<div class="comments">
+<div class="paragraph">
+Start a plan to counter the opponent's move.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Choose_Counter</td>
+<td class="address-2"><span id="a195"></span>A195</td>
+<td class="instruction">LD A,($A62F)</td>
+<td class="comment-1" rowspan="7">Jump to <a href="A090.html#a1a5">Computer_Player_Block</a> if the opponent's move doesn't have a plan in <a href="B300.html#b3bd">Move_Counter_Plan</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a198"></span>A198</td>
+<td class="instruction">LD HL,$B3BD</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a19b"></span>A19B</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a19c"></span>A19C</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a19d"></span>A19D</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a19e"></span>A19E</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a19f"></span>A19F</td>
+<td class="instruction">JR Z,<a href="A090.html#a1a5">Computer_Player_Block</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1a1"></span>A1A1</td>
+<td class="instruction">LD ($A618),A</td>
+<td class="comment-1" rowspan="1">Write the plan to *<a href="A5EC.html#a618">Computer_Current_Plan</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1a4"></span>A1A4</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a1a5"></span>
+<div class="comments">
+<div class="paragraph">
+Block the opponent's move.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Block</td>
+<td class="address-2"><span id="a1a5"></span>A1A5</td>
+<td class="instruction">LD A,($A62F)</td>
+<td class="comment-1" rowspan="5">Fetch the block for *<a href="A5EC.html#a62f">Opponent_Current_Move</a> from <a href="A90D.html#a926">Move_Block</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1a8"></span>A1A8</td>
+<td class="instruction">LD HL,$A926</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1ab"></span>A1AB</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1ac"></span>A1AC</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1ad"></span>A1AD</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1ae"></span>A1AE</td>
+<td class="instruction">LD ($A5F6),A</td>
+<td class="comment-1" rowspan="2">Write it to *<a href="A5EC.html#a5f6">Fighter_Requested_Move</a> and *<a href="A5EC.html#a5f1">Fighter_Last_Computer_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1b1"></span>A1B1</td>
+<td class="instruction">LD ($A5F1),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1b4"></span>A1B4</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a1b5"></span>
+<div class="comments">
+<div class="paragraph">
+There's no attack to respond to. See if the fighter is already doing something.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_No_Threat</td>
+<td class="address-2"><span id="a1b5"></span>A1B5</td>
+<td class="instruction">LD A,($A607)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="A090.html#a22a">Computer_Player_Keep_Move</a> if *<a href="A5EC.html#a607">Fighter_Playing_Backwards</a> shows the fighter is pulling back.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1b8"></span>A1B8</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1b9"></span>A1B9</td>
+<td class="instruction">JR NZ,<a href="A090.html#a22a">Computer_Player_Keep_Move</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1bb"></span>A1BB</td>
+<td class="instruction">LD A,($A5FA)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="A090.html#a21b">Computer_Player_Test_Free</a> if *<a href="A5EC.html#a5fa">Fighter_Move_Held</a> shows they aren't holding a move.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1be"></span>A1BE</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1bf"></span>A1BF</td>
+<td class="instruction">JR Z,<a href="A090.html#a21b">Computer_Player_Test_Free</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1c1"></span>A1C1</td>
+<td class="instruction">LD A,($A5F5)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="A090.html#a22a">Computer_Player_Keep_Move</a> if *<a href="A5EC.html#a5f5">Fighter_Current_Move</a> is 04 (crouch).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1c4"></span>A1C4</td>
+<td class="instruction">CP $04</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1c6"></span>A1C6</td>
+<td class="instruction">JR Z,<a href="A090.html#a22a">Computer_Player_Keep_Move</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1c8"></span>A1C8</td>
+<td class="instruction">CP $12</td>
+<td class="comment-1" rowspan="2">Jump to <a href="A090.html#a1f4">Computer_Player_Hold_Move</a> if it isn't 12 (turn).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1ca"></span>A1CA</td>
+<td class="instruction">JR NZ,<a href="A090.html#a1f4">Computer_Player_Hold_Move</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1cc"></span>A1CC</td>
+<td class="instruction">LD A,($A60E)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="A090.html#a22a">Computer_Player_Keep_Move</a> if *<a href="A5EC.html#a60e">Computer_Turning_Around</a> shows this is only the start of a turning kick.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1cf"></span>A1CF</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1d0"></span>A1D0</td>
+<td class="instruction">JR Z,<a href="A090.html#a22a">Computer_Player_Keep_Move</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a1d2"></span>
+<div class="comments">
+<div class="paragraph">
+The turn has finished, so the fighter stands facing the other way.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1d2"></span>A1D2</td>
+<td class="instruction">LD A,$01</td>
+<td class="comment-1" rowspan="5">Write 01 (stand) to; <ul class="">
+<li>*<a href="A5EC.html#a5f1">Fighter_Last_Computer_Move</a></li>
+<li>*<a href="A5EC.html#a5f6">Fighter_Requested_Move</a></li>
+<li>*<a href="A5EC.html#a5f5">Fighter_Current_Move</a></li>
+<li>*<a href="A5EC.html#a5fd">Fighter_Next_Animation</a></li>
+</ul></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1d4"></span>A1D4</td>
+<td class="instruction">LD ($A5F1),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1d7"></span>A1D7</td>
+<td class="instruction">LD ($A5F6),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1da"></span>A1DA</td>
+<td class="instruction">LD ($A5F5),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1dd"></span>A1DD</td>
+<td class="instruction">LD ($A5FD),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1e0"></span>A1E0</td>
+<td class="instruction">LD A,($A608)</td>
+<td class="comment-1" rowspan="3">Flip the direction at *<a href="A5EC.html#a608">Fighter_Direction</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1e3"></span>A1E3</td>
+<td class="instruction">XOR %00000001</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1e5"></span>A1E5</td>
+<td class="instruction">LD ($A608),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1e8"></span>A1E8</td>
+<td class="instruction">LD A,$00</td>
+<td class="comment-1" rowspan="4">Write 00 to; <ul class="">
+<li>*<a href="A5EC.html#a5fa">Fighter_Move_Held</a></li>
+<li>*<a href="A5EC.html#a60e">Computer_Turning_Around</a></li>
+<li>*<a href="A5EC.html#a5fc">Fighter_Current_Animation</a></li>
+</ul></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1ea"></span>A1EA</td>
+<td class="instruction">LD ($A5FA),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1ed"></span>A1ED</td>
+<td class="instruction">LD ($A60E),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1f0"></span>A1F0</td>
+<td class="instruction">LD ($A5FC),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1f3"></span>A1F3</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a1f4"></span>
+<div class="comments">
+<div class="paragraph">
+The fighter is holding an attack or a block. Decide how long for.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Hold_Move</td>
+<td class="address-2"><span id="a1f4"></span>A1F4</td>
+<td class="instruction">LD A,($A61C)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="A090.html#a207">Computer_Player_Hold_Move_Wait</a> if *<a href="A5EC.html#a61c">Computer_Release_Count</a> shows the count has already started.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1f7"></span>A1F7</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1f8"></span>A1F8</td>
+<td class="instruction">JP P,<a href="A090.html#a207">Computer_Player_Hold_Move_Wait</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1fb"></span>A1FB</td>
+<td class="instruction">CALL <a href="A3FF.html">Random_Number</a></td>
+<td class="comment-1" rowspan="4">Call <a href="A3FF.html">Random_Number</a>, keep only the bits set in *<a href="A5EC.html#a60f">Computer_Hold_Limit</a>, and write the result to *<a href="A5EC.html#a61c">Computer_Release_Count</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a1fe"></span>A1FE</td>
+<td class="instruction">LD HL,$A60F</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a201"></span>A201</td>
+<td class="instruction">AND (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a202"></span>A202</td>
+<td class="instruction">LD ($A61C),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a205"></span>A205</td>
+<td class="instruction">JR <a href="A090.html#a22a">Computer_Player_Keep_Move</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="A090.html#a22a">Computer_Player_Keep_Move</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a207"></span>
+<div class="comments">
+<div class="paragraph">
+Count down until it's time to let go.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Hold_Move_Wait</td>
+<td class="address-2"><span id="a207"></span>A207</td>
+<td class="instruction">LD HL,$A61C</td>
+<td class="comment-1" rowspan="3">Decrease *<a href="A5EC.html#a61c">Computer_Release_Count</a> by one, and jump to <a href="A090.html#a22a">Computer_Player_Keep_Move</a> until it reaches zero.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a20a"></span>A20A</td>
+<td class="instruction">DEC (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a20b"></span>A20B</td>
+<td class="instruction">JR NZ,<a href="A090.html#a22a">Computer_Player_Keep_Move</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a20d"></span>A20D</td>
+<td class="instruction">LD A,$01</td>
+<td class="comment-1" rowspan="3">Write 01 (stand) to *<a href="A5EC.html#a5f6">Fighter_Requested_Move</a> and *<a href="A5EC.html#a5f1">Fighter_Last_Computer_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a20f"></span>A20F</td>
+<td class="instruction">LD ($A5F1),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a212"></span>A212</td>
+<td class="instruction">LD ($A5F6),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a215"></span>A215</td>
+<td class="instruction">LD A,$80</td>
+<td class="comment-1" rowspan="2">Write 80 to *<a href="A5EC.html#a61c">Computer_Release_Count</a>, so the next move starts a new count.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a217"></span>A217</td>
+<td class="instruction">LD ($A61C),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a21a"></span>A21A</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a21b"></span>
+<div class="comments">
+<div class="paragraph">
+Only a fighter who is standing or walking can choose something new.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Test_Free</td>
+<td class="address-2"><span id="a21b"></span>A21B</td>
+<td class="instruction">LD A,($A5F5)</td>
+<td class="comment-1" rowspan="7">Jump to <a href="A090.html#a231">Computer_Player_Test_Distance</a> if *<a href="A5EC.html#a5f5">Fighter_Current_Move</a> is 01 (stand), 03 or 02 (walk).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a21e"></span>A21E</td>
+<td class="instruction">CP $01</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a220"></span>A220</td>
+<td class="instruction">JR Z,<a href="A090.html#a231">Computer_Player_Test_Distance</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a222"></span>A222</td>
+<td class="instruction">CP $03</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a224"></span>A224</td>
+<td class="instruction">JR Z,<a href="A090.html#a231">Computer_Player_Test_Distance</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a226"></span>A226</td>
+<td class="instruction">CP $02</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a228"></span>A228</td>
+<td class="instruction">JR Z,<a href="A090.html#a231">Computer_Player_Test_Distance</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a22a"></span>
+<div class="comments">
+<div class="paragraph">
+Carry on with the last move which was chosen.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Keep_Move</td>
+<td class="address-2"><span id="a22a"></span>A22A</td>
+<td class="instruction">LD A,($A5F1)</td>
+<td class="comment-1" rowspan="2">Write *<a href="A5EC.html#a5f1">Fighter_Last_Computer_Move</a> to *<a href="A5EC.html#a5f6">Fighter_Requested_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a22d"></span>A22D</td>
+<td class="instruction">LD ($A5F6),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a230"></span>A230</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a231"></span>
+<div class="comments">
+<div class="paragraph">
+Decide whether to attack, walk or turn around. It depends on how far away the opponent is.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Test_Distance</td>
+<td class="address-2"><span id="a231"></span>A231</td>
+<td class="instruction">LD A,($A608)</td>
+<td class="comment-1" rowspan="4">Jump to <a href="A090.html#a2a0">Computer_Player_Same_Direction</a> if *<a href="A5EC.html#a608">Fighter_Direction</a> is the same as *<a href="A5EC.html#a642">Opponent_Direction</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a234"></span>A234</td>
+<td class="instruction">LD HL,$A642</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a237"></span>A237</td>
+<td class="instruction">CP (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a238"></span>A238</td>
+<td class="instruction">JR Z,<a href="A090.html#a2a0">Computer_Player_Same_Direction</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a23a"></span>
+<div class="comments">
+<div class="paragraph">
+The fighters are facing in opposite directions. Work out how far the opponent is in front.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a23a"></span>A23A</td>
+<td class="instruction">AND A</td>
+<td class="comment-1" rowspan="2">Jump to <a href="A090.html#a247">Computer_Player_Opposite_Left</a> if the fighter is facing left.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a23b"></span>A23B</td>
+<td class="instruction">JP NZ,<a href="A090.html#a247">Computer_Player_Opposite_Left</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a23e"></span>A23E</td>
+<td class="instruction">LD A,($A5ED)</td>
+<td class="comment-1" rowspan="3">Subtract *<a href="A5EC.html">Fighter_Workspace</a> from *<a href="A5EC.html#a5ed">Workspace_Opponent_Position</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a241"></span>A241</td>
+<td class="instruction">LD HL,$A5EC</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a244"></span>A244</td>
+<td class="instruction">SUB (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a245"></span>A245</td>
+<td class="instruction">JR <a href="A090.html#a24e">Computer_Player_Opposite_Test</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="A090.html#a24e">Computer_Player_Opposite_Test</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a247"></span>
+<div class="comments">
+<div class="paragraph">
+The fighter is facing left, so the distance is the other way around.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Opposite_Left</td>
+<td class="address-2"><span id="a247"></span>A247</td>
+<td class="instruction">LD A,($A5EC)</td>
+<td class="comment-1" rowspan="3">Subtract *<a href="A5EC.html#a5ed">Workspace_Opponent_Position</a> from *<a href="A5EC.html">Fighter_Workspace</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a24a"></span>A24A</td>
+<td class="instruction">LD HL,$A5ED</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a24d"></span>A24D</td>
+<td class="instruction">SUB (HL)</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a24e"></span>
+<div class="comments">
+<div class="paragraph">
+Test the distance.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Opposite_Test</td>
+<td class="address-2"><span id="a24e"></span>A24E</td>
+<td class="instruction">LD ($A5EE),A</td>
+<td class="comment-1" rowspan="1">Write the distance to *<a href="A5EC.html#a5ee">Workspace_Distance</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a251"></span>A251</td>
+<td class="instruction">CP $D5</td>
+<td class="comment-1" rowspan="4">Jump to <a href="A090.html#a2c7">Computer_Player_Attack_Delay</a> if the opponent is less than 15 in front or no more than 2B behind.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a253"></span>A253</td>
+<td class="instruction">JR NC,<a href="A090.html#a2c7">Computer_Player_Attack_Delay</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a255"></span>A255</td>
+<td class="instruction">CP $15</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a257"></span>A257</td>
+<td class="instruction">JR C,<a href="A090.html#a2c7">Computer_Player_Attack_Delay</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a259"></span>A259</td>
+<td class="instruction">CP $80</td>
+<td class="comment-1" rowspan="2">Jump to <a href="A090.html#a292">Computer_Player_Turn_Around</a> if the opponent is further behind than that.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a25b"></span>A25B</td>
+<td class="instruction">JR NC,<a href="A090.html#a292">Computer_Player_Turn_Around</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a25d"></span>
+<div class="comments">
+<div class="paragraph">
+The opponent is too far in front, so walk towards them. Change between walking and standing each time the count runs out.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Approach</td>
+<td class="address-2"><span id="a25d"></span>A25D</td>
+<td class="instruction">LD HL,$A610</td>
+<td class="comment-1" rowspan="3">Decrease *<a href="A5EC.html#a610">Computer_Walk_Or_Stand_Count</a> by one, and jump to <a href="A090.html#a22a">Computer_Player_Keep_Move</a> until it reaches zero.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a260"></span>A260</td>
+<td class="instruction">DEC (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a261"></span>A261</td>
+<td class="instruction">JR NZ,<a href="A090.html#a22a">Computer_Player_Keep_Move</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a263"></span>A263</td>
+<td class="instruction">LD A,($A5F5)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="A090.html#a27f">Computer_Player_Walk_Forwards</a> if *<a href="A5EC.html#a5f5">Fighter_Current_Move</a> isn't 02 (walk forwards).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a266"></span>A266</td>
+<td class="instruction">CP $02</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a268"></span>A268</td>
+<td class="instruction">JR NZ,<a href="A090.html#a27f">Computer_Player_Walk_Forwards</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a26a"></span>A26A</td>
+<td class="instruction">CALL <a href="A3FF.html">Random_Number</a></td>
+<td class="comment-1" rowspan="4">Call <a href="A3FF.html">Random_Number</a>, keep only the bits set in *<a href="A5EC.html#a61a">Computer_Stand_Limit</a>, and jump to <a href="A090.html#a27f">Computer_Player_Walk_Forwards</a> if the result is zero.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a26d"></span>A26D</td>
+<td class="instruction">LD HL,$A61A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a270"></span>A270</td>
+<td class="instruction">AND (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a271"></span>A271</td>
+<td class="instruction">JR Z,<a href="A090.html#a27f">Computer_Player_Walk_Forwards</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a273"></span>A273</td>
+<td class="instruction">LD ($A610),A</td>
+<td class="comment-1" rowspan="1">Write the result to *<a href="A5EC.html#a610">Computer_Walk_Or_Stand_Count</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a276"></span>A276</td>
+<td class="instruction">LD A,$01</td>
+<td class="comment-1" rowspan="3">Write 01 (stand) to *<a href="A5EC.html#a5f6">Fighter_Requested_Move</a> and *<a href="A5EC.html#a5f1">Fighter_Last_Computer_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a278"></span>A278</td>
+<td class="instruction">LD ($A5F6),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a27b"></span>A27B</td>
+<td class="instruction">LD ($A5F1),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a27e"></span>A27E</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a27f"></span>
+<div class="comments">
+<div class="paragraph">
+Walk for a while.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Walk_Forwards</td>
+<td class="address-2"><span id="a27f"></span>A27F</td>
+<td class="instruction">CALL <a href="A3FF.html">Random_Number</a></td>
+<td class="comment-1" rowspan="4">Call <a href="A3FF.html">Random_Number</a>, keep only the bits set in *<a href="A5EC.html#a619">Computer_Walk_Limit</a>, and write the result to *<a href="A5EC.html#a610">Computer_Walk_Or_Stand_Count</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a282"></span>A282</td>
+<td class="instruction">LD HL,$A619</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a285"></span>A285</td>
+<td class="instruction">AND (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a286"></span>A286</td>
+<td class="instruction">LD ($A610),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a289"></span>A289</td>
+<td class="instruction">LD A,$02</td>
+<td class="comment-1" rowspan="3">Write 02 (walk forwards) to *<a href="A5EC.html#a5f6">Fighter_Requested_Move</a> and *<a href="A5EC.html#a5f1">Fighter_Last_Computer_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a28b"></span>A28B</td>
+<td class="instruction">LD ($A5F6),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a28e"></span>A28E</td>
+<td class="instruction">LD ($A5F1),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a291"></span>A291</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a292"></span>
+<div class="comments">
+<div class="paragraph">
+The opponent is a long way behind, so turn around.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Turn_Around</td>
+<td class="address-2"><span id="a292"></span>A292</td>
+<td class="instruction">LD A,$12</td>
+<td class="comment-1" rowspan="3">Write 12 (turn) to *<a href="A5EC.html#a5f6">Fighter_Requested_Move</a> and *<a href="A5EC.html#a5f1">Fighter_Last_Computer_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a294"></span>A294</td>
+<td class="instruction">LD ($A5F1),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a297"></span>A297</td>
+<td class="instruction">LD ($A5F6),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a29a"></span>A29A</td>
+<td class="instruction">LD A,$01</td>
+<td class="comment-1" rowspan="2">Write 01 to *<a href="A5EC.html#a60e">Computer_Turning_Around</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a29c"></span>A29C</td>
+<td class="instruction">LD ($A60E),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a29f"></span>A29F</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a2a0"></span>
+<div class="comments">
+<div class="paragraph">
+Both fighters are facing the same way. Work out how far the fighter is ahead of their opponent.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Same_Direction</td>
+<td class="address-2"><span id="a2a0"></span>A2A0</td>
+<td class="instruction">LD A,($A608)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="A090.html#a2af">Computer_Player_Same_Right</a> if *<a href="A5EC.html#a608">Fighter_Direction</a> shows the fighter is facing right.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2a3"></span>A2A3</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2a4"></span>A2A4</td>
+<td class="instruction">JR Z,<a href="A090.html#a2af">Computer_Player_Same_Right</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2a6"></span>A2A6</td>
+<td class="instruction">LD A,($A5ED)</td>
+<td class="comment-1" rowspan="3">Subtract *<a href="A5EC.html">Fighter_Workspace</a> from *<a href="A5EC.html#a5ed">Workspace_Opponent_Position</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2a9"></span>A2A9</td>
+<td class="instruction">LD HL,$A5EC</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2ac"></span>A2AC</td>
+<td class="instruction">SUB (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2ad"></span>A2AD</td>
+<td class="instruction">JR <a href="A090.html#a2b6">Computer_Player_Same_Test</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="A090.html#a2b6">Computer_Player_Same_Test</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a2af"></span>
+<div class="comments">
+<div class="paragraph">
+The fighter is facing right, so the distance is the other way around.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Same_Right</td>
+<td class="address-2"><span id="a2af"></span>A2AF</td>
+<td class="instruction">LD A,($A5EC)</td>
+<td class="comment-1" rowspan="3">Subtract *<a href="A5EC.html#a5ed">Workspace_Opponent_Position</a> from *<a href="A5EC.html">Fighter_Workspace</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2b2"></span>A2B2</td>
+<td class="instruction">LD HL,$A5ED</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2b5"></span>A2B5</td>
+<td class="instruction">SUB (HL)</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a2b6"></span>
+<div class="comments">
+<div class="paragraph">
+Test the distance.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Same_Test</td>
+<td class="address-2"><span id="a2b6"></span>A2B6</td>
+<td class="instruction">LD ($A5EE),A</td>
+<td class="comment-1" rowspan="1">Write the distance to *<a href="A5EC.html#a5ee">Workspace_Distance</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2b9"></span>A2B9</td>
+<td class="instruction">CP $DF</td>
+<td class="comment-1" rowspan="4">Jump to <a href="A090.html#a2c7">Computer_Player_Attack_Delay</a> if the opponent is less than 1F behind or no more than 21 in front.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2bb"></span>A2BB</td>
+<td class="instruction">JR NC,<a href="A090.html#a2c7">Computer_Player_Attack_Delay</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2bd"></span>A2BD</td>
+<td class="instruction">CP $1F</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2bf"></span>A2BF</td>
+<td class="instruction">JR C,<a href="A090.html#a2c7">Computer_Player_Attack_Delay</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2c1"></span>A2C1</td>
+<td class="instruction">CP $80</td>
+<td class="comment-1" rowspan="2">Jump to <a href="A090.html#a25d">Computer_Player_Approach</a> if the opponent is further in front than that.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2c3"></span>A2C3</td>
+<td class="instruction">JR NC,<a href="A090.html#a25d">Computer_Player_Approach</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2c5"></span>A2C5</td>
+<td class="instruction">JR <a href="A090.html#a292">Computer_Player_Turn_Around</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="A090.html#a292">Computer_Player_Turn_Around</a>, as the opponent is further behind than that.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a2c7"></span>
+<div class="comments">
+<div class="paragraph">
+The opponent is close enough to attack. Wait before starting.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Attack_Delay</td>
+<td class="address-2"><span id="a2c7"></span>A2C7</td>
+<td class="instruction">LD A,($A611)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="A090.html#a2db">Computer_Player_Attack_Delay_Wait</a> if *<a href="A5EC.html#a611">Computer_Attack_Count</a> shows the count has already started.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2ca"></span>A2CA</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2cb"></span>A2CB</td>
+<td class="instruction">JP P,<a href="A090.html#a2db">Computer_Player_Attack_Delay_Wait</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2ce"></span>A2CE</td>
+<td class="instruction">CALL <a href="A3FF.html">Random_Number</a></td>
+<td class="comment-1" rowspan="4">Call <a href="A3FF.html">Random_Number</a>, keep only the bits set in *<a href="A5EC.html#a617">Computer_Attack_Delay_Limit</a>, and write the result to *<a href="A5EC.html#a611">Computer_Attack_Count</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2d1"></span>A2D1</td>
+<td class="instruction">LD HL,$A617</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2d4"></span>A2D4</td>
+<td class="instruction">AND (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2d5"></span>A2D5</td>
+<td class="instruction">LD ($A611),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2d8"></span>A2D8</td>
+<td class="instruction">JP <a href="A090.html#a35f">Computer_Player_Attack_Waiting</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="A090.html#a35f">Computer_Player_Attack_Waiting</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a2db"></span>
+<div class="comments">
+<div class="paragraph">
+Count down until it's time to attack.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Attack_Delay_Wait</td>
+<td class="address-2"><span id="a2db"></span>A2DB</td>
+<td class="instruction">LD HL,$A611</td>
+<td class="comment-1" rowspan="3">Decrease *<a href="A5EC.html#a611">Computer_Attack_Count</a> by one, and jump to <a href="A090.html#a35f">Computer_Player_Attack_Waiting</a> until it reaches zero.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2de"></span>A2DE</td>
+<td class="instruction">DEC (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2df"></span>A2DF</td>
+<td class="instruction">JP NZ,<a href="A090.html#a35f">Computer_Player_Attack_Waiting</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2e2"></span>A2E2</td>
+<td class="instruction">LD A,$80</td>
+<td class="comment-1" rowspan="2">Write 80 to *<a href="A5EC.html#a611">Computer_Attack_Count</a>, so the next attack starts a new count.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2e4"></span>A2E4</td>
+<td class="instruction">LD ($A611),A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a2e7"></span>
+<div class="comments">
+<div class="paragraph">
+Choose an attack.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Attack</td>
+<td class="address-2"><span id="a2e7"></span>A2E7</td>
+<td class="instruction">LD A,($A608)</td>
+<td class="comment-1" rowspan="4">Jump to <a href="A090.html#a3af">Computer_Player_Attack_Same_Direction</a> if *<a href="A5EC.html#a608">Fighter_Direction</a> is the same as *<a href="A5EC.html#a642">Opponent_Direction</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2ea"></span>A2EA</td>
+<td class="instruction">LD HL,$A642</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2ed"></span>A2ED</td>
+<td class="instruction">CP (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2ee"></span>A2EE</td>
+<td class="instruction">JP Z,<a href="A090.html#a3af">Computer_Player_Attack_Same_Direction</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a2f1"></span>
+<div class="comments">
+<div class="paragraph">
+If the opponent is blocking then use an attack which their block doesn't stop.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2f1"></span>A2F1</td>
+<td class="instruction">LD A,($A62F)</td>
+<td class="comment-1" rowspan="5">Jump to <a href="A090.html#a313">Computer_Player_Attack_Block</a> if *<a href="A5EC.html#a62f">Opponent_Current_Move</a> is 13, or to <a href="A090.html#a325">Computer_Player_Attack_By_Distance</a> if it isn't 14 either.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2f4"></span>A2F4</td>
+<td class="instruction">CP $13</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2f6"></span>A2F6</td>
+<td class="instruction">JR Z,<a href="A090.html#a313">Computer_Player_Attack_Block</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2f8"></span>A2F8</td>
+<td class="instruction">CP $14</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2fa"></span>A2FA</td>
+<td class="instruction">JR NZ,<a href="A090.html#a325">Computer_Player_Attack_By_Distance</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2fc"></span>A2FC</td>
+<td class="instruction">CALL <a href="A3FF.html">Random_Number</a></td>
+<td class="comment-1" rowspan="1">Call <a href="A3FF.html">Random_Number</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a2ff"></span>A2FF</td>
+<td class="instruction">AND %00000011</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-1.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a301"></span>A301</td>
+<td class="instruction">LD HL,$A904</td>
+<td class="comment-1" rowspan="4">Fetch an attack from <a href="A900.html#a904">Attacks_Against_Second_Block</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a304"></span>A304</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a305"></span>A305</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a306"></span>A306</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a307"></span>A307</td>
+<td class="instruction">CP $07</td>
+<td class="comment-1" rowspan="2">Jump to <a href="A090.html#a3a1">Computer_Player_Plan_Low_Punch</a> if it's 07 (low punch), as that needs a crouch first.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a309"></span>A309</td>
+<td class="instruction">JP Z,<a href="A090.html#a3a1">Computer_Player_Plan_Low_Punch</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a30c"></span>A30C</td>
+<td class="instruction">LD ($A5F1),A</td>
+<td class="comment-1" rowspan="2">Write the attack to *<a href="A5EC.html#a5f6">Fighter_Requested_Move</a> and *<a href="A5EC.html#a5f1">Fighter_Last_Computer_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a30f"></span>A30F</td>
+<td class="instruction">LD ($A5F6),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a312"></span>A312</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a313"></span>
+<div class="comments">
+<div class="paragraph">
+The opponent is using block 13.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Attack_Block</td>
+<td class="address-2"><span id="a313"></span>A313</td>
+<td class="instruction">CALL <a href="A3FF.html">Random_Number</a></td>
+<td class="comment-1" rowspan="1">Call <a href="A3FF.html">Random_Number</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a316"></span>A316</td>
+<td class="instruction">AND %00000011</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-1.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a318"></span>A318</td>
+<td class="instruction">LD HL,$A900</td>
+<td class="comment-1" rowspan="4">Fetch an attack from <a href="A900.html">Attacks_Against_First_Block</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a31b"></span>A31B</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a31c"></span>A31C</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a31d"></span>A31D</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a31e"></span>A31E</td>
+<td class="instruction">LD ($A5F1),A</td>
+<td class="comment-1" rowspan="2">Write the attack to *<a href="A5EC.html#a5f6">Fighter_Requested_Move</a> and *<a href="A5EC.html#a5f1">Fighter_Last_Computer_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a321"></span>A321</td>
+<td class="instruction">LD ($A5F6),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a324"></span>A324</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a325"></span>
+<div class="comments">
+<div class="paragraph">
+The opponent isn't blocking, so choose an attack to suit the distance.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Attack_By_Distance</td>
+<td class="address-2"><span id="a325"></span>A325</td>
+<td class="instruction">LD A,($A5EE)</td>
+<td class="comment-1" rowspan="3">Add 33 to *<a href="A5EC.html#a5ee">Workspace_Distance</a> and write the result to *<a href="A5EC.html#a613">Computer_Attack_Distance</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a328"></span>A328</td>
+<td class="instruction">ADD A,$33</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a32a"></span>A32A</td>
+<td class="instruction">LD ($A613),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a32d"></span>A32D</td>
+<td class="instruction">CALL <a href="A3FF.html">Random_Number</a></td>
+<td class="comment-1" rowspan="3">Call <a href="A3FF.html">Random_Number</a> and keep only the bits set in *<a href="A5EC.html#a612">Computer_Attack_Variation_Limit</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a330"></span>A330</td>
+<td class="instruction">LD HL,$A612</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a333"></span>A333</td>
+<td class="instruction">AND (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a334"></span>A334</td>
+<td class="instruction">LD HL,$A613</td>
+<td class="comment-1" rowspan="6">Add *<a href="A5EC.html#a613">Computer_Attack_Distance</a>, and use the result to fetch a move from <a href="B300.html">Lookup_Tables</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a337"></span>A337</td>
+<td class="instruction">ADD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a338"></span>A338</td>
+<td class="instruction">LD HL,$B300</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a33b"></span>A33B</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a33c"></span>A33C</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a33d"></span>A33D</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a33e"></span>A33E</td>
+<td class="instruction">CP $0E</td>
+<td class="comment-1" rowspan="2">Jump to <a href="A090.html#a383">Computer_Player_Test_Flying_Kick</a> if it's 0E (flying kick).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a340"></span>A340</td>
+<td class="instruction">JR Z,<a href="A090.html#a383">Computer_Player_Test_Flying_Kick</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a342"></span>A342</td>
+<td class="instruction">CALL <a href="A47C.html">Change_Attack_Low_Opponent</a></td>
+<td class="comment-1" rowspan="1">Call <a href="A47C.html">Change_Attack_Low_Opponent</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a345"></span>A345</td>
+<td class="instruction">CP $0A</td>
+<td class="comment-1" rowspan="2">Jump to <a href="A090.html#a390">Computer_Player_Test_Sweep</a> if it's now 0A (low sweep).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a347"></span>A347</td>
+<td class="instruction">JR Z,<a href="A090.html#a390">Computer_Player_Test_Sweep</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a349"></span>A349</td>
+<td class="instruction">CP $07</td>
+<td class="comment-1" rowspan="2">Jump to <a href="A090.html#a3a1">Computer_Player_Plan_Low_Punch</a> if it's 07 (low punch), as that needs a crouch first.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a34b"></span>A34B</td>
+<td class="instruction">JP Z,<a href="A090.html#a3a1">Computer_Player_Plan_Low_Punch</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a34e"></span>A34E</td>
+<td class="instruction">CP $0F</td>
+<td class="comment-1" rowspan="4">Jump to <a href="A090.html#a3da">Computer_Player_Attack_Behind</a> if it's 0F or 10, which both strike behind.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a350"></span>A350</td>
+<td class="instruction">JP Z,<a href="A090.html#a3da">Computer_Player_Attack_Behind</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a353"></span>A353</td>
+<td class="instruction">CP $10</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a355"></span>A355</td>
+<td class="instruction">JP Z,<a href="A090.html#a3da">Computer_Player_Attack_Behind</a></td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Store_Attack</td>
+<td class="address-2"><span id="a358"></span>A358</td>
+<td class="instruction">LD ($A5F1),A</td>
+<td class="comment-1" rowspan="2">Write the move to *<a href="A5EC.html#a5f6">Fighter_Requested_Move</a> and *<a href="A5EC.html#a5f1">Fighter_Last_Computer_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a35b"></span>A35B</td>
+<td class="instruction">LD ($A5F6),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a35e"></span>A35E</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a35f"></span>
+<div class="comments">
+<div class="paragraph">
+The fighter is still waiting to attack. Stand still if the opponent has just started an attack.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Attack_Waiting</td>
+<td class="address-2"><span id="a35f"></span>A35F</td>
+<td class="instruction">LD A,($A641)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="A090.html#a22a">Computer_Player_Keep_Move</a> if *<a href="A5EC.html#a641">Opponent_Playing_Backwards</a> shows the opponent is pulling back.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a362"></span>A362</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a363"></span>A363</td>
+<td class="instruction">JP NZ,<a href="A090.html#a22a">Computer_Player_Keep_Move</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a366"></span>A366</td>
+<td class="instruction">LD A,($A634)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="A090.html#a22a">Computer_Player_Keep_Move</a> if *<a href="A5EC.html#a634">Opponent_Move_Held</a> shows the opponent is holding a move.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a369"></span>A369</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a36a"></span>A36A</td>
+<td class="instruction">JP NZ,<a href="A090.html#a22a">Computer_Player_Keep_Move</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a36d"></span>A36D</td>
+<td class="instruction">LD A,($A62F)</td>
+<td class="comment-1" rowspan="7">Jump to <a href="A090.html#a22a">Computer_Player_Keep_Move</a> if *<a href="A5EC.html#a62f">Opponent_Current_Move</a> isn't an attack, according to <a href="A90D.html">Move_Is_Attack</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a370"></span>A370</td>
+<td class="instruction">LD HL,$A90D</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a373"></span>A373</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a374"></span>A374</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a375"></span>A375</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a376"></span>A376</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a377"></span>A377</td>
+<td class="instruction">JP Z,<a href="A090.html#a22a">Computer_Player_Keep_Move</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a37a"></span>A37A</td>
+<td class="instruction">LD A,$01</td>
+<td class="comment-1" rowspan="3">Write 01 (stand) to *<a href="A5EC.html#a5f6">Fighter_Requested_Move</a> and *<a href="A5EC.html#a5f1">Fighter_Last_Computer_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a37c"></span>A37C</td>
+<td class="instruction">LD ($A5F6),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a37f"></span>A37F</td>
+<td class="instruction">LD ($A5F1),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a382"></span>A382</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a383"></span>
+<div class="comments">
+<div class="paragraph">
+Better computer players don't use the flying kick.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Test_Flying_Kick</td>
+<td class="address-2"><span id="a383"></span>A383</td>
+<td class="instruction">LD B,A</td>
+<td class="comment-1" rowspan="5">Jump to <a href="A090.html#a358">Computer_Player_Store_Attack</a> to use it if *<a href="A5EC.html#a614">Computer_Skill_Level</a> is less than 07.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a384"></span>A384</td>
+<td class="instruction">LD A,($A614)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a387"></span>A387</td>
+<td class="instruction">CP $07</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a389"></span>A389</td>
+<td class="instruction">LD A,B</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a38a"></span>A38A</td>
+<td class="instruction">JR C,<a href="A090.html#a358">Computer_Player_Store_Attack</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a38c"></span>A38C</td>
+<td class="instruction">LD A,$02</td>
+<td class="comment-1" rowspan="2">Jump to <a href="A090.html#a358">Computer_Player_Store_Attack</a> with 02 (walk forwards) if it's more than 07. A level of exactly 07 uses the low sweep below.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a38e"></span>A38E</td>
+<td class="instruction">JR NZ,<a href="A090.html#a358">Computer_Player_Store_Attack</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a390"></span>
+<div class="comments">
+<div class="paragraph">
+The two worst computer players don't use the low sweep.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Test_Sweep</td>
+<td class="address-2"><span id="a390"></span>A390</td>
+<td class="instruction">LD A,($A614)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="A090.html#a398">Computer_Player_Sweep</a> if *<a href="A5EC.html#a614">Computer_Skill_Level</a> is 02 or more.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a393"></span>A393</td>
+<td class="instruction">CP $02</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a395"></span>A395</td>
+<td class="instruction">JR NC,<a href="A090.html#a398">Computer_Player_Sweep</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a397"></span>A397</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a398"></span>
+<div class="comments">
+<div class="paragraph">
+Use the low sweep.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Sweep</td>
+<td class="address-2"><span id="a398"></span>A398</td>
+<td class="instruction">LD A,$0A</td>
+<td class="comment-1" rowspan="3">Write 0A (low sweep) to *<a href="A5EC.html#a5f6">Fighter_Requested_Move</a> and *<a href="A5EC.html#a5f1">Fighter_Last_Computer_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a39a"></span>A39A</td>
+<td class="instruction">LD ($A5F1),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a39d"></span>A39D</td>
+<td class="instruction">LD ($A5F6),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3a0"></span>A3A0</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a3a1"></span>
+<div class="comments">
+<div class="paragraph">
+Plan a low punch, starting with a crouch.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Plan_Low_Punch</td>
+<td class="address-2"><span id="a3a1"></span>A3A1</td>
+<td class="instruction">LD A,$05</td>
+<td class="comment-1" rowspan="2">Write 05 to *<a href="A5EC.html#a618">Computer_Current_Plan</a>, which is the plan at <a href="A4E2.html">Plan_Low_Punch</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3a3"></span>A3A3</td>
+<td class="instruction">LD ($A618),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3a6"></span>A3A6</td>
+<td class="instruction">LD A,$04</td>
+<td class="comment-1" rowspan="3">Write 04 (crouch) to *<a href="A5EC.html#a5f6">Fighter_Requested_Move</a> and *<a href="A5EC.html#a5f1">Fighter_Last_Computer_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3a8"></span>A3A8</td>
+<td class="instruction">LD ($A5F6),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3ab"></span>A3AB</td>
+<td class="instruction">LD ($A5F1),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3ae"></span>A3AE</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a3af"></span>
+<div class="comments">
+<div class="paragraph">
+Both fighters are facing the same way, so choose from a different set of moves.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Attack_Same_Direction</td>
+<td class="address-2"><span id="a3af"></span>A3AF</td>
+<td class="instruction">LD A,($A5EE)</td>
+<td class="comment-1" rowspan="3">Add 29 to *<a href="A5EC.html#a5ee">Workspace_Distance</a> and write the result to *<a href="A5EC.html#a613">Computer_Attack_Distance</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3b2"></span>A3B2</td>
+<td class="instruction">ADD A,$29</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3b4"></span>A3B4</td>
+<td class="instruction">LD ($A613),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3b7"></span>A3B7</td>
+<td class="instruction">CALL <a href="A3FF.html">Random_Number</a></td>
+<td class="comment-1" rowspan="3">Call <a href="A3FF.html">Random_Number</a> and keep only the bits set in *<a href="A5EC.html#a612">Computer_Attack_Variation_Limit</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3ba"></span>A3BA</td>
+<td class="instruction">LD HL,$A612</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3bd"></span>A3BD</td>
+<td class="instruction">AND (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3be"></span>A3BE</td>
+<td class="instruction">LD HL,$A613</td>
+<td class="comment-1" rowspan="6">Add *<a href="A5EC.html#a613">Computer_Attack_Distance</a>, and use the result to fetch a move from <a href="B300.html#b352">Computer_Moves_Same_Direction</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3c1"></span>A3C1</td>
+<td class="instruction">ADD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3c2"></span>A3C2</td>
+<td class="instruction">LD HL,$B352</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3c5"></span>A3C5</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3c6"></span>A3C6</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3c7"></span>A3C7</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3c8"></span>A3C8</td>
+<td class="instruction">CALL <a href="A47C.html">Change_Attack_Low_Opponent</a></td>
+<td class="comment-1" rowspan="1">Call <a href="A47C.html">Change_Attack_Low_Opponent</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3cb"></span>A3CB</td>
+<td class="instruction">CP $0F</td>
+<td class="comment-1" rowspan="4">Jump to <a href="A090.html#a3da">Computer_Player_Attack_Behind</a> if it's 0F or 10, which both strike behind.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3cd"></span>A3CD</td>
+<td class="instruction">JR Z,<a href="A090.html#a3da">Computer_Player_Attack_Behind</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3cf"></span>A3CF</td>
+<td class="instruction">CP $10</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3d1"></span>A3D1</td>
+<td class="instruction">JR Z,<a href="A090.html#a3da">Computer_Player_Attack_Behind</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3d3"></span>A3D3</td>
+<td class="instruction">LD ($A5F1),A</td>
+<td class="comment-1" rowspan="2">Write the move to *<a href="A5EC.html#a5f6">Fighter_Requested_Move</a> and *<a href="A5EC.html#a5f1">Fighter_Last_Computer_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3d6"></span>A3D6</td>
+<td class="instruction">LD ($A5F6),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3d9"></span>A3D9</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a3da"></span>
+<div class="comments">
+<div class="paragraph">
+The opponent is behind. Sometimes move away or turn around instead of using the attack.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Attack_Behind</td>
+<td class="address-2"><span id="a3da"></span>A3DA</td>
+<td class="instruction">LD B,A</td>
+<td class="comment-1" rowspan="5">Call <a href="A3FF.html">Random_Number</a>, keep only the bits set in *<a href="A5EC.html#a615">Computer_Behind_Choice_Limit</a>, and jump to <a href="A090.html#a292">Computer_Player_Turn_Around</a> if bit 7 is set. The attack is kept in <span class="register">B</span>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3db"></span>A3DB</td>
+<td class="instruction">CALL <a href="A3FF.html">Random_Number</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3de"></span>A3DE</td>
+<td class="instruction">LD HL,$A615</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3e1"></span>A3E1</td>
+<td class="instruction">AND (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3e2"></span>A3E2</td>
+<td class="instruction">JP M,<a href="A090.html#a292">Computer_Player_Turn_Around</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3e5"></span>A3E5</td>
+<td class="instruction">CP $40</td>
+<td class="comment-1" rowspan="2">Jump to <a href="A090.html#a3f7">Computer_Player_Walk_Backwards</a> if the result is 40 or more.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3e7"></span>A3E7</td>
+<td class="instruction">JR NC,<a href="A090.html#a3f7">Computer_Player_Walk_Backwards</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3e9"></span>A3E9</td>
+<td class="instruction">CP $20</td>
+<td class="comment-1" rowspan="2">Jump to <a href="A090.html#a3ef">Computer_Player_Store_Attack_Behind</a> if it's less than 20.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3eb"></span>A3EB</td>
+<td class="instruction">JR C,<a href="A090.html#a3ef">Computer_Player_Store_Attack_Behind</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3ed"></span>A3ED</td>
+<td class="instruction">LD B,$08</td>
+<td class="comment-1" rowspan="1">Replace the attack with 08 (somersault backwards).</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Store_Attack_Behind</td>
+<td class="address-2"><span id="a3ef"></span>A3EF</td>
+<td class="instruction">LD A,B</td>
+<td class="comment-1" rowspan="3">Write the move to *<a href="A5EC.html#a5f6">Fighter_Requested_Move</a> and *<a href="A5EC.html#a5f1">Fighter_Last_Computer_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3f0"></span>A3F0</td>
+<td class="instruction">LD ($A5F6),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3f3"></span>A3F3</td>
+<td class="instruction">LD ($A5F1),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3f6"></span>A3F6</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a3f7"></span>
+<div class="comments">
+<div class="paragraph">
+Walk backwards instead.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Player_Walk_Backwards</td>
+<td class="address-2"><span id="a3f7"></span>A3F7</td>
+<td class="instruction">LD A,$03</td>
+<td class="comment-1" rowspan="3">Write 03 (walk backwards) to *<a href="A5EC.html#a5f6">Fighter_Requested_Move</a> and *<a href="A5EC.html#a5f1">Fighter_Last_Computer_Move</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3f9"></span>A3F9</td>
+<td class="instruction">LD ($A5F6),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a3fc"></span>A3FC</td>
+<td class="instruction">LD ($A5F1),A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="comments">
+<div class="paragraph">
+Continue on to <a href="A3FF.html">Random_Number</a>.
+</div>
+</div>
+</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="A06F.html">A06F</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#a090">Map</a></td>
+<td class="next">
+Next: <a href="A3FF.html">A3FF</a>
+</td>
+</tr>
+</table>
+<footer>
+<div class="release"></div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../dec/asm/41104.html">Switch to decimal</a>.</div>
+</footer>
+</body>
+</html>

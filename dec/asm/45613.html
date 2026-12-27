@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -93,7 +93,7 @@ Next: <a href="45636.html">45636</a>
 </td>
 </tr>
 </table>
-<div class="description">45613: Output Speaker</div>
+<div class="description">45613: Turn Speaker On</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -102,7 +102,7 @@ Next: <a href="45636.html">45636</a>
 Used by the routine at <a href="45469.html">Play_Pulse</a>.
 </div>
 <div class="paragraph">
-Turns the speaker on from <a href="45380.html#45401">Sound_Speaker</a> and builds a delay from <a href="45380.html#45395">Sound_Shift</a> and <a href="45380.html#45396">Sound_Shift_Middle</a>.
+Turns the speaker on, and returns how long to leave it on for. The length is different each time (see <a href="45783.html">Scramble_Sound_Bytes</a>).
 </div>
 </div>
 <table class="output">
@@ -111,20 +111,20 @@ Turns the speaker on from <a href="45380.html#45401">Sound_Speaker</a> and build
 </tr>
 <tr>
 <td class="register">C</td>
-<td class="register-desc">Low byte of the delay</td>
+<td class="register-desc">Low byte of the length</td>
 </tr>
 <tr>
 <td class="register">B</td>
-<td class="register-desc">High byte of the delay, 0 or 1</td>
+<td class="register-desc">High byte of the length, 0 or 1</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Output_Speaker</td>
+<td class="asm-label">Turn_Speaker_On</td>
 <td class="address-2"><span id="45613"></span>45613</td>
 <td class="instruction">LD A,(45401)</td>
-<td class="comment-1" rowspan="1">Read <a href="45380.html#45401">Sound_Speaker</a>.</td>
+<td class="comment-1" rowspan="1">Fetch the speaker and border bits from *<a href="45380.html#45401">Sound_Speaker</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -136,19 +136,19 @@ Turns the speaker on from <a href="45380.html#45401">Sound_Speaker</a> and build
 <td class="asm-label"></td>
 <td class="address-1"><span id="45618"></span>45618</td>
 <td class="instruction">OUT (254),A</td>
-<td class="comment-1" rowspan="1">Speaker on. The border colour is left as it is.</td>
+<td class="comment-1" rowspan="1">Turn the speaker on. The border colour stays the same.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45620"></span>45620</td>
-<td class="instruction">CALL <a href="45783.html">Shift_Sound_Bytes</a></td>
-<td class="comment-1" rowspan="1">Shift the delay bytes for the next pulse.</td>
+<td class="instruction">CALL <a href="45783.html">Scramble_Sound_Bytes</a></td>
+<td class="comment-1" rowspan="1">Scramble the bytes to get a new length.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45623"></span>45623</td>
 <td class="instruction">LD A,(45395)</td>
-<td class="comment-1" rowspan="2">Start the delay from <a href="45380.html#45395">Sound_Shift</a>.</td>
+<td class="comment-1" rowspan="2">Fetch *<a href="45380.html#45395">Sound_Shift</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -159,7 +159,7 @@ Turns the speaker on from <a href="45380.html#45401">Sound_Speaker</a> and build
 <td class="asm-label"></td>
 <td class="address-1"><span id="45627"></span>45627</td>
 <td class="instruction">LD A,(45396)</td>
-<td class="comment-1" rowspan="3">Combine <a href="45380.html#45396">Sound_Shift_Middle</a> into the low byte.</td>
+<td class="comment-1" rowspan="3">Combine it with *<a href="45380.html#45396">Sound_Shift_Middle</a>, to make the low byte of the length.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -181,7 +181,7 @@ Turns the speaker on from <a href="45380.html#45401">Sound_Speaker</a> and build
 <td class="asm-label"></td>
 <td class="address-1"><span id="45634"></span>45634</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1">That bit is the high byte of the delay.</td>
+<td class="comment-1" rowspan="1">Use this bit as the high byte of the length.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -203,7 +203,7 @@ Next: <a href="45636.html">45636</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/B22D.html">Switch to hexadecimal</a>.</div>

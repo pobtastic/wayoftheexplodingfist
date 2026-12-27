@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Data at 45824</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Data at 45824. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Data at 45824" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Data at 45824. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/45824.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/45824.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Data at 45824",
+"name": "The Way Of The Exploding Fist: Data at 45824",
+"description": "The Way Of The Exploding Fist: Data at 45824. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/45824.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Data at 45824"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/45824.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Google Analytics, loaded only after cookie consent -->
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+</head>
+<body class="Asm-b">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Data</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="45819.html">45819</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#45824">Map</a></td>
+<td class="next">
+Next: <a href="46336.html">46336</a>
+</td>
+</tr>
+</table>
+<div class="description">45824: Lookup Tables</div>
+<table class="disassembly">
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="details">
+<div class="paragraph">
+Read by <a href="39200.html">Handler_FighterMoves</a>, <a href="40233.html">Check_1UP_Attack</a>, <a href="40658.html">Check_2UP_Attack</a>, <a href="41104.html">Handler_ComputerPlayer</a> and <a href="41986.html">Initialise_ComputerPlayer</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="45824"></span>
+<div class="comments">
+<div class="paragraph">
+The first two tables are moves for the computer player, in order of distance. This one is for when the fighters are facing in opposite directions.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Lookup_Tables</td>
+<td class="address-1"><span id="45824"></span>45824</td>
+<td class="instruction">DEFB 1,1,3,3,1,1,2,16</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45832"></span>45832</td>
+<td class="instruction">DEFB 16,3,16,16,16,2,16,16</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45840"></span>45840</td>
+<td class="instruction">DEFB 16,9,16,8,16,15,15,15</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45848"></span>45848</td>
+<td class="instruction">DEFB 15,15,15,15,15,15,15,15</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45856"></span>45856</td>
+<td class="instruction">DEFB 15,2,2,3,2,3,8,2</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45864"></span>45864</td>
+<td class="instruction">DEFB 3,2,2,3,3,9,3,24</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45872"></span>45872</td>
+<td class="instruction">DEFB 24,6,24,6,24,6,7,17</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45880"></span>45880</td>
+<td class="instruction">DEFB 6,24,7,13,17,11,11,14</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45888"></span>45888</td>
+<td class="instruction">DEFB 12,10,14,10,14,10,10,1</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45896"></span>45896</td>
+<td class="instruction">DEFB 2,1,3,3,3,3,3,3</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45904"></span>45904</td>
+<td class="instruction">DEFB 3,3</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="45906"></span>
+<div class="comments">
+<div class="paragraph">
+This one is for when both fighters are facing the same way.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Computer_Moves_Same_Direction</td>
+<td class="address-1"><span id="45906"></span>45906</td>
+<td class="instruction">DEFB 1,1,1,1,2,2,3,3</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45914"></span>45914</td>
+<td class="instruction">DEFB 3,2,3,2,10,14,10,12</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45922"></span>45922</td>
+<td class="instruction">DEFB 14,12,14,10,11,17,13,12</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45930"></span>45930</td>
+<td class="instruction">DEFB 11,24,6,17,6,6,24,24</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45938"></span>45938</td>
+<td class="instruction">DEFB 2,2,2,9,8,3,3,3</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45946"></span>45946</td>
+<td class="instruction">DEFB 2,3,9,3,3,2,2,8</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45954"></span>45954</td>
+<td class="instruction">DEFB 3,2,15,15,15,15,15,15</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45962"></span>45962</td>
+<td class="instruction">DEFB 15,15,15,3,3,2,2,3</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45970"></span>45970</td>
+<td class="instruction">DEFB 2,3,16,16,16,16,16,16</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45978"></span>45978</td>
+<td class="instruction">DEFB 16,16,16,3,3,2,3,2</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45986"></span>45986</td>
+<td class="instruction">DEFB 3,3,2,2,2,2,2</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="45993"></span>
+<div class="comments">
+<div class="paragraph">
+Jump table for <a href="42323.html">Run_Plan</a>, indexed by *<a href="42476.html#42520">Computer_Current_Plan</a>. The first entry is never used, as the index is never zero.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Plans_Jump_Table</td>
+<td class="address-1"><span id="45993"></span>45993</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45995"></span>45995</td>
+<td class="instruction">DEFW <a href="42138.html">Plan_Wait_Then_Sweep</a></td>
+<td class="comment-1" rowspan="9">Plan 1: <a href="42138.html">Plan_Wait_Then_Sweep</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45997"></span>45997</td>
+<td class="instruction">DEFW <a href="42302.html">Plan_Sweep</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="45999"></span>45999</td>
+<td class="instruction">DEFW <a href="42184.html">Plan_Flying_Kick</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46001"></span>46001</td>
+<td class="instruction">DEFW <a href="42197.html">Plan_Somersault</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46003"></span>46003</td>
+<td class="instruction">DEFW <a href="42210.html">Plan_Low_Punch</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46005"></span>46005</td>
+<td class="instruction">DEFW <a href="42238.html#42252">Plan_Short_Punch</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46007"></span>46007</td>
+<td class="instruction">DEFW <a href="42276.html">Plan_Sweep_Either_Way</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46009"></span>46009</td>
+<td class="instruction">DEFW <a href="42238.html">Plan_Punch</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46011"></span>46011</td>
+<td class="instruction">DEFW <a href="42336.html">Plan_Counter_Flying_Kick</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="46013"></span>
+<div class="comments">
+<div class="paragraph">
+The plan for countering each of the opponent's moves. 0 means block it instead.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Move_Counter_Plan</td>
+<td class="address-1"><span id="46013"></span>46013</td>
+<td class="instruction">DEFB 0,0,0,0,0,0,8,2</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46021"></span>46021</td>
+<td class="instruction">DEFB 0,0,4,3,2,0,9,4</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46029"></span>46029</td>
+<td class="instruction">DEFB 7,2,0,0,0,0,0,0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46037"></span>46037</td>
+<td class="instruction">DEFB 6</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="46038"></span>
+<div class="comments">
+<div class="paragraph">
+The next eight tables are indexed by the skill level in *<a href="42476.html#42516">Computer_Skill_Level</a>. <a href="41986.html">Initialise_ComputerPlayer</a> copies one byte from each of them into <a href="42476.html">Fighter_Workspace</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Skill_Hold_Limit</td>
+<td class="address-1"><span id="46038"></span>46038</td>
+<td class="instruction">DEFB 3,3,1,1,1,1,1,1</td>
+<td class="comment-1" rowspan="3">For *<a href="42476.html#42511">Computer_Hold_Limit</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46046"></span>46046</td>
+<td class="instruction">DEFB 1,1,1,1,0,0,0,0</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46054"></span>46054</td>
+<td class="instruction">DEFB 0,0,0,0,0,0</td>
+</tr>
+<tr>
+<td class="asm-label">Skill_Attack_Variation</td>
+<td class="address-1"><span id="46060"></span>46060</td>
+<td class="instruction">DEFB 7,7,7,7,7,3,3,3</td>
+<td class="comment-1" rowspan="3">For *<a href="42476.html#42514">Computer_Attack_Variation_Limit</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46068"></span>46068</td>
+<td class="instruction">DEFB 3,3,3,3,3,3,3,3</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46076"></span>46076</td>
+<td class="instruction">DEFB 3,0,0,0,0</td>
+</tr>
+<tr>
+<td class="asm-label">Skill_Attack_Delay</td>
+<td class="address-1"><span id="46081"></span>46081</td>
+<td class="instruction">DEFB 15,7,1,3,3,1,7,3</td>
+<td class="comment-1" rowspan="2">For *<a href="42476.html#42519">Computer_Attack_Delay_Limit</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46089"></span>46089</td>
+<td class="instruction">DEFB 1,3,7,1</td>
+</tr>
+<tr>
+<td class="asm-label">Skill_Walk_Limit</td>
+<td class="address-1"><span id="46093"></span>46093</td>
+<td class="instruction">DEFB 15,3,1,1,1,1,15,3</td>
+<td class="comment-1" rowspan="2">For *<a href="42476.html#42521">Computer_Walk_Limit</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46101"></span>46101</td>
+<td class="instruction">DEFB 3,1,1,7,3</td>
+</tr>
+<tr>
+<td class="asm-label">Skill_Stand_Limit</td>
+<td class="address-1"><span id="46106"></span>46106</td>
+<td class="instruction">DEFB 15,15,7,15,7,7,3,0</td>
+<td class="comment-1" rowspan="2">For *<a href="42476.html#42522">Computer_Stand_Limit</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46114"></span>46114</td>
+<td class="instruction">DEFB 0,1,7,3</td>
+</tr>
+<tr>
+<td class="asm-label">Skill_Behind_Choice</td>
+<td class="address-1"><span id="46118"></span>46118</td>
+<td class="instruction">DEFB 143,47,79,255,143,224,135,231</td>
+<td class="comment-1" rowspan="2">For *<a href="42476.html#42517">Computer_Behind_Choice_Limit</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46126"></span>46126</td>
+<td class="instruction">DEFB 231,39,255,143</td>
+</tr>
+<tr>
+<td class="asm-label">Skill_Response_Choice</td>
+<td class="address-1"><span id="46130"></span>46130</td>
+<td class="instruction">DEFB 163,178,241,240,112,143,127,15</td>
+<td class="comment-1" rowspan="2">For *<a href="42476.html#42566">Computer_Response_Choice_Limit</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46138"></span>46138</td>
+<td class="instruction">DEFB 127,127,127,127</td>
+</tr>
+<tr>
+<td class="asm-label">Skill_Response_Delay</td>
+<td class="address-1"><span id="46142"></span>46142</td>
+<td class="instruction">DEFB 15,7,3,1,0,0,0,0</td>
+<td class="comment-1" rowspan="2">For *<a href="42476.html#42507">Computer_Response_Delay_Limit</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46150"></span>46150</td>
+<td class="instruction">DEFB 0,0,0</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="46153"></span>
+<div class="comments">
+<div class="paragraph">
+The move to use instead when the opponent is close to the ground (see <a href="42108.html">Change_Attack_Low_Opponent</a>).
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Move_Against_Low_Opponent</td>
+<td class="address-1"><span id="46153"></span>46153</td>
+<td class="instruction">DEFB 1,1,2,3,4,5,11,10</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46161"></span>46161</td>
+<td class="instruction">DEFB 8,9,10,11,10,11,10,16</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46169"></span>46169</td>
+<td class="instruction">DEFB 16,10,18,19,20,21,22,23</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46177"></span>46177</td>
+<td class="instruction">DEFB 11</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="46178"></span>
+<div class="comments">
+<div class="paragraph">
+The type of each move. <table class="default">
+<tr>
+<th colspan="1" rowspan="1">Type</th>
+<th colspan="1" rowspan="1">Meaning</th>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">0</td>
+<td class="centre" colspan="1" rowspan="1">Held on the last frame, then played backwards</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">1</td>
+<td class="centre" colspan="1" rowspan="1">Played once</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">128</td>
+<td class="centre" colspan="1" rowspan="1">Walking, which can be interrupted</td>
+</tr>
+</table>
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Move_Type</td>
+<td class="address-1"><span id="46178"></span>46178</td>
+<td class="instruction">DEFB 1,1,128,128,0,1,0,0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46186"></span>46186</td>
+<td class="instruction">DEFB 1,1,0,0,0,0,1,0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46194"></span>46194</td>
+<td class="instruction">DEFB 0,0,0,0,0,0,1,1</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46202"></span>46202</td>
+<td class="instruction">DEFB 0,1,1,1</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="46206"></span>
+<div class="comments">
+<div class="paragraph">
+1 if the move strikes behind the fighter.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Move_Strikes_Behind</td>
+<td class="address-1"><span id="46206"></span>46206</td>
+<td class="instruction">DEFB 0,0,0,1,0,0,0,0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46214"></span>46214</td>
+<td class="instruction">DEFB 0,1,0,0,0,0,0,1</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46222"></span>46222</td>
+<td class="instruction">DEFB 1,0,0,0,0,0,0,0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46230"></span>46230</td>
+<td class="instruction">DEFB 0,0,0,0</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="46234"></span>
+<div class="comments">
+<div class="paragraph">
+An exact copy of 102 bytes from part of <a href="50380.html#61794">Frame_52</a>. Nothing refers to it.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46234"></span>46234</td>
+<td class="instruction">DEFB 26,192,0,7,218,7,192,218</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46242"></span>46242</td>
+<td class="instruction">DEFB 8,32,218,31,16,218,16,200</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46250"></span>46250</td>
+<td class="instruction">DEFB 218,21,40,218,25,172,218,16</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46258"></span>46258</td>
+<td class="instruction">DEFB 56,218,16,72,211,1,246,72</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46266"></span>46266</td>
+<td class="instruction">DEFB 211,15,240,16,211,63,248,48</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46274"></span>46274</td>
+<td class="instruction">DEFB 211,255,248,48,204,7,255,248</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46282"></span>46282</td>
+<td class="instruction">DEFB 240,204,31,255,240,248,204,247</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46290"></span>46290</td>
+<td class="instruction">DEFB 255,241,248,133,1,135,255,199</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46298"></span>46298</td>
+<td class="instruction">DEFB 248,133,6,24,31,223,248,133</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46306"></span>46306</td>
+<td class="instruction">DEFB 4,97,223,255,248,133,6,135</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46314"></span>46314</td>
+<td class="instruction">DEFB 255,255,248,133,3,31,223,255</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46322"></span>46322</td>
+<td class="instruction">DEFB 248,204,63,247,255,248,204,127</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46330"></span>46330</td>
+<td class="instruction">DEFB 247,30,248,204,255,250</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="45819.html">45819</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#45824">Map</a></td>
+<td class="next">
+Next: <a href="46336.html">46336</a>
+</td>
+</tr>
+</table>
+<footer>
+<div class="release"></div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../../asm/B300.html">Switch to hexadecimal</a>.</div>
+</footer>
+</body>
+</html>

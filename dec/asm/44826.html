@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -99,7 +99,7 @@ Next: <a href="44839.html">44839</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="44094.html">Start_1UP_Game</a> and <a href="44582.html">44582</a>.
+Used by the routines at <a href="44312.html">Play_1UP_Bout</a> and <a href="44582.html">Play_Round</a>.
 </div>
 <div class="paragraph">
 Counts a delay up to zero. A delay of zero waits for 65536 steps.
@@ -118,7 +118,7 @@ Counts a delay up to zero. A delay of zero waits for 65536 steps.
 <span id="44829"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="44094.html">Start_1UP_Game</a>.
+This entry point is used by the routine at <a href="44312.html">Play_1UP_Bout</a>.
 </div>
 <div class="paragraph">
 The supplied delay is counted up from here.
@@ -136,7 +136,7 @@ The supplied delay is counted up from here.
 <td class="asm-label"></td>
 <td class="address-1"><span id="44832"></span>44832</td>
 <td class="instruction">INC C</td>
-<td class="comment-1" rowspan="2">Count the low byte up and repeat until it wraps.</td>
+<td class="comment-1" rowspan="2">Add one to the low byte, and jump back to <a href="44826.html#44829">Count_Delay_Loop</a> until it reaches zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -147,7 +147,7 @@ The supplied delay is counted up from here.
 <td class="asm-label"></td>
 <td class="address-1"><span id="44835"></span>44835</td>
 <td class="instruction">INC B</td>
-<td class="comment-1" rowspan="2">Count the high byte up and repeat until it wraps.</td>
+<td class="comment-1" rowspan="2">Add one to the high byte, and jump back to <a href="44826.html#44829">Count_Delay_Loop</a> until it reaches zero too.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -174,7 +174,7 @@ Next: <a href="44839.html">44839</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/AF1A.html">Switch to hexadecimal</a>.</div>

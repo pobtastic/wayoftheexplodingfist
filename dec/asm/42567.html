@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -85,7 +85,7 @@
 <table class="asm-navigation">
 <tr>
 <td class="prev">
-Prev: <a href="41986.html">41986</a>
+Prev: <a href="42476.html">42476</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#42567">Map</a></td>
 <td class="next">
@@ -93,7 +93,7 @@ Next: <a href="42629.html">42629</a>
 </td>
 </tr>
 </table>
-<div class="description">42567: New High Score?</div>
+<div class="description">42567: Check High Score</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -101,13 +101,6 @@ Next: <a href="42629.html">42629</a>
 <div class="paragraph">
 Used by the routines at <a href="44037.html">Main_Game</a> and <a href="44444.html">Start_2UP_Game</a>.
 </div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="routine-comment" colspan="5">
-<span id="42567"></span>
-<div class="comments">
 <div class="paragraph">
 Check if either player has broken the high score.
 </div>
@@ -118,20 +111,20 @@ Check if either player has broken the high score.
 <td class="asm-label">Check_HighScore</td>
 <td class="address-2"><span id="42567"></span>42567</td>
 <td class="instruction">LD HL,45109</td>
-<td class="comment-1" rowspan="1"><span class="register">HL</span>=<a href="45092.html#45109">high score</a>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the last byte of <a href="45092.html#45107">HighScore_One_Player</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="42570"></span>42570</td>
 <td class="instruction">LD DE,45103</td>
-<td class="comment-1" rowspan="1"><span class="register">DE</span>=<a href="45092.html#45103">1UP score</a></td>
+<td class="comment-1" rowspan="1">Point <span class="register">DE</span> at the last byte of <a href="45092.html#45101">1UP_Score</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="42573"></span>
 <div class="comments">
 <div class="paragraph">
-If this is not a two player game then we skip forward to <a href="42567.html#42617">Check_HighScore_1UP</a> to only test for the 1UP score.
+Only the 1UP score needs to be tested in a one player game.
 </div>
 </div>
 </td>
@@ -140,7 +133,7 @@ If this is not a two player game then we skip forward to <a href="42567.html#426
 <td class="asm-label"></td>
 <td class="address-1"><span id="42573"></span>42573</td>
 <td class="instruction">LD A,(39980)</td>
-<td class="comment-1" rowspan="2">Check <a href="39980.html">Num_Players</a>; is this a 2 player game?</td>
+<td class="comment-1" rowspan="3">Jump to <a href="42567.html#42617">Check_HighScore_1UP</a> if *<a href="39980.html">Number_Of_Players</a> isn't 2 (a two player game).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -151,14 +144,13 @@ If this is not a two player game then we skip forward to <a href="42567.html#426
 <td class="asm-label"></td>
 <td class="address-1"><span id="42578"></span>42578</td>
 <td class="instruction">JR NZ,<a href="42567.html#42617">Check_HighScore_1UP</a></td>
-<td class="comment-1" rowspan="1">If not, jump to <a href="42567.html#42617">Check_HighScore_1UP</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="42580"></span>
 <div class="comments">
 <div class="paragraph">
-<a href="42678.html">42678</a> mirrors <a href="39980.html">Num_Players</a> here. todo: why?
+In a two player game, find the winner first. Assume it's 2UP.
 </div>
 </div>
 </td>
@@ -167,14 +159,14 @@ If this is not a two player game then we skip forward to <a href="42567.html#426
 <td class="asm-label"></td>
 <td class="address-1"><span id="42580"></span>42580</td>
 <td class="instruction">LD (42678),A</td>
-<td class="comment-1" rowspan="1">Store 2 at <a href="42678.html">42678</a>.</td>
+<td class="comment-1" rowspan="1">Write 2 to *<a href="42678.html">Match_Winner</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="42583"></span>
 <div class="comments">
 <div class="paragraph">
-Check 2UP score.
+Compare the 1UP score with the 2UP score.
 </div>
 </div>
 </td>
@@ -183,7 +175,7 @@ Check 2UP score.
 <td class="asm-label"></td>
 <td class="address-1"><span id="42583"></span>42583</td>
 <td class="instruction">LD HL,45106</td>
-<td class="comment-1" rowspan="2"><span class="register">HL</span>=<a href="45092.html#45106">Score_P2</a> and call <a href="42647.html">Is_HighScore</a>.</td>
+<td class="comment-1" rowspan="2">Call <a href="42647.html">Is_HighScore</a> with <span class="register">HL</span> pointing at the last byte of <a href="45092.html#45104">2UP_Score</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -193,15 +185,15 @@ Check 2UP score.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="42589"></span>42589</td>
-<td class="instruction">JR NC,<a href="42567.html#42601">Check_HighScore_Changes</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="42567.html#42601">Check_HighScore_Changes</a> if this is not a new high score.</td>
+<td class="instruction">JR NC,<a href="42567.html#42601">Check_HighScore_Test_Draw</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="42567.html#42601">Check_HighScore_Test_Draw</a> if 1UP isn't behind 2UP.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="42591"></span>
 <div class="comments">
 <div class="paragraph">
-Overwrite the high score with the 2UP score.
+2UP won, so only their score can be a new high score. Move it to where the high score check expects to find it.
 </div>
 </div>
 </td>
@@ -210,7 +202,7 @@ Overwrite the high score with the 2UP score.
 <td class="asm-label"></td>
 <td class="address-1"><span id="42591"></span>42591</td>
 <td class="instruction">LD BC,3</td>
-<td class="comment-1" rowspan="2">Copy the 2UP score over the current <a href="45092.html#45109">Hi_Score</a>.</td>
+<td class="comment-1" rowspan="2">Copy the 2UP score over the 1UP score.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -221,29 +213,29 @@ Overwrite the high score with the 2UP score.
 <td class="asm-label"></td>
 <td class="address-1"><span id="42596"></span>42596</td>
 <td class="instruction">LD DE,45103</td>
-<td class="comment-1" rowspan="1"><span class="register">DE</span>=<a href="45092.html#45103">2UP score</a></td>
+<td class="comment-1" rowspan="1">Point <span class="register">DE</span> at the last byte of <a href="45092.html#45101">1UP_Score</a>, which now holds the 2UP score.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="42599"></span>42599</td>
-<td class="instruction">JR <a href="42567.html#42614">Check_HighScore_Restore</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="42567.html#42614">Check_HighScore_Restore</a>.</td>
+<td class="instruction">JR <a href="42567.html#42614">Check_HighScore_Two_Player</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="42567.html#42614">Check_HighScore_Two_Player</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="42601"></span>
 <div class="comments">
 <div class="paragraph">
-Checks if all three digits changed. todo: why?
+Either 1UP won, or the match is a draw. It's a draw when all three bytes of the scores are the same.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Check_HighScore_Changes</td>
+<td class="asm-label">Check_HighScore_Test_Draw</td>
 <td class="address-2"><span id="42601"></span>42601</td>
 <td class="instruction">LD A,(42679)</td>
-<td class="comment-1" rowspan="2">Check <a href="42679.html">42679</a>; are there three digit changes?</td>
+<td class="comment-1" rowspan="2">Compare *<a href="42679.html">Matching_Score_Bytes</a> with 3.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -254,20 +246,19 @@ Checks if all three digits changed. todo: why?
 <td class="asm-label"></td>
 <td class="address-1"><span id="42606"></span>42606</td>
 <td class="instruction">LD A,1</td>
-<td class="comment-1" rowspan="1">Store 1 at <a href="42678.html">42678</a> (skips forward to <a href="42567.html#42611">HighScore_Write_A6B6</a>).</td>
+<td class="comment-1" rowspan="2">Jump to <a href="42567.html#42611">Check_HighScore_Store_Winner</a> with <span class="register">A</span> set to 1 (1UP won) if the scores are different.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="42608"></span>42608</td>
-<td class="instruction">JR NZ,<a href="42567.html#42611">HighScore_Write_A6B6</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NZ,<a href="42567.html#42611">Check_HighScore_Store_Winner</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="42610"></span>
 <div class="comments">
 <div class="paragraph">
-Else reset <a href="42678.html">42678</a>.
+The scores are the same, so there's no winner.
 </div>
 </div>
 </td>
@@ -276,28 +267,39 @@ Else reset <a href="42678.html">42678</a>.
 <td class="asm-label"></td>
 <td class="address-1"><span id="42610"></span>42610</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="2">Write 0 to <a href="42678.html">42678</a>.</td>
+<td class="comment-1" rowspan="1">Set <span class="register">A</span> to 0.</td>
 </tr>
 <tr>
-<td class="asm-label">HighScore_Write_A6B6</td>
+<td class="routine-comment" colspan="5">
+<span id="42611"></span>
+<div class="comments">
+<div class="paragraph">
+Record the result for <a href="44444.html#44531">Start_2UP_Game_Over</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Check_HighScore_Store_Winner</td>
 <td class="address-2"><span id="42611"></span>42611</td>
 <td class="instruction">LD (42678),A</td>
+<td class="comment-1" rowspan="1">Write <span class="register">A</span> to *<a href="42678.html">Match_Winner</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="42614"></span>
 <div class="comments">
 <div class="paragraph">
-Resets <span class="register">HL</span> with <a href="45092.html#45112">45112</a> so the 1UP score can also be tested.
+Two player games have their own high score.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Check_HighScore_Restore</td>
+<td class="asm-label">Check_HighScore_Two_Player</td>
 <td class="address-2"><span id="42614"></span>42614</td>
 <td class="instruction">LD HL,45112</td>
-<td class="comment-1" rowspan="1"><span class="register">HL</span>=<a href="45092.html#45112">45112</a>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the last byte of <a href="45092.html#45110">HighScore_Two_Player</a>.</td>
 </tr>
 <tr>
 <td class="asm-label">Check_HighScore_1UP</td>
@@ -316,7 +318,7 @@ Resets <span class="register">HL</span> with <a href="45092.html#45112">45112</a
 <span id="42621"></span>
 <div class="comments">
 <div class="paragraph">
-Overwrite the high score with the 1UP score.
+Overwrite the high score with the winning score.
 </div>
 </div>
 </td>
@@ -325,7 +327,7 @@ Overwrite the high score with the 1UP score.
 <td class="asm-label"></td>
 <td class="address-1"><span id="42621"></span>42621</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1">Stash the high score memory address temporarily.</td>
+<td class="comment-1" rowspan="1">Stash the high score address on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -347,13 +349,22 @@ Overwrite the high score with the 1UP score.
 <td class="asm-label"></td>
 <td class="address-1"><span id="42628"></span>42628</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1">Restore the high score memory address to <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="1">Restore the high score address from the stack.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="comments">
+<div class="paragraph">
+Continue on to <a href="42629.html">Print_HighScore</a>.
+</div>
+</div>
+</td>
 </tr>
 </table>
 <table class="asm-navigation">
 <tr>
 <td class="prev">
-Prev: <a href="41986.html">41986</a>
+Prev: <a href="42476.html">42476</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#42567">Map</a></td>
 <td class="next">
@@ -363,7 +374,7 @@ Next: <a href="42629.html">42629</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/A647.html">Switch to hexadecimal</a>.</div>

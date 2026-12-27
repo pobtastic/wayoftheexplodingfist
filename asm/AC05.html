@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -99,7 +99,10 @@ Next: <a href="AC3E.html">AC3E</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="9C2E.html">Game_Start</a>.
+Used by the routine at <a href="9C2E.html">Start_Game</a>.
+</div>
+<div class="paragraph">
+Runs the demo until a game is started, then plays it.
 </div>
 </div>
 </td>
@@ -108,7 +111,7 @@ Used by the routine at <a href="9C2E.html">Game_Start</a>.
 <td class="asm-label">Main_Game</td>
 <td class="address-2"><span id="ac05"></span>AC05</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="2">Writes 00 to <a href="9C2C.html">Num_Players</a> - this signifies we're in "demo mode".</td>
+<td class="comment-1" rowspan="2">Write 00 to *<a href="9C2C.html">Number_Of_Players</a>, as nobody is playing yet.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -119,7 +122,7 @@ Used by the routine at <a href="9C2E.html">Game_Start</a>.
 <td class="asm-label">Main_Game_Loop</td>
 <td class="address-2"><span id="ac09"></span>AC09</td>
 <td class="instruction">LD HL,$0022</td>
-<td class="comment-1" rowspan="3">Point to <a href="B060.html">Text_Whitespace_9</a> and call <a href="92E4.html">Print_String</a>.</td>
+<td class="comment-1" rowspan="3">Point to <a href="B060.html">Text_Blank</a> and call <a href="92E4.html">Print_String</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -135,7 +138,7 @@ Used by the routine at <a href="9C2E.html">Game_Start</a>.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ac12"></span>AC12</td>
 <td class="instruction">LD HL,$0019</td>
-<td class="comment-1" rowspan="3">Point to <a href="B060.html">Text_Whitespace_9</a> and call <a href="92E4.html">Print_String</a>.</td>
+<td class="comment-1" rowspan="3">Point to <a href="B060.html">Text_Blank</a> and call <a href="92E4.html">Print_String</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -173,7 +176,7 @@ Used by the routine at <a href="9C2E.html">Game_Start</a>.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ac27"></span>AC27</td>
 <td class="instruction">LD A,($9C2C)</td>
-<td class="comment-1" rowspan="3">If <a href="9C2C.html">Num_Players</a> is still zero, loop back round to <a href="AC05.html#ac09">Main_Game_Loop</a>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="AC05.html#ac09">Main_Game_Loop</a> if *<a href="9C2C.html">Number_Of_Players</a> shows that nobody is playing.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -189,7 +192,7 @@ Used by the routine at <a href="9C2E.html">Game_Start</a>.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ac2d"></span>AC2D</td>
 <td class="instruction">CP $01</td>
-<td class="comment-1" rowspan="2">If <a href="9C2C.html">Num_Players</a> is 01 then jump to <a href="AC3E.html">Start_1UP_Game</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="AC05.html#ac36">Main_Game_Start_1UP</a> if *<a href="9C2C.html">Number_Of_Players</a> is 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -200,13 +203,23 @@ Used by the routine at <a href="9C2E.html">Game_Start</a>.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ac31"></span>AC31</td>
 <td class="instruction">CALL <a href="AD9C.html">Start_2UP_Game</a></td>
-<td class="comment-1" rowspan="1">Else, call <a href="AD9C.html">Start_2UP_Game</a>.</td>
+<td class="comment-1" rowspan="1">Call <a href="AD9C.html">Start_2UP_Game</a>, as this is a two player game.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ac34"></span>AC34</td>
 <td class="instruction">JR <a href="AC05.html#ac09">Main_Game_Loop</a></td>
-<td class="comment-1" rowspan="1">Loop back round to <a href="AC05.html#ac09">Main_Game_Loop</a>.</td>
+<td class="comment-1" rowspan="1">Jump to <a href="AC05.html#ac09">Main_Game_Loop</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="ac36"></span>
+<div class="comments">
+<div class="paragraph">
+A one player game was chosen.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Main_Game_Start_1UP</td>
@@ -224,7 +237,7 @@ Used by the routine at <a href="9C2E.html">Game_Start</a>.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ac3c"></span>AC3C</td>
 <td class="instruction">JR <a href="AC05.html#ac09">Main_Game_Loop</a></td>
-<td class="comment-1" rowspan="1">Loop back round to <a href="AC05.html#ac09">Main_Game_Loop</a>.</td>
+<td class="comment-1" rowspan="1">Jump to <a href="AC05.html#ac09">Main_Game_Loop</a>.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -240,7 +253,7 @@ Next: <a href="AC3E.html">AC3E</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/44037.html">Switch to decimal</a>.</div>

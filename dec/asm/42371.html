@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Routine at 42371</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Routine at 42371. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Routine at 42371" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Routine at 42371. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/42371.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/42371.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Routine at 42371",
+"name": "The Way Of The Exploding Fist: Routine at 42371",
+"description": "The Way Of The Exploding Fist: Routine at 42371. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/42371.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Routine at 42371"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/42371.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Google Analytics, loaded only after cookie consent -->
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+</head>
+<body class="Asm-c">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Routines</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="42336.html">42336</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#42371">Map</a></td>
+<td class="next">
+Next: <a href="42476.html">42476</a>
+</td>
+</tr>
+</table>
+<div class="description">42371: Check Threat Range</div>
+<table class="disassembly">
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="details">
+<div class="paragraph">
+Used by the routine at <a href="41104.html">Handler_ComputerPlayer</a>.
+</div>
+<div class="paragraph">
+Checks if the opponent is close enough for their attack to matter. This works like <a href="39200.html#39847">Is_Opponent_In_Range</a>, but both positions are doubled first, so the opponent has to be about twice as close.
+</div>
+</div>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">1 if the opponent is in range, or 0 if not</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Check_Threat_Range</td>
+<td class="address-2"><span id="42371"></span>42371</td>
+<td class="instruction">LD A,(42506)</td>
+<td class="comment-1" rowspan="2">Fetch the fighter's position from *<a href="42476.html#42506">Fighter_Horizontal_Position</a> into <span class="register">D</span>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42374"></span>42374</td>
+<td class="instruction">LD D,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42375"></span>42375</td>
+<td class="instruction">LD A,(42564)</td>
+<td class="comment-1" rowspan="2">Fetch the opponent's position from *<a href="42476.html#42564">Opponent_Horizontal_Position</a> into <span class="register">E</span>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42378"></span>42378</td>
+<td class="instruction">LD E,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42379"></span>42379</td>
+<td class="instruction">SLA E</td>
+<td class="comment-1" rowspan="2">Double both positions.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42381"></span>42381</td>
+<td class="instruction">SLA D</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42383"></span>42383</td>
+<td class="instruction">LD HL,42504</td>
+<td class="comment-1" rowspan="4">Jump to <a href="42371.html#42435">Check_Threat_Range_Same</a> if *<a href="42476.html#42504">Fighter_Direction</a> is the same as *<a href="42476.html#42562">Opponent_Direction</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42386"></span>42386</td>
+<td class="instruction">LD A,(42562)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42389"></span>42389</td>
+<td class="instruction">CP (HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42390"></span>42390</td>
+<td class="instruction">JR Z,<a href="42371.html#42435">Check_Threat_Range_Same</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="42392"></span>
+<div class="comments">
+<div class="paragraph">
+The fighters are facing in opposite directions. Work out how far the opponent is in front.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42392"></span>42392</td>
+<td class="instruction">LD A,(42504)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="42371.html#42402">Check_Threat_Range_Opposite_Left</a> if *<a href="42476.html#42504">Fighter_Direction</a> shows the fighter is facing left.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42395"></span>42395</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42396"></span>42396</td>
+<td class="instruction">JR NZ,<a href="42371.html#42402">Check_Threat_Range_Opposite_Left</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42398"></span>42398</td>
+<td class="instruction">LD A,E</td>
+<td class="comment-1" rowspan="2">Subtract the fighter's position from the opponent's position.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42399"></span>42399</td>
+<td class="instruction">SUB D</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42400"></span>42400</td>
+<td class="instruction">JR <a href="42371.html#42404">Check_Threat_Range_Opposite_Test</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="42371.html#42404">Check_Threat_Range_Opposite_Test</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="42402"></span>
+<div class="comments">
+<div class="paragraph">
+The fighter is facing left, so the distance is the other way around.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Check_Threat_Range_Opposite_Left</td>
+<td class="address-2"><span id="42402"></span>42402</td>
+<td class="instruction">LD A,D</td>
+<td class="comment-1" rowspan="2">Subtract the opponent's position from the fighter's position.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42403"></span>42403</td>
+<td class="instruction">SUB E</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="42404"></span>
+<div class="comments">
+<div class="paragraph">
+Test the distance.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Check_Threat_Range_Opposite_Test</td>
+<td class="address-2"><span id="42404"></span>42404</td>
+<td class="instruction">LD (42478),A</td>
+<td class="comment-1" rowspan="1">Write the distance to *<a href="42476.html#42478">Workspace_Distance</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42407"></span>42407</td>
+<td class="instruction">LD A,(42543)</td>
+<td class="comment-1" rowspan="7">Jump to <a href="42371.html#42430">Check_Threat_Range_No</a> if <a href="45824.html#46206">Move_Strikes_Behind</a> shows the opponent's move strikes behind.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42410"></span>42410</td>
+<td class="instruction">LD HL,46206</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42413"></span>42413</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42414"></span>42414</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42415"></span>42415</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42416"></span>42416</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42417"></span>42417</td>
+<td class="instruction">JR NZ,<a href="42371.html#42430">Check_Threat_Range_No</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42419"></span>42419</td>
+<td class="instruction">LD A,(42478)</td>
+<td class="comment-1" rowspan="5">Jump to <a href="42371.html#42432">Check_Threat_Range_Yes</a> if the distance is at least minus 17 but less than 22.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42422"></span>42422</td>
+<td class="instruction">CP 239</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42424"></span>42424</td>
+<td class="instruction">JR NC,<a href="42371.html#42432">Check_Threat_Range_Yes</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42426"></span>42426</td>
+<td class="instruction">CP 22</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42428"></span>42428</td>
+<td class="instruction">JR C,<a href="42371.html#42432">Check_Threat_Range_Yes</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="42430"></span>
+<div class="comments">
+<div class="paragraph">
+The opponent isn't in range.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Check_Threat_Range_No</td>
+<td class="address-2"><span id="42430"></span>42430</td>
+<td class="instruction">XOR A</td>
+<td class="comment-1" rowspan="1">Set <span class="register">A</span> to 0.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42431"></span>42431</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="42432"></span>
+<div class="comments">
+<div class="paragraph">
+The opponent is in range.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Check_Threat_Range_Yes</td>
+<td class="address-2"><span id="42432"></span>42432</td>
+<td class="instruction">LD A,1</td>
+<td class="comment-1" rowspan="1">Set <span class="register">A</span> to 1.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42434"></span>42434</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="42435"></span>
+<div class="comments">
+<div class="paragraph">
+Both fighters are facing the same way. Work out how far the opponent is in front.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Check_Threat_Range_Same</td>
+<td class="address-2"><span id="42435"></span>42435</td>
+<td class="instruction">LD A,(42504)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="42371.html#42445">Check_Threat_Range_Same_Right</a> if *<a href="42476.html#42504">Fighter_Direction</a> shows the fighter is facing right.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42438"></span>42438</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42439"></span>42439</td>
+<td class="instruction">JR Z,<a href="42371.html#42445">Check_Threat_Range_Same_Right</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42441"></span>42441</td>
+<td class="instruction">LD A,D</td>
+<td class="comment-1" rowspan="2">Subtract the opponent's position from the fighter's position.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42442"></span>42442</td>
+<td class="instruction">SUB E</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42443"></span>42443</td>
+<td class="instruction">JR <a href="42371.html#42447">Check_Threat_Range_Same_Test</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="42371.html#42447">Check_Threat_Range_Same_Test</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="42445"></span>
+<div class="comments">
+<div class="paragraph">
+The fighter is facing right, so the distance is the other way around.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Check_Threat_Range_Same_Right</td>
+<td class="address-2"><span id="42445"></span>42445</td>
+<td class="instruction">LD A,E</td>
+<td class="comment-1" rowspan="2">Subtract the fighter's position from the opponent's position.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42446"></span>42446</td>
+<td class="instruction">SUB D</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="42447"></span>
+<div class="comments">
+<div class="paragraph">
+The opponent has their back to the fighter, so only a move which strikes behind is a threat.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Check_Threat_Range_Same_Test</td>
+<td class="address-2"><span id="42447"></span>42447</td>
+<td class="instruction">LD (42478),A</td>
+<td class="comment-1" rowspan="1">Write the distance to *<a href="42476.html#42478">Workspace_Distance</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42450"></span>42450</td>
+<td class="instruction">LD A,(42543)</td>
+<td class="comment-1" rowspan="7">Jump to <a href="42371.html#42430">Check_Threat_Range_No</a> unless <a href="45824.html#46206">Move_Strikes_Behind</a> shows the opponent's move strikes behind.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42453"></span>42453</td>
+<td class="instruction">LD HL,46206</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42456"></span>42456</td>
+<td class="instruction">ADD A,L</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42457"></span>42457</td>
+<td class="instruction">LD L,A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42458"></span>42458</td>
+<td class="instruction">LD A,(HL)</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42459"></span>42459</td>
+<td class="instruction">AND A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42460"></span>42460</td>
+<td class="instruction">JR Z,<a href="42371.html#42430">Check_Threat_Range_No</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42462"></span>42462</td>
+<td class="instruction">LD A,(42478)</td>
+<td class="comment-1" rowspan="5">Jump to <a href="42371.html#42430">Check_Threat_Range_No</a> unless the distance is at least 3 but less than 16.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42465"></span>42465</td>
+<td class="instruction">CP 3</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42467"></span>42467</td>
+<td class="instruction">JR C,<a href="42371.html#42430">Check_Threat_Range_No</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42469"></span>42469</td>
+<td class="instruction">CP 16</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42471"></span>42471</td>
+<td class="instruction">JR NC,<a href="42371.html#42430">Check_Threat_Range_No</a></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42473"></span>42473</td>
+<td class="instruction">LD A,1</td>
+<td class="comment-1" rowspan="1">Set <span class="register">A</span> to 1.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="42475"></span>42475</td>
+<td class="instruction">RET</td>
+<td class="comment-1" rowspan="1">Return.</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="42336.html">42336</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#42371">Map</a></td>
+<td class="next">
+Next: <a href="42476.html">42476</a>
+</td>
+</tr>
+</table>
+<footer>
+<div class="release"></div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../../asm/A583.html">Switch to hexadecimal</a>.</div>
+</footer>
+</body>
+</html>

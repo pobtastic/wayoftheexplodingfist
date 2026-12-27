@@ -73,13 +73,13 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-g">
 <table class="header">
 <tr>
 <td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
-<td class="page-header">Game status buffer</td>
+<td class="page-header">Game Status Buffer</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -89,191 +89,197 @@ Prev: <a href="43584.html">43584</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#43585">Map</a></td>
 <td class="next">
-Next: <a href="43676.html">43676</a>
+Next: <a href="43639.html">43639</a>
 </td>
 </tr>
 </table>
-<div class="description">43585: Game status buffer entry at AA41</div>
+<div class="description">43585: 2UP Yin-Yang Count</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
+<div class="paragraph">
+Used by the routines at <a href="36878.html">Yin_Yang_1UP</a>, <a href="37022.html">New_Round</a>, <a href="38356.html">Advance_Animations</a>, <a href="38725.html">Update_Fight</a>, <a href="39200.html">Handler_FighterMoves</a>, <a href="40047.html">Update_Time</a>, <a href="40104.html">Initialise_Round</a>, <a href="40233.html">Check_1UP_Attack</a>, <a href="40658.html">Check_2UP_Attack</a>, <a href="43740.html">Workspace_Load_1UP</a>, <a href="43888.html">Demo_Mode</a>, <a href="43976.html">Play_Demo_Bout</a>, <a href="44094.html">Start_1UP_Game</a>, <a href="44264.html">Play_Draw_Animation</a>, <a href="44312.html">Play_1UP_Bout</a>, <a href="44444.html">Start_2UP_Game</a>, <a href="44582.html">Play_Round</a>, <a href="44666.html">Play_1UP_Victory</a>, <a href="44801.html">Check_For_Hit</a>, <a href="44854.html">Award_1UP_Points</a> and <a href="48915.html">Draw_Sprites</a>.
+</div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">P2_Yin_Yang</td>
+<td class="asm-label">2UP_Yin_Yang</td>
 <td class="address-1"><span id="43585"></span>43585</td>
 <td class="instruction">DEFB 0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">2UP_Bout_Points</td>
 <td class="address-1"><span id="43586"></span>43586</td>
 <td class="instruction">DEFB 0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Points scored in this bout.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">2UP_Forced_Move</td>
 <td class="address-1"><span id="43587"></span>43587</td>
 <td class="instruction">DEFB 0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Move forced by being hit, or 0 if not hit.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">2UP_Current_Move</td>
 <td class="address-1"><span id="43588"></span>43588</td>
 <td class="instruction">DEFB 0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Current move.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">2UP_Requested_Move</td>
 <td class="address-1"><span id="43589"></span>43589</td>
 <td class="instruction">DEFB 0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Requested move.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">2UP_Computer_Controlled</td>
 <td class="address-1"><span id="43590"></span>43590</td>
 <td class="instruction">DEFB 0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Set when the computer is controlling 2UP.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">2UP_Unused_Flag</td>
 <td class="address-1"><span id="43591"></span>43591</td>
 <td class="instruction">DEFB 0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Cleared by <a href="39200.html">Handler_FighterMoves</a>, but never used.</td>
 </tr>
 <tr>
-<td class="asm-label">P2_Points_Awarded</td>
+<td class="asm-label">2UP_Points_Awarded</td>
 <td class="address-1"><span id="43592"></span>43592</td>
 <td class="instruction">DEFB 0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Points just awarded (1 for each half yin-yang).</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">2UP_Move_Held</td>
 <td class="address-1"><span id="43593"></span>43593</td>
 <td class="instruction">DEFB 0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Set when the move is being held on its last frame.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">2UP_Unused_Byte</td>
 <td class="address-1"><span id="43594"></span>43594</td>
 <td class="instruction">DEFB 0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Written by <a href="40104.html">Initialise_Round</a>, but never used.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">2UP_Current_Animation</td>
 <td class="address-1"><span id="43595"></span>43595</td>
 <td class="instruction">DEFB 0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Animation being played.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">2UP_Next_Animation</td>
 <td class="address-1"><span id="43596"></span>43596</td>
 <td class="instruction">DEFB 0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Animation to play next.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">2UP_Animation_Finished</td>
 <td class="address-1"><span id="43597"></span>43597</td>
 <td class="instruction">DEFB 0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Set when the animation has finished.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">2UP_Steps_Left</td>
 <td class="address-1"><span id="43598"></span>43598</td>
-<td class="instruction">DEFB 0,0,0,0,0,0,0,0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Number of steps left in the animation.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">2UP_Total_Steps</td>
+<td class="address-1"><span id="43599"></span>43599</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Total number of steps in the animation.</td>
+</tr>
+<tr>
+<td class="asm-label">2UP_Step_Counter</td>
+<td class="address-1"><span id="43600"></span>43600</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Step counter.</td>
+</tr>
+<tr>
+<td class="asm-label">2UP_Step_Time</td>
+<td class="address-1"><span id="43601"></span>43601</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">How long to show the current step for.</td>
+</tr>
+<tr>
+<td class="asm-label">2UP_Current_Frame</td>
+<td class="address-1"><span id="43602"></span>43602</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Current frame.</td>
+</tr>
+<tr>
+<td class="asm-label">2UP_Copied_Frame</td>
+<td class="address-1"><span id="43603"></span>43603</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Copy of the current frame.</td>
+</tr>
+<tr>
+<td class="asm-label">2UP_Step_Pointer</td>
+<td class="address-1"><span id="43604"></span>43604</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-1" rowspan="1">Pointer to the current step in <a href="37736.html">Animation_Data</a>.</td>
+</tr>
+<tr>
+<td class="asm-label">2UP_Playing_Backwards</td>
 <td class="address-1"><span id="43606"></span>43606</td>
 <td class="instruction">DEFB 0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Set when the animation is playing backwards.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">2UP_Direction</td>
 <td class="address-1"><span id="43607"></span>43607</td>
 <td class="instruction">DEFB 0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Direction (0 is right, 1 is left).</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">2UP_Vertical_Position</td>
 <td class="address-1"><span id="43608"></span>43608</td>
 <td class="instruction">DEFB 0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Vertical position.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">2UP_Horizontal_Position</td>
 <td class="address-1"><span id="43609"></span>43609</td>
-<td class="instruction">DEFB 0,0,0,0,0,0,0,0</td>
-<td class="comment-0" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="43617"></span>43617</td>
-<td class="instruction">DEFB 0,0,0,0,0,0,0,0</td>
-<td class="comment-0" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="43625"></span>43625</td>
-<td class="instruction">DEFB 0,0,0,0,0,0,0,0</td>
-<td class="comment-0" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="43633"></span>43633</td>
-<td class="instruction">DEFB 0,0,0,0,0,0</td>
-<td class="comment-0" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="43639"></span>43639</td>
 <td class="instruction">DEFB 0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Horizontal position.</td>
+</tr>
+<tr>
+<td class="asm-label">2UP_Unused_Step_Data</td>
+<td class="address-1"><span id="43610"></span>43610</td>
+<td class="instruction">DEFW 0,0,0</td>
+<td class="comment-1" rowspan="3">Written by <a href="38356.html#38369">Advance_Animation</a>, but never used.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
-<td class="address-1"><span id="43640"></span>43640</td>
-<td class="instruction">DEFB 31,127,0,0,0,0,0,0</td>
-<td class="comment-0" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label">Also_Rank</td>
-<td class="address-1"><span id="43648"></span>43648</td>
-<td class="instruction">DEFB 0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="address-1"><span id="43616"></span>43616</td>
+<td class="instruction">DEFW 0,0,0</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
-<td class="address-1"><span id="43649"></span>43649</td>
+<td class="address-1"><span id="43622"></span>43622</td>
+<td class="instruction">DEFW 0,0,0</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="43628"></span>43628</td>
 <td class="instruction">DEFB 0,0,0,0,0,0,0,0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Not used.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
-<td class="address-1"><span id="43657"></span>43657</td>
+<td class="address-1"><span id="43636"></span>43636</td>
 <td class="instruction">DEFB 0,0</td>
-<td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="43659"></span>43659</td>
+<td class="asm-label">2UP_Unused_Position</td>
+<td class="address-1"><span id="43638"></span>43638</td>
 <td class="instruction">DEFB 0</td>
-<td class="comment-0" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="43660"></span>43660</td>
-<td class="instruction">DEFB 198,127,0,0,0,0,0,0</td>
-<td class="comment-0" rowspan="1"></td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="43668"></span>43668</td>
-<td class="instruction">DEFB 10,0,0,0,0,0,0,0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Only used by <a href="39200.html#39639">Finish_Animation</a>, which ignores it.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -283,13 +289,13 @@ Prev: <a href="43584.html">43584</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#43585">Map</a></td>
 <td class="next">
-Next: <a href="43676.html">43676</a>
+Next: <a href="43639.html">43639</a>
 </td>
 </tr>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/AA41.html">Switch to hexadecimal</a>.</div>

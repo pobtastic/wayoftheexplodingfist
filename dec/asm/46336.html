@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-b">
 <table class="header">
@@ -85,7 +85,7 @@
 <table class="asm-navigation">
 <tr>
 <td class="prev">
-Prev: <a href="45819.html">45819</a>
+Prev: <a href="45824.html">45824</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#46336">Map</a></td>
 <td class="next">
@@ -99,7 +99,34 @@ Next: <a href="46592.html">46592</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-The mask <a href="35376.html">35376</a> applies to the destination before combining it with the first pixel byte of a run. A sprite byte of 0 leaves the destination unchanged.
+Stops a fighter's left edge from rubbing out the background beside it. There is one mask for each possible pixel byte. <a href="34867.html">Draw_Scanline</a> looks up the first byte of each scanline here, to find out which background pixels to the left of the fighter stay on the screen.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="46336"></span>
+<div class="comments">
+<div class="paragraph">
+The pixel right next to the fighter is always cleared, which gives them an outline. For example, where "1" is a pixel which is set: <table class="default">
+<tr>
+<th colspan="1" rowspan="1">Fighter</th>
+<th colspan="1" rowspan="1">Background to keep</th>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">00011000</td>
+<td class="centre" colspan="1" rowspan="1">11000000</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">00000001</td>
+<td class="centre" colspan="1" rowspan="1">11111100</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">00000000</td>
+<td class="centre" colspan="1" rowspan="1">11111111</td>
+</tr>
+</table>
 </div>
 </div>
 </td>
@@ -300,7 +327,7 @@ The mask <a href="35376.html">35376</a> applies to the destination before combin
 <table class="asm-navigation">
 <tr>
 <td class="prev">
-Prev: <a href="45819.html">45819</a>
+Prev: <a href="45824.html">45824</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#46336">Map</a></td>
 <td class="next">
@@ -310,7 +337,7 @@ Next: <a href="46592.html">46592</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/B500.html">Switch to hexadecimal</a>.</div>

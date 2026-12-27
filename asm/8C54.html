@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -99,23 +99,16 @@ Next: <a href="8CDB.html">8CDB</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="9745.html">Game_Over</a>.
+Used by the routine at <a href="9745.html">Update_Fight</a>.
 </div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="routine-comment" colspan="5">
-<span id="8c54"></span>
-<div class="comments">
 <div class="paragraph">
-The main settings page, used for directing to the controls for P1/ P2 and turning the sound on or off.
+The main settings page, used for directing to the controls for 1UP and 2UP, and turning the sound on or off.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Game_Configs_Main</td>
+<td class="asm-label">Game_Settings_Main</td>
 <td class="address-2"><span id="8c54"></span>8C54</td>
 <td class="instruction">CALL <a href="8E4C.html">Clear_Screen</a></td>
 <td class="comment-1" rowspan="1">Call <a href="8E4C.html">Clear_Screen</a>.</td>
@@ -124,7 +117,7 @@ The main settings page, used for directing to the controls for P1/ P2 and turnin
 <td class="asm-label"></td>
 <td class="address-1"><span id="8c57"></span>8C57</td>
 <td class="instruction">LD DE,$8E6B</td>
-<td class="comment-1" rowspan="3">Point to <a href="8E6B.html">Text_P1_Controls</a> and call <a href="92E4.html">Print_String</a>.</td>
+<td class="comment-1" rowspan="3">Point to <a href="8E6B.html">Text_1UP_Controls</a> and call <a href="92E4.html">Print_String</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -140,7 +133,7 @@ The main settings page, used for directing to the controls for P1/ P2 and turnin
 <td class="asm-label"></td>
 <td class="address-1"><span id="8c60"></span>8C60</td>
 <td class="instruction">LD DE,$8E8C</td>
-<td class="comment-1" rowspan="3">Point to <a href="8E8C.html">Text_P2_Controls</a> and call <a href="92E4.html">Print_String</a>.</td>
+<td class="comment-1" rowspan="3">Point to <a href="8E8C.html">Text_2UP_Controls</a> and call <a href="92E4.html">Print_String</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -188,7 +181,7 @@ The main settings page, used for directing to the controls for P1/ P2 and turnin
 <td class="asm-label"></td>
 <td class="address-1"><span id="8c7b"></span>8C7B</td>
 <td class="instruction">LD DE,$8EB3</td>
-<td class="comment-1" rowspan="3">Point to <a href="8EB3.html">Text_Type_1</a> and call <a href="92E4.html">Print_String</a>.</td>
+<td class="comment-1" rowspan="3">Point to <a href="8EB3.html">Text_Options_Type</a> and call <a href="92E4.html">Print_String</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -221,13 +214,13 @@ The main settings page, used for directing to the controls for P1/ P2 and turnin
 <span id="8c8d"></span>
 <div class="comments">
 <div class="paragraph">
-Does the user want to change Player 1 input method?
+Does the player want to change Player 1 input method?
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Game_Configs_P1</td>
+<td class="asm-label">Game_Settings_1UP</td>
 <td class="address-2"><span id="8c8d"></span>8C8D</td>
 <td class="instruction">LD A,$24</td>
 <td class="comment-1" rowspan="2">Check if "1" key is pressed.</td>
@@ -240,14 +233,14 @@ Does the user want to change Player 1 input method?
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8c92"></span>8C92</td>
-<td class="instruction">JP C,<a href="8C54.html#8c9e">Game_Configs_P2</a></td>
-<td class="comment-1" rowspan="1">No keys were pressed, continue on to <a href="8C54.html#8c9e">Game_Configs_P2</a>.</td>
+<td class="instruction">JP C,<a href="8C54.html#8c9e">Game_Settings_2UP</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8C54.html#8c9e">Game_Settings_2UP</a> if it isn't.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8c95"></span>8C95</td>
 <td class="instruction">LD HL,$8BD2</td>
-<td class="comment-1" rowspan="2">Write <a href="8BD2.html">Player_1_Controls</a> to <a href="8E69.html">Temp_Player</a>.</td>
+<td class="comment-1" rowspan="2">Write <a href="8BD2.html">Player_1_Controls</a> to *<a href="8E69.html">Current_Player_Settings</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -257,21 +250,21 @@ Does the user want to change Player 1 input method?
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8c9b"></span>8C9B</td>
-<td class="instruction">JP <a href="8CDB.html">Game_Configs_Controls</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="8CDB.html">Game_Configs_Controls</a>.</td>
+<td class="instruction">JP <a href="8CDB.html">Game_Settings_Controls</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8CDB.html">Game_Settings_Controls</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="8c9e"></span>
 <div class="comments">
 <div class="paragraph">
-Does the user want to change Player 2 input method?
+Does the player want to change Player 2 input method?
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Game_Configs_P2</td>
+<td class="asm-label">Game_Settings_2UP</td>
 <td class="address-2"><span id="8c9e"></span>8C9E</td>
 <td class="instruction">LD A,$1C</td>
 <td class="comment-1" rowspan="2">Check if "2" key is pressed.</td>
@@ -284,14 +277,14 @@ Does the user want to change Player 2 input method?
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8ca3"></span>8CA3</td>
-<td class="instruction">JP C,<a href="8C54.html#8caf">Game_Configs_Exit</a></td>
-<td class="comment-1" rowspan="1">No keys were pressed, continue on to <a href="8C54.html#8caf">Game_Configs_Exit</a>.</td>
+<td class="instruction">JP C,<a href="8C54.html#8caf">Game_Settings_Exit</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8C54.html#8caf">Game_Settings_Exit</a> if it isn't.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8ca6"></span>8CA6</td>
 <td class="instruction">LD HL,$8BE6</td>
-<td class="comment-1" rowspan="2">Write <a href="8BE6.html">Player_2_Controls</a> to <a href="8E69.html">Temp_Player</a>.</td>
+<td class="comment-1" rowspan="2">Write <a href="8BE6.html">Player_2_Controls</a> to *<a href="8E69.html">Current_Player_Settings</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -301,21 +294,21 @@ Does the user want to change Player 2 input method?
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8cac"></span>8CAC</td>
-<td class="instruction">JP <a href="8CDB.html">Game_Configs_Controls</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="8CDB.html">Game_Configs_Controls</a>.</td>
+<td class="instruction">JP <a href="8CDB.html">Game_Settings_Controls</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8CDB.html">Game_Settings_Controls</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="8caf"></span>
 <div class="comments">
 <div class="paragraph">
-Does the user want to exit this config screen and go back to the demo mode?
+Does the player want to exit the settings page and go back to the demo mode?
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Game_Configs_Exit</td>
+<td class="asm-label">Game_Settings_Exit</td>
 <td class="address-2"><span id="8caf"></span>8CAF</td>
 <td class="instruction">LD A,$15</td>
 <td class="comment-1" rowspan="2">Check if "E" key is pressed.</td>
@@ -328,21 +321,21 @@ Does the user want to exit this config screen and go back to the demo mode?
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8cb4"></span>8CB4</td>
-<td class="instruction">JP NC,<a href="8C54.html#8cda">Game_Configs_Return</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="8C54.html#8cda">Game_Configs_Return</a> (just returns).</td>
+<td class="instruction">JP NC,<a href="8C54.html#8cda">Game_Settings_Return</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8C54.html#8cda">Game_Settings_Return</a> if it is.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="8cb7"></span>
 <div class="comments">
 <div class="paragraph">
-Does the user want to toggle the sound flag to be "ON".
+Does the player want to turn the sound on?
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Game_Configs_Sound_On</td>
+<td class="asm-label">Game_Settings_Sound_On</td>
 <td class="address-1"><span id="8cb7"></span>8CB7</td>
 <td class="instruction">LD A,$14</td>
 <td class="comment-1" rowspan="2">Check if "3" key is pressed.</td>
@@ -355,14 +348,14 @@ Does the user want to toggle the sound flag to be "ON".
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8cbc"></span>8CBC</td>
-<td class="instruction">JP C,<a href="8C54.html#8cc7">Game_Configs_Sound_Off</a></td>
-<td class="comment-1" rowspan="1">No keys were pressed, continue on to <a href="8C54.html#8cc7">Game_Configs_Sound_Off</a>.</td>
+<td class="instruction">JP C,<a href="8C54.html#8cc7">Game_Settings_Sound_Off</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8C54.html#8cc7">Game_Settings_Sound_Off</a> if it isn't.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8cbf"></span>8CBF</td>
 <td class="instruction">LD A,$01</td>
-<td class="comment-1" rowspan="2">Write 01 to <a href="B2FA.html">Flag_Sound</a>.</td>
+<td class="comment-1" rowspan="2">Write 01 to *<a href="B2FA.html">Flag_Sound</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -372,21 +365,21 @@ Does the user want to toggle the sound flag to be "ON".
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8cc4"></span>8CC4</td>
-<td class="instruction">JP <a href="8C54.html#8cda">Game_Configs_Return</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="8C54.html#8cda">Game_Configs_Return</a> (just returns).</td>
+<td class="instruction">JP <a href="8C54.html#8cda">Game_Settings_Return</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8C54.html#8cda">Game_Settings_Return</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="8cc7"></span>
 <div class="comments">
 <div class="paragraph">
-Does the user want to toggle the sound flag to be "OFF".
+Does the player want to turn the sound off?
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Game_Configs_Sound_Off</td>
+<td class="asm-label">Game_Settings_Sound_Off</td>
 <td class="address-2"><span id="8cc7"></span>8CC7</td>
 <td class="instruction">LD A,$0C</td>
 <td class="comment-1" rowspan="2">Check if "4" key is pressed.</td>
@@ -399,14 +392,14 @@ Does the user want to toggle the sound flag to be "OFF".
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8ccc"></span>8CCC</td>
-<td class="instruction">JP C,<a href="8C54.html#8cd7">Game_Configs_End</a></td>
-<td class="comment-1" rowspan="1">No keys were pressed, continue on to <a href="8C54.html#8cd7">Game_Configs_End</a>.</td>
+<td class="instruction">JP C,<a href="8C54.html#8cd7">Game_Settings_End</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8C54.html#8cd7">Game_Settings_End</a> if it isn't.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8ccf"></span>8CCF</td>
 <td class="instruction">LD A,$00</td>
-<td class="comment-1" rowspan="2">Write 00 to <a href="B2FA.html">Flag_Sound</a>.</td>
+<td class="comment-1" rowspan="2">Write 00 to *<a href="B2FA.html">Flag_Sound</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -416,27 +409,40 @@ Does the user want to toggle the sound flag to be "OFF".
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8cd4"></span>8CD4</td>
-<td class="instruction">JP <a href="8C54.html#8cda">Game_Configs_Return</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="8C54.html#8cda">Game_Configs_Return</a> (just returns).</td>
+<td class="instruction">JP <a href="8C54.html#8cda">Game_Settings_Return</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8C54.html#8cda">Game_Settings_Return</a>.</td>
 </tr>
 <tr>
-<td class="asm-label">Game_Configs_End</td>
+<td class="routine-comment" colspan="5">
+<span id="8cd7"></span>
+<div class="comments">
+<div class="paragraph">
+None of the option keys were pressed, so keep checking.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Game_Settings_End</td>
 <td class="address-2"><span id="8cd7"></span>8CD7</td>
-<td class="instruction">JP <a href="8C54.html#8c8d">Game_Configs_P1</a></td>
-<td class="comment-1" rowspan="1">Loop back round to <a href="8C54.html#8c8d">Game_Configs_P1</a>.</td>
+<td class="instruction">JP <a href="8C54.html#8c8d">Game_Settings_1UP</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="8C54.html#8c8d">Game_Settings_1UP</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="8cda"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routines at <a href="8CDB.html">Game_Configs_Controls</a> and <a href="8D99.html">Game_Configs_Keys</a>.
+This entry point is used by the routines at <a href="8CDB.html">Game_Settings_Controls</a> and <a href="8D99.html">Game_Settings_Keys</a>.
+</div>
+<div class="paragraph">
+An option has been dealt with, so leave the settings page.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Game_Configs_Return</td>
+<td class="asm-label">Game_Settings_Return</td>
 <td class="address-2"><span id="8cda"></span>8CDA</td>
 <td class="instruction">RET</td>
 <td class="comment-1" rowspan="1">Return.</td>
@@ -455,7 +461,7 @@ Next: <a href="8CDB.html">8CDB</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/35924.html">Switch to decimal</a>.</div>

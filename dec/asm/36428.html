@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -99,7 +99,10 @@ Next: <a href="36457.html">36457</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="35924.html">Game_Configs_Main</a>, <a href="36059.html">Game_Configs_Controls</a> and <a href="36249.html">Game_Configs_Keys</a>.
+Used by the routines at <a href="35924.html">Game_Settings_Main</a>, <a href="36059.html">Game_Settings_Controls</a> and <a href="36249.html">Game_Settings_Keys</a>.
+</div>
+<div class="paragraph">
+Blanks the screen buffer and resets the attribute buffer.
 </div>
 </div>
 </td>
@@ -108,7 +111,7 @@ Used by the routines at <a href="35924.html">Game_Configs_Main</a>, <a href="360
 <td class="asm-label">Clear_Screen</td>
 <td class="address-2"><span id="36428"></span>36428</td>
 <td class="instruction">LD DE,16385</td>
-<td class="comment-1" rowspan="6">Clears the screen buffer by writing 0 to 6143 memory locations.</td>
+<td class="comment-1" rowspan="6">Write 0 to all 6144 bytes of the screen buffer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -139,7 +142,7 @@ Used by the routines at <a href="35924.html">Game_Configs_Main</a>, <a href="360
 <td class="asm-label"></td>
 <td class="address-1"><span id="36442"></span>36442</td>
 <td class="instruction">LD HL,22528</td>
-<td class="comment-1" rowspan="6">Clears the attribute buffer by writing 13 to 767 memory locations.</td>
+<td class="comment-1" rowspan="6">Write INK:CYAN, PAPER:BLUE to all 768 bytes of the attribute buffer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -186,7 +189,7 @@ Next: <a href="36457.html">36457</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/8E4C.html">Switch to hexadecimal</a>.</div>

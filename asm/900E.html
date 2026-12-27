@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -85,7 +85,7 @@
 <table class="asm-navigation">
 <tr>
 <td class="prev">
-Prev: <a href="9000.html">9000</a>
+Prev: <a href="900D.html">900D</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#900e">Map</a></td>
 <td class="next">
@@ -93,13 +93,16 @@ Next: <a href="909E.html">909E</a>
 </td>
 </tr>
 </table>
-<div class="description">900E: Yin-yang Controller</div>
+<div class="description">900E: Update Yin-Yangs</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="9745.html">Game_Over</a>, <a href="ABC8.html">ABC8</a> and <a href="AC3E.html">Start_1UP_Game</a>.
+Used by the routines at <a href="9745.html">Update_Fight</a>, <a href="ABC8.html">Play_Demo_Bout</a> and <a href="AD18.html">Play_1UP_Bout</a>.
+</div>
+<div class="paragraph">
+Adds any points just awarded to each player's total, and draws the yin-yangs for it.
 </div>
 </div>
 </td>
@@ -109,7 +112,7 @@ Used by the routines at <a href="9745.html">Game_Over</a>, <a href="ABC8.html">A
 <span id="900e"></span>
 <div class="comments">
 <div class="paragraph">
-Player 1 yin-yang functionality.
+Update 1UP.
 </div>
 </div>
 </td>
@@ -118,7 +121,7 @@ Player 1 yin-yang functionality.
 <td class="asm-label">Yin_Yang_1UP</td>
 <td class="address-2"><span id="900e"></span>900E</td>
 <td class="instruction">LD A,($AA08)</td>
-<td class="comment-1" rowspan="3">If <a href="AA06.html#aa08">P1_Points_Awarded</a> is 00 then no point was awarded for 1UP. Jump forward to <a href="900E.html#9057">Yin_Yang_2UP</a>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="900E.html#9057">Yin_Yang_2UP</a> if *<a href="AA06.html#aa08">1UP_Points_Awarded</a> is zero, as 1UP has no points to add.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -135,7 +138,7 @@ Player 1 yin-yang functionality.
 <span id="9015"></span>
 <div class="comments">
 <div class="paragraph">
-Update 1UP yin-yang total.
+Each half yin-yang counts as one.
 </div>
 </div>
 </td>
@@ -144,7 +147,7 @@ Update 1UP yin-yang total.
 <td class="asm-label"></td>
 <td class="address-1"><span id="9015"></span>9015</td>
 <td class="instruction">LD HL,$AA01</td>
-<td class="comment-1" rowspan="3">Add <a href="AA06.html#aa08">P1_Points_Awarded</a> to <a href="AA01.html">P1_Yin_Yang</a> and update the new total at <a href="AA01.html">P1_Yin_Yang</a>.</td>
+<td class="comment-1" rowspan="3">Add this to *<a href="AA01.html">1UP_Yin_Yang</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -161,7 +164,7 @@ Update 1UP yin-yang total.
 <span id="901a"></span>
 <div class="comments">
 <div class="paragraph">
-Check if 1UP yin-yang total is now 01.
+One half yin-yang.
 </div>
 </div>
 </td>
@@ -170,18 +173,18 @@ Check if 1UP yin-yang total is now 01.
 <td class="asm-label"></td>
 <td class="address-1"><span id="901a"></span>901A</td>
 <td class="instruction">CP $01</td>
-<td class="comment-1" rowspan="2">If the total is not <strong>01</strong> then skip forward to <a href="900E.html#9028">Yin_Yang_1UP_2</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="900E.html#9028">Yin_Yang_1UP_Test_Two</a> if the total isn't 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="901c"></span>901C</td>
-<td class="instruction">JR NZ,<a href="900E.html#9028">Yin_Yang_1UP_2</a></td>
+<td class="instruction">JR NZ,<a href="900E.html#9028">Yin_Yang_1UP_Test_Two</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="901e"></span>901E</td>
 <td class="instruction">LD DE,$92AA</td>
-<td class="comment-1" rowspan="3">Call <a href="9255.html">Yin_Yang_Copy</a> using <a href="9255.html#92aa">Yin_Yang_UDG_Half</a>.</td>
+<td class="comment-1" rowspan="3">Call <a href="9255.html">Yin_Yang_Copy</a> to print <a href="9255.html#92aa">Yin_Yang_UDG_Half</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -204,27 +207,27 @@ Check if 1UP yin-yang total is now 01.
 <span id="9028"></span>
 <div class="comments">
 <div class="paragraph">
-Check if 1UP yin-yang total is now 02.
+One full yin-yang.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Yin_Yang_1UP_2</td>
+<td class="asm-label">Yin_Yang_1UP_Test_Two</td>
 <td class="address-2"><span id="9028"></span>9028</td>
 <td class="instruction">CP $02</td>
-<td class="comment-1" rowspan="2">If the total is not <strong>02</strong> then skip forward to <a href="900E.html#9036">Yin_Yang_1UP_3</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="900E.html#9036">Yin_Yang_1UP_Test_Three</a> if the total isn't 02.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="902a"></span>902A</td>
-<td class="instruction">JR NZ,<a href="900E.html#9036">Yin_Yang_1UP_3</a></td>
+<td class="instruction">JR NZ,<a href="900E.html#9036">Yin_Yang_1UP_Test_Three</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="902c"></span>902C</td>
 <td class="instruction">LD DE,$928A</td>
-<td class="comment-1" rowspan="3">Call <a href="9255.html">Yin_Yang_Copy</a> using <a href="9255.html#928a">Yin_Yang_UDG_Full</a>.</td>
+<td class="comment-1" rowspan="3">Call <a href="9255.html">Yin_Yang_Copy</a> to print <a href="9255.html#928a">Yin_Yang_UDG_Full</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -247,27 +250,27 @@ Check if 1UP yin-yang total is now 02.
 <span id="9036"></span>
 <div class="comments">
 <div class="paragraph">
-Check if 1UP yin-yang total is now 03.
+One full yin-yang, and one half.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Yin_Yang_1UP_3</td>
+<td class="asm-label">Yin_Yang_1UP_Test_Three</td>
 <td class="address-2"><span id="9036"></span>9036</td>
 <td class="instruction">CP $03</td>
-<td class="comment-1" rowspan="2">If the total is not <strong>03</strong> then skip forward to <a href="900E.html#904d">Yin_Yang_1UP_4</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="900E.html#904d">Yin_Yang_1UP_Four</a> if the total isn't 03.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="9038"></span>9038</td>
-<td class="instruction">JR NZ,<a href="900E.html#904d">Yin_Yang_1UP_4</a></td>
+<td class="instruction">JR NZ,<a href="900E.html#904d">Yin_Yang_1UP_Four</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="903a"></span>903A</td>
 <td class="instruction">LD DE,$928A</td>
-<td class="comment-1" rowspan="3">Call <a href="9255.html">Yin_Yang_Copy</a> using <a href="9255.html#928a">Yin_Yang_UDG_Full</a>.</td>
+<td class="comment-1" rowspan="3">Call <a href="9255.html">Yin_Yang_Copy</a> to print <a href="9255.html#928a">Yin_Yang_UDG_Full</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -283,7 +286,7 @@ Check if 1UP yin-yang total is now 03.
 <td class="asm-label"></td>
 <td class="address-1"><span id="9043"></span>9043</td>
 <td class="instruction">LD DE,$92AA</td>
-<td class="comment-1" rowspan="3">Call <a href="9255.html">Yin_Yang_Copy</a> using <a href="9255.html#92aa">Yin_Yang_UDG_Half</a>.</td>
+<td class="comment-1" rowspan="3">Call <a href="9255.html">Yin_Yang_Copy</a> to print <a href="9255.html#92aa">Yin_Yang_UDG_Half</a> next to it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -306,16 +309,16 @@ Check if 1UP yin-yang total is now 03.
 <span id="904d"></span>
 <div class="comments">
 <div class="paragraph">
-1UP yin-yang total is 04.
+Two full yin-yangs. The first one is already on the screen.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Yin_Yang_1UP_4</td>
+<td class="asm-label">Yin_Yang_1UP_Four</td>
 <td class="address-2"><span id="904d"></span>904D</td>
 <td class="instruction">LD DE,$928A</td>
-<td class="comment-1" rowspan="3">Call <a href="9255.html">Yin_Yang_Copy</a> using <a href="9255.html#928a">Yin_Yang_UDG_Full</a>.</td>
+<td class="comment-1" rowspan="3">Call <a href="9255.html">Yin_Yang_Copy</a> to print <a href="9255.html#928a">Yin_Yang_UDG_Full</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -338,7 +341,10 @@ Check if 1UP yin-yang total is now 03.
 <span id="9057"></span>
 <div class="comments">
 <div class="paragraph">
-Player 2 yin-yang functionality.
+Now do the same for 2UP.
+</div>
+<div class="paragraph">
+See <a href="../reference/pokes.html#cpu_doesnt_score">CPU doesn't score</a>.
 </div>
 </div>
 </td>
@@ -347,7 +353,7 @@ Player 2 yin-yang functionality.
 <td class="asm-label">Yin_Yang_2UP</td>
 <td class="address-2"><span id="9057"></span>9057</td>
 <td class="instruction">LD A,($AA48)</td>
-<td class="comment-1" rowspan="3">If <a href="AA41.html#aa48">P2_Points_Awarded</a> is <strong>00</strong> then no point was awarded for 2UP, if so then return.</td>
+<td class="comment-1" rowspan="3">Return if *<a href="AA41.html#aa48">2UP_Points_Awarded</a> is zero, as 2UP has no points to add.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -364,7 +370,7 @@ Player 2 yin-yang functionality.
 <span id="905c"></span>
 <div class="comments">
 <div class="paragraph">
-Update 2UP yin-yang total.
+Each half yin-yang counts as one.
 </div>
 </div>
 </td>
@@ -373,7 +379,7 @@ Update 2UP yin-yang total.
 <td class="asm-label"></td>
 <td class="address-1"><span id="905c"></span>905C</td>
 <td class="instruction">LD HL,$AA41</td>
-<td class="comment-1" rowspan="3">Add <a href="AA41.html#aa48">P2_Points_Awarded</a> to <a href="AA41.html">P2_Yin_Yang</a> and update the new total at <a href="AA41.html">P2_Yin_Yang</a>.</td>
+<td class="comment-1" rowspan="3">Add this to *<a href="AA41.html">2UP_Yin_Yang</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -390,7 +396,7 @@ Update 2UP yin-yang total.
 <span id="9061"></span>
 <div class="comments">
 <div class="paragraph">
-Check if 2UP yin-yang total is now 01.
+One half yin-yang.
 </div>
 </div>
 </td>
@@ -399,18 +405,18 @@ Check if 2UP yin-yang total is now 01.
 <td class="asm-label"></td>
 <td class="address-1"><span id="9061"></span>9061</td>
 <td class="instruction">CP $01</td>
-<td class="comment-1" rowspan="2">If the total is not <strong>01</strong> then skip forward to <a href="900E.html#906f">Yin_Yang_2UP_2</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="900E.html#906f">Yin_Yang_2UP_Test_Two</a> if the total isn't 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="9063"></span>9063</td>
-<td class="instruction">JR NZ,<a href="900E.html#906f">Yin_Yang_2UP_2</a></td>
+<td class="instruction">JR NZ,<a href="900E.html#906f">Yin_Yang_2UP_Test_Two</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="9065"></span>9065</td>
 <td class="instruction">LD DE,$92AA</td>
-<td class="comment-1" rowspan="3">Call <a href="9255.html">Yin_Yang_Copy</a> using <a href="9255.html#92aa">Yin_Yang_UDG_Half</a>.</td>
+<td class="comment-1" rowspan="3">Call <a href="9255.html">Yin_Yang_Copy</a> to print <a href="9255.html#92aa">Yin_Yang_UDG_Half</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -433,27 +439,27 @@ Check if 2UP yin-yang total is now 01.
 <span id="906f"></span>
 <div class="comments">
 <div class="paragraph">
-Check if 2UP yin-yang total is now 02.
+One full yin-yang.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Yin_Yang_2UP_2</td>
+<td class="asm-label">Yin_Yang_2UP_Test_Two</td>
 <td class="address-2"><span id="906f"></span>906F</td>
 <td class="instruction">CP $02</td>
-<td class="comment-1" rowspan="2">If the total is not <strong>02</strong> then skip forward to <a href="900E.html#907d">Yin_Yang_2UP_3</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="900E.html#907d">Yin_Yang_2UP_Test_Three</a> if the total isn't 02.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="9071"></span>9071</td>
-<td class="instruction">JR NZ,<a href="900E.html#907d">Yin_Yang_2UP_3</a></td>
+<td class="instruction">JR NZ,<a href="900E.html#907d">Yin_Yang_2UP_Test_Three</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="9073"></span>9073</td>
 <td class="instruction">LD DE,$928A</td>
-<td class="comment-1" rowspan="3">Call <a href="9255.html">Yin_Yang_Copy</a> using <a href="9255.html#928a">Yin_Yang_UDG_Full</a>.</td>
+<td class="comment-1" rowspan="3">Call <a href="9255.html">Yin_Yang_Copy</a> to print <a href="9255.html#928a">Yin_Yang_UDG_Full</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -476,27 +482,27 @@ Check if 2UP yin-yang total is now 02.
 <span id="907d"></span>
 <div class="comments">
 <div class="paragraph">
-Check if 2UP yin-yang total is now 03.
+One full yin-yang, and one half.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Yin_Yang_2UP_3</td>
+<td class="asm-label">Yin_Yang_2UP_Test_Three</td>
 <td class="address-2"><span id="907d"></span>907D</td>
 <td class="instruction">CP $03</td>
-<td class="comment-1" rowspan="2">If the total is not <strong>03</strong> then skip forward to <a href="900E.html#9094">Yin_Yang_2UP_4</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="900E.html#9094">Yin_Yang_2UP_Four</a> if the total isn't 03.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="907f"></span>907F</td>
-<td class="instruction">JR NZ,<a href="900E.html#9094">Yin_Yang_2UP_4</a></td>
+<td class="instruction">JR NZ,<a href="900E.html#9094">Yin_Yang_2UP_Four</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="9081"></span>9081</td>
 <td class="instruction">LD DE,$928A</td>
-<td class="comment-1" rowspan="3">Call <a href="9255.html">Yin_Yang_Copy</a> using <a href="9255.html#928a">Yin_Yang_UDG_Full</a>.</td>
+<td class="comment-1" rowspan="3">Call <a href="9255.html">Yin_Yang_Copy</a> to print <a href="9255.html#928a">Yin_Yang_UDG_Full</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -512,7 +518,7 @@ Check if 2UP yin-yang total is now 03.
 <td class="asm-label"></td>
 <td class="address-1"><span id="908a"></span>908A</td>
 <td class="instruction">LD DE,$92AA</td>
-<td class="comment-1" rowspan="3">Call <a href="9255.html">Yin_Yang_Copy</a> using <a href="9255.html#92aa">Yin_Yang_UDG_Half</a>.</td>
+<td class="comment-1" rowspan="3">Call <a href="9255.html">Yin_Yang_Copy</a> to print <a href="9255.html#92aa">Yin_Yang_UDG_Half</a> next to it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -535,16 +541,16 @@ Check if 2UP yin-yang total is now 03.
 <span id="9094"></span>
 <div class="comments">
 <div class="paragraph">
-2UP yin-yang total is 04.
+Two full yin-yangs. The first one is already on the screen.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Yin_Yang_2UP_4</td>
+<td class="asm-label">Yin_Yang_2UP_Four</td>
 <td class="address-2"><span id="9094"></span>9094</td>
 <td class="instruction">LD DE,$928A</td>
-<td class="comment-1" rowspan="3">Call <a href="9255.html">Yin_Yang_Copy</a> using <a href="9255.html#928a">Yin_Yang_UDG_Full</a>.</td>
+<td class="comment-1" rowspan="3">Call <a href="9255.html">Yin_Yang_Copy</a> to print <a href="9255.html#928a">Yin_Yang_UDG_Full</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -566,7 +572,7 @@ Check if 2UP yin-yang total is now 03.
 <table class="asm-navigation">
 <tr>
 <td class="prev">
-Prev: <a href="9000.html">9000</a>
+Prev: <a href="900D.html">900D</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#900e">Map</a></td>
 <td class="next">
@@ -576,7 +582,7 @@ Next: <a href="909E.html">909E</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/36878.html">Switch to decimal</a>.</div>

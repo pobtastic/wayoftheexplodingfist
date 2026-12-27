@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Routine at 40104</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Routine at 40104. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Routine at 40104" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Routine at 40104. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/40104.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/40104.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Routine at 40104",
+"name": "The Way Of The Exploding Fist: Routine at 40104",
+"description": "The Way Of The Exploding Fist: Routine at 40104. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/40104.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Routine at 40104"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/40104.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Google Analytics, loaded only after cookie consent -->
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+</head>
+<body class="Asm-c">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Routines</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="40102.html">40102</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#40104">Map</a></td>
+<td class="next">
+Next: <a href="40233.html">40233</a>
+</td>
+</tr>
+</table>
+<div class="description">40104: Initialise Round</div>
+<table class="disassembly">
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="details">
+<div class="paragraph">
+Used by the routine at <a href="44582.html">Play_Round</a>.
+</div>
+<div class="paragraph">
+Puts both fighters back at their starting positions, ready to bow.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Initialise_Round</td>
+<td class="address-2"><span id="40104"></span>40104</td>
+<td class="instruction">LD A,R</td>
+<td class="comment-1" rowspan="2">Write a value from the memory refresh register to *<a href="42476.html#42565">Workspace_Unused_Byte</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40106"></span>40106</td>
+<td class="instruction">LD (42565),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40109"></span>40109</td>
+<td class="instruction">XOR A</td>
+<td class="comment-1" rowspan="15">Write 0 to; <ul class="">
+<li>*<a href="39979.html">Time_Up</a></li>
+<li>*<a href="40102.html#40103">Landing_Sound_Played</a></li>
+<li>*<a href="43585.html#43597">2UP_Animation_Finished</a></li>
+<li>*<a href="43526.html#43533">1UP_Animation_Finished</a></li>
+<li>*<a href="43521.html#43523">1UP_Forced_Move</a></li>
+<li>*<a href="43585.html#43587">2UP_Forced_Move</a></li>
+<li>*<a href="43526.html#43542">1UP_Playing_Backwards</a></li>
+<li>*<a href="43585.html#43606">2UP_Playing_Backwards</a></li>
+<li>*<a href="43526.html#43543">1UP_Direction</a></li>
+<li>*<a href="43526.html#43531">1UP_Current_Animation</a></li>
+<li>*<a href="43585.html#43595">2UP_Current_Animation</a></li>
+<li>*<a href="43526.html#43529">1UP_Move_Held</a></li>
+<li>*<a href="43585.html#43593">2UP_Move_Held</a></li>
+<li>*<a href="39976.html">Round_Over</a></li>
+</ul></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40110"></span>40110</td>
+<td class="instruction">LD (39979),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40113"></span>40113</td>
+<td class="instruction">LD (40103),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40116"></span>40116</td>
+<td class="instruction">LD (43597),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40119"></span>40119</td>
+<td class="instruction">LD (43533),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40122"></span>40122</td>
+<td class="instruction">LD (43523),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40125"></span>40125</td>
+<td class="instruction">LD (43587),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40128"></span>40128</td>
+<td class="instruction">LD (43542),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40131"></span>40131</td>
+<td class="instruction">LD (43606),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40134"></span>40134</td>
+<td class="instruction">LD (43543),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40137"></span>40137</td>
+<td class="instruction">LD (43531),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40140"></span>40140</td>
+<td class="instruction">LD (43595),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40143"></span>40143</td>
+<td class="instruction">LD (43529),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40146"></span>40146</td>
+<td class="instruction">LD (43593),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40149"></span>40149</td>
+<td class="instruction">LD (39976),A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="40152"></span>
+<div class="comments">
+<div class="paragraph">
+1UP starts on the left and 2UP on the right, at the same height.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40152"></span>40152</td>
+<td class="instruction">LD A,32</td>
+<td class="comment-1" rowspan="2">Write 32 to *<a href="43526.html#43545">1UP_Horizontal_Position</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40154"></span>40154</td>
+<td class="instruction">LD (43545),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40157"></span>40157</td>
+<td class="instruction">LD A,60</td>
+<td class="comment-1" rowspan="2">Write 60 to *<a href="43585.html#43609">2UP_Horizontal_Position</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40159"></span>40159</td>
+<td class="instruction">LD (43609),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40162"></span>40162</td>
+<td class="instruction">LD A,122</td>
+<td class="comment-1" rowspan="3">Write 122 to; <ul class="">
+<li>*<a href="43526.html#43544">1UP_Vertical_Position</a></li>
+<li>*<a href="43585.html#43608">2UP_Vertical_Position</a></li>
+</ul></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40164"></span>40164</td>
+<td class="instruction">LD (43544),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40167"></span>40167</td>
+<td class="instruction">LD (43608),A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="40170"></span>
+<div class="comments">
+<div class="paragraph">
+Move 23 is the bow. The clock doesn't run until 1UP has finished it.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40170"></span>40170</td>
+<td class="instruction">LD A,23</td>
+<td class="comment-1" rowspan="7">Write 23 to; <ul class="">
+<li>*<a href="43526.html#43532">1UP_Next_Animation</a></li>
+<li>*<a href="43585.html#43596">2UP_Next_Animation</a></li>
+<li>*<a href="43521.html#43525">1UP_Requested_Move</a></li>
+<li>*<a href="43585.html#43589">2UP_Requested_Move</a></li>
+<li>*<a href="43521.html#43524">1UP_Current_Move</a></li>
+<li>*<a href="43585.html#43588">2UP_Current_Move</a></li>
+</ul></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40172"></span>40172</td>
+<td class="instruction">LD (43532),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40175"></span>40175</td>
+<td class="instruction">LD (43596),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40178"></span>40178</td>
+<td class="instruction">LD (43525),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40181"></span>40181</td>
+<td class="instruction">LD (43589),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40184"></span>40184</td>
+<td class="instruction">LD (43524),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40187"></span>40187</td>
+<td class="instruction">LD (43588),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40190"></span>40190</td>
+<td class="instruction">LD A,1</td>
+<td class="comment-1" rowspan="3">Write 1 to; <ul class="">
+<li>*<a href="43526.html#43530">1UP_Unused_Byte</a></li>
+<li>*<a href="43585.html#43594">2UP_Unused_Byte</a></li>
+</ul></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40192"></span>40192</td>
+<td class="instruction">LD (43530),A</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40195"></span>40195</td>
+<td class="instruction">LD (43594),A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="40198"></span>
+<div class="comments">
+<div class="paragraph">
+1UP is already facing right, so turn 2UP to face left.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40198"></span>40198</td>
+<td class="instruction">LD A,1</td>
+<td class="comment-1" rowspan="2">Write 1 to *<a href="43585.html#43607">2UP_Direction</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40200"></span>40200</td>
+<td class="instruction">LD (43607),A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="40203"></span>
+<div class="comments">
+<div class="paragraph">
+Prepare the settings used when the computer controls 1UP.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40203"></span>40203</td>
+<td class="instruction">CALL <a href="43740.html">Workspace_Load_1UP</a></td>
+<td class="comment-1" rowspan="1">Call <a href="43740.html">Workspace_Load_1UP</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40206"></span>40206</td>
+<td class="instruction">CALL <a href="43740.html#43786">Workspace_Load_1UP_Settings</a></td>
+<td class="comment-1" rowspan="1">Call <a href="43740.html#43786">Workspace_Load_1UP_Settings</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40209"></span>40209</td>
+<td class="instruction">CALL <a href="41986.html">Initialise_ComputerPlayer</a></td>
+<td class="comment-1" rowspan="1">Call <a href="41986.html">Initialise_ComputerPlayer</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40212"></span>40212</td>
+<td class="instruction">CALL <a href="43740.html#43763">Workspace_Store_1UP</a></td>
+<td class="comment-1" rowspan="1">Call <a href="43740.html#43763">Workspace_Store_1UP</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40215"></span>40215</td>
+<td class="instruction">CALL <a href="43740.html#43798">Workspace_Store_1UP_Settings</a></td>
+<td class="comment-1" rowspan="1">Call <a href="43740.html#43798">Workspace_Store_1UP_Settings</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="40218"></span>
+<div class="comments">
+<div class="paragraph">
+Do the same for 2UP.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40218"></span>40218</td>
+<td class="instruction">CALL <a href="43740.html#43810">Workspace_Load_2UP</a></td>
+<td class="comment-1" rowspan="1">Call <a href="43740.html#43810">Workspace_Load_2UP</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40221"></span>40221</td>
+<td class="instruction">CALL <a href="43740.html#43856">Workspace_Load_2UP_Settings</a></td>
+<td class="comment-1" rowspan="1">Call <a href="43740.html#43856">Workspace_Load_2UP_Settings</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40224"></span>40224</td>
+<td class="instruction">CALL <a href="41986.html">Initialise_ComputerPlayer</a></td>
+<td class="comment-1" rowspan="1">Call <a href="41986.html">Initialise_ComputerPlayer</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40227"></span>40227</td>
+<td class="instruction">CALL <a href="43740.html#43833">Workspace_Store_2UP</a></td>
+<td class="comment-1" rowspan="1">Call <a href="43740.html#43833">Workspace_Store_2UP</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="40230"></span>40230</td>
+<td class="instruction">CALL <a href="43740.html#43868">Workspace_Store_2UP_Settings</a></td>
+<td class="comment-1" rowspan="1">Call <a href="43740.html#43868">Workspace_Store_2UP_Settings</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="comments">
+<div class="paragraph">
+Continue on to <a href="40233.html">Check_1UP_Attack</a>.
+</div>
+</div>
+</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="40102.html">40102</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#40104">Map</a></td>
+<td class="next">
+Next: <a href="40233.html">40233</a>
+</td>
+</tr>
+</table>
+<footer>
+<div class="release"></div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../../asm/9CA8.html">Switch to hexadecimal</a>.</div>
+</footer>
+</body>
+</html>

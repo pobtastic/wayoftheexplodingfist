@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -99,7 +99,10 @@ Next: <a href="37072.html">37072</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="38725.html">Game_Over</a>, <a href="43888.html">Demo_Mode</a>, <a href="44094.html">Start_1UP_Game</a> and <a href="44444.html">Start_2UP_Game</a>.
+Used by the routines at <a href="38725.html">Update_Fight</a>, <a href="43888.html">Demo_Mode</a>, <a href="44094.html">Start_1UP_Game</a>, <a href="44444.html">Start_2UP_Game</a> and <a href="44564.html">Play_2UP_Bout</a>.
+</div>
+<div class="paragraph">
+Clears both players' yin-yangs, ready for a new round.
 </div>
 </div>
 </td>
@@ -109,10 +112,10 @@ Used by the routines at <a href="38725.html">Game_Over</a>, <a href="43888.html"
 <td class="address-2"><span id="37022"></span>37022</td>
 <td class="instruction">XOR A</td>
 <td class="comment-1" rowspan="5">Write 0 to; <ul class="">
-<li><a href="43521.html">P1_Yin_Yang</a></li>
-<li><a href="43585.html">P2_Yin_Yang</a></li>
-<li><a href="43521.html#43522">43522</a></li>
-<li><a href="43585.html#43586">43586</a></li>
+<li>*<a href="43521.html">1UP_Yin_Yang</a></li>
+<li>*<a href="43585.html">2UP_Yin_Yang</a></li>
+<li>*<a href="43521.html#43522">1UP_Bout_Points</a></li>
+<li>*<a href="43585.html#43586">2UP_Bout_Points</a></li>
 </ul></td>
 </tr>
 <tr>
@@ -136,10 +139,20 @@ Used by the routines at <a href="38725.html">Game_Over</a>, <a href="43888.html"
 <td class="instruction">LD (43586),A</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="37035"></span>
+<div class="comments">
+<div class="paragraph">
+Print spaces over all of the yin-yangs. Each one is two rows tall.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="37035"></span>37035</td>
 <td class="instruction">LD DE,45156</td>
-<td class="comment-1" rowspan="3">Point to <a href="45152.html">$B064</a> and call <a href="37604.html">Print_String</a>.</td>
+<td class="comment-1" rowspan="3">Clear the top row for 1UP, using <a href="45152.html">$B064</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -155,7 +168,7 @@ Used by the routines at <a href="38725.html">Game_Over</a>, <a href="43888.html"
 <td class="asm-label"></td>
 <td class="address-1"><span id="37044"></span>37044</td>
 <td class="instruction">LD DE,45156</td>
-<td class="comment-1" rowspan="3">Point to <a href="45152.html">$B064</a> and call <a href="37604.html">Print_String</a>.</td>
+<td class="comment-1" rowspan="3">Clear the bottom row for 1UP.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -171,7 +184,7 @@ Used by the routines at <a href="38725.html">Game_Over</a>, <a href="43888.html"
 <td class="asm-label"></td>
 <td class="address-1"><span id="37053"></span>37053</td>
 <td class="instruction">LD DE,45156</td>
-<td class="comment-1" rowspan="3">Point to <a href="45152.html">$B064</a> and call <a href="37604.html">Print_String</a>.</td>
+<td class="comment-1" rowspan="3">Clear the top row for 2UP.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -187,7 +200,7 @@ Used by the routines at <a href="38725.html">Game_Over</a>, <a href="43888.html"
 <td class="asm-label"></td>
 <td class="address-1"><span id="37062"></span>37062</td>
 <td class="instruction">LD DE,45156</td>
-<td class="comment-1" rowspan="3">Point to <a href="45152.html">$B064</a> and call <a href="37604.html">Print_String</a>.</td>
+<td class="comment-1" rowspan="3">Clear the bottom row for 2UP.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -219,7 +232,7 @@ Next: <a href="37072.html">37072</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/909E.html">Switch to hexadecimal</a>.</div>

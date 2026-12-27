@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Way Of The Exploding Fist: Game status buffer entry at A06F</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Way Of The Exploding Fist: Game status buffer entry at A06F. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Game status buffer entry at A06F" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Game status buffer entry at A06F. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A06F.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A06F.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Way Of The Exploding Fist: Game status buffer entry at A06F",
+"name": "The Way Of The Exploding Fist: Game status buffer entry at A06F",
+"description": "The Way Of The Exploding Fist: Game status buffer entry at A06F. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Way Of The Exploding Fist",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A06F.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Way Of The Exploding Fist"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Game status buffer entry at A06F"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A06F.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<!-- Google Analytics, loaded only after cookie consent -->
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+</head>
+<body class="Asm-g">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Game Status Buffer</td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="9ED2.html">9ED2</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#a06f">Map</a></td>
+<td class="next">
+Next: <a href="A090.html">A090</a>
+</td>
+</tr>
+</table>
+<div class="description">A06F: Working Variables</div>
+<table class="disassembly">
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="details">
+<div class="paragraph">
+Used by the routines at <a href="9D29.html">Check_1UP_Attack</a> and <a href="9ED2.html">Check_2UP_Attack</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Working_Variables</td>
+<td class="address-1"><span id="a06f"></span>A06F</td>
+<td class="instruction">DEFW $0000</td>
+<td class="comment-1" rowspan="1">Pointer to the reach table for the current attack.</td>
+</tr>
+<tr>
+<td class="asm-label">1UP_Working_Position</td>
+<td class="address-1"><span id="a071"></span>A071</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">1UP's horizontal position.</td>
+</tr>
+<tr>
+<td class="asm-label">2UP_Working_Position</td>
+<td class="address-1"><span id="a072"></span>A072</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">2UP's horizontal position.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a073"></span>
+<div class="comments">
+<div class="paragraph">
+The sound effect for each move when it lands (see <a href="B144.html#b150">Sound_Effect</a>).
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Move_Sound_Effects</td>
+<td class="address-1"><span id="a073"></span>A073</td>
+<td class="instruction">DEFB $00,$00,$00,$00,$00,$00,$03,$06</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a07b"></span>A07B</td>
+<td class="instruction">DEFB $00,$00,$02,$02,$06,$03,$02,$02</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a083"></span>A083</td>
+<td class="instruction">DEFB $02,$06,$00,$00,$00,$00,$00,$00</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a08b"></span>
+<div class="comments">
+<div class="paragraph">
+The short punch has no sound of its own, and the 06 after it isn't for an attack. See <a href="../reference/bugs.html#the_silent_punch">The Silent Punch</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="a08b"></span>A08B</td>
+<td class="instruction">DEFB $00,$06,$00,$00,$00</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+</table>
+<table class="asm-navigation">
+<tr>
+<td class="prev">
+Prev: <a href="9ED2.html">9ED2</a>
+</td>
+<td class="up">Up: <a href="../maps/all.html#a06f">Map</a></td>
+<td class="next">
+Next: <a href="A090.html">A090</a>
+</td>
+</tr>
+</table>
+<footer>
+<div class="release"></div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
+<div><a href="../dec/asm/41071.html">Switch to decimal</a>.</div>
+</footer>
+</body>
+</html>

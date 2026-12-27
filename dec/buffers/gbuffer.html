@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<title>The Way Of The Exploding Fist: Game status buffer</title>
+<title>The Way Of The Exploding Fist: Game Status Buffer</title>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="The Way Of The Exploding Fist: Game status buffer. Complete ZX Spectrum RAM disassembly." />
-<meta property="og:title" content="The Way Of The Exploding Fist: Game status buffer" />
-<meta property="og:description" content="The Way Of The Exploding Fist: Game status buffer. Complete ZX Spectrum RAM disassembly." />
+<meta name="description" content="The Way Of The Exploding Fist: Game Status Buffer. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Game Status Buffer" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Game Status Buffer. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
 <link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/buffers/gbuffer.html" />
@@ -25,9 +25,9 @@
 },
 {
 "@type": "TechArticle",
-"headline": "The Way Of The Exploding Fist: Game status buffer",
-"name": "The Way Of The Exploding Fist: Game status buffer",
-"description": "The Way Of The Exploding Fist: Game status buffer. Complete ZX Spectrum RAM disassembly.",
+"headline": "The Way Of The Exploding Fist: Game Status Buffer",
+"name": "The Way Of The Exploding Fist: Game Status Buffer",
+"description": "The Way Of The Exploding Fist: Game Status Buffer. Complete ZX Spectrum RAM disassembly.",
 "inLanguage": "en",
 "isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
 "author": {
@@ -61,7 +61,7 @@
 ,{
 "@type": "ListItem",
 "position": 3,
-"name": "Game status buffer"
+"name": "Game Status Buffer"
 ,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/buffers/gbuffer.html"
 }
 ]
@@ -73,13 +73,13 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="GameStatusBuffer">
 <table class="header">
 <tr>
 <td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
-<td class="page-header">Game status buffer</td>
+<td class="page-header">Game Status Buffer</td>
 </tr>
 </table>
 <div class="map-intro"></div>
@@ -96,21 +96,8 @@
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/24320.html">Background Reference</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Used by the routine at <a href="../asm/24354.html#24380">24380</a>. Can be either; <ul class="">
-<li>1</li>
-<li>2</li>
-<li>3</li>
-</ul> This represents which background is shown.
+Which background is shown. This is 1, 2 or 3.
 </div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="map-g"><span id="24321"></span><a href="../asm/24321.html">24321</a></td>
-<td class="map-length">1</td>
-<td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/24321.html">Unused</a></div>
-<div class="map-entry-desc">
 </div>
 </td>
 </tr>
@@ -118,8 +105,11 @@ Used by the routine at <a href="../asm/24354.html#24380">24380</a>. Can be eithe
 <td class="map-g"><span id="24322"></span><a href="../asm/24322.html">24322</a></td>
 <td class="map-length">14</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/24322.html">Background screen buffer</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/24322.html">Background Variables</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Used by the routines at <a href="../asm/24354.html">Change_Background</a> and <a href="../asm/24448.html">Create_Background</a>.
+</div>
 </div>
 </td>
 </tr>
@@ -127,27 +117,22 @@ Used by the routine at <a href="../asm/24354.html#24380">24380</a>. Can be eithe
 <td class="map-g"><span id="24336"></span><a href="../asm/24336.html">24336</a></td>
 <td class="map-length">18</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/24336.html">Background address buffer</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/24336.html">Background Address Buffer</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Buffer that holds the currently processed background data depending on the background reference value. <table class="default">
-<tr>
-<th colspan="1" rowspan="1"><a href="../asm/24320.html">Background_Reference</a></th>
-<th colspan="1" rowspan="1">Background Data</th>
+The addresses for the background being drawn, copied from <a href="../asm/24619.html">Background_1_Addresses</a>, <a href="../asm/24637.html">Background_2_Addresses</a> or <a href="../asm/24655.html">Background_3_Addresses</a>. Each block has the address of its tiles, and then of its positioning data.
+</div>
+</div>
+</td>
 </tr>
 <tr>
-<td class="centre" colspan="1" rowspan="1">1</td>
-<td class="centre" colspan="1" rowspan="1"><a href="../asm/24619.html">Background_1_Addresses</a></td>
-</tr>
-<tr>
-<td class="centre" colspan="1" rowspan="1">2</td>
-<td class="centre" colspan="1" rowspan="1"><a href="../asm/24637.html">Background_2_Addresses</a></td>
-</tr>
-<tr>
-<td class="centre" colspan="1" rowspan="1">3</td>
-<td class="centre" colspan="1" rowspan="1"><a href="../asm/24655.html">Background_3_Addresses</a></td>
-</tr>
-</table> Populated from one of <a href="../asm/24354.html#24403">24403</a>, <a href="../asm/24354.html#24418">24418</a> or <a href="../asm/24354.html#24433">24433</a>.
+<td class="map-g"><span id="35561"></span><a href="../asm/35561.html">35561</a></td>
+<td class="map-length">54</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/35561.html">Sprite Drawing Variables</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Buffers and variables used by <a href="../asm/34819.html">Draw_Graphic</a> and <a href="../asm/34867.html">Draw_Scanline</a>.
 </div>
 </div>
 </td>
@@ -254,6 +239,21 @@ See <a href="../asm/36249.html#36410">Key_Data</a> for key mappings.
 <td class="map-g-desc">
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/35906.html">Kempston Joystick</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Used by the routines at <a href="../asm/35615.html">Read_Controls</a> and <a href="../asm/36059.html">Game_Settings_Controls</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="36877"></span><a href="../asm/36877.html">36877</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/36877.html">Kempston Flag</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Set by <a href="../asm/35615.html">Read_Controls</a> when the controls being read are a Kempston joystick.
+</div>
 </div>
 </td>
 </tr>
@@ -261,8 +261,11 @@ See <a href="../asm/36249.html#36410">Key_Data</a> for key mappings.
 <td class="map-g"><span id="39976"></span><a href="../asm/39976.html">39976</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/39976.html">Game status buffer entry at 9C28</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/39976.html">Round Over</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Used by the routines at <a href="../asm/39200.html">Handler_FighterMoves</a>, <a href="../asm/40104.html">Initialise_Round</a> and <a href="../asm/44582.html">Play_Round</a>.
+</div>
 </div>
 </td>
 </tr>
@@ -270,17 +273,11 @@ See <a href="../asm/36249.html#36410">Key_Data</a> for key mappings.
 <td class="map-g"><span id="39977"></span><a href="../asm/39977.html">39977</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/39977.html">Game status buffer entry at 9C29</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/39977.html">Opponent Offset</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Used by the routines at <a href="../asm/38725.html">Update_Fight</a> and <a href="../asm/39200.html">Handler_FighterMoves</a>.
 </div>
-</td>
-</tr>
-<tr>
-<td class="map-g"><span id="39978"></span><a href="../asm/39978.html">39978</a></td>
-<td class="map-length">1</td>
-<td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/39978.html">Game status buffer entry at 9C2A</a></div>
-<div class="map-entry-desc">
 </div>
 </td>
 </tr>
@@ -288,8 +285,11 @@ See <a href="../asm/36249.html#36410">Key_Data</a> for key mappings.
 <td class="map-g"><span id="39979"></span><a href="../asm/39979.html">39979</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/39979.html">Game status buffer entry at 9C2B</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/39979.html">Time Up</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Used by the routines at <a href="../asm/40047.html">Update_Time</a>, <a href="../asm/40104.html">Initialise_Round</a>, <a href="../asm/43888.html">Demo_Mode</a>, <a href="../asm/43976.html">Play_Demo_Bout</a>, <a href="../asm/44312.html">Play_1UP_Bout</a>, <a href="../asm/44444.html">Start_2UP_Game</a>, <a href="../asm/44564.html">Play_2UP_Bout</a> and <a href="../asm/44582.html">Play_Round</a>.
+</div>
 </div>
 </td>
 </tr>
@@ -297,8 +297,11 @@ See <a href="../asm/36249.html#36410">Key_Data</a> for key mappings.
 <td class="map-g"><span id="39980"></span><a href="../asm/39980.html">39980</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/39980.html">Number of players.</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/39980.html">Number Of Players</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Used by the routines at <a href="../asm/38725.html">Update_Fight</a>, <a href="../asm/39103.html">Print_Player_Count</a>, <a href="../asm/42567.html">Check_HighScore</a>, <a href="../asm/43888.html">Demo_Mode</a>, <a href="../asm/44037.html">Main_Game</a> and <a href="../asm/44854.html">Award_1UP_Points</a>.
+</div>
 </div>
 </td>
 </tr>
@@ -306,8 +309,11 @@ See <a href="../asm/36249.html#36410">Key_Data</a> for key mappings.
 <td class="map-g"><span id="39981"></span><a href="../asm/39981.html">39981</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/39981.html">Game status buffer entry at 9C2D</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/39981.html">Opponent Distance</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Used by the routine at <a href="../asm/39200.html">Handler_FighterMoves</a>.
+</div>
 </div>
 </td>
 </tr>
@@ -317,6 +323,45 @@ See <a href="../asm/36249.html#36410">Key_Data</a> for key mappings.
 <td class="map-g-desc">
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/40101.html">Time</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Used by the routines at <a href="../asm/40083.html">Print_Time</a>, <a href="../asm/40096.html">Time_Tick</a>, <a href="../asm/44312.html">Play_1UP_Bout</a> and <a href="../asm/44792.html">Initialise_Time</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="40102"></span><a href="../asm/40102.html">40102</a></td>
+<td class="map-length">2</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/40102.html">Time Countdown</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Counts down from 13. <a href="../asm/40047.html">Update_Time</a> takes one off <a href="../asm/40101.html">Time</a> each time this reaches zero.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="41071"></span><a href="../asm/41071.html">41071</a></td>
+<td class="map-length">33</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/41071.html">Working Variables</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Used by the routines at <a href="../asm/40233.html">Check_1UP_Attack</a> and <a href="../asm/40658.html">Check_2UP_Attack</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="42476"></span><a href="../asm/42476.html">42476</a></td>
+<td class="map-length">91</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/42476.html">Fighter Workspace</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Copies of both fighters' data, along with the variables <a href="../asm/41104.html">Handler_ComputerPlayer</a> and <a href="../asm/41986.html">Initialise_ComputerPlayer</a> use to work on them.
+</div>
 </div>
 </td>
 </tr>
@@ -324,17 +369,40 @@ See <a href="../asm/36249.html#36410">Key_Data</a> for key mappings.
 <td class="map-g"><span id="42678"></span><a href="../asm/42678.html">42678</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/42678.html">Game status buffer entry at A6B6</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/42678.html">Match Winner</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+The result of a two player game, set by <a href="../asm/42567.html">Check_HighScore</a>. <table class="default">
+<tr>
+<th colspan="1" rowspan="1">Value</th>
+<th colspan="1" rowspan="1">Result</th>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">0</td>
+<td class="centre" colspan="1" rowspan="1">Draw</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">1</td>
+<td class="centre" colspan="1" rowspan="1">1UP won</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">2</td>
+<td class="centre" colspan="1" rowspan="1">2UP won</td>
+</tr>
+</table>
+</div>
 </div>
 </td>
 </tr>
 <tr>
 <td class="map-g"><span id="42679"></span><a href="../asm/42679.html">42679</a></td>
-<td class="map-length">841</td>
+<td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/42679.html">Game status buffer entry at A6B7</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/42679.html">Matching Score Bytes</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+How many bytes were the same when <a href="../asm/42647.html">Is_HighScore</a> last compared two scores. It's 3 when the scores are equal.
+</div>
 </div>
 </td>
 </tr>
@@ -342,8 +410,11 @@ See <a href="../asm/36249.html#36410">Key_Data</a> for key mappings.
 <td class="map-g"><span id="43520"></span><a href="../asm/43520.html">43520</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/43520.html">Game status buffer entry at AA00</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/43520.html">1UP Last Computer Move</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Used by the routines at <a href="../asm/39200.html">Handler_FighterMoves</a> and <a href="../asm/43740.html">Workspace_Load_1UP</a>.
+</div>
 </div>
 </td>
 </tr>
@@ -351,8 +422,11 @@ See <a href="../asm/36249.html#36410">Key_Data</a> for key mappings.
 <td class="map-g"><span id="43521"></span><a href="../asm/43521.html">43521</a></td>
 <td class="map-length">5</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/43521.html">1UP Yin-yang count.</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/43521.html">1UP Yin-Yang Count</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Used by the routines at <a href="../asm/36878.html">Yin_Yang_1UP</a>, <a href="../asm/37022.html">New_Round</a>, <a href="../asm/38725.html">Update_Fight</a>, <a href="../asm/39200.html">Handler_FighterMoves</a>, <a href="../asm/40047.html">Update_Time</a>, <a href="../asm/40104.html">Initialise_Round</a>, <a href="../asm/40233.html">Check_1UP_Attack</a>, <a href="../asm/40658.html">Check_2UP_Attack</a>, <a href="../asm/43976.html">Play_Demo_Bout</a>, <a href="../asm/44094.html">Start_1UP_Game</a>, <a href="../asm/44264.html">Play_Draw_Animation</a>, <a href="../asm/44312.html">Play_1UP_Bout</a>, <a href="../asm/44582.html">Play_Round</a>, <a href="../asm/44666.html">Play_1UP_Victory</a>, <a href="../asm/44801.html">Check_For_Hit</a> and <a href="../asm/44854.html">Award_1UP_Points</a>.
+</div>
 </div>
 </td>
 </tr>
@@ -360,8 +434,11 @@ See <a href="../asm/36249.html#36410">Key_Data</a> for key mappings.
 <td class="map-g"><span id="43526"></span><a href="../asm/43526.html">43526</a></td>
 <td class="map-length">58</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/43526.html">Demo Mode</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/43526.html">1UP Computer Controlled</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Set when the computer is controlling 1UP. This is zero when a player is. *<a href="../asm/43585.html#43590">2UP_Computer_Controlled</a> is the same for 2UP.
+</div>
 </div>
 </td>
 </tr>
@@ -369,17 +446,47 @@ See <a href="../asm/36249.html#36410">Key_Data</a> for key mappings.
 <td class="map-g"><span id="43584"></span><a href="../asm/43584.html">43584</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/43584.html">Game status buffer entry at AA40</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/43584.html">2UP Last Computer Move</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Used by the routine at <a href="../asm/43740.html">Workspace_Load_1UP</a>.
+</div>
 </div>
 </td>
 </tr>
 <tr>
 <td class="map-g"><span id="43585"></span><a href="../asm/43585.html">43585</a></td>
-<td class="map-length">91</td>
+<td class="map-length">54</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/43585.html">Game status buffer entry at AA41</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/43585.html">2UP Yin-Yang Count</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Used by the routines at <a href="../asm/36878.html">Yin_Yang_1UP</a>, <a href="../asm/37022.html">New_Round</a>, <a href="../asm/38356.html">Advance_Animations</a>, <a href="../asm/38725.html">Update_Fight</a>, <a href="../asm/39200.html">Handler_FighterMoves</a>, <a href="../asm/40047.html">Update_Time</a>, <a href="../asm/40104.html">Initialise_Round</a>, <a href="../asm/40233.html">Check_1UP_Attack</a>, <a href="../asm/40658.html">Check_2UP_Attack</a>, <a href="../asm/43740.html">Workspace_Load_1UP</a>, <a href="../asm/43888.html">Demo_Mode</a>, <a href="../asm/43976.html">Play_Demo_Bout</a>, <a href="../asm/44094.html">Start_1UP_Game</a>, <a href="../asm/44264.html">Play_Draw_Animation</a>, <a href="../asm/44312.html">Play_1UP_Bout</a>, <a href="../asm/44444.html">Start_2UP_Game</a>, <a href="../asm/44582.html">Play_Round</a>, <a href="../asm/44666.html">Play_1UP_Victory</a>, <a href="../asm/44801.html">Check_For_Hit</a>, <a href="../asm/44854.html">Award_1UP_Points</a> and <a href="../asm/48915.html">Draw_Sprites</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="43639"></span><a href="../asm/43639.html">43639</a></td>
+<td class="map-length">20</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/43639.html">2UP Computer Settings</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Used when the computer is controlling 2UP. <a href="../asm/43740.html#43856">Workspace_Load_2UP_Settings</a> copies them to <a href="../asm/42476.html#42507">Computer_Response_Delay_Limit</a>, and <a href="../asm/41986.html">Initialise_ComputerPlayer</a> sets most of them at the start of a round. Each limit is a mask for a random number.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="43659"></span><a href="../asm/43659.html">43659</a></td>
+<td class="map-length">18</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/43659.html">1UP Computer Settings</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Used when the computer is controlling 1UP. <a href="../asm/43740.html#43786">Workspace_Load_1UP_Settings</a> copies them to <a href="../asm/42476.html#42507">Computer_Response_Delay_Limit</a>, and <a href="../asm/41986.html">Initialise_ComputerPlayer</a> sets most of them at the start of a round. Each limit is a mask for a random number.
+</div>
 </div>
 </td>
 </tr>
@@ -387,8 +494,11 @@ See <a href="../asm/36249.html#36410">Key_Data</a> for key mappings.
 <td class="map-g"><span id="44851"></span><a href="../asm/44851.html">44851</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/44851.html">Game status buffer entry at AF33</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/44851.html">Rank To Print</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Used by the routine at <a href="../asm/44094.html">Start_1UP_Game</a>.
+</div>
 </div>
 </td>
 </tr>
@@ -399,7 +509,7 @@ See <a href="../asm/36249.html#36410">Key_Data</a> for key mappings.
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/44852.html">Current Background</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-The background drawn by <a href="../asm/37376.html">DrawBackground</a>. It is 1, 2 or 3, and <a href="../asm/44839.html">Advance_Background</a> steps it on, wrapping 4 to 1.
+The background drawn by <a href="../asm/37376.html">Draw_Background</a>. It is 1, 2 or 3, and <a href="../asm/44839.html">Advance_Background</a> steps it on, wrapping 4 to 1.
 </div>
 </div>
 </td>
@@ -408,17 +518,23 @@ The background drawn by <a href="../asm/37376.html">DrawBackground</a>. It is 1,
 <td class="map-g"><span id="44853"></span><a href="../asm/44853.html">44853</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/44853.html">Game status buffer entry at AF35</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/44853.html">Redraw Background</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Used by the routine at <a href="../asm/44094.html">Start_1UP_Game</a>.
+</div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="map-g"><span id="45150"></span><a href="../asm/45150.html">45150</a></td>
-<td class="map-length">2</td>
+<td class="map-g"><span id="45151"></span><a href="../asm/45151.html">45151</a></td>
+<td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/45150.html">Current Rank</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/45151.html">Current Rank</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Zero is a novice, and anything higher is the Dan. The demo and two player games use this to count the bouts instead.
+</div>
 </div>
 </td>
 </tr>
@@ -429,7 +545,19 @@ The background drawn by <a href="../asm/37376.html">DrawBackground</a>. It is 1,
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/45818.html">Sound Flag</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Non-zero when sound is on. <a href="../asm/35924.html">Game_Configs_Main</a> writes 1 for on and 0 for off.
+Non-zero when sound is on. <a href="../asm/35924.html">Game_Settings_Main</a> writes 1 for on and 0 for off.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="50183"></span><a href="../asm/50183.html">50183</a></td>
+<td class="map-length">2</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50183.html">Graphic Settings</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Used by the routines at <a href="../asm/34867.html">Draw_Scanline</a> and <a href="../asm/49845.html">Position_Graphic</a>.
 </div>
 </div>
 </td>
@@ -438,10 +566,10 @@ Non-zero when sound is on. <a href="../asm/35924.html">Game_Configs_Main</a> wri
 <td class="map-g"><span id="50185"></span><a href="../asm/50185.html">50185</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50185.html">Patch Height</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50185.html">Fighter Buffer Height</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-The row count <a href="../asm/50148.html">50148</a> copies from the patch.
+The number of rows <a href="../asm/50148.html">Copy_FighterBuffer_ToScreen</a> copies from the fighter buffer.
 </div>
 </div>
 </td>
@@ -450,10 +578,10 @@ The row count <a href="../asm/50148.html">50148</a> copies from the patch.
 <td class="map-g"><span id="50186"></span><a href="../asm/50186.html">50186</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50186.html">Patch Width</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50186.html">Fighter Buffer Width</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-The number of bytes <a href="../asm/50148.html">50148</a> copies on each row.
+The number of bytes <a href="../asm/50148.html">Copy_FighterBuffer_ToScreen</a> copies on each row.
 </div>
 </div>
 </td>
@@ -462,8 +590,11 @@ The number of bytes <a href="../asm/50148.html">50148</a> copies on each row.
 <td class="map-g"><span id="50187"></span><a href="../asm/50187.html">50187</a></td>
 <td class="map-length">4</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50187.html">Game status buffer entry at C40B</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50187.html">Piece Settings</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Used by the routines at <a href="../asm/34819.html">Draw_Graphic</a>, <a href="../asm/34867.html">Draw_Scanline</a>, <a href="../asm/49845.html">Position_Graphic</a> and <a href="../asm/50030.html">Draw_Frame_Piece</a>.
+</div>
 </div>
 </td>
 </tr>
@@ -471,10 +602,10 @@ The number of bytes <a href="../asm/50148.html">50148</a> copies on each row.
 <td class="map-g"><span id="50191"></span><a href="../asm/50191.html">50191</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50191.html">Stamp Width</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50191.html">Drawing Fighter Buffer Width</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-The same byte count as <a href="../asm/50186.html">Patch_Width</a>. The frame stamp reads this copy.
+A copy of <a href="../asm/50186.html">FighterBuffer_Width</a>. <a href="../asm/50030.html">Draw_Frame_Piece</a> uses this one when drawing the fighters into the fighter buffer.
 </div>
 </div>
 </td>
@@ -483,8 +614,11 @@ The same byte count as <a href="../asm/50186.html">Patch_Width</a>. The frame st
 <td class="map-g"><span id="50192"></span><a href="../asm/50192.html">50192</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50192.html">Game status buffer entry at C410</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50192.html">Frame Direction</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+The direction of the fighter being drawn (0 is right, 1 is left).
+</div>
 </div>
 </td>
 </tr>
@@ -492,8 +626,11 @@ The same byte count as <a href="../asm/50186.html">Patch_Width</a>. The frame st
 <td class="map-g"><span id="50193"></span><a href="../asm/50193.html">50193</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50193.html">Game status buffer entry at C411</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50193.html">Frame Shading</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Set when the fighter being drawn is shaded.
+</div>
 </div>
 </td>
 </tr>
@@ -501,8 +638,11 @@ The same byte count as <a href="../asm/50186.html">Patch_Width</a>. The frame st
 <td class="map-g"><span id="50194"></span><a href="../asm/50194.html">50194</a></td>
 <td class="map-length">2</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50194.html">Game status buffer entry at C412</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50194.html">Frame Position</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+The position in the fighter buffer of the fighter being drawn.
+</div>
 </div>
 </td>
 </tr>
@@ -510,8 +650,11 @@ The same byte count as <a href="../asm/50186.html">Patch_Width</a>. The frame st
 <td class="map-g"><span id="50196"></span><a href="../asm/50196.html">50196</a></td>
 <td class="map-length">6</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50196.html">Game status buffer entry at C414</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50196.html">Frame Piece</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Used by the routines at <a href="../asm/49999.html">Draw_Frame</a> and <a href="../asm/50030.html">Draw_Frame_Piece</a>.
+</div>
 </div>
 </td>
 </tr>
@@ -519,10 +662,10 @@ The same byte count as <a href="../asm/50186.html">Patch_Width</a>. The frame st
 <td class="map-g"><span id="50202"></span><a href="../asm/50202.html">50202</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50202.html">Patch Top</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50202.html">Fighter Buffer Top</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-The upper edge of the rectangle being drawn.
+The pixel row on the screen where the top of the fighter buffer goes.
 </div>
 </div>
 </td>
@@ -534,7 +677,7 @@ The upper edge of the rectangle being drawn.
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50203.html">Player 1 Horizontal</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Player 1's horizontal position, copied from <a href="../asm/43526.html#43545">43545</a>.
+Player 1's horizontal position, copied from <a href="../asm/43526.html#43545">1UP_Horizontal_Position</a>.
 </div>
 </div>
 </td>
@@ -546,7 +689,7 @@ Player 1's horizontal position, copied from <a href="../asm/43526.html#43545">43
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50204.html">Player 1 Vertical</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Player 1's vertical position, copied from <a href="../asm/43526.html#43544">43544</a>.
+Player 1's vertical position, copied from <a href="../asm/43526.html#43544">1UP_Vertical_Position</a>.
 </div>
 </div>
 </td>
@@ -558,7 +701,7 @@ Player 1's vertical position, copied from <a href="../asm/43526.html#43544">4354
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50205.html">Player 2 Horizontal</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Player 2's horizontal position, copied from <a href="../asm/43585.html#43609">43609</a>.
+Player 2's horizontal position, copied from <a href="../asm/43585.html#43609">2UP_Horizontal_Position</a>.
 </div>
 </div>
 </td>
@@ -570,7 +713,7 @@ Player 2's horizontal position, copied from <a href="../asm/43585.html#43609">43
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50206.html">Player 2 Vertical</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Player 2's vertical position, copied from <a href="../asm/43585.html#43608">43608</a>.
+Player 2's vertical position, copied from <a href="../asm/43585.html#43608">2UP_Vertical_Position</a>.
 </div>
 </div>
 </td>
@@ -579,10 +722,10 @@ Player 2's vertical position, copied from <a href="../asm/43585.html#43608">4360
 <td class="map-g"><span id="50207"></span><a href="../asm/50207.html">50207</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50207.html">Player 1 Stamp Byte</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50207.html">Player 1 Direction</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Copied from <a href="../asm/43526.html#43543">43543</a>. <a href="../asm/49570.html">49570</a> passes it to the stamp.
+Copied from *<a href="../asm/43526.html#43543">1UP_Direction</a> (0 is right, 1 is left).
 </div>
 </div>
 </td>
@@ -591,10 +734,10 @@ Copied from <a href="../asm/43526.html#43543">43543</a>. <a href="../asm/49570.h
 <td class="map-g"><span id="50208"></span><a href="../asm/50208.html">50208</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50208.html">Player 2 Stamp Byte</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50208.html">Player 2 Direction</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Copied from <a href="../asm/43585.html#43607">43607</a>. <a href="../asm/49612.html">49612</a> passes it to the stamp.
+Copied from *<a href="../asm/43585.html#43607">2UP_Direction</a> (0 is right, 1 is left).
 </div>
 </div>
 </td>
@@ -603,8 +746,11 @@ Copied from <a href="../asm/43585.html#43607">43607</a>. <a href="../asm/49612.h
 <td class="map-g"><span id="50209"></span><a href="../asm/50209.html">50209</a></td>
 <td class="map-length">2</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50209.html">Game status buffer entry at C421</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50209.html">Player Shading</a></div>
 <div class="map-entry-desc">
+<div class="paragraph">
+Player 2 is always shaded and player 1 never is.
+</div>
 </div>
 </td>
 </tr>
@@ -651,7 +797,7 @@ Zero when <a href="../asm/48915.html">Draw_Sprites</a> draws player 1 on top.
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50216.html">Player 1 Frame Address</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-The graphics <a href="../asm/49570.html">49570</a> stamps for player 1.
+The graphics <a href="../asm/49570.html">Draw_Player_1</a> draws for player 1.
 </div>
 </div>
 </td>
@@ -663,7 +809,7 @@ The graphics <a href="../asm/49570.html">49570</a> stamps for player 1.
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50218.html">Player 2 Frame Address</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-The graphics <a href="../asm/49612.html">49612</a> stamps for player 2.
+The graphics <a href="../asm/49612.html">Draw_Player_2</a> draws for player 2.
 </div>
 </div>
 </td>
@@ -687,7 +833,7 @@ Player 1's horizontal position from the previous draw.
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50221.html">Player 1 Saved Right</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Player 1's previous horizontal position plus offset 1.
+Player 1's right edge from the previous draw.
 </div>
 </div>
 </td>
@@ -711,7 +857,7 @@ Player 1's vertical position from the previous draw.
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50223.html">Player 1 Saved Bottom</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Player 1's previous vertical position plus offset 2.
+Player 1's lower edge from the previous draw.
 </div>
 </div>
 </td>
@@ -735,7 +881,7 @@ Player 2's horizontal position from the previous draw.
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50225.html">Player 2 Saved Right</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Player 2's previous horizontal position plus offset 1.
+Player 2's right edge from the previous draw.
 </div>
 </div>
 </td>
@@ -759,7 +905,7 @@ Player 2's vertical position from the previous draw.
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50227.html">Player 2 Saved Bottom</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Player 2's previous vertical position plus offset 2.
+Player 2's lower edge from the previous draw.
 </div>
 </div>
 </td>
@@ -819,7 +965,7 @@ Player 1's lower edge. <a href="../asm/48915.html">Draw_Sprites</a> writes 190.
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50232.html">Player 2 Left</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Player 2's left edge. The shared left edge is copied here for the stamp.
+Player 2's left edge. The shared left edge is copied here while drawing.
 </div>
 </div>
 </td>
@@ -843,7 +989,7 @@ Player 2's right edge.
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50234.html">Player 2 Top</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Player 2's upper edge. The shared upper edge is copied here for the stamp.
+Player 2's upper edge. The shared upper edge is copied here while drawing.
 </div>
 </div>
 </td>
@@ -867,7 +1013,7 @@ Player 2's lower edge. <a href="../asm/48915.html">Draw_Sprites</a> writes 190.
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/50240.html">Frame Table</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-59 words, one for each fighter frame. <a href="../asm/48915.html">Draw_Sprites</a> adds the word to a fixed base.
+Where to find the graphics for each of the 59 fighter frames. Each word is 32768 more than the distance from <a href="../asm/50380.html">Frame_0</a> to the frame, and <a href="../asm/48915.html">Draw_Sprites</a> turns it into an address.
 </div>
 </div>
 </td>
@@ -875,7 +1021,7 @@ Player 2's lower edge. <a href="../asm/48915.html">Draw_Sprites</a> writes 190.
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../buffers/gbuffer.html">Switch to hexadecimal</a>.</div>

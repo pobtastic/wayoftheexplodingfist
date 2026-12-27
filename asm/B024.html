@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-t">
 <table class="header">
@@ -108,34 +108,44 @@ Next: <a href="B039.html">B039</a>
 <td class="comment-1" rowspan="1">Score text buffer.</td>
 </tr>
 <tr>
-<td class="asm-label">XXXXX</td>
-<td class="address-1"><span id="b02c"></span>B02C</td>
-<td class="instruction">DEFB $00,$00,$00</td>
-<td class="comment-1" rowspan="1">XXXXX</td>
-</tr>
-<tr>
-<td class="asm-label">Score_P1</td>
-<td class="address-1"><span id="b02f"></span>B02F</td>
-<td class="instruction">DEFB $00,$00,$00</td>
-<td class="comment-1" rowspan="1">Score Player 1</td>
-</tr>
-<tr>
-<td class="asm-label">Score_P2</td>
-<td class="address-1"><span id="b032"></span>B032</td>
-<td class="instruction">DEFB $00,$10,$00</td>
-<td class="comment-1" rowspan="1">Score Player 2</td>
-</tr>
-<tr>
-<td class="asm-label">Hi_Score</td>
-<td class="address-1"><span id="b035"></span>B035</td>
-<td class="instruction">DEFB $00,$10,$00</td>
-<td class="comment-1" rowspan="1">Hi-Score (defaults to 1000).</td>
-</tr>
-<tr>
 <td class="asm-label"></td>
-<td class="address-1"><span id="b038"></span>B038</td>
-<td class="instruction">DEFM $00</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="address-1"><span id="b02c"></span>B02C</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="b02d"></span>
+<div class="comments">
+<div class="paragraph">
+Each score is three bytes of binary-coded decimal with the lowest byte first. The last two zeroes of a printed score aren't stored, as <a href="AFDA.html#afed">Score_Write_Zeroes</a> adds them.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">1UP_Score</td>
+<td class="address-1"><span id="b02d"></span>B02D</td>
+<td class="instruction">DEFB $00,$00,$00</td>
+<td class="comment-1" rowspan="1">1UP score.</td>
+</tr>
+<tr>
+<td class="asm-label">2UP_Score</td>
+<td class="address-1"><span id="b030"></span>B030</td>
+<td class="instruction">DEFB $00,$00,$00</td>
+<td class="comment-1" rowspan="1">2UP score.</td>
+</tr>
+<tr>
+<td class="asm-label">HighScore_One_Player</td>
+<td class="address-1"><span id="b033"></span>B033</td>
+<td class="instruction">DEFB $10,$00,$00</td>
+<td class="comment-1" rowspan="1">One player high score (defaults to 1000).</td>
+</tr>
+<tr>
+<td class="asm-label">HighScore_Two_Player</td>
+<td class="address-1"><span id="b036"></span>B036</td>
+<td class="instruction">DEFB $10,$00,$00</td>
+<td class="comment-1" rowspan="1">Two player high score (defaults to 1000).</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -151,7 +161,7 @@ Next: <a href="B039.html">B039</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/45092.html">Switch to decimal</a>.</div>

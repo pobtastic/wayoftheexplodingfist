@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -93,113 +93,147 @@ Next: <a href="C36E.html">C36E</a>
 </td>
 </tr>
 </table>
-<div class="description">C34F: Routine at C34F</div>
+<div class="description">C34F: Draw Frame</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="C1A2.html">C1A2</a> and <a href="C1CC.html">C1CC</a>.
+Used by the routines at <a href="C1A2.html">Draw_Player_1</a> and <a href="C1CC.html">Draw_Player_2</a>.
+</div>
+<div class="paragraph">
+Draws every piece of a fighter's frame. See <a href="C4CC.html">Frame_0</a> for the format.
 </div>
 </div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">B</td>
+<td class="register-desc">Horizontal position in the fighter buffer</td>
+</tr>
+<tr>
+<td class="register">C</td>
+<td class="register-desc">Vertical position in the fighter buffer</td>
+</tr>
+<tr>
+<td class="register">DE</td>
+<td class="register-desc">Fighter buffer</td>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">Frame</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Draw_Frame</td>
 <td class="address-2"><span id="c34f"></span>C34F</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Write the horizontal position to *<a href="C412.html">Frame_Position</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c350"></span>C350</td>
 <td class="instruction">LD ($C412),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c353"></span>C353</td>
 <td class="instruction">LD A,C</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Write the vertical position to *<a href="C412.html#c413">Frame_Vertical_Position</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c354"></span>C354</td>
 <td class="instruction">LD ($C413),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c357"></span>C357</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Fetch the number of pieces into <span class="register">B</span>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c358"></span>C358</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c359"></span>C359</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c35a"></span>C35A</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Write the frame's width to *<a href="C414.html#c416">Frame_Width</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c35b"></span>C35B</td>
 <td class="instruction">LD ($C416),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c35e"></span>C35E</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c35f"></span>C35F</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Write the frame's height to *<a href="C414.html#c417">Frame_Height</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c360"></span>C360</td>
 <td class="instruction">LD ($C417),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c363"></span>C363</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label">Draw_Frame_Loop</td>
 <td class="address-2"><span id="c364"></span>C364</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Stash the fighter buffer address and the counter on the stack.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c365"></span>C365</td>
 <td class="instruction">PUSH BC</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c366"></span>C366</td>
-<td class="instruction">CALL <a href="C36E.html">$C36E</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="C36E.html">Draw_Frame_Piece</a></td>
+<td class="comment-1" rowspan="1">Call <a href="C36E.html">Draw_Frame_Piece</a>.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c369"></span>C369</td>
 <td class="instruction">POP BC</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Restore the counter and the fighter buffer address from the stack.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c36a"></span>C36A</td>
 <td class="instruction">POP DE</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c36b"></span>C36B</td>
-<td class="instruction">DJNZ <a href="C34F.html#c364">$C364</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">DJNZ <a href="C34F.html#c364">Draw_Frame_Loop</a></td>
+<td class="comment-1" rowspan="1">Repeat for all of the pieces.</td>
 </tr>
 <tr>
+<td class="asm-label"></td>
 <td class="address-1"><span id="c36d"></span>C36D</td>
 <td class="instruction">RET</td>
 <td class="comment-1" rowspan="1">Return.</td>
@@ -218,7 +252,7 @@ Next: <a href="C36E.html">C36E</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/49999.html">Switch to decimal</a>.</div>

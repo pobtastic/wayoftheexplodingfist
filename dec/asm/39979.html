@@ -73,13 +73,13 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-g">
 <table class="header">
 <tr>
 <td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
-<td class="page-header">Game status buffer</td>
+<td class="page-header">Game Status Buffer</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -93,15 +93,19 @@ Next: <a href="39980.html">39980</a>
 </td>
 </tr>
 </table>
-<div class="description">39979: Game status buffer entry at 9C2B</div>
+<div class="description">39979: Time Up</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
+<div class="paragraph">
+Used by the routines at <a href="40047.html">Update_Time</a>, <a href="40104.html">Initialise_Round</a>, <a href="43888.html">Demo_Mode</a>, <a href="43976.html">Play_Demo_Bout</a>, <a href="44312.html">Play_1UP_Bout</a>, <a href="44444.html">Start_2UP_Game</a>, <a href="44564.html">Play_2UP_Bout</a> and <a href="44582.html">Play_Round</a>.
+</div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Time_Up</td>
 <td class="address-1"><span id="39979"></span>39979</td>
 <td class="instruction">DEFB 1</td>
 <td class="comment-0" rowspan="1"></td>
@@ -120,7 +124,7 @@ Next: <a href="39980.html">39980</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/9C2B.html">Switch to hexadecimal</a>.</div>

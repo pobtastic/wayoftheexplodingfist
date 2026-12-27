@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -93,76 +93,104 @@ Next: <a href="39103.html">39103</a>
 </td>
 </tr>
 </table>
-<div class="description">38725: Routine at 9745</div>
+<div class="description">38725: Update Fight</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="44582.html">44582</a>.
+Used by the routine at <a href="44582.html">Play_Round</a>.
+</div>
+<div class="paragraph">
+Runs one pass of the fight, for both the game and the demo.
+</div>
+</div>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">F</td>
+<td class="register-desc">Sign flag set if a game was started or stopped, or the settings were opened</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Update_Fight</td>
+<td class="address-2"><span id="38725"></span>38725</td>
+<td class="instruction">CALL <a href="40047.html">Update_Time</a></td>
+<td class="comment-1" rowspan="1">Call <a href="40047.html">Update_Time</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="38728"></span>38728</td>
+<td class="instruction">CALL <a href="40658.html">Check_2UP_Attack</a></td>
+<td class="comment-1" rowspan="1">Call <a href="40658.html">Check_2UP_Attack</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="38731"></span>38731</td>
+<td class="instruction">CALL <a href="40233.html">Check_1UP_Attack</a></td>
+<td class="comment-1" rowspan="1">Call <a href="40233.html">Check_1UP_Attack</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="38734"></span>
+<div class="comments">
+<div class="paragraph">
+The sound effect is fetched twice, but the second one isn't needed.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Game_Over</td>
-<td class="address-2"><span id="38725"></span>38725</td>
-<td class="instruction">CALL <a href="40047.html">40047</a></td>
-<td class="comment-1" rowspan="1">Call <a href="40047.html">40047</a>.</td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="38728"></span>38728</td>
-<td class="instruction">CALL <a href="40658.html">40658</a></td>
-<td class="comment-1" rowspan="1">Call <a href="40658.html">40658</a>.</td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="38731"></span>38731</td>
-<td class="instruction">CALL <a href="40102.html#40233">40233</a></td>
-<td class="comment-1" rowspan="1">Call <a href="40102.html#40233">40233</a>.</td>
-</tr>
-<tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38734"></span>38734</td>
 <td class="instruction">LD A,(45392)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Call <a href="45402.html">Play_Sound_Effect</a> with *<a href="45380.html#45392">Sound_Effect</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38737"></span>38737</td>
 <td class="instruction">LD A,(45392)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38740"></span>38740</td>
-<td class="instruction">CALL <a href="45402.html">Dispatch_Sound</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="45402.html">Play_Sound_Effect</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38743"></span>38743</td>
-<td class="instruction">CALL <a href="38725.html#38859">Game_Over_3</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="38725.html#38859">Check_Game_Keys</a></td>
+<td class="comment-1" rowspan="3">Call <a href="38725.html#38859">Check_Game_Keys</a> and return if a game was started or stopped.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38746"></span>38746</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38747"></span>38747</td>
 <td class="instruction">RET M</td>
-<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="38748"></span>
+<div class="comments">
+<div class="paragraph">
+Update 1UP, with 2UP as the opponent.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38748"></span>38748</td>
 <td class="instruction">LD A,64</td>
-<td class="comment-1" rowspan="2">Write 64 to <a href="39977.html">39977</a>.</td>
+<td class="comment-1" rowspan="2">Write 64 to *<a href="39977.html">Opponent_Offset</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -173,25 +201,34 @@ Used by the routine at <a href="44582.html">44582</a>.
 <td class="asm-label"></td>
 <td class="address-1"><span id="38753"></span>38753</td>
 <td class="instruction">LD C,0</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Call <a href="38725.html#38843">Update_Fighter</a> with <span class="register">C</span> set to 0.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38755"></span>38755</td>
-<td class="instruction">CALL <a href="38725.html#38843">Game_Over_2</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="38725.html#38843">Update_Fighter</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="38758"></span>
+<div class="comments">
+<div class="paragraph">
+Update 2UP, with 1UP as the opponent.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38758"></span>38758</td>
 <td class="instruction">LD C,64</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Set <span class="register">C</span> to 64.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38760"></span>38760</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="2">Write 0 to <a href="39977.html">39977</a>.</td>
+<td class="comment-1" rowspan="2">Write 0 to *<a href="39977.html">Opponent_Offset</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -201,50 +238,59 @@ Used by the routine at <a href="44582.html">44582</a>.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38764"></span>38764</td>
-<td class="instruction">CALL <a href="38725.html#38843">Game_Over_2</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="38725.html#38843">Update_Fighter</a></td>
+<td class="comment-1" rowspan="1">Call <a href="38725.html#38843">Update_Fighter</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="38767"></span>
+<div class="comments">
+<div class="paragraph">
+In a two player game the yin-yangs only show the points for the latest hit.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38767"></span>38767</td>
 <td class="instruction">LD A,(39980)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Jump to <a href="38725.html#38797">Update_Fight_Draw</a> if *<a href="39980.html">Number_Of_Players</a> isn't 2.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38770"></span>38770</td>
 <td class="instruction">CP 2</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38772"></span>38772</td>
-<td class="instruction">JR NZ,<a href="38725.html#38797">Game_Over_1</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NZ,<a href="38725.html#38797">Update_Fight_Draw</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38774"></span>38774</td>
-<td class="instruction">CALL <a href="44801.html">44801</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="44801.html">Check_For_Hit</a></td>
+<td class="comment-1" rowspan="3">Call <a href="44801.html">Check_For_Hit</a> and jump to <a href="38725.html#38787">Update_Fight_Yin_Yang</a> if one fighter has been hit.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38777"></span>38777</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38778"></span>38778</td>
-<td class="instruction">JR NZ,<a href="38725.html#38787">Game_Over_0</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR NZ,<a href="38725.html#38787">Update_Fight_Yin_Yang</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38780"></span>38780</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="4">Clear the yin-yang images by writing 0 to <a href="43526.html#43528">P1_Points_Awarded</a> and <a href="43585.html#43592">P2_Points_Awarded</a> and calling <a href="36878.html">Yin_Yang_1UP</a>.</td>
+<td class="comment-1" rowspan="3">Write 0 to; <ul class="">
+<li>*<a href="43526.html#43528">1UP_Points_Awarded</a></li>
+<li>*<a href="43585.html#43592">2UP_Points_Awarded</a></li>
+</ul></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -257,15 +303,19 @@ Used by the routine at <a href="44582.html">44582</a>.
 <td class="instruction">LD (43592),A</td>
 </tr>
 <tr>
-<td class="asm-label">Game_Over_0</td>
+<td class="asm-label">Update_Fight_Yin_Yang</td>
 <td class="address-2"><span id="38787"></span>38787</td>
 <td class="instruction">CALL <a href="36878.html">Yin_Yang_1UP</a></td>
+<td class="comment-1" rowspan="1">Call <a href="36878.html">Yin_Yang_1UP</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38790"></span>38790</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="4">Clear the yin-yang images by writing 0 to <a href="43521.html">P1_Yin_Yang</a> and <a href="43585.html">P2_Yin_Yang</a> and calling <a href="38356.html">38356</a>, <a href="48915.html">Draw_Sprites</a>.</td>
+<td class="comment-1" rowspan="3">Write 0 to; <ul class="">
+<li>*<a href="43521.html">1UP_Yin_Yang</a></li>
+<li>*<a href="43585.html">2UP_Yin_Yang</a></li>
+</ul></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -278,27 +328,48 @@ Used by the routine at <a href="44582.html">44582</a>.
 <td class="instruction">LD (43585),A</td>
 </tr>
 <tr>
-<td class="asm-label">Game_Over_1</td>
+<td class="routine-comment" colspan="5">
+<span id="38797"></span>
+<div class="comments">
+<div class="paragraph">
+Animate and draw both fighters.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Update_Fight_Draw</td>
 <td class="address-2"><span id="38797"></span>38797</td>
-<td class="instruction">CALL <a href="38356.html">38356</a></td>
+<td class="instruction">CALL <a href="38356.html">Advance_Animations</a></td>
+<td class="comment-1" rowspan="1">Call <a href="38356.html">Advance_Animations</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38800"></span>38800</td>
 <td class="instruction">CALL <a href="48915.html">Draw_Sprites</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Call <a href="48915.html">Draw_Sprites</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="38803"></span>
+<div class="comments">
+<div class="paragraph">
+Deal with any animation which has just finished, first for 1UP.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38803"></span>38803</td>
 <td class="instruction">LD C,0</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Set <span class="register">C</span> to 0.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38805"></span>38805</td>
 <td class="instruction">LD A,64</td>
-<td class="comment-1" rowspan="2">Write 64 to <a href="39977.html">39977</a>.</td>
+<td class="comment-1" rowspan="2">Write 64 to *<a href="39977.html">Opponent_Offset</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -308,80 +379,97 @@ Used by the routine at <a href="44582.html">44582</a>.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38810"></span>38810</td>
-<td class="instruction">CALL <a href="39200.html#39639">39639</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="39200.html#39639">Finish_Animation</a></td>
+<td class="comment-1" rowspan="1">Call <a href="39200.html#39639">Finish_Animation</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38813"></span>38813</td>
-<td class="instruction">CALL <a href="39200.html#39837">39837</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="39200.html#39837">Store_Moves</a></td>
+<td class="comment-1" rowspan="1">Call <a href="39200.html#39837">Store_Moves</a>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="38816"></span>
+<div class="comments">
+<div class="paragraph">
+Now do the same for 2UP.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38816"></span>38816</td>
 <td class="instruction">LD C,64</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Set <span class="register">C</span> to 64.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38818"></span>38818</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Write 0 to *<a href="39977.html">Opponent_Offset</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38819"></span>38819</td>
 <td class="instruction">LD (39977),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38822"></span>38822</td>
-<td class="instruction">CALL <a href="39200.html#39639">39639</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="39200.html#39639">Finish_Animation</a></td>
+<td class="comment-1" rowspan="1">Call <a href="39200.html#39639">Finish_Animation</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38825"></span>38825</td>
-<td class="instruction">CALL <a href="39200.html#39837">39837</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="39200.html#39837">Store_Moves</a></td>
+<td class="comment-1" rowspan="1">Call <a href="39200.html#39837">Store_Moves</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38828"></span>38828</td>
 <td class="instruction">RET</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Return.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="routine-comment" colspan="5">
+<span id="38829"></span>
+<div class="comments">
+<div class="paragraph">
+Nothing uses this. It copies the positions of both fighters to where <a href="39200.html#39639">Finish_Animation</a> looks for them.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Unused_Copy_Positions</td>
 <td class="address-1"><span id="38829"></span>38829</td>
 <td class="instruction">LD A,(43545)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Write *<a href="43526.html#43545">1UP_Horizontal_Position</a> to *<a href="43526.html#43574">1UP_Unused_Position</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38832"></span>38832</td>
 <td class="instruction">LD (43574),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38835"></span>38835</td>
 <td class="instruction">LD A,(43609)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Write *<a href="43585.html#43609">2UP_Horizontal_Position</a> to *<a href="43585.html#43638">2UP_Unused_Position</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38838"></span>38838</td>
 <td class="instruction">LD (43638),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38841"></span>38841</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Set <span class="register">A</span> to 0.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -390,34 +478,44 @@ Used by the routine at <a href="44582.html">44582</a>.
 <td class="comment-1" rowspan="1">Return.</td>
 </tr>
 <tr>
-<td class="asm-label">Game_Over_2</td>
+<td class="routine-comment" colspan="5">
+<span id="38843"></span>
+<div class="comments">
+<div class="paragraph">
+Updates one fighter. <span class="register">C</span> is 0 for player 1 or 64 for player 2.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Update_Fighter</td>
 <td class="address-2"><span id="38843"></span>38843</td>
-<td class="instruction">CALL <a href="39200.html#39827">39827</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="39200.html#39827">Fetch_Moves</a></td>
+<td class="comment-1" rowspan="1">Call <a href="39200.html#39827">Fetch_Moves</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38846"></span>38846</td>
-<td class="instruction">CALL <a href="39200.html">39200</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="39200.html">Handler_FighterMoves</a></td>
+<td class="comment-1" rowspan="1">Call <a href="39200.html">Handler_FighterMoves</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38849"></span>38849</td>
-<td class="instruction">CALL <a href="39200.html#39316">39316</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="39200.html#39316">Update_Move</a></td>
+<td class="comment-1" rowspan="1">Call <a href="39200.html#39316">Update_Move</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38852"></span>38852</td>
-<td class="instruction">CALL <a href="39200.html#39585">39585</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="39200.html#39585">Update_Animation</a></td>
+<td class="comment-1" rowspan="1">Call <a href="39200.html#39585">Update_Animation</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38855"></span>38855</td>
-<td class="instruction">CALL <a href="39200.html#39837">39837</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="39200.html#39837">Store_Moves</a></td>
+<td class="comment-1" rowspan="1">Call <a href="39200.html#39837">Store_Moves</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -426,10 +524,20 @@ Used by the routine at <a href="44582.html">44582</a>.
 <td class="comment-1" rowspan="1">Return.</td>
 </tr>
 <tr>
-<td class="asm-label">Game_Over_3</td>
+<td class="routine-comment" colspan="5">
+<span id="38859"></span>
+<div class="comments">
+<div class="paragraph">
+Checks the keys for starting a game, or for quitting one.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Check_Game_Keys</td>
 <td class="address-2"><span id="38859"></span>38859</td>
 <td class="instruction">LD A,(39980)</td>
-<td class="comment-1" rowspan="3">If <a href="39980.html">Num_Players</a> is not 0 then jump to <a href="38725.html#38951">Check_Quit_Game</a>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="38725.html#38951">Check_Quit_Game</a> if *<a href="39980.html">Number_Of_Players</a> shows a game is being played.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -445,15 +553,15 @@ Used by the routine at <a href="44582.html">44582</a>.
 <td class="asm-label"></td>
 <td class="address-1"><span id="38866"></span>38866</td>
 <td class="instruction">LD A,R</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Fetch a random number, which isn't used.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38868"></span>38868</td>
 <td class="instruction">LD A,1</td>
 <td class="comment-1" rowspan="3">Write 1 to; <ul class="">
-<li><a href="43585.html#43590">43590</a></li>
-<li><a href="43526.html">Is_Demo_Mode</a></li>
+<li>*<a href="43585.html#43590">2UP_Computer_Controlled</a></li>
+<li>*<a href="43526.html">1UP_Computer_Controlled</a></li>
 </ul></td>
 </tr>
 <tr>
@@ -471,7 +579,7 @@ Used by the routine at <a href="44582.html">44582</a>.
 <span id="38876"></span>
 <div class="comments">
 <div class="paragraph">
-Should we start a 1 player game?
+Does the player want to start a 1 player game?
 </div>
 </div>
 </td>
@@ -491,35 +599,35 @@ Should we start a 1 player game?
 <td class="asm-label"></td>
 <td class="address-1"><span id="38881"></span>38881</td>
 <td class="instruction">JR NC,<a href="38725.html#38895">Start_1UP</a></td>
-<td class="comment-1" rowspan="1">If it is, jump to <a href="38725.html#38895">Start_1UP</a>.</td>
+<td class="comment-1" rowspan="1">Jump to <a href="38725.html#38895">Start_1UP</a> if it is.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38883"></span>38883</td>
 <td class="instruction">IN A,(31)</td>
-<td class="comment-1" rowspan="1">Take a reading from the kempston joystick port.</td>
+<td class="comment-1" rowspan="1">Read from the Kempston joystick.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38885"></span>38885</td>
 <td class="instruction">BIT 5,A</td>
-<td class="comment-1" rowspan="2">If the fire button is not being pressed, jump to <a href="38725.html#38913">Game_Over_4</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="38725.html#38913">Check_Start_2UP</a> if bit 5 is set, as a Kempston joystick never sets it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38887"></span>38887</td>
-<td class="instruction">JP NZ,<a href="38725.html#38913">Game_Over_4</a></td>
+<td class="instruction">JP NZ,<a href="38725.html#38913">Check_Start_2UP</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38890"></span>38890</td>
-<td class="instruction">AND 16</td>
-<td class="comment-1" rowspan="2">Keep only bit 4 (fire), if it's not being pressed, jump to <a href="38725.html#38913">Game_Over_4</a>.</td>
+<td class="instruction">AND %00010000</td>
+<td class="comment-1" rowspan="2">Jump to <a href="38725.html#38913">Check_Start_2UP</a> if the fire button isn't being pressed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38892"></span>38892</td>
-<td class="instruction">JP Z,<a href="38725.html#38913">Game_Over_4</a></td>
+<td class="instruction">JP Z,<a href="38725.html#38913">Check_Start_2UP</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -536,8 +644,8 @@ Starts a 1 player game.
 <td class="address-2"><span id="38895"></span>38895</td>
 <td class="instruction">LD A,1</td>
 <td class="comment-1" rowspan="3">Write 1 to; <ul class="">
-<li><a href="39980.html">Num_Players</a></li>
-<li><a href="43585.html#43590">43590</a></li>
+<li>*<a href="39980.html">Number_Of_Players</a></li>
+<li>*<a href="43585.html#43590">2UP_Computer_Controlled</a></li>
 </ul></td>
 </tr>
 <tr>
@@ -554,9 +662,7 @@ Starts a 1 player game.
 <td class="asm-label"></td>
 <td class="address-1"><span id="38903"></span>38903</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="2">Write 0 to; <ul class="">
-<li><a href="43526.html">Is_Demo_Mode</a></li>
-</ul></td>
+<td class="comment-1" rowspan="2">Write 0 to *<a href="43526.html">1UP_Computer_Controlled</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -573,7 +679,7 @@ Starts a 1 player game.
 <td class="asm-label"></td>
 <td class="address-1"><span id="38910"></span>38910</td>
 <td class="instruction">LD A,128</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>=128.</td>
+<td class="comment-1" rowspan="1">Set <span class="register">A</span> to 128, to show that a game was started.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -586,13 +692,13 @@ Starts a 1 player game.
 <span id="38913"></span>
 <div class="comments">
 <div class="paragraph">
-Should we start a 2 player game?
+Does the player want to start a 2 player game?
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Game_Over_4</td>
+<td class="asm-label">Check_Start_2UP</td>
 <td class="address-2"><span id="38913"></span>38913</td>
 <td class="instruction">LD A,28</td>
 <td class="comment-1" rowspan="2">Check if "2" key is pressed.</td>
@@ -605,8 +711,8 @@ Should we start a 2 player game?
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38918"></span>38918</td>
-<td class="instruction">JR C,<a href="38725.html#38938">Demo_Configs_Main</a></td>
-<td class="comment-1" rowspan="1">No keys were pressed, continue on to <a href="38725.html#38938">Demo_Configs_Main</a>.</td>
+<td class="instruction">JR C,<a href="38725.html#38938">Check_Open_Settings</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="38725.html#38938">Check_Open_Settings</a> if it isn't.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -622,9 +728,7 @@ Starts a 2 player game.
 <td class="asm-label">Start_2UP</td>
 <td class="address-1"><span id="38920"></span>38920</td>
 <td class="instruction">LD A,2</td>
-<td class="comment-1" rowspan="2">Write 2 to; <ul class="">
-<li><a href="39980.html">Num_Players</a></li>
-</ul></td>
+<td class="comment-1" rowspan="2">Write 2 to *<a href="39980.html">Number_Of_Players</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -636,8 +740,8 @@ Starts a 2 player game.
 <td class="address-1"><span id="38925"></span>38925</td>
 <td class="instruction">XOR A</td>
 <td class="comment-1" rowspan="3">Write 0 to; <ul class="">
-<li><a href="43526.html">Is_Demo_Mode</a></li>
-<li><a href="43585.html#43590">43590</a></li>
+<li>*<a href="43526.html">1UP_Computer_Controlled</a></li>
+<li>*<a href="43585.html#43590">2UP_Computer_Controlled</a></li>
 </ul></td>
 </tr>
 <tr>
@@ -660,7 +764,7 @@ Starts a 2 player game.
 <td class="asm-label"></td>
 <td class="address-1"><span id="38935"></span>38935</td>
 <td class="instruction">LD A,128</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>=128.</td>
+<td class="comment-1" rowspan="1">Set <span class="register">A</span> to 128, to show that a game was started.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -673,13 +777,13 @@ Starts a 2 player game.
 <span id="38938"></span>
 <div class="comments">
 <div class="paragraph">
-Should we go to the config page?
+Does the player want to open the settings page?
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Demo_Configs_Main</td>
+<td class="asm-label">Check_Open_Settings</td>
 <td class="address-2"><span id="38938"></span>38938</td>
 <td class="instruction">LD A,35</td>
 <td class="comment-1" rowspan="2">Check if "0" key is pressed.</td>
@@ -692,20 +796,20 @@ Should we go to the config page?
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38943"></span>38943</td>
-<td class="instruction">JR C,<a href="38725.html#38973">Game_Over_5</a></td>
-<td class="comment-1" rowspan="1">No keys were pressed, continue on to <a href="38725.html#38973">Game_Over_5</a>.</td>
+<td class="instruction">JR C,<a href="38725.html#38973">Request_1UP_Move</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="38725.html#38973">Request_1UP_Move</a> if it isn't.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38945"></span>38945</td>
-<td class="instruction">CALL <a href="35924.html">Game_Configs_Main</a></td>
-<td class="comment-1" rowspan="1">Call <a href="35924.html">Game_Configs_Main</a>.</td>
+<td class="instruction">CALL <a href="35924.html">Game_Settings_Main</a></td>
+<td class="comment-1" rowspan="1">Call <a href="35924.html">Game_Settings_Main</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38948"></span>38948</td>
 <td class="instruction">LD A,128</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>=128.</td>
+<td class="comment-1" rowspan="1">Set <span class="register">A</span> to 128.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -737,8 +841,8 @@ Checks if "G" and "H" are being held to quit a game.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38956"></span>38956</td>
-<td class="instruction">JR C,<a href="38725.html#38973">Game_Over_5</a></td>
-<td class="comment-1" rowspan="1">No keys were pressed, continue on to <a href="38725.html#38973">Game_Over_5</a>.</td>
+<td class="instruction">JR C,<a href="38725.html#38973">Request_1UP_Move</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="38725.html#38973">Request_1UP_Move</a> if it isn't.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -754,16 +858,14 @@ Checks if "G" and "H" are being held to quit a game.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38963"></span>38963</td>
-<td class="instruction">JR C,<a href="38725.html#38973">Game_Over_5</a></td>
-<td class="comment-1" rowspan="1">No keys were pressed, continue on to <a href="38725.html#38973">Game_Over_5</a>.</td>
+<td class="instruction">JR C,<a href="38725.html#38973">Request_1UP_Move</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="38725.html#38973">Request_1UP_Move</a> if it isn't.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38965"></span>38965</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="2">Write 0 to; <ul class="">
-<li><a href="39980.html">Num_Players</a></li>
-</ul></td>
+<td class="comment-1" rowspan="2">Write 0 to *<a href="39980.html">Number_Of_Players</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -774,13 +876,12 @@ Checks if "G" and "H" are being held to quit a game.
 <td class="asm-label"></td>
 <td class="address-1"><span id="38969"></span>38969</td>
 <td class="instruction">LD A,128</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>=128.</td>
+<td class="comment-1" rowspan="2">Set <span class="register">A</span> to 128, and set the sign flag to match.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38971"></span>38971</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -789,382 +890,446 @@ Checks if "G" and "H" are being held to quit a game.
 <td class="comment-1" rowspan="1">Return.</td>
 </tr>
 <tr>
-<td class="asm-label">Game_Over_5</td>
+<td class="routine-comment" colspan="5">
+<span id="38973"></span>
+<div class="comments">
+<div class="paragraph">
+No game is being started or stopped, so find out which move each fighter wants to make. Being hit comes before everything else.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Request_1UP_Move</td>
 <td class="address-2"><span id="38973"></span>38973</td>
 <td class="instruction">LD A,(43523)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Jump to <a href="38725.html#38985">Request_1UP_Move_Test_Computer</a> if *<a href="43521.html#43523">1UP_Forced_Move</a> is zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38976"></span>38976</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38977"></span>38977</td>
-<td class="instruction">JR Z,<a href="38725.html#38985">Game_Over_6</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR Z,<a href="38725.html#38985">Request_1UP_Move_Test_Computer</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38979"></span>38979</td>
 <td class="instruction">LD (43525),A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Write the fall to *<a href="43521.html#43525">1UP_Requested_Move</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38982"></span>38982</td>
-<td class="instruction">JP <a href="38725.html#39022">Game_Over_8</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JP <a href="38725.html#39022">Request_2UP_Move</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="38725.html#39022">Request_2UP_Move</a>.</td>
 </tr>
 <tr>
-<td class="asm-label">Game_Over_6</td>
+<td class="routine-comment" colspan="5">
+<span id="38985"></span>
+<div class="comments">
+<div class="paragraph">
+1UP hasn't been hit.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Request_1UP_Move_Test_Computer</td>
 <td class="address-2"><span id="38985"></span>38985</td>
 <td class="instruction">LD A,(43526)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Jump to <a href="38725.html#39008">Request_1UP_Move_Controls</a> if *<a href="43526.html">1UP_Computer_Controlled</a> shows a player is controlling 1UP.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38988"></span>38988</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38989"></span>38989</td>
-<td class="instruction">JR Z,<a href="38725.html#39008">Game_Over_7</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR Z,<a href="38725.html#39008">Request_1UP_Move_Controls</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="38991"></span>
+<div class="comments">
+<div class="paragraph">
+Let the computer choose 1UP's move.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38991"></span>38991</td>
-<td class="instruction">CALL <a href="43740.html">43740</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="43740.html">Workspace_Load_1UP</a></td>
+<td class="comment-1" rowspan="1">Call <a href="43740.html">Workspace_Load_1UP</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38994"></span>38994</td>
-<td class="instruction">CALL <a href="43740.html#43786">43786</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="43740.html#43786">Workspace_Load_1UP_Settings</a></td>
+<td class="comment-1" rowspan="1">Call <a href="43740.html#43786">Workspace_Load_1UP_Settings</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="38997"></span>38997</td>
-<td class="instruction">CALL <a href="40658.html#41104">41104</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="41104.html">Handler_ComputerPlayer</a></td>
+<td class="comment-1" rowspan="1">Call <a href="41104.html">Handler_ComputerPlayer</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39000"></span>39000</td>
-<td class="instruction">CALL <a href="43740.html#43763">43763</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="43740.html#43763">Workspace_Store_1UP</a></td>
+<td class="comment-1" rowspan="1">Call <a href="43740.html#43763">Workspace_Store_1UP</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39003"></span>39003</td>
-<td class="instruction">CALL <a href="43740.html#43798">43798</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="43740.html#43798">Workspace_Store_1UP_Settings</a></td>
+<td class="comment-1" rowspan="1">Call <a href="43740.html#43798">Workspace_Store_1UP_Settings</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39006"></span>39006</td>
-<td class="instruction">JR <a href="38725.html#39022">Game_Over_8</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR <a href="38725.html#39022">Request_2UP_Move</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="38725.html#39022">Request_2UP_Move</a>.</td>
 </tr>
 <tr>
-<td class="asm-label">Game_Over_7</td>
+<td class="routine-comment" colspan="5">
+<span id="39008"></span>
+<div class="comments">
+<div class="paragraph">
+Read 1UP's controls.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Request_1UP_Move_Controls</td>
 <td class="address-2"><span id="39008"></span>39008</td>
 <td class="instruction">LD A,1</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Call <a href="35615.html">Read_Controls</a> with <span class="register">A</span> set to 1.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39010"></span>39010</td>
-<td class="instruction">CALL <a href="35537.html#35615">35615</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="35615.html">Read_Controls</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39013"></span>39013</td>
 <td class="instruction">LD C,0</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Call <a href="38725.html#39072">Controls_To_Move</a> with <span class="register">C</span> set to 0.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39015"></span>39015</td>
-<td class="instruction">CALL <a href="38725.html#39072">Game_Over_11</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="38725.html#39072">Controls_To_Move</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39018"></span>39018</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Write the move to *<a href="43521.html#43525">1UP_Requested_Move</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39019"></span>39019</td>
 <td class="instruction">LD (43525),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
-<td class="asm-label">Game_Over_8</td>
+<td class="routine-comment" colspan="5">
+<span id="39022"></span>
+<div class="comments">
+<div class="paragraph">
+Now do the same for 2UP.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Request_2UP_Move</td>
 <td class="address-2"><span id="39022"></span>39022</td>
 <td class="instruction">LD A,(43587)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Jump to <a href="38725.html#39034">Request_2UP_Move_Test_Computer</a> if *<a href="43585.html#43587">2UP_Forced_Move</a> is zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39025"></span>39025</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39026"></span>39026</td>
-<td class="instruction">JR Z,<a href="38725.html#39034">Game_Over_9</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR Z,<a href="38725.html#39034">Request_2UP_Move_Test_Computer</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39028"></span>39028</td>
 <td class="instruction">LD (43589),A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Write the fall to *<a href="43585.html#43589">2UP_Requested_Move</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39031"></span>39031</td>
 <td class="instruction">LD A,1</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Set <span class="register">A</span> to 1.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39033"></span>39033</td>
 <td class="instruction">RET</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Return.</td>
 </tr>
 <tr>
-<td class="asm-label">Game_Over_9</td>
+<td class="routine-comment" colspan="5">
+<span id="39034"></span>
+<div class="comments">
+<div class="paragraph">
+2UP hasn't been hit.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Request_2UP_Move_Test_Computer</td>
 <td class="address-2"><span id="39034"></span>39034</td>
 <td class="instruction">LD A,(43590)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="3">Jump to <a href="38725.html#39057">Request_2UP_Move_Controls</a> if *<a href="43585.html#43590">2UP_Computer_Controlled</a> shows a player is controlling 2UP.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39037"></span>39037</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39038"></span>39038</td>
-<td class="instruction">JR Z,<a href="38725.html#39057">Game_Over_10</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR Z,<a href="38725.html#39057">Request_2UP_Move_Controls</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="39040"></span>
+<div class="comments">
+<div class="paragraph">
+Let the computer choose 2UP's move.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39040"></span>39040</td>
-<td class="instruction">CALL <a href="43740.html#43810">43810</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="43740.html#43810">Workspace_Load_2UP</a></td>
+<td class="comment-1" rowspan="1">Call <a href="43740.html#43810">Workspace_Load_2UP</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39043"></span>39043</td>
-<td class="instruction">CALL <a href="43740.html#43856">43856</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="43740.html#43856">Workspace_Load_2UP_Settings</a></td>
+<td class="comment-1" rowspan="1">Call <a href="43740.html#43856">Workspace_Load_2UP_Settings</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39046"></span>39046</td>
-<td class="instruction">CALL <a href="40658.html#41104">41104</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="41104.html">Handler_ComputerPlayer</a></td>
+<td class="comment-1" rowspan="1">Call <a href="41104.html">Handler_ComputerPlayer</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39049"></span>39049</td>
-<td class="instruction">CALL <a href="43740.html#43833">43833</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="43740.html#43833">Workspace_Store_2UP</a></td>
+<td class="comment-1" rowspan="1">Call <a href="43740.html#43833">Workspace_Store_2UP</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39052"></span>39052</td>
-<td class="instruction">CALL <a href="43740.html#43868">43868</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="43740.html#43868">Workspace_Store_2UP_Settings</a></td>
+<td class="comment-1" rowspan="1">Call <a href="43740.html#43868">Workspace_Store_2UP_Settings</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39055"></span>39055</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Set <span class="register">A</span> to 0.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39056"></span>39056</td>
 <td class="instruction">RET</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Return.</td>
 </tr>
 <tr>
-<td class="asm-label">Game_Over_10</td>
+<td class="routine-comment" colspan="5">
+<span id="39057"></span>
+<div class="comments">
+<div class="paragraph">
+Read 2UP's controls.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Request_2UP_Move_Controls</td>
 <td class="address-2"><span id="39057"></span>39057</td>
 <td class="instruction">LD A,2</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Call <a href="35615.html">Read_Controls</a> with <span class="register">A</span> set to 2.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39059"></span>39059</td>
-<td class="instruction">CALL <a href="35537.html#35615">35615</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="35615.html">Read_Controls</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39062"></span>39062</td>
 <td class="instruction">LD C,64</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Call <a href="38725.html#39072">Controls_To_Move</a> with <span class="register">C</span> set to 64.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39064"></span>39064</td>
-<td class="instruction">CALL <a href="38725.html#39072">Game_Over_11</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">CALL <a href="38725.html#39072">Controls_To_Move</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39067"></span>39067</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Write the move to *<a href="43585.html#43589">2UP_Requested_Move</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39068"></span>39068</td>
 <td class="instruction">LD (43589),A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39071"></span>39071</td>
 <td class="instruction">RET</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Return.</td>
 </tr>
 <tr>
-<td class="asm-label">Game_Over_11</td>
+<td class="routine-comment" colspan="5">
+<span id="39072"></span>
+<div class="comments">
+<div class="paragraph">
+Turn the controls in <span class="register">A</span> into a move. <span class="register">HL</span> is left pointing at the move.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Controls_To_Move</td>
 <td class="address-2"><span id="39072"></span>39072</td>
 <td class="instruction">BIT 5,A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Jump to <a href="38725.html#39078">Controls_To_Move_Fetch</a> if bit 5 isn't set.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39074"></span>39074</td>
-<td class="instruction">JR Z,<a href="38725.html#39078">Game_Over_12</a></td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">JR Z,<a href="38725.html#39078">Controls_To_Move_Fetch</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39076"></span>39076</td>
 <td class="instruction">SET 4,A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Set bit 4 (fire). <a href="35615.html">Read_Controls</a> never sets bit 5, so this isn't used.</td>
 </tr>
 <tr>
-<td class="asm-label">Game_Over_12</td>
+<td class="asm-label">Controls_To_Move_Fetch</td>
 <td class="address-2"><span id="39078"></span>39078</td>
-<td class="instruction">AND 31</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="instruction">AND %00011111</td>
+<td class="comment-1" rowspan="1">Keep only bits 0-4.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39080"></span>39080</td>
 <td class="instruction">LD E,A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="4">Point <span class="register">HL</span> at the entry for these controls in <a href="39133.html">Control_Moves_Facing_Right</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39081"></span>39081</td>
 <td class="instruction">LD D,0</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39083"></span>39083</td>
 <td class="instruction">LD HL,39133</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39086"></span>39086</td>
 <td class="instruction">ADD HL,DE</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39087"></span>39087</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Stash it on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39088"></span>39088</td>
 <td class="instruction">LD HL,43543</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="8">Restore it from the stack, and return if the fighter is facing right (see <a href="43526.html#43543">1UP_Direction</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39091"></span>39091</td>
 <td class="instruction">LD A,C</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39092"></span>39092</td>
 <td class="instruction">ADD A,L</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39093"></span>39093</td>
 <td class="instruction">LD L,A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39094"></span>39094</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39095"></span>39095</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39096"></span>39096</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39097"></span>39097</td>
 <td class="instruction">RET Z</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39098"></span>39098</td>
 <td class="instruction">LD DE,33</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Use the entry from <a href="39133.html#39166">Control_Moves_Facing_Left</a> instead.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39101"></span>39101</td>
 <td class="instruction">ADD HL,DE</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="39102"></span>39102</td>
 <td class="instruction">RET</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Return.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -1180,7 +1345,7 @@ Next: <a href="39103.html">39103</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/9745.html">Switch to hexadecimal</a>.</div>

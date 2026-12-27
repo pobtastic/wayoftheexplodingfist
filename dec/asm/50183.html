@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<title>The Way Of The Exploding Fist: Data at 50183</title>
+<title>The Way Of The Exploding Fist: Game status buffer entry at 50183</title>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="The Way Of The Exploding Fist: Data at 50183. Complete ZX Spectrum RAM disassembly." />
-<meta property="og:title" content="The Way Of The Exploding Fist: Data at 50183" />
-<meta property="og:description" content="The Way Of The Exploding Fist: Data at 50183. Complete ZX Spectrum RAM disassembly." />
+<meta name="description" content="The Way Of The Exploding Fist: Game status buffer entry at 50183. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Game status buffer entry at 50183" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Game status buffer entry at 50183. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
 <link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/50183.html" />
@@ -25,9 +25,9 @@
 },
 {
 "@type": "TechArticle",
-"headline": "The Way Of The Exploding Fist: Data at 50183",
-"name": "The Way Of The Exploding Fist: Data at 50183",
-"description": "The Way Of The Exploding Fist: Data at 50183. Complete ZX Spectrum RAM disassembly.",
+"headline": "The Way Of The Exploding Fist: Game status buffer entry at 50183",
+"name": "The Way Of The Exploding Fist: Game status buffer entry at 50183",
+"description": "The Way Of The Exploding Fist: Game status buffer entry at 50183. Complete ZX Spectrum RAM disassembly.",
 "inLanguage": "en",
 "isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
 "author": {
@@ -61,7 +61,7 @@
 ,{
 "@type": "ListItem",
 "position": 3,
-"name": "Data at 50183"
+"name": "Game status buffer entry at 50183"
 ,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/50183.html"
 }
 ]
@@ -73,13 +73,13 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
-<body class="Asm-b">
+<body class="Asm-g">
 <table class="header">
 <tr>
 <td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
-<td class="page-header">Data</td>
+<td class="page-header">Game Status Buffer</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -93,18 +93,28 @@ Next: <a href="50185.html">50185</a>
 </td>
 </tr>
 </table>
-<div class="description">50183: Data block at C407</div>
+<div class="description">50183: Graphic Settings</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
+<div class="paragraph">
+Used by the routines at <a href="34867.html">Draw_Scanline</a> and <a href="49845.html">Position_Graphic</a>.
+</div>
 </div>
 </td>
 </tr>
 <tr>
+<td class="asm-label">Graphic_Shading</td>
 <td class="address-1"><span id="50183"></span>50183</td>
-<td class="instruction">DEFB 0,0</td>
-<td class="comment-0" rowspan="1"></td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Set when the graphic is shaded.</td>
+</tr>
+<tr>
+<td class="asm-label">Graphic_FighterBuffer_Width</td>
+<td class="address-1"><span id="50184"></span>50184</td>
+<td class="instruction">DEFB 0</td>
+<td class="comment-1" rowspan="1">Width of the fighter buffer in bytes.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -120,7 +130,7 @@ Next: <a href="50185.html">50185</a>
 </table>
 <footer>
 <div class="release"></div>
-<div class="copyright">&copy; 1985 Melbourne House &copy; 2026 ArcadeGeek LTD.</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/C407.html">Switch to hexadecimal</a>.</div>
