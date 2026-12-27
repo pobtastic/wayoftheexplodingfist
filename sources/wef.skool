@@ -578,6 +578,7 @@ c$5F80 LD HL,$4080   ; {Write #N$4080 (screen buffer) to *#R$5F02.
  $5FE6 LD B,(HL)     ; {Fetch the number of times to draw it, and take off the one which has
  $5FE7 INC HL        ; already been drawn.
  $5FE8 DEC B         ; }
+; The tile is repeated, so draw the rest of the copies.
 @label=Background_Repeat_Copy
 *$5FE9 CALL $5FF4    ; Call #R$5FF4.
  $5FEC CALL $6007    ; Call #R$6007.
@@ -646,6 +647,7 @@ c$6010 LD DE,$5800   ; Point #REGde at #N$5800 (attribute buffer).
  $6022 LD B,(HL)     ; {Fetch the number of times to use it, and take off the one which has
  $6023 INC HL        ; already been written.
  $6024 DEC B         ; }
+; The attribute is repeated, so write the rest of the copies.
 @label=Background_Copy_Attribute_Repeat
 *$6025 LD (DE),A     ; {Write the attribute, and move on to the next character.
  $6026 INC DE        ; }
@@ -2383,6 +2385,8 @@ c$8833 LD A,($8AF3)  ; {Flip bit 0 of *#R$8AF3.
  $8A48 LD A,(HL)     ; {Fetch the control byte again.
  $8A49 RLA           ;
  $8A4A RLA           ; }
+; Work out how many bytes to draw, leaving out an empty one at either
+; end.
 @label=Draw_Scanline_Merge_Count
 *$8A4B RRA           ; {Put the control byte back as it was.
  $8A4C RRA           ; }
@@ -2684,6 +2688,8 @@ c$8B1F CP $01        ; {Jump to #R$8B2A if this is for player 2.
 @label=Test_Control_Kempston
 *$8BBF LD A,$00      ; {Read from the Kempston joystick.
  $8BC1 IN A,($1F)    ; }
+; A pressed key reads as zero but a joystick reads as one, so make them
+; match.
 @label=Test_Control_Check
 *$8BC3 LD B,A        ; {Jump to #R$8BCD if *#R$900D is set, keeping the reading
  $8BC4 LD A,($900D)  ; in #REGa.
@@ -4226,6 +4232,7 @@ c$95D4 LD HL,$AA16   ; {Call #R$95E1 using #R$AA16.
  $9659 DEC A         ;
  $965A LD (DE),A     ;
  $965B LD A,B        ; }
+; The step counter is ready, so show the step's frame.
 @label=Advance_Animation_Set_Frame
 *$965C INC DE        ; {Store the step's full time (see #R$AA11).
  $965D LD (DE),A     ; }
@@ -4307,6 +4314,7 @@ c$95D4 LD HL,$AA16   ; {Call #R$95E1 using #R$AA16.
 @label=Advance_Animation_Test_Edges
 *$96BB AND A         ; {Jump to #R$96C1. The carry flag is always clear here.
  $96BC JR NC,$96C1   ; }
+; #R$96C1 jumps back here when the fighter has gone past the left edge.
 @label=Advance_Animation_Left_Edge
 *$96BE LD (HL),$00   ; Write #N$00 to the horizontal position.
  $96C0 RET           ; Return.
@@ -4360,6 +4368,7 @@ c$95D4 LD HL,$AA16   ; {Call #R$95E1 using #R$AA16.
  $96F8 SBC HL,BC     ;
  $96FA LD C,L        ;
  $96FB LD B,H        ; }
+; #REGbc now points at the first step to play, whichever the direction.
 @label=Start_Animation_Set_Step
 *$96FC LD A,C        ; {Store the step pointer.
  $96FD LD (DE),A     ;
@@ -4470,6 +4479,8 @@ c$9745 CALL $9C6F    ; Call #R$9C6F.
  $9780 LD ($AA48),A  ; { *#R$AA08 }
                      ; { *#R$AA48 }
                      ; LIST#}
+; Update the yin-yangs on the screen, then clear both counts for the
+; next hit.
 @label=Update_Fight_Yin_Yang
 *$9783 CALL $900E    ; Call #R$900E.
  $9786 XOR A         ; {Write #N$00 to;
@@ -4872,6 +4883,7 @@ c$9920 LD A,E        ; {Jump to #R$9986 if the requested move isn't #N$03 (walk
  $99C8 JR Z,$99CD    ; #N$28.
  $99CA CP $28        ;
  $99CC RET NZ        ; }
+; The fighter is on the ground, so play the sound, but only once.
 @label=Update_Move_Landed
 *$99CD LD A,($9CA7)  ; {Return if *#R$9CA7 shows the sound has already been
  $99D0 AND A         ; played.
@@ -5109,6 +5121,7 @@ c$9920 LD A,E        ; {Jump to #R$9986 if the requested move isn't #N$03 (walk
  $9AF0 LD A,(HL)     ;
  $9AF1 SUB B         ;
  $9AF2 JR Z,$9AF4    ; }
+; Every move continues here, walking or not.
 @label=Finish_Animation_Test
 *$9AF4 LD HL,$AA0D   ; {Return if the animation hasn't finished (see #R$AA0D).
  $9AF7 LD A,C        ;
@@ -6369,6 +6382,7 @@ c$A090 LD A,($A5F4)  ; {Jump to #R$A09A if *#R$A5F4 is zero.
  $A15B AND (HL)      ;
  $A15C JR Z,$A16D    ; }
  $A15E LD ($A61B),A  ; Write the result to *#R$A61B.
+; Count down until it's time to respond.
 @label=Computer_Player_Respond_Wait
 *$A161 LD HL,$A61B   ; {Decrease *#R$A61B by one, and jump to #R$A1B5 until it
  $A164 DEC (HL)      ; reaches zero.
@@ -6395,6 +6409,7 @@ c$A090 LD A,($A5F4)  ; {Jump to #R$A09A if *#R$A5F4 is zero.
  $A18A JR NZ,$A18E   ; zero.}
 @label=Computer_Player_Choose_Somersault
 *$A18C LD A,$09      ; Set #REGa to #N$09 (somersault forwards).
+; Make whichever move was chosen.
 @label=Computer_Player_Store_Response
 *$A18E LD ($A5F1),A  ; {Write #REGa to *#R$A5F6 and *#R$A5F1.
  $A191 LD ($A5F6),A  ; }
@@ -6747,6 +6762,7 @@ c$A090 LD A,($A5F4)  ; {Jump to #R$A09A if *#R$A5F4 is zero.
  $A3E9 CP $20        ; {Jump to #R$A3EF if it's less than #N$20.
  $A3EB JR C,$A3EF    ; }
  $A3ED LD B,$08      ; Replace the attack with #N$08 (somersault backwards).
+; Make either the attack or the somersault.
 @label=Computer_Player_Store_Attack_Behind
 *$A3EF LD A,B        ; {Write the move to *#R$A5F6 and *#R$A5F1.
  $A3F0 LD ($A5F6),A  ;
@@ -7000,6 +7016,7 @@ c$A524 LD A,($A608)  ; {Jump to #R$A531 if *#R$A608 is the same as *#R$A642.
 ; Both fighters are facing the same way.
 @label=Plan_Sweep_Forwards
 *$A531 LD A,$0A      ; Set #REGa to #N$0A (low sweep).
+; Make whichever sweep was chosen.
 @label=Plan_Sweep_Store
 *$A533 LD ($A5F1),A  ; {Write #REGa to *#R$A5F6 and *#R$A5F1.
  $A536 LD ($A5F6),A  ; }
@@ -7051,6 +7068,7 @@ c$A553 SLA A         ; {Point #REGde at this plan's entry in #R$B3A9.
 c$A560 LD A,($A614)  ; {Jump to #R$A57B if *#R$A614 is less than #N$07.
  $A563 CP $07        ;
  $A565 JR C,$A57B    ; }
+; This is a better player, so choose between kicking now and waiting.
 @label=Plan_Counter_Flying_Kick_Choose
  $A567 CALL $A3FF    ; {Call #R$A3FF and jump to #R$A57B if bit 7 is set.
  $A56A AND A         ;
@@ -7384,6 +7402,8 @@ c$A647 LD HL,$B035   ; Point #REGhl at the last byte of #R$B033.
 ; Two player games have their own high score.
 @label=Check_HighScore_Two_Player
 *$A676 LD HL,$B038   ; Point #REGhl at the last byte of #R$B036.
+; #REGhl points at the high score for this type of game, so see if it's
+; been beaten.
 @label=Check_HighScore_1UP
 *$A679 CALL $A697    ; Call #R$A697.
  $A67C RET C         ; Return if this is not a new high score.
@@ -7435,6 +7455,7 @@ c$A697 LD A,$00      ; {Write #N$00 to *#R$A6B7.
  $A6A6 LD A,($A6B7)  ; {Add one to *#R$A6B7, as these bytes are the same.
  $A6A9 INC A         ;
  $A6AA LD ($A6B7),A  ; }
+; See #BUG(the_unbeaten_high_score,The Unbeaten High Score).
 @label=Is_HighScore_Skip
 *$A6AD DEC DE        ; {Move on to the next byte of each score.
  $A6AE DEC HL        ; }
@@ -8042,7 +8063,7 @@ c$AB70 XOR A         ; {Write #N$00 to;
  $AB90 LD ($AA06),A  ; { *#R$AA46 }
                      ; { *#R$AA06 }
                      ; LIST#}
-; Demo mode always uses background #2.
+; Demo mode always uses background #N$02.
  $AB93 INC A         ; {Write #N$02 to *#R$AF34.
  $AB94 LD ($AF34),A  ; }
 @label=Demo_Mode_Loop
@@ -10246,7 +10267,7 @@ c$BF13 LD A,($AA52)  ; {Copy player 2's frame number to *#R$C425.
  $C0D6 JP Z,$C0E2    ; }
  $C0D9 CALL $C1A2    ; {Draw player 1 and then player 2, so player 2 is on top.
  $C0DC CALL $C1CC    ; }
- $C0DF JP $C0E8      ; Jump to the screen copy.
+ $C0DF JP $C0E8      ; Jump to #R$C0E8.
 ; Player 1 is on top.
 @label=Draw_Sprites_Player_One_On_Top
 *$C0E2 CALL $C1CC    ; {Draw player 2 and then player 1.

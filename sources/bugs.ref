@@ -57,3 +57,21 @@ This change gives the short punch the same sound as the low punch and kick:
 <code>
   <div>POKE #R$A08B,#N$06</div>
 </code>
+
+[Bug:the_unbeaten_high_score:The Unbeaten High Score]
+A new high score isn't always recorded. For example, a score of 10,000 doesn't
+beat a high score of 9,900.
+
+Each score is three bytes, and #R$A697 compares them one at a time, starting
+with the highest. If a byte of the new score is higher then it has won, and the
+comparison should stop. Instead, #R$A6A4 jumps to #R$A6AD to carry on with the
+next byte. If any of the bytes after it are lower, the new score loses.
+
+This also affects two player games, as #R$A647 uses the same code to find the
+winner. If 1UP has 10,000 points and 2UP has 9,900, then 2UP wins the match.
+
+This change stops the comparison as soon as a byte is higher:
+
+<code>
+  <div>POKE #R$A6A4(#N$A6A5),#N$0B</div>
+</code>

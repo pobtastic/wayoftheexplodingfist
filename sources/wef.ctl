@@ -1,5 +1,4 @@
 ; Copyright Melbourne House 1985, 2026 ArcadeGeek LTD.
-; NOTE: Disassembly is Work-In-Progress.
 ; Label naming is loosely based on Action_ActionName_SubAction e.g.
 ; Print_HighScore_Loop.
 > $4000 @start
@@ -29,6 +28,7 @@ D $5F00 Which background is shown. This is #N($01), #N$02 or #N$03.
   $5F00,$01
 
 u $5F01
+  $5F01,$01
 
 g $5F02 Background Variables
 @ $5F02 label=Background_Screen_Address
@@ -160,6 +160,7 @@ N $5FCB Work out the address of the tile.
 . #R$5FBE if this tile isn't repeated.
   $5FE6,$03 Fetch the number of times to draw it, and take off the one which has
 . already been drawn.
+N $5FE9 The tile is repeated, so draw the rest of the copies.
 @ $5FE9 label=Background_Repeat_Copy
   $5FE9,$03 Call #R$5FF4.
   $5FEC,$03 Call #R$6007.
@@ -211,6 +212,7 @@ R $6010 HL The attribute data, either #R$6061, #R$6B83 or #R$7766
   $6020,$02 Jump back to #R$6013 if this attribute isn't repeated.
   $6022,$03 Fetch the number of times to use it, and take off the one which has
 . already been written.
+N $6025 The attribute is repeated, so write the rest of the copies.
 @ $6025 label=Background_Copy_Attribute_Repeat
   $6025,$02 Write the attribute, and move on to the next character.
   $6027,$02 Repeat for all of the copies.
@@ -661,6 +663,8 @@ N $8A30 The scanline is ready to draw. Start with the indent.
   $8A3F,$02,b$01 Keep only bits 0-2.
   $8A41,$07 Move the drawing address right by the indent.
   $8A48,$03 Fetch the control byte again.
+N $8A4B Work out how many bytes to draw, leaving out an empty one at either
+. end.
 @ $8A4B label=Draw_Scanline_Merge_Count
   $8A4B,$02 Put the control byte back as it was.
   $8A4D,$02,b$01 Keep only bits 0-2, the number of pixel bytes.
@@ -833,6 +837,8 @@ N $8BA8 Tests one control. The first byte is the bit to test, and the second is
 N $8BBF Read the joystick instead.
 @ $8BBF label=Test_Control_Kempston
   $8BBF,$04 Read from the Kempston joystick.
+N $8BC3 A pressed key reads as zero but a joystick reads as one, so make them
+. match.
 @ $8BC3 label=Test_Control_Check
   $8BC3,$09 Jump to #R$8BCD if *#R$900D is set, keeping the reading in #REGa.
   $8BCC,$01 Flip all of the bits, as a pressed key reads as zero.
@@ -1776,6 +1782,7 @@ N $9649 Set up the new step.
   $9651,$07 Fetch how long to show the step for, and jump to #R$965C if the
 . animation is playing backwards.
   $9658,$04 Set the step counter to one less than this instead.
+N $965C The step counter is ready, so show the step's frame.
 @ $965C label=Advance_Animation_Set_Frame
   $965C,$02 Store the step's full time (see #R$AA11).
   $965E,$06 Store the step's frame as both the current frame (see #R$AA12) and
@@ -1813,6 +1820,7 @@ N $96BA The movement isn't reversed.
 N $96BB Keep the fighter on the screen.
 @ $96BB label=Advance_Animation_Test_Edges
   $96BB,$03 Jump to #R$96C1. The carry flag is always clear here.
+N $96BE #R$96C1 jumps back here when the fighter has gone past the left edge.
 @ $96BE label=Advance_Animation_Left_Edge
   $96BE,$02 Write #N$00 to the horizontal position.
   $96C0,$01 Return.
@@ -1842,6 +1850,7 @@ N $96CE Start a new animation. #REGhl points to the next animation (see
   $96E9,$04 Work out the animation's length, and stash it on the stack.
   $96ED,$06 Jump to #R$96FC if the animation is playing forwards.
   $96F3,$09 Point #REGbc at the last step instead of the first.
+N $96FC #REGbc now points at the first step to play, whichever the direction.
 @ $96FC label=Start_Animation_Set_Step
   $96FC,$05 Store the step pointer.
   $9701,$0A Divide the length by four, to get the number of steps in #REGb.
@@ -1901,6 +1910,8 @@ N $976F In a two player game the yin-yangs only show the points for the latest
 . { *#R$AA08 }
 . { *#R$AA48 }
 . LIST#
+N $9783 Update the yin-yangs on the screen, then clear both counts for the
+. next hit.
 @ $9783 label=Update_Fight_Yin_Yang
   $9783,$03 Call #R$900E.
   $9786,$07 Write #N$00 to;
@@ -2159,6 +2170,7 @@ N $99B6 Play a sound as the fighter lands.
   $99B6,$09 Return if the fighter's frame is zero (see #R$AA13).
   $99BF,$07 Fetch the fighter's current frame (see #R$AA12).
   $99C6,$07 Return unless they're lying down, in frame #N$2C or #N$28.
+N $99CD The fighter is on the ground, so play the sound, but only once.
 @ $99CD label=Update_Move_Landed
   $99CD,$05 Return if *#R$9CA7 shows the sound has already been played.
   $99D2,$05 Write #N$01 to *#R$9CA7.
@@ -2268,6 +2280,7 @@ N $9ADA This compares the fighter's position with #R$AA36 when they're walking,
 @ $9AE3 label=Finish_Animation_Unused_Test
   $9AE3,$07 Fetch the fighter's horizontal position (see #R$AA19).
   $9AEA,$0A Subtract it from the other value. #R$9AF4 is next either way.
+N $9AF4 Every move continues here, walking or not.
 @ $9AF4 label=Finish_Animation_Test
   $9AF4,$09 Return if the animation hasn't finished (see #R$AA0D).
   $9AFD,$02 Clear the "finished" flag.
@@ -2390,6 +2403,7 @@ D $9C29 Used by the routines at #R$9745 and #R$9920.
   $9C29,$01
 
 u $9C2A
+  $9C2A,$01
 
 g $9C2B Time Up
 @ $9C2B label=Time_Up
@@ -2451,6 +2465,7 @@ N $9C53 Annotated by Stephen Jones; Spectrum Discovery Club.
   $9C6D,$01 Return.
 
 u $9C6E
+  $9C6E,$01
 
 c $9C6F Update Time
 @ $9C6F label=Update_Time
@@ -2903,6 +2918,7 @@ N $A14C Wait before responding. The highest bit of the count is set when a new
   $A155,$09 Call #R$A3FF, keep only the bits set in *#R$A60B, and jump to
 . #R$A16D if the result is zero.
   $A15E,$03 Write the result to *#R$A61B.
+N $A161 Count down until it's time to respond.
 @ $A161 label=Computer_Player_Respond_Wait
   $A161,$07 Decrease *#R$A61B by one, and jump to #R$A1B5 until it reaches zero.
   $A168,$05 Write #N$80 to *#R$A61B, so the next response starts a new count.
@@ -2922,6 +2938,7 @@ N $A181 Nothing was set, so either kick low or somersault forwards.
 . zero.
 @ $A18C label=Computer_Player_Choose_Somersault
   $A18C,$02 Set #REGa to #N$09 (somersault forwards).
+N $A18E Make whichever move was chosen.
 @ $A18E label=Computer_Player_Store_Response
   $A18E,$06 Write #REGa to *#R$A5F6 and *#R$A5F1.
   $A194,$01 Return.
@@ -3127,6 +3144,7 @@ N $A3DA The opponent is behind. Sometimes move away or turn around instead of
   $A3E5,$04 Jump to #R$A3F7 if the result is #N$40 or more.
   $A3E9,$04 Jump to #R$A3EF if it's less than #N$20.
   $A3ED,$02 Replace the attack with #N$08 (somersault backwards).
+N $A3EF Make either the attack or the somersault.
 @ $A3EF label=Computer_Player_Store_Attack_Behind
   $A3EF,$07 Write the move to *#R$A5F6 and *#R$A5F1.
   $A3F6,$01 Return.
@@ -3262,6 +3280,7 @@ D $A524 Plan #N$07. Sweeps in front or behind, depending on where the opponent
 N $A531 Both fighters are facing the same way.
 @ $A531 label=Plan_Sweep_Forwards
   $A531,$02 Set #REGa to #N$0A (low sweep).
+N $A533 Make whichever sweep was chosen.
 @ $A533 label=Plan_Sweep_Store
   $A533,$06 Write #REGa to *#R$A5F6 and *#R$A5F1.
   $A539,$04 Write #N$00 to *#R$A618, as the plan is finished.
@@ -3291,6 +3310,7 @@ c $A560 Plan: Counter Flying Kick
 D $A560 Plan #N$09. Better players sometimes kick straight away, but otherwise
 . this waits for the opponent to land.
   $A560,$07 Jump to #R$A57B if *#R$A614 is less than #N$07.
+N $A567 This is a better player, so choose between kicking now and waiting.
 @ $A567 label=Plan_Counter_Flying_Kick_Choose
   $A567,$07 Call #R$A3FF and jump to #R$A57B if bit 7 is set.
   $A56E,$04 Write #N$00 to *#R$A618, as the plan is finished.
@@ -3537,6 +3557,8 @@ N $A673 Record the result for #R$ADF3.
 N $A676 Two player games have their own high score.
 @ $A676 label=Check_HighScore_Two_Player
   $A676,$03 Point #REGhl at the last byte of #R$B036.
+N $A679 #REGhl points at the high score for this type of game, so see if it's
+. been beaten.
 @ $A679 label=Check_HighScore_1UP
   $A679,$03 Call #R$A697.
   $A67C,$01 Return if this is not a new high score.
@@ -3571,6 +3593,7 @@ R $A697 O:F Carry flag set if the score to beat is higher
   $A6A2,$02 Jump to #R$A6B3 if the score to beat is higher.
   $A6A4,$02 Jump to #R$A6AD if it's lower.
   $A6A6,$07 Add one to *#R$A6B7, as these bytes are the same.
+N $A6AD See #BUG(the_unbeaten_high_score,The Unbeaten High Score).
 @ $A6AD label=Is_HighScore_Skip
   $A6AD,$02 Move on to the next byte of each score.
   $A6AF,$02 Repeat for all of the bytes.
@@ -3934,6 +3957,7 @@ N $AB5C Copy player 2's computer settings back.
   $AB67,$01 Return.
 
 u $AB68
+  $AB68,$08
 
 c $AB70 Demo Mode
 @ $AB70 label=Demo_Mode
@@ -3956,7 +3980,7 @@ N $AB81 Do the same for 2UP.
 . { *#R$AA46 }
 . { *#R$AA06 }
 . LIST#
-N $AB93 Demo mode always uses background #2.
+N $AB93 Demo mode always uses background #N$02.
   $AB93,$04 Write #N$02 to *#R$AF34.
 @ $AB97 label=Demo_Mode_Loop
   $AB97,$06 Call #R$9200 to draw the background in *#R$AF34.
@@ -4563,6 +4587,7 @@ t $B059 Messaging: "Dan"
   $B059,$05,$04:$01 "#STR(#PC)".
 
 u $B05E
+  $B05E,$01
 
 g $B05F Current Rank
 @ $B05F label=Current_Rank
@@ -4910,6 +4935,7 @@ D $B2FA Non-zero when sound is on. #R$8C54 writes #N$01 for on and #N$00 for
   $B2FA,$01
 
 u $B2FB
+  $B2FB,$05
 
 b $B300 Lookup Tables
 @ $B300 label=Lookup_Tables
@@ -5142,7 +5168,7 @@ N $C03B See if the fighters are close enough to be drawn together. Positions
   $C0C6,$0C Draw both fighters relative to the shared left and upper edges.
   $C0D2,$07 Jump to #R$C0E2 if *#R$C427 is zero.
   $C0D9,$06 Draw player 1 and then player 2, so player 2 is on top.
-  $C0DF,$03 Jump to the screen copy.
+  $C0DF,$03 Jump to #R$C0E8.
 N $C0E2 Player 1 is on top.
 @ $C0E2 label=Draw_Sprites_Player_One_On_Top
   $C0E2,$06 Draw player 2 and then player 1.

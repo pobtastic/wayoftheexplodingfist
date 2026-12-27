@@ -16,6 +16,7 @@ GameDir=wayoftheexplodingfist
 [Game]
 Game=The Way Of The Exploding Fist
 Logo=#SCR$01,$01,$0B,$16,$0D,$4000,$5800(/images/logo)
+Release=The Way Of The Exploding Fist RAM disassembly 20261227
 Copyright=&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.
 Repository=https://github.com/pobtastic/wayoftheexplodingfist/
 Canonical=https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/
