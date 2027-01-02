@@ -625,6 +625,16 @@ Decide the fighter's next move. Being hit overrides everything else.
 <td class="instruction">JR NZ,<a href="9920.html#99dd">Update_Move_Test_Change</a></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="99a1"></span>
+<div class="comments">
+<div class="paragraph">
+The fighter has been hit, so drop whatever they were doing.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Update_Move_Fall</td>
 <td class="address-2"><span id="99a1"></span>99A1</td>
 <td class="instruction">LD D,E</td>
@@ -974,6 +984,16 @@ The low punch and both sweeps start with a crouch.
 <td class="instruction">JR NZ,<a href="9920.html#99fb">Update_Move_Start</a></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="99f8"></span>
+<div class="comments">
+<div class="paragraph">
+The move itself can start once the crouch has finished, if the player is still asking for it.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Update_Move_Crouch</td>
 <td class="address-2"><span id="99f8"></span>99F8</td>
 <td class="instruction">LD D,$04</td>
@@ -1052,6 +1072,16 @@ The fighter is already in the middle of a move.
 <td class="asm-label"></td>
 <td class="address-1"><span id="9a08"></span>9A08</td>
 <td class="instruction">JR NZ,<a href="9920.html#9a27">Update_Move_Test_Turning_Kick</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9a0a"></span>
+<div class="comments">
+<div class="paragraph">
+One of the low moves has been requested, so check if the fighter is ready for it.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Update_Move_Low</td>
@@ -1628,6 +1658,16 @@ Moves of type 01 play through to the end, but the rest are pulled back as soon a
 <td class="instruction">LD (HL),$01</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="9a98"></span>
+<div class="comments">
+<div class="paragraph">
+Whichever type of move it was, it isn't being held any more.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Update_Move_Clear_Held</td>
 <td class="address-2"><span id="9a98"></span>9A98</td>
 <td class="instruction">LD HL,$AA09</td>
@@ -1955,6 +1995,16 @@ This compares the fighter's position with <a href="AA06.html#aa36">1UP_Unused_Po
 <td class="asm-label"></td>
 <td class="address-1"><span id="9ae1"></span>9AE1</td>
 <td class="instruction">JR NZ,<a href="9920.html#9af4">Finish_Animation_Test</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9ae3"></span>
+<div class="comments">
+<div class="paragraph">
+The fighter is walking, so compare the positions.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Finish_Animation_Unused_Test</td>
@@ -3307,8 +3357,8 @@ Next: <a href="9C28.html">9C28</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/39200.html">Switch to decimal</a>.</div>

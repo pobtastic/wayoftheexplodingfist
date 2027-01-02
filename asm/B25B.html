@@ -185,6 +185,16 @@ Play one pair of bytes, by turning the speaker on and then off again.
 <td class="instruction">INC A</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="b26b"></span>
+<div class="comments">
+<div class="paragraph">
+The length is never zero here, as that would be counted as 0100 instead.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Play_Quick_Tone_On</td>
 <td class="address-2"><span id="b26b"></span>B26B</td>
 <td class="instruction">LD B,A</td>
@@ -207,6 +217,16 @@ Play one pair of bytes, by turning the speaker on and then off again.
 <td class="address-1"><span id="b271"></span>B271</td>
 <td class="instruction">OUT ($FE),A</td>
 <td class="comment-1" rowspan="1">Turn the speaker on.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="b273"></span>
+<div class="comments">
+<div class="paragraph">
+The speaker stays on while this counts down.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Play_Quick_Tone_On_Hold</td>
@@ -263,6 +283,16 @@ Play one pair of bytes, by turning the speaker on and then off again.
 <td class="instruction">INC A</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="b27f"></span>
+<div class="comments">
+<div class="paragraph">
+The length is never zero here either.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Play_Quick_Tone_Off</td>
 <td class="address-2"><span id="b27f"></span>B27F</td>
 <td class="instruction">LD B,A</td>
@@ -285,6 +315,16 @@ Play one pair of bytes, by turning the speaker on and then off again.
 <td class="address-1"><span id="b285"></span>B285</td>
 <td class="instruction">OUT ($FE),A</td>
 <td class="comment-1" rowspan="1">Turn the speaker off.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="b287"></span>
+<div class="comments">
+<div class="paragraph">
+The speaker stays off while this counts down.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Play_Quick_Tone_Off_Hold</td>
@@ -360,8 +400,8 @@ Next: <a href="B297.html">B297</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/45659.html">Switch to decimal</a>.</div>

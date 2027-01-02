@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Way Of The Exploding Fist: Routine at 41104. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/41104.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/41104.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A090.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A090.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/41104.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A090.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Routine at 41104"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/41104.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/A090.html"
 }
 ]
 }
@@ -236,6 +236,16 @@ The opponent has been hit, so wait a moment and then stand. A flying kick is end
 <td class="instruction">RET NZ</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="41144"></span>
+<div class="comments">
+<div class="paragraph">
+Either the wait is over, or the fighter needs to end a flying kick.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Computer_Player_Opponent_Hit</td>
 <td class="address-2"><span id="41144"></span>41144</td>
 <td class="instruction">LD A,1</td>
@@ -375,6 +385,16 @@ The opponent is attacking. If the fighter is blocking, check it's the right bloc
 <td class="asm-label"></td>
 <td class="address-1"><span id="41186"></span>41186</td>
 <td class="instruction">JR NZ,<a href="41104.html#41212">Computer_Player_Not_Blocking</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="41188"></span>
+<div class="comments">
+<div class="paragraph">
+The fighter is already blocking, but each block only stops some of the attacks.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Computer_Player_Check_Block</td>
@@ -892,6 +912,16 @@ Nothing was set, so either kick low or somersault forwards.
 <td class="asm-label"></td>
 <td class="address-1"><span id="41354"></span>41354</td>
 <td class="instruction">JR NZ,<a href="41104.html#41358">Computer_Player_Store_Response</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="41356"></span>
+<div class="comments">
+<div class="paragraph">
+Jump over the attack instead of kicking.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Computer_Player_Choose_Somersault</td>
@@ -2270,6 +2300,16 @@ The opponent isn't blocking, so choose an attack to suit the distance.
 <td class="instruction">JP Z,<a href="41104.html#41946">Computer_Player_Attack_Behind</a></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="41816"></span>
+<div class="comments">
+<div class="paragraph">
+The move has been decided. A flying kick which was turned into a walk also ends up here.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Computer_Player_Store_Attack</td>
 <td class="address-2"><span id="41816"></span>41816</td>
 <td class="instruction">LD (42481),A</td>
@@ -2801,8 +2841,8 @@ Next: <a href="41983.html">41983</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/A090.html">Switch to hexadecimal</a>.</div>

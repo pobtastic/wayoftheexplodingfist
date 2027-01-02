@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Way Of The Exploding Fist: Routine at 24354. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/24354.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/24354.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/5F22.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/5F22.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/24354.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/5F22.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Routine at 24354"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/24354.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/5F22.html"
 }
 ]
 }
@@ -241,7 +241,7 @@ Find the routine for this background.
 <td class="asm-label"></td>
 <td class="address-1"><span id="24390"></span>24390</td>
 <td class="instruction">LD HL,24330</td>
-<td class="comment-1" rowspan="2">Point <span class="register">HL</span> at the entry for this background in <a href="24322.html#24330">Copy_Background_1</a>.</td>
+<td class="comment-1" rowspan="2">Point <span class="register">HL</span> at the entry for this background in <a href="24322.html#24330">Background_Routine_1</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -276,6 +276,16 @@ Find the routine for this background.
 <td class="comment-1" rowspan="1">Call <a href="24354.html#24402">Indirect_Jump</a>.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="24401"></span>
+<div class="comments">
+<div class="paragraph">
+The background has been drawn by the time it gets here.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Change_Background_Return</td>
 <td class="address-1"><span id="24401"></span>24401</td>
 <td class="instruction">RET</td>
@@ -302,15 +312,15 @@ The routine it jumps to returns to <a href="24354.html#24401">Change_Background_
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">1</td>
-<td class="centre" colspan="1" rowspan="1"><a href="24354.html#24403">Set_Up_Background_One</a></td>
+<td class="centre" colspan="1" rowspan="1"><a href="24354.html#24403">Set_Up_Background_1</a></td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">2</td>
-<td class="centre" colspan="1" rowspan="1"><a href="24354.html#24418">Set_Up_Background_Two</a></td>
+<td class="centre" colspan="1" rowspan="1"><a href="24354.html#24418">Set_Up_Background_2</a></td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">3</td>
-<td class="centre" colspan="1" rowspan="1"><a href="24354.html#24433">Set_Up_Background_Three</a></td>
+<td class="centre" colspan="1" rowspan="1"><a href="24354.html#24433">Set_Up_Background_3</a></td>
 </tr>
 </table></td>
 </tr>
@@ -325,7 +335,7 @@ Set up background 1.
 </td>
 </tr>
 <tr>
-<td class="asm-label">Set_Up_Background_One</td>
+<td class="asm-label">Set_Up_Background_1</td>
 <td class="address-1"><span id="24403"></span>24403</td>
 <td class="instruction">LD HL,24619</td>
 <td class="comment-1" rowspan="4">Copy the addresses for this background from <a href="24619.html">Background_1_Addresses</a> to <a href="24336.html">Background_Data_Buffer</a>.</td>
@@ -368,7 +378,7 @@ Set up background 2.
 </td>
 </tr>
 <tr>
-<td class="asm-label">Set_Up_Background_Two</td>
+<td class="asm-label">Set_Up_Background_2</td>
 <td class="address-1"><span id="24418"></span>24418</td>
 <td class="instruction">LD HL,24637</td>
 <td class="comment-1" rowspan="4">Copy the addresses for this background from <a href="24637.html">Background_2_Addresses</a> to <a href="24336.html">Background_Data_Buffer</a>.</td>
@@ -411,7 +421,7 @@ Set up background 3.
 </td>
 </tr>
 <tr>
-<td class="asm-label">Set_Up_Background_Three</td>
+<td class="asm-label">Set_Up_Background_3</td>
 <td class="address-1"><span id="24433"></span>24433</td>
 <td class="instruction">LD HL,24655</td>
 <td class="comment-1" rowspan="4">Copy the addresses for this background from <a href="24655.html">Background_3_Addresses</a> to <a href="24336.html">Background_Data_Buffer</a>.</td>
@@ -456,8 +466,8 @@ Next: <a href="24448.html">24448</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/5F22.html">Switch to hexadecimal</a>.</div>

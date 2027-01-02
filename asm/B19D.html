@@ -281,10 +281,30 @@ The second part is slower. The lengths can also be up to 01FF here, as the high 
 <td class="comment-1" rowspan="1">Set the counters for 02 rounds of 08 pulses.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="b1bf"></span>
+<div class="comments">
+<div class="paragraph">
+Each round counts the pulses down to zero again, so keep a copy of the counters.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Play_Pulse_Slow_Round</td>
 <td class="address-2"><span id="b1bf"></span>B1BF</td>
 <td class="instruction">PUSH DE</td>
 <td class="comment-1" rowspan="1">Stash the counters on the stack.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="b1c0"></span>
+<div class="comments">
+<div class="paragraph">
+Play one pulse, in the same way as <a href="B19D.html#b1a1">Play_Pulse_Click</a>.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Play_Pulse_Slow_Click</td>
@@ -334,6 +354,16 @@ This loop has an extra instruction, so it's slower than <a href="B19D.html#b1a6"
 <td class="address-1"><span id="b1c9"></span>B1C9</td>
 <td class="instruction">CALL <a href="B244.html">Turn_Speaker_Off</a></td>
 <td class="comment-1" rowspan="1">Turn the speaker off, and fetch how long to leave it off for.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="b1cc"></span>
+<div class="comments">
+<div class="paragraph">
+Leave the speaker off for this long. This is slowed down to match <a href="B19D.html#b1c3">Play_Pulse_Slow_On</a>.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Play_Pulse_Slow_Off</td>
@@ -407,10 +437,30 @@ The last part is the slowest, as it waits for longer on each count.
 <td class="comment-1" rowspan="1">Set the counters for another 02 rounds of 08 pulses.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="b1dc"></span>
+<div class="comments">
+<div class="paragraph">
+Each round needs its own copy of the counters here too.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Play_Pulse_Slowest_Round</td>
 <td class="address-2"><span id="b1dc"></span>B1DC</td>
 <td class="instruction">PUSH DE</td>
 <td class="comment-1" rowspan="1">Stash the counters on the stack.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="b1dd"></span>
+<div class="comments">
+<div class="paragraph">
+Play one pulse, in the same way as <a href="B19D.html#b1a1">Play_Pulse_Click</a>.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Play_Pulse_Slowest_Click</td>
@@ -471,6 +521,16 @@ This loop has 03 extra instructions, which makes it the slowest.
 <td class="address-1"><span id="b1e8"></span>B1E8</td>
 <td class="instruction">CALL <a href="B244.html">Turn_Speaker_Off</a></td>
 <td class="comment-1" rowspan="1">Turn the speaker off, and fetch how long to leave it off for.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="b1eb"></span>
+<div class="comments">
+<div class="paragraph">
+Leave the speaker off for this long. This is slowed down to match <a href="B19D.html#b1e0">Play_Pulse_Slowest_On</a>.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Play_Pulse_Slowest_Off</td>
@@ -557,8 +617,8 @@ Next: <a href="B1FB.html">B1FB</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/45469.html">Switch to decimal</a>.</div>

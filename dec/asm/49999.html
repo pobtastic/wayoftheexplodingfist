@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Way Of The Exploding Fist: Routine at 49999. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/49999.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/49999.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C34F.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C34F.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/49999.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C34F.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Routine at 49999"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/49999.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C34F.html"
 }
 ]
 }
@@ -99,10 +99,10 @@ Next: <a href="50030.html">50030</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="49570.html">Draw_Player_1</a> and <a href="49612.html">Draw_Player_2</a>.
+Used by the routines at <a href="49570.html">Draw_1UP</a> and <a href="49612.html">Draw_2UP</a>.
 </div>
 <div class="paragraph">
-Draws every piece of a fighter's frame. See <a href="50380.html">Frame_0</a> for the format.
+Draws every piece of a fighter's frame. See <a href="50380.html">Graphics_FighterFrames</a> for the format.
 </div>
 </div>
 <table class="input">
@@ -199,6 +199,16 @@ Draws every piece of a fighter's frame. See <a href="50380.html">Frame_0</a> for
 <td class="instruction">INC HL</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="50020"></span>
+<div class="comments">
+<div class="paragraph">
+Each pass draws one piece of the fighter.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Draw_Frame_Loop</td>
 <td class="address-2"><span id="50020"></span>50020</td>
 <td class="instruction">PUSH DE</td>
@@ -251,8 +261,8 @@ Next: <a href="50030.html">50030</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/C34F.html">Switch to hexadecimal</a>.</div>

@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Way Of The Exploding Fist: Routine at 37072. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/37072.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/37072.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/90D0.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/90D0.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/37072.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/90D0.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Routine at 37072"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/37072.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/90D0.html"
 }
 ]
 }
@@ -300,6 +300,16 @@ This is a rest, so wait without making a sound.
 <td class="comment-1" rowspan="1">Set a counter of 2804.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="37126"></span>
+<div class="comments">
+<div class="paragraph">
+A rest always lasts for the same time, as the length of the note isn't used.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Intro_Music_Delay</td>
 <td class="address-2"><span id="37126"></span>37126</td>
 <td class="instruction">DEC BC</td>
@@ -354,6 +364,16 @@ Play the note, by turning the speaker on and off. The pitch is how long to wait 
 <td class="instruction">OUT (254),A</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="37137"></span>
+<div class="comments">
+<div class="paragraph">
+The speaker is on for the whole of this delay. A longer delay makes a lower note.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Intro_Music_On_Delay</td>
 <td class="address-2"><span id="37137"></span>37137</td>
 <td class="instruction">DEC BC</td>
@@ -395,6 +415,16 @@ Play the note, by turning the speaker on and off. The pitch is how long to wait 
 <td class="asm-label"></td>
 <td class="address-1"><span id="37146"></span>37146</td>
 <td class="instruction">PUSH BC</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="37147"></span>
+<div class="comments">
+<div class="paragraph">
+The speaker is off for just as long as it was on.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Intro_Music_Off_Delay</td>
@@ -777,8 +807,8 @@ Next: <a href="37376.html">37376</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/90D0.html">Switch to hexadecimal</a>.</div>

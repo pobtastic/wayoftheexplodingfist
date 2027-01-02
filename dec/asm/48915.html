@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Way Of The Exploding Fist: Routine at 48915. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/48915.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/48915.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/BF13.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/BF13.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/48915.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/BF13.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Routine at 48915"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/48915.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/BF13.html"
 }
 ]
 }
@@ -111,7 +111,7 @@ Redraws both fighters. If they're close together then they're drawn together in 
 <td class="asm-label">Draw_Sprites</td>
 <td class="address-2"><span id="48915"></span>48915</td>
 <td class="instruction">LD A,(43602)</td>
-<td class="comment-1" rowspan="4">Copy player 2's frame number to *<a href="50213.html">Player_2_Frame</a>.</td>
+<td class="comment-1" rowspan="4">Copy 2UP's frame number to *<a href="50213.html">2UP_Frame</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -132,7 +132,7 @@ Redraws both fighters. If they're close together then they're drawn together in 
 <td class="asm-label"></td>
 <td class="address-1"><span id="48924"></span>48924</td>
 <td class="instruction">LD A,(43609)</td>
-<td class="comment-1" rowspan="2">Copy player 2's horizontal position to *<a href="50205.html">Player_2_Horizontal</a>.</td>
+<td class="comment-1" rowspan="2">Copy 2UP's horizontal position to *<a href="50205.html">2UP_Horizontal</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -143,7 +143,7 @@ Redraws both fighters. If they're close together then they're drawn together in 
 <td class="asm-label"></td>
 <td class="address-1"><span id="48930"></span>48930</td>
 <td class="instruction">LD A,(43608)</td>
-<td class="comment-1" rowspan="2">Copy player 2's vertical position to *<a href="50206.html">Player_2_Vertical</a>.</td>
+<td class="comment-1" rowspan="2">Copy 2UP's vertical position to *<a href="50206.html">2UP_Vertical</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -154,7 +154,7 @@ Redraws both fighters. If they're close together then they're drawn together in 
 <td class="asm-label"></td>
 <td class="address-1"><span id="48936"></span>48936</td>
 <td class="instruction">LD A,(43607)</td>
-<td class="comment-1" rowspan="2">Copy *<a href="43585.html#43607">2UP_Direction</a> to *<a href="50208.html">Player_2_Direction</a> for <a href="49612.html">Draw_Player_2</a>.</td>
+<td class="comment-1" rowspan="2">Copy *<a href="43585.html#43607">2UP_Direction</a> to *<a href="50208.html">2UP_Drawn_Direction</a> for <a href="49612.html">Draw_2UP</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -165,7 +165,7 @@ Redraws both fighters. If they're close together then they're drawn together in 
 <td class="asm-label"></td>
 <td class="address-1"><span id="48942"></span>48942</td>
 <td class="instruction">LD A,(43538)</td>
-<td class="comment-1" rowspan="4">Copy player 1's frame number to *<a href="50211.html">Player_1_Frame</a>.</td>
+<td class="comment-1" rowspan="4">Copy 1UP's frame number to *<a href="50211.html">1UP_Frame</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -186,7 +186,7 @@ Redraws both fighters. If they're close together then they're drawn together in 
 <td class="asm-label"></td>
 <td class="address-1"><span id="48951"></span>48951</td>
 <td class="instruction">LD A,(43545)</td>
-<td class="comment-1" rowspan="2">Copy player 1's horizontal position to *<a href="50203.html">Player_1_Horizontal</a>.</td>
+<td class="comment-1" rowspan="2">Copy 1UP's horizontal position to *<a href="50203.html">1UP_Horizontal</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -197,7 +197,7 @@ Redraws both fighters. If they're close together then they're drawn together in 
 <td class="asm-label"></td>
 <td class="address-1"><span id="48957"></span>48957</td>
 <td class="instruction">LD A,(43544)</td>
-<td class="comment-1" rowspan="2">Copy player 1's vertical position to *<a href="50204.html">Player_1_Vertical</a>.</td>
+<td class="comment-1" rowspan="2">Copy 1UP's vertical position to *<a href="50204.html">1UP_Vertical</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -208,7 +208,7 @@ Redraws both fighters. If they're close together then they're drawn together in 
 <td class="asm-label"></td>
 <td class="address-1"><span id="48963"></span>48963</td>
 <td class="instruction">LD A,(43543)</td>
-<td class="comment-1" rowspan="2">Copy *<a href="43526.html#43543">1UP_Direction</a> to *<a href="50207.html">Player_1_Direction</a> for <a href="49570.html">Draw_Player_1</a>.</td>
+<td class="comment-1" rowspan="2">Copy *<a href="43526.html#43543">1UP_Direction</a> to *<a href="50207.html">1UP_Drawn_Direction</a> for <a href="49570.html">Draw_1UP</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -229,7 +229,7 @@ Turn each frame number into the address of its graphics.
 <td class="asm-label">Draw_Sprites_Frames</td>
 <td class="address-1"><span id="48969"></span>48969</td>
 <td class="instruction">LD HL,(50211)</td>
-<td class="comment-1" rowspan="5">Index player 1's frame in <a href="50240.html">Frame_Table</a>.</td>
+<td class="comment-1" rowspan="5">Index 1UP's frame in <a href="50240.html">Frame_Table</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -255,7 +255,7 @@ Turn each frame number into the address of its graphics.
 <td class="asm-label"></td>
 <td class="address-1"><span id="48980"></span>48980</td>
 <td class="instruction">LD E,(HL)</td>
-<td class="comment-1" rowspan="6">Turn the word into the address of the frame, and write it to *<a href="50216.html">Player_1_Frame_Address</a>.</td>
+<td class="comment-1" rowspan="6">Turn the word into the address of the frame, and write it to *<a href="50216.html">1UP_Frame_Address</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -286,7 +286,7 @@ Turn each frame number into the address of its graphics.
 <td class="asm-label"></td>
 <td class="address-1"><span id="48990"></span>48990</td>
 <td class="instruction">LD HL,(50213)</td>
-<td class="comment-1" rowspan="5">Index player 2's frame in the same table.</td>
+<td class="comment-1" rowspan="5">Index 2UP's frame in the same table.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -312,7 +312,7 @@ Turn each frame number into the address of its graphics.
 <td class="asm-label"></td>
 <td class="address-1"><span id="49001"></span>49001</td>
 <td class="instruction">LD E,(HL)</td>
-<td class="comment-1" rowspan="6">Turn the word into the address of the frame, and write it to *<a href="50218.html">Player_2_Frame_Address</a>.</td>
+<td class="comment-1" rowspan="6">Turn the word into the address of the frame, and write it to *<a href="50218.html">2UP_Frame_Address</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -353,7 +353,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label">Draw_Sprites_Boxes</td>
 <td class="address-1"><span id="49011"></span>49011</td>
 <td class="instruction">LD A,(50203)</td>
-<td class="comment-1" rowspan="5">Compare player 1's left edge with where it was last time.</td>
+<td class="comment-1" rowspan="5">Compare 1UP's left edge with where it was last time.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -379,7 +379,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="49022"></span>49022</td>
 <td class="instruction">LD A,D</td>
-<td class="comment-1" rowspan="2">Write whichever is further left to *<a href="50228.html">Player_1_Edge_Left</a>.</td>
+<td class="comment-1" rowspan="2">Write whichever is further left to *<a href="50228.html">1UP_Edge_Left</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -390,13 +390,13 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="49026"></span>49026</td>
 <td class="instruction">LD IX,(50216)</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at player 1's frame.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at 1UP's frame.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49030"></span>49030</td>
 <td class="instruction">LD D,(IX+1)</td>
-<td class="comment-1" rowspan="7">Add the width of the frame to get player 1's right edge, and compare it with where it was last time.</td>
+<td class="comment-1" rowspan="7">Add the width of the frame to get 1UP's right edge, and compare it with where it was last time.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -432,7 +432,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="49045"></span>49045</td>
 <td class="instruction">LD A,E</td>
-<td class="comment-1" rowspan="2">Write whichever is further right to *<a href="50229.html">Player_1_Edge_Right</a>.</td>
+<td class="comment-1" rowspan="2">Write whichever is further right to *<a href="50229.html">1UP_Edge_Right</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -443,7 +443,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="49049"></span>49049</td>
 <td class="instruction">LD A,(50204)</td>
-<td class="comment-1" rowspan="5">Compare player 1's upper edge with where it was last time.</td>
+<td class="comment-1" rowspan="5">Compare 1UP's upper edge with where it was last time.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -469,7 +469,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="49060"></span>49060</td>
 <td class="instruction">LD A,D</td>
-<td class="comment-1" rowspan="2">Write whichever is higher up to *<a href="50230.html">Player_1_Top</a>.</td>
+<td class="comment-1" rowspan="2">Write whichever is higher up to *<a href="50230.html">1UP_Top</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -480,7 +480,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="49064"></span>49064</td>
 <td class="instruction">LD D,(IX+2)</td>
-<td class="comment-1" rowspan="7">Add the height of the frame to get player 1's lower edge, and compare it with where it was last time.</td>
+<td class="comment-1" rowspan="7">Add the height of the frame to get 1UP's lower edge, and compare it with where it was last time.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -516,7 +516,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="49079"></span>49079</td>
 <td class="instruction">LD A,E</td>
-<td class="comment-1" rowspan="3">Ignore the result, and write 190 to *<a href="50231.html">Player_1_Bottom</a>.</td>
+<td class="comment-1" rowspan="3">Ignore the result, and write 190 to *<a href="50231.html">1UP_Bottom</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -532,7 +532,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="49085"></span>49085</td>
 <td class="instruction">LD A,(50205)</td>
-<td class="comment-1" rowspan="5">Compare player 2's left edge with where it was last time.</td>
+<td class="comment-1" rowspan="5">Compare 2UP's left edge with where it was last time.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -558,7 +558,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="49096"></span>49096</td>
 <td class="instruction">LD A,D</td>
-<td class="comment-1" rowspan="2">Write whichever is further left to *<a href="50232.html">Player_2_Edge_Left</a>.</td>
+<td class="comment-1" rowspan="2">Write whichever is further left to *<a href="50232.html">2UP_Edge_Left</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -569,13 +569,13 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="49100"></span>49100</td>
 <td class="instruction">LD IY,(50218)</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at player 2's frame.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at 2UP's frame.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49104"></span>49104</td>
 <td class="instruction">LD D,(IY+1)</td>
-<td class="comment-1" rowspan="7">Add the width of the frame to get player 2's right edge, and compare it with where it was last time.</td>
+<td class="comment-1" rowspan="7">Add the width of the frame to get 2UP's right edge, and compare it with where it was last time.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -611,7 +611,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="49119"></span>49119</td>
 <td class="instruction">LD A,E</td>
-<td class="comment-1" rowspan="2">Write whichever is further right to *<a href="50233.html">Player_2_Edge_Right</a>.</td>
+<td class="comment-1" rowspan="2">Write whichever is further right to *<a href="50233.html">2UP_Edge_Right</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -622,7 +622,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="49123"></span>49123</td>
 <td class="instruction">LD A,(50206)</td>
-<td class="comment-1" rowspan="5">Compare player 2's upper edge with where it was last time.</td>
+<td class="comment-1" rowspan="5">Compare 2UP's upper edge with where it was last time.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -648,7 +648,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="49134"></span>49134</td>
 <td class="instruction">LD A,D</td>
-<td class="comment-1" rowspan="2">Write whichever is higher up to *<a href="50234.html">Player_2_Top</a>.</td>
+<td class="comment-1" rowspan="2">Write whichever is higher up to *<a href="50234.html">2UP_Top</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -659,7 +659,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="49138"></span>49138</td>
 <td class="instruction">LD D,(IY+2)</td>
-<td class="comment-1" rowspan="7">Add the height of the frame to get player 2's lower edge, and compare it with where it was last time.</td>
+<td class="comment-1" rowspan="7">Add the height of the frame to get 2UP's lower edge, and compare it with where it was last time.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -695,7 +695,7 @@ Build the box around each fighter now and where it stood last time. Each lower e
 <td class="asm-label"></td>
 <td class="address-1"><span id="49153"></span>49153</td>
 <td class="instruction">LD A,E</td>
-<td class="comment-1" rowspan="3">Ignore the result, and write 190 to *<a href="50235.html">Player_2_Bottom</a>.</td>
+<td class="comment-1" rowspan="3">Ignore the result, and write 190 to *<a href="50235.html">2UP_Bottom</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -721,7 +721,7 @@ Remember where both fighters are for the next draw.
 <td class="asm-label">Draw_Sprites_Save_Edges</td>
 <td class="address-1"><span id="49159"></span>49159</td>
 <td class="instruction">LD A,(50203)</td>
-<td class="comment-1" rowspan="5">Save player 1's left and right edges.</td>
+<td class="comment-1" rowspan="5">Save 1UP's left and right edges.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -747,7 +747,7 @@ Remember where both fighters are for the next draw.
 <td class="asm-label"></td>
 <td class="address-1"><span id="49172"></span>49172</td>
 <td class="instruction">LD A,(50204)</td>
-<td class="comment-1" rowspan="5">Save player 1's upper and lower edges.</td>
+<td class="comment-1" rowspan="5">Save 1UP's upper and lower edges.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -773,7 +773,7 @@ Remember where both fighters are for the next draw.
 <td class="asm-label"></td>
 <td class="address-1"><span id="49185"></span>49185</td>
 <td class="instruction">LD A,(50205)</td>
-<td class="comment-1" rowspan="5">Save player 2's left and right edges.</td>
+<td class="comment-1" rowspan="5">Save 2UP's left and right edges.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -799,7 +799,7 @@ Remember where both fighters are for the next draw.
 <td class="asm-label"></td>
 <td class="address-1"><span id="49198"></span>49198</td>
 <td class="instruction">LD A,(50206)</td>
-<td class="comment-1" rowspan="5">Save player 2's upper and lower edges.</td>
+<td class="comment-1" rowspan="5">Save 2UP's upper and lower edges.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -835,7 +835,7 @@ See if the fighters are close enough to be drawn together. Positions are in unit
 <td class="asm-label">Draw_Sprites_Shared_Box</td>
 <td class="address-1"><span id="49211"></span>49211</td>
 <td class="instruction">LD A,(50228)</td>
-<td class="comment-1" rowspan="6">Jump to <a href="49409.html">Draw_Sprites_Separately</a> if player 2's right edge plus 11 is still left of player 1.</td>
+<td class="comment-1" rowspan="6">Jump to <a href="49409.html">Draw_Sprites_Separately</a> if 2UP's right edge plus 11 is still left of 1UP.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -866,7 +866,7 @@ See if the fighters are close enough to be drawn together. Positions are in unit
 <td class="asm-label"></td>
 <td class="address-1"><span id="49224"></span>49224</td>
 <td class="instruction">LD A,(50232)</td>
-<td class="comment-1" rowspan="6">Jump to <a href="49409.html">Draw_Sprites_Separately</a> if player 1's right edge plus 11 is still left of player 2.</td>
+<td class="comment-1" rowspan="6">Jump to <a href="49409.html">Draw_Sprites_Separately</a> if 1UP's right edge plus 11 is still left of 2UP.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -923,7 +923,7 @@ See if the fighters are close enough to be drawn together. Positions are in unit
 <td class="asm-label"></td>
 <td class="address-1"><span id="49248"></span>49248</td>
 <td class="instruction">LD A,D</td>
-<td class="comment-1" rowspan="2">Write whichever is further left to *<a href="50228.html">Player_1_Edge_Left</a>.</td>
+<td class="comment-1" rowspan="2">Write whichever is further left to *<a href="50228.html">1UP_Edge_Left</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -960,7 +960,7 @@ See if the fighters are close enough to be drawn together. Positions are in unit
 <td class="asm-label"></td>
 <td class="address-1"><span id="49263"></span>49263</td>
 <td class="instruction">LD A,E</td>
-<td class="comment-1" rowspan="2">Write whichever is further right to *<a href="50229.html">Player_1_Edge_Right</a>.</td>
+<td class="comment-1" rowspan="2">Write whichever is further right to *<a href="50229.html">1UP_Edge_Right</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -997,7 +997,7 @@ See if the fighters are close enough to be drawn together. Positions are in unit
 <td class="asm-label"></td>
 <td class="address-1"><span id="49278"></span>49278</td>
 <td class="instruction">LD A,D</td>
-<td class="comment-1" rowspan="2">Write whichever is higher up to *<a href="50230.html">Player_1_Top</a>.</td>
+<td class="comment-1" rowspan="2">Write whichever is higher up to *<a href="50230.html">1UP_Top</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1034,7 +1034,7 @@ See if the fighters are close enough to be drawn together. Positions are in unit
 <td class="asm-label"></td>
 <td class="address-1"><span id="49293"></span>49293</td>
 <td class="instruction">LD A,E</td>
-<td class="comment-1" rowspan="2">Write whichever is lower down to *<a href="50231.html">Player_1_Bottom</a>.</td>
+<td class="comment-1" rowspan="2">Write whichever is lower down to *<a href="50231.html">1UP_Bottom</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1205,7 +1205,7 @@ See if the fighters are close enough to be drawn together. Positions are in unit
 <td class="asm-label"></td>
 <td class="address-1"><span id="49362"></span>49362</td>
 <td class="instruction">LD A,(50215)</td>
-<td class="comment-1" rowspan="3">Jump to <a href="48915.html#49378">Draw_Sprites_Player_One_On_Top</a> if *<a href="50215.html">Draw_Order</a> is zero.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="48915.html#49378">Draw_Sprites_1UP_On_Top</a> if *<a href="50215.html">Draw_Order</a> is zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1215,18 +1215,18 @@ See if the fighters are close enough to be drawn together. Positions are in unit
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49366"></span>49366</td>
-<td class="instruction">JP Z,<a href="48915.html#49378">Draw_Sprites_Player_One_On_Top</a></td>
+<td class="instruction">JP Z,<a href="48915.html#49378">Draw_Sprites_1UP_On_Top</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49369"></span>49369</td>
-<td class="instruction">CALL <a href="49570.html">Draw_Player_1</a></td>
-<td class="comment-1" rowspan="2">Draw player 1 and then player 2, so player 2 is on top.</td>
+<td class="instruction">CALL <a href="49570.html">Draw_1UP</a></td>
+<td class="comment-1" rowspan="2">Draw 1UP and then 2UP, so 2UP is on top.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49372"></span>49372</td>
-<td class="instruction">CALL <a href="49612.html">Draw_Player_2</a></td>
+<td class="instruction">CALL <a href="49612.html">Draw_2UP</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1239,21 +1239,21 @@ See if the fighters are close enough to be drawn together. Positions are in unit
 <span id="49378"></span>
 <div class="comments">
 <div class="paragraph">
-Player 1 is on top.
+1UP is on top.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Draw_Sprites_Player_One_On_Top</td>
+<td class="asm-label">Draw_Sprites_1UP_On_Top</td>
 <td class="address-2"><span id="49378"></span>49378</td>
-<td class="instruction">CALL <a href="49612.html">Draw_Player_2</a></td>
-<td class="comment-1" rowspan="2">Draw player 2 and then player 1.</td>
+<td class="instruction">CALL <a href="49612.html">Draw_2UP</a></td>
+<td class="comment-1" rowspan="2">Draw 2UP and then 1UP.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49381"></span>49381</td>
-<td class="instruction">CALL <a href="49570.html">Draw_Player_1</a></td>
+<td class="instruction">CALL <a href="49570.html">Draw_1UP</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -1342,8 +1342,8 @@ Next: <a href="49409.html">49409</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/BF13.html">Switch to hexadecimal</a>.</div>

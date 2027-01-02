@@ -410,7 +410,7 @@ Set the keyboard controls for the player back to the defaults.
 <td class="asm-label">Game_Controls_Set_Default</td>
 <td class="address-2"><span id="8d57"></span>8D57</td>
 <td class="instruction">LD HL,($8E69)</td>
-<td class="comment-1" rowspan="4">Compare *<a href="8E69.html">Current_Player_Settings</a> with <a href="8BD2.html">Player_1_Controls</a>.</td>
+<td class="comment-1" rowspan="4">Compare *<a href="8E69.html">Current_Player_Settings</a> with <a href="8BD2.html">1UP_Controls</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -431,13 +431,13 @@ Set the keyboard controls for the player back to the defaults.
 <td class="asm-label"></td>
 <td class="address-1"><span id="8d60"></span>8D60</td>
 <td class="instruction">JP NZ,<a href="8CDB.html#8d6c">Game_Controls_Set_Default_2UP</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="8CDB.html#8d6c">Game_Controls_Set_Default_2UP</a> if this is for player 2.</td>
+<td class="comment-1" rowspan="1">Jump to <a href="8CDB.html#8d6c">Game_Controls_Set_Default_2UP</a> if this is for 2UP.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8d63"></span>8D63</td>
 <td class="instruction">LD HL,$8BFA</td>
-<td class="comment-1" rowspan="2">Write <a href="8BFA.html">1UP_Default_Keys</a> to *<a href="8BD2.html">Player_1_Controls</a>.</td>
+<td class="comment-1" rowspan="2">Write <a href="8BFA.html">1UP_Default_Keys</a> to *<a href="8BD2.html">1UP_Controls</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -455,7 +455,7 @@ Set the keyboard controls for the player back to the defaults.
 <span id="8d6c"></span>
 <div class="comments">
 <div class="paragraph">
-Player 2 is being altered, so restore their default keys instead.
+2UP is being altered, so restore their default keys instead.
 </div>
 </div>
 </td>
@@ -464,7 +464,7 @@ Player 2 is being altered, so restore their default keys instead.
 <td class="asm-label">Game_Controls_Set_Default_2UP</td>
 <td class="address-2"><span id="8d6c"></span>8D6C</td>
 <td class="instruction">LD HL,$8C0C</td>
-<td class="comment-1" rowspan="2">Write <a href="8C0C.html">2UP_Default_Keys</a> to *<a href="8BE6.html">Player_2_Controls</a>.</td>
+<td class="comment-1" rowspan="2">Write <a href="8C0C.html">2UP_Default_Keys</a> to *<a href="8BE6.html">2UP_Controls</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -619,8 +619,8 @@ Next: <a href="8D99.html">8D99</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/36059.html">Switch to decimal</a>.</div>

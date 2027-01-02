@@ -112,7 +112,7 @@ Draws each fighter in the fighter buffer on their own, as they're too far apart 
 <span id="c101"></span>
 <div class="comments">
 <div class="paragraph">
-Draw player 1.
+Draw 1UP.
 </div>
 </div>
 </td>
@@ -121,7 +121,7 @@ Draw player 1.
 <td class="asm-label">Draw_Sprites_Separately</td>
 <td class="address-2"><span id="c101"></span>C101</td>
 <td class="instruction">LD A,($C434)</td>
-<td class="comment-1" rowspan="8">Leave the fighter buffer width in <span class="register">H</span>. It's player 1's width divided by 04, with 02 added.</td>
+<td class="comment-1" rowspan="8">Leave the fighter buffer width in <span class="register">H</span>. It's 1UP's width divided by 04, with 02 added.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -173,7 +173,7 @@ Draw player 1.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c116"></span>C116</td>
 <td class="instruction">LD A,($C436)</td>
-<td class="comment-1" rowspan="6">Write player 1's height to *<a href="C409.html">FighterBuffer_Height</a>, and leave it in <span class="register">L</span>.</td>
+<td class="comment-1" rowspan="6">Write 1UP's height to *<a href="C409.html">FighterBuffer_Height</a>, and leave it in <span class="register">L</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -259,8 +259,8 @@ Draw player 1.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c136"></span>C136</td>
-<td class="instruction">CALL <a href="C1A2.html">Draw_Player_1</a></td>
-<td class="comment-1" rowspan="1">Call <a href="C1A2.html">Draw_Player_1</a>.</td>
+<td class="instruction">CALL <a href="C1A2.html">Draw_1UP</a></td>
+<td class="comment-1" rowspan="1">Call <a href="C1A2.html">Draw_1UP</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -325,7 +325,7 @@ Draw player 1.
 <span id="c151"></span>
 <div class="comments">
 <div class="paragraph">
-Now do the same for player 2.
+Now do the same for 2UP.
 </div>
 </div>
 </td>
@@ -334,7 +334,7 @@ Now do the same for player 2.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c151"></span>C151</td>
 <td class="instruction">LD A,($C438)</td>
-<td class="comment-1" rowspan="8">Leave the fighter buffer width in <span class="register">H</span>. It's player 2's width divided by 04, with 02 added.</td>
+<td class="comment-1" rowspan="8">Leave the fighter buffer width in <span class="register">H</span>. It's 2UP's width divided by 04, with 02 added.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -386,7 +386,7 @@ Now do the same for player 2.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c166"></span>C166</td>
 <td class="instruction">LD A,($C43A)</td>
-<td class="comment-1" rowspan="6">Write player 2's height to *<a href="C409.html">FighterBuffer_Height</a>, and leave it in <span class="register">L</span>.</td>
+<td class="comment-1" rowspan="6">Write 2UP's height to *<a href="C409.html">FighterBuffer_Height</a>, and leave it in <span class="register">L</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -472,8 +472,8 @@ Now do the same for player 2.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c186"></span>C186</td>
-<td class="instruction">CALL <a href="C1CC.html">Draw_Player_2</a></td>
-<td class="comment-1" rowspan="1">Call <a href="C1CC.html">Draw_Player_2</a>.</td>
+<td class="instruction">CALL <a href="C1CC.html">Draw_2UP</a></td>
+<td class="comment-1" rowspan="1">Call <a href="C1CC.html">Draw_2UP</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -552,8 +552,8 @@ Next: <a href="C1A2.html">C1A2</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/49409.html">Switch to decimal</a>.</div>

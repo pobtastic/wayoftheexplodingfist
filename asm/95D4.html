@@ -784,6 +784,16 @@ Copy nine pairs of bytes for this frame to <a href="AA06.html#aa1a">1UP_Unused_S
 <td class="instruction">LD ($9744),A</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="9671"></span>
+<div class="comments">
+<div class="paragraph">
+Each pass copies one pair. The values for a frame are 3B bytes apart, as there are 3B frames.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Advance_Animation_Copy_Loop</td>
 <td class="address-2"><span id="9671"></span>9671</td>
 <td class="instruction">LD B,$39</td>
@@ -1492,6 +1502,16 @@ Start a new animation. <span class="register">HL</span> points to the next anima
 <td class="instruction">LD (HL),A</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="9717"></span>
+<div class="comments">
+<div class="paragraph">
+The number of steps left is ready for either direction.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Start_Animation_Set_Total</td>
 <td class="address-2"><span id="9717"></span>9717</td>
 <td class="instruction">INC HL</td>
@@ -1556,6 +1576,16 @@ The nine pairs are in three groups. Swap the first and last pair of each group. 
 <td class="address-1"><span id="9725"></span>9725</td>
 <td class="instruction">LD C,$04</td>
 <td class="comment-1" rowspan="1">The last pair of each group is 04 bytes after the first.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9727"></span>
+<div class="comments">
+<div class="paragraph">
+Each pass swaps one group. The middle pair of the group stays where it is.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Swap_Pairs_Loop</td>
@@ -1718,8 +1748,8 @@ Next: <a href="9745.html">9745</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/38356.html">Switch to decimal</a>.</div>

@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Way Of The Exploding Fist: Routine at 34819. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/34819.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/34819.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8803.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8803.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/34819.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8803.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Routine at 34819"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/34819.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8803.html"
 }
 ]
 }
@@ -177,6 +177,16 @@ The graphic isn't shifted.
 <td class="instruction">LD (35594),A</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="34839"></span>
+<div class="comments">
+<div class="paragraph">
+Every graphic starts with the same shading, so clear the flag.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Draw_Graphic_Width</td>
 <td class="address-2"><span id="34839"></span>34839</td>
 <td class="instruction">LD A,0</td>
@@ -241,6 +251,16 @@ The graphic isn't shifted.
 <td class="instruction">LD (35612),A</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="34866"></span>
+<div class="comments">
+<div class="paragraph">
+The widths are ready, so move past the width byte to the scanlines.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Draw_Graphic_First_Scanline</td>
 <td class="address-2"><span id="34866"></span>34866</td>
 <td class="instruction">INC HL</td>
@@ -268,8 +288,8 @@ Next: <a href="34867.html">34867</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/8803.html">Switch to hexadecimal</a>.</div>

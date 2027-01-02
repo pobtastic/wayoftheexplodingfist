@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Way Of The Exploding Fist: Routine at 35615. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/35615.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/35615.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8B1F.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8B1F.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/35615.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8B1F.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Routine at 35615"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/35615.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8B1F.html"
 }
 ]
 }
@@ -129,18 +129,18 @@ Reads the keys or joystick a player is using.
 <td class="asm-label">Read_Controls</td>
 <td class="address-2"><span id="35615"></span>35615</td>
 <td class="instruction">CP 1</td>
-<td class="comment-1" rowspan="2">Jump to <a href="35615.html#35626">Read_Controls_Player_Two</a> if this is for player 2.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="35615.html#35626">Read_Controls_2UP</a> if this is for 2UP.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="35617"></span>35617</td>
-<td class="instruction">JP NZ,<a href="35615.html#35626">Read_Controls_Player_Two</a></td>
+<td class="instruction">JP NZ,<a href="35615.html#35626">Read_Controls_2UP</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="35620"></span>35620</td>
 <td class="instruction">LD HL,(35794)</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at player 1's controls, using *<a href="35794.html">Player_1_Controls</a>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at 1UP's controls, using *<a href="35794.html">1UP_Controls</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -153,16 +153,16 @@ Reads the keys or joystick a player is using.
 <span id="35626"></span>
 <div class="comments">
 <div class="paragraph">
-Player 2 has their own controls.
+2UP has their own controls.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Read_Controls_Player_Two</td>
+<td class="asm-label">Read_Controls_2UP</td>
 <td class="address-2"><span id="35626"></span>35626</td>
 <td class="instruction">LD HL,(35814)</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at player 2's controls, using *<a href="35814.html">Player_2_Controls</a>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at 2UP's controls, using *<a href="35814.html">2UP_Controls</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -273,10 +273,20 @@ Test each control in turn. The diagonals have their own keys, which set two bits
 <td class="comment-1" rowspan="1">Set bit 0.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="35662"></span>
+<div class="comments">
+<div class="paragraph">
+The keys for the diagonals come between the keys for the directions they're made from.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Read_Controls_Up_Right</td>
 <td class="address-2"><span id="35662"></span>35662</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="4">Move on to the next control. Jump to <a href="35615.html#35674">Read_Controls_Right</a> if "up and right" isn't pressed.</td>
+<td class="comment-1" rowspan="2">Move on to the next control.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -287,6 +297,7 @@ Test each control in turn. The diagonals have their own keys, which set two bits
 <td class="asm-label"></td>
 <td class="address-1"><span id="35664"></span>35664</td>
 <td class="instruction">CALL <a href="35615.html#35752">Test_Control</a></td>
+<td class="comment-1" rowspan="2">Jump to <a href="35615.html#35674">Read_Controls_Right</a> if "up and right" isn't pressed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -305,10 +316,20 @@ Test each control in turn. The diagonals have their own keys, which set two bits
 <td class="instruction">SET 3,C</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="35674"></span>
+<div class="comments">
+<div class="paragraph">
+This is on its own, so it only sets one bit.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Read_Controls_Right</td>
 <td class="address-2"><span id="35674"></span>35674</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="4">Move on to the next control. Jump to <a href="35615.html#35684">Read_Controls_Down_Right</a> if "right" isn't pressed.</td>
+<td class="comment-1" rowspan="2">Move on to the next control.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -319,6 +340,7 @@ Test each control in turn. The diagonals have their own keys, which set two bits
 <td class="asm-label"></td>
 <td class="address-1"><span id="35676"></span>35676</td>
 <td class="instruction">CALL <a href="35615.html#35752">Test_Control</a></td>
+<td class="comment-1" rowspan="2">Jump to <a href="35615.html#35684">Read_Controls_Down_Right</a> if "right" isn't pressed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -332,10 +354,20 @@ Test each control in turn. The diagonals have their own keys, which set two bits
 <td class="comment-1" rowspan="1">Set bit 3.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="35684"></span>
+<div class="comments">
+<div class="paragraph">
+This is the same as holding "down" and "right" together.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Read_Controls_Down_Right</td>
 <td class="address-2"><span id="35684"></span>35684</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="4">Move on to the next control. Jump to <a href="35615.html#35696">Read_Controls_Down</a> if "down and right" isn't pressed.</td>
+<td class="comment-1" rowspan="2">Move on to the next control.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -346,6 +378,7 @@ Test each control in turn. The diagonals have their own keys, which set two bits
 <td class="asm-label"></td>
 <td class="address-1"><span id="35686"></span>35686</td>
 <td class="instruction">CALL <a href="35615.html#35752">Test_Control</a></td>
+<td class="comment-1" rowspan="2">Jump to <a href="35615.html#35696">Read_Controls_Down</a> if "down and right" isn't pressed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -364,10 +397,20 @@ Test each control in turn. The diagonals have their own keys, which set two bits
 <td class="instruction">SET 3,C</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="35696"></span>
+<div class="comments">
+<div class="paragraph">
+This is the key for crouching.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Read_Controls_Down</td>
 <td class="address-2"><span id="35696"></span>35696</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="4">Move on to the next control. Jump to <a href="35615.html#35706">Read_Controls_Down_Left</a> if "down" isn't pressed.</td>
+<td class="comment-1" rowspan="2">Move on to the next control.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -378,6 +421,7 @@ Test each control in turn. The diagonals have their own keys, which set two bits
 <td class="asm-label"></td>
 <td class="address-1"><span id="35698"></span>35698</td>
 <td class="instruction">CALL <a href="35615.html#35752">Test_Control</a></td>
+<td class="comment-1" rowspan="2">Jump to <a href="35615.html#35706">Read_Controls_Down_Left</a> if "down" isn't pressed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -391,10 +435,20 @@ Test each control in turn. The diagonals have their own keys, which set two bits
 <td class="comment-1" rowspan="1">Set bit 1.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="35706"></span>
+<div class="comments">
+<div class="paragraph">
+This is the same as holding "down" and "left" together.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Read_Controls_Down_Left</td>
 <td class="address-2"><span id="35706"></span>35706</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="4">Move on to the next control. Jump to <a href="35615.html#35718">Read_Controls_Left</a> if "down and left" isn't pressed.</td>
+<td class="comment-1" rowspan="2">Move on to the next control.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -405,6 +459,7 @@ Test each control in turn. The diagonals have their own keys, which set two bits
 <td class="asm-label"></td>
 <td class="address-1"><span id="35708"></span>35708</td>
 <td class="instruction">CALL <a href="35615.html#35752">Test_Control</a></td>
+<td class="comment-1" rowspan="2">Jump to <a href="35615.html#35718">Read_Controls_Left</a> if "down and left" isn't pressed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -423,10 +478,20 @@ Test each control in turn. The diagonals have their own keys, which set two bits
 <td class="instruction">SET 2,C</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="35718"></span>
+<div class="comments">
+<div class="paragraph">
+The last of the four main directions.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Read_Controls_Left</td>
 <td class="address-2"><span id="35718"></span>35718</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="4">Move on to the next control. Jump to <a href="35615.html#35728">Read_Controls_Up_Left</a> if "left" isn't pressed.</td>
+<td class="comment-1" rowspan="2">Move on to the next control.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -437,6 +502,7 @@ Test each control in turn. The diagonals have their own keys, which set two bits
 <td class="asm-label"></td>
 <td class="address-1"><span id="35720"></span>35720</td>
 <td class="instruction">CALL <a href="35615.html#35752">Test_Control</a></td>
+<td class="comment-1" rowspan="2">Jump to <a href="35615.html#35728">Read_Controls_Up_Left</a> if "left" isn't pressed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -450,10 +516,20 @@ Test each control in turn. The diagonals have their own keys, which set two bits
 <td class="comment-1" rowspan="1">Set bit 2.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="35728"></span>
+<div class="comments">
+<div class="paragraph">
+This is the same as holding "up" and "left" together.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Read_Controls_Up_Left</td>
 <td class="address-2"><span id="35728"></span>35728</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="4">Move on to the next control. Jump to <a href="35615.html#35740">Read_Controls_Fire</a> if "up and left" isn't pressed.</td>
+<td class="comment-1" rowspan="2">Move on to the next control.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -464,6 +540,7 @@ Test each control in turn. The diagonals have their own keys, which set two bits
 <td class="asm-label"></td>
 <td class="address-1"><span id="35730"></span>35730</td>
 <td class="instruction">CALL <a href="35615.html#35752">Test_Control</a></td>
+<td class="comment-1" rowspan="2">Jump to <a href="35615.html#35740">Read_Controls_Fire</a> if "up and left" isn't pressed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -482,10 +559,20 @@ Test each control in turn. The diagonals have their own keys, which set two bits
 <td class="instruction">SET 2,C</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="35740"></span>
+<div class="comments">
+<div class="paragraph">
+Fire is the last control. It can be held along with any direction.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Read_Controls_Fire</td>
 <td class="address-2"><span id="35740"></span>35740</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="4">Move on to the next control. Jump to <a href="35615.html#35750">Read_Controls_Return</a> if "fire" isn't pressed.</td>
+<td class="comment-1" rowspan="2">Move on to the next control.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -496,6 +583,7 @@ Test each control in turn. The diagonals have their own keys, which set two bits
 <td class="asm-label"></td>
 <td class="address-1"><span id="35742"></span>35742</td>
 <td class="instruction">CALL <a href="35615.html#35752">Test_Control</a></td>
+<td class="comment-1" rowspan="2">Jump to <a href="35615.html#35750">Read_Controls_Return</a> if "fire" isn't pressed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -507,6 +595,16 @@ Test each control in turn. The diagonals have their own keys, which set two bits
 <td class="address-1"><span id="35748"></span>35748</td>
 <td class="instruction">SET 4,C</td>
 <td class="comment-1" rowspan="1">Set bit 4.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="35750"></span>
+<div class="comments">
+<div class="paragraph">
+All nine controls have been tested.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Read_Controls_Return</td>
@@ -679,6 +777,16 @@ A pressed key reads as zero but a joystick reads as one, so make them match.
 <td class="comment-1" rowspan="1">Flip all of the bits, as a pressed key reads as zero.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="35789"></span>
+<div class="comments">
+<div class="paragraph">
+A control which is being pressed is now a one, for both the keyboard and the joystick.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Test_Control_Return</td>
 <td class="address-2"><span id="35789"></span>35789</td>
 <td class="instruction">AND D</td>
@@ -719,8 +827,8 @@ Next: <a href="35794.html">35794</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/8B1F.html">Switch to hexadecimal</a>.</div>

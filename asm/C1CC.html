@@ -93,7 +93,7 @@ Next: <a href="C1F6.html">C1F6</a>
 </td>
 </tr>
 </table>
-<div class="description">C1CC: Draw Player 2</div>
+<div class="description">C1CC: Draw 2UP</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -102,16 +102,16 @@ Next: <a href="C1F6.html">C1F6</a>
 Used by the routines at <a href="BF13.html">Draw_Sprites</a> and <a href="C101.html">Draw_Sprites_Separately</a>.
 </div>
 <div class="paragraph">
-Draws player 2 into the fighter buffer, using their position within it.
+Draws 2UP into the fighter buffer, using their position within it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Draw_Player_2</td>
+<td class="asm-label">Draw_2UP</td>
 <td class="address-2"><span id="c1cc"></span>C1CC</td>
 <td class="instruction">LD A,($C422)</td>
-<td class="comment-1" rowspan="2">Write *<a href="C421.html#c422">Player_2_Shading</a> to *<a href="C411.html">Frame_Shading</a>.</td>
+<td class="comment-1" rowspan="2">Write *<a href="C421.html#c422">2UP_Shading</a> to *<a href="C411.html">Frame_Shading</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -122,7 +122,7 @@ Draws player 2 into the fighter buffer, using their position within it.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c1d2"></span>C1D2</td>
 <td class="instruction">LD A,($C420)</td>
-<td class="comment-1" rowspan="2">Write *<a href="C420.html">Player_2_Direction</a> to *<a href="C410.html">Frame_Direction</a>.</td>
+<td class="comment-1" rowspan="2">Write *<a href="C420.html">2UP_Drawn_Direction</a> to *<a href="C410.html">Frame_Direction</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -133,7 +133,7 @@ Draws player 2 into the fighter buffer, using their position within it.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c1d8"></span>C1D8</td>
 <td class="instruction">LD A,($C438)</td>
-<td class="comment-1" rowspan="1">Fetch *<a href="C438.html">Player_2_Edge_Left</a>.</td>
+<td class="comment-1" rowspan="1">Fetch *<a href="C438.html">2UP_Edge_Left</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -145,7 +145,7 @@ Draws player 2 into the fighter buffer, using their position within it.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c1dd"></span>C1DD</td>
 <td class="instruction">LD D,A</td>
-<td class="comment-1" rowspan="4">Subtract this from *<a href="C41D.html">Player_2_Horizontal</a> and store the result in <span class="register">B</span>.</td>
+<td class="comment-1" rowspan="4">Subtract this from *<a href="C41D.html">2UP_Horizontal</a> and store the result in <span class="register">B</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -166,7 +166,7 @@ Draws player 2 into the fighter buffer, using their position within it.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c1e3"></span>C1E3</td>
 <td class="instruction">LD A,($C43A)</td>
-<td class="comment-1" rowspan="5">Subtract *<a href="C43A.html">Player_2_Top</a> from *<a href="C41E.html">Player_2_Vertical</a> and store the result in <span class="register">C</span>.</td>
+<td class="comment-1" rowspan="5">Subtract *<a href="C43A.html">2UP_Top</a> from *<a href="C41E.html">2UP_Vertical</a> and store the result in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -192,7 +192,7 @@ Draws player 2 into the fighter buffer, using their position within it.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c1ec"></span>C1EC</td>
 <td class="instruction">LD HL,($C42A)</td>
-<td class="comment-1" rowspan="3">Call <a href="C34F.html">Draw_Frame</a> to draw *<a href="C42A.html">Player_2_Frame_Address</a> into <a href="F730.html">Fighter_Buffer</a>.</td>
+<td class="comment-1" rowspan="3">Call <a href="C34F.html">Draw_Frame</a> to draw *<a href="C42A.html">2UP_Frame_Address</a> into <a href="F730.html">Fighter_Buffer</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -223,8 +223,8 @@ Next: <a href="C1F6.html">C1F6</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/49612.html">Switch to decimal</a>.</div>

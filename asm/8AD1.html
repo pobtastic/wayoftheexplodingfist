@@ -129,12 +129,13 @@ Shades one byte of 2UP's clothes, using a different table for alternate scanline
 <td class="asm-label">Shade_Pixels</td>
 <td class="address-2"><span id="8ad1"></span>8AD1</td>
 <td class="instruction">PUSH AF</td>
-<td class="comment-1" rowspan="4">Stash the pixel byte on the stack, and jump to <a href="8AD1.html#8ae1">Shade_Pixels_Second_Table</a> if *<a href="8AE9.html#8af3">Shading_Table_Flag</a> is zero.</td>
+<td class="comment-1" rowspan="1">Stash the pixel byte on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8ad2"></span>8AD2</td>
 <td class="instruction">LD A,($8AF3)</td>
+<td class="comment-1" rowspan="3">Jump to <a href="8AD1.html#8ae1">Shade_Pixels_Second_Table</a> if *<a href="8AE9.html#8af3">Shading_Table_Flag</a> is zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -243,8 +244,8 @@ Next: <a href="8AE9.html">8AE9</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/35537.html">Switch to decimal</a>.</div>

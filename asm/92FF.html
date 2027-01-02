@@ -170,6 +170,16 @@ Convert the time in <span class="register">HL</span>, and write the digits to th
 <td class="comment-1" rowspan="1">Point <span class="register">DE</span> at <a href="92FF.html">Time_Counter</a>.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="930f"></span>
+<div class="comments">
+<div class="paragraph">
+Each pass works out one digit.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Process_Time_Loop</td>
 <td class="address-2"><span id="930f"></span>930F</td>
 <td class="instruction">LD A,(DE)</td>
@@ -210,6 +220,16 @@ Convert the time in <span class="register">HL</span>, and write the digits to th
 <td class="address-1"><span id="9316"></span>9316</td>
 <td class="instruction">LD A,$2F</td>
 <td class="comment-1" rowspan="1">Start from the character before "0".</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9318"></span>
+<div class="comments">
+<div class="paragraph">
+The digit is the number of times the amount can be taken off.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Process_Time_Character</td>
@@ -308,8 +328,8 @@ Next: <a href="932C.html">932C</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/37631.html">Switch to decimal</a>.</div>

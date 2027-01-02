@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Way Of The Exploding Fist: Routine at 36249. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/36249.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/36249.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8D99.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8D99.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/36249.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8D99.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Routine at 36249"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/36249.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8D99.html"
 }
 ]
 }
@@ -207,7 +207,7 @@ Set that this player should use the "redefined keys" for their input.
 <td class="asm-label"></td>
 <td class="address-1"><span id="36288"></span>36288</td>
 <td class="instruction">LD (HL),E</td>
-<td class="comment-1" rowspan="3">Set their controls to <a href="35796.html">Player_1_Up</a> or <a href="35816.html">Player_2_Up</a>.</td>
+<td class="comment-1" rowspan="3">Set their controls to <a href="35796.html">1UP_Up</a> or <a href="35816.html">2UP_Up</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -233,100 +233,100 @@ Ask for each key in turn.
 <td class="asm-label"></td>
 <td class="address-1"><span id="36291"></span>36291</td>
 <td class="instruction">LD HL,36795</td>
-<td class="comment-1" rowspan="2">Point to <a href="36795.html">Text_Up</a> and call <a href="36249.html#36348">Print_Key_Loop</a>.</td>
+<td class="comment-1" rowspan="2">Point to <a href="36795.html">Text_Up</a> and call <a href="36249.html#36348">Redefine_Key</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="36294"></span>36294</td>
-<td class="instruction">CALL <a href="36249.html#36348">Print_Key_Loop</a></td>
+<td class="instruction">CALL <a href="36249.html#36348">Redefine_Key</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="36297"></span>36297</td>
 <td class="instruction">LD HL,36798</td>
-<td class="comment-1" rowspan="2">Point to <a href="36798.html">Text_Up_Right</a> and call <a href="36249.html#36348">Print_Key_Loop</a>.</td>
+<td class="comment-1" rowspan="2">Point to <a href="36798.html">Text_Up_Right</a> and call <a href="36249.html#36348">Redefine_Key</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="36300"></span>36300</td>
-<td class="instruction">CALL <a href="36249.html#36348">Print_Key_Loop</a></td>
+<td class="instruction">CALL <a href="36249.html#36348">Redefine_Key</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="36303"></span>36303</td>
 <td class="instruction">LD HL,36807</td>
-<td class="comment-1" rowspan="2">Point to <a href="36807.html">Text_Right</a> and call <a href="36249.html#36348">Print_Key_Loop</a>.</td>
+<td class="comment-1" rowspan="2">Point to <a href="36807.html">Text_Right</a> and call <a href="36249.html#36348">Redefine_Key</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="36306"></span>36306</td>
-<td class="instruction">CALL <a href="36249.html#36348">Print_Key_Loop</a></td>
+<td class="instruction">CALL <a href="36249.html#36348">Redefine_Key</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="36309"></span>36309</td>
 <td class="instruction">LD HL,36813</td>
-<td class="comment-1" rowspan="2">Point to <a href="36813.html">Text_Down_Right</a> and call <a href="36249.html#36348">Print_Key_Loop</a>.</td>
+<td class="comment-1" rowspan="2">Point to <a href="36813.html">Text_Down_Right</a> and call <a href="36249.html#36348">Redefine_Key</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="36312"></span>36312</td>
-<td class="instruction">CALL <a href="36249.html#36348">Print_Key_Loop</a></td>
+<td class="instruction">CALL <a href="36249.html#36348">Redefine_Key</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="36315"></span>36315</td>
 <td class="instruction">LD HL,36824</td>
-<td class="comment-1" rowspan="2">Point to <a href="36824.html">Text_Down</a> and call <a href="36249.html#36348">Print_Key_Loop</a>.</td>
+<td class="comment-1" rowspan="2">Point to <a href="36824.html">Text_Down</a> and call <a href="36249.html#36348">Redefine_Key</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="36318"></span>36318</td>
-<td class="instruction">CALL <a href="36249.html#36348">Print_Key_Loop</a></td>
+<td class="instruction">CALL <a href="36249.html#36348">Redefine_Key</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="36321"></span>36321</td>
 <td class="instruction">LD HL,36829</td>
-<td class="comment-1" rowspan="2">Point to <a href="36829.html">Text_Down_Left</a> and call <a href="36249.html#36348">Print_Key_Loop</a>.</td>
+<td class="comment-1" rowspan="2">Point to <a href="36829.html">Text_Down_Left</a> and call <a href="36249.html#36348">Redefine_Key</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="36324"></span>36324</td>
-<td class="instruction">CALL <a href="36249.html#36348">Print_Key_Loop</a></td>
+<td class="instruction">CALL <a href="36249.html#36348">Redefine_Key</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="36327"></span>36327</td>
 <td class="instruction">LD HL,36839</td>
-<td class="comment-1" rowspan="2">Point to <a href="36839.html">Text_Left</a> and call <a href="36249.html#36348">Print_Key_Loop</a>.</td>
+<td class="comment-1" rowspan="2">Point to <a href="36839.html">Text_Left</a> and call <a href="36249.html#36348">Redefine_Key</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="36330"></span>36330</td>
-<td class="instruction">CALL <a href="36249.html#36348">Print_Key_Loop</a></td>
+<td class="instruction">CALL <a href="36249.html#36348">Redefine_Key</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="36333"></span>36333</td>
 <td class="instruction">LD HL,36844</td>
-<td class="comment-1" rowspan="2">Point to <a href="36844.html">Text_Up_Left</a> and call <a href="36249.html#36348">Print_Key_Loop</a>.</td>
+<td class="comment-1" rowspan="2">Point to <a href="36844.html">Text_Up_Left</a> and call <a href="36249.html#36348">Redefine_Key</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="36336"></span>36336</td>
-<td class="instruction">CALL <a href="36249.html#36348">Print_Key_Loop</a></td>
+<td class="instruction">CALL <a href="36249.html#36348">Redefine_Key</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="36339"></span>36339</td>
 <td class="instruction">LD HL,36852</td>
-<td class="comment-1" rowspan="2">Point to <a href="36852.html">Text_Fire</a> and call <a href="36249.html#36348">Print_Key_Loop</a>.</td>
+<td class="comment-1" rowspan="2">Point to <a href="36852.html">Text_Fire</a> and call <a href="36249.html#36348">Redefine_Key</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="36342"></span>36342</td>
-<td class="instruction">CALL <a href="36249.html#36348">Print_Key_Loop</a></td>
+<td class="instruction">CALL <a href="36249.html#36348">Redefine_Key</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -345,7 +345,7 @@ Ask for one key, and write it to the player's redefined keys.
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_Key_Loop</td>
+<td class="asm-label">Redefine_Key</td>
 <td class="address-2"><span id="36348"></span>36348</td>
 <td class="instruction">PUSH DE</td>
 <td class="comment-1" rowspan="1">Stash the address for this key on the stack.</td>
@@ -486,6 +486,16 @@ Wait for a key to be pressed.
 <td class="address-1"><span id="36389"></span>36389</td>
 <td class="instruction">LD B,8</td>
 <td class="comment-1" rowspan="1">Set a counter for the 8 half rows of the keyboard.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="36391"></span>
+<div class="comments">
+<div class="paragraph">
+Each pass tests one half row, until a pressed key is found.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Get_Key_Loop</td>
@@ -671,8 +681,8 @@ Next: <a href="36418.html">36418</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/8D99.html">Switch to hexadecimal</a>.</div>

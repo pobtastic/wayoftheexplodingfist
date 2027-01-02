@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Way Of The Exploding Fist: Routine at 34867. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/34867.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/34867.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8833.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8833.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/34867.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8833.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Routine at 34867"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/34867.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8833.html"
 }
 ]
 }
@@ -99,7 +99,7 @@ Next: <a href="35537.html">35537</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Draws each scanline of a graphic, until a control byte of 0. See <a href="50380.html">Frame_0</a> for the format.
+Draws each scanline of a graphic, until a control byte of 0. See <a href="50380.html">Graphics_FighterFrames</a> for the format.
 </div>
 </div>
 <table class="input">
@@ -464,6 +464,16 @@ Find the scanline after this one.
 <td class="instruction">JP Z,<a href="34867.html#34977">Draw_Scanline_Shaded</a></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="34968"></span>
+<div class="comments">
+<div class="paragraph">
+Each pass shades one byte.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Draw_Scanline_Shade_Loop</td>
 <td class="address-2"><span id="34968"></span>34968</td>
 <td class="instruction">LD A,(HL)</td>
@@ -494,6 +504,16 @@ Find the scanline after this one.
 <td class="address-1"><span id="34975"></span>34975</td>
 <td class="instruction">DJNZ <a href="34867.html#34968">Draw_Scanline_Shade_Loop</a></td>
 <td class="comment-1" rowspan="1">Repeat for all of the pixel bytes.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="34977"></span>
+<div class="comments">
+<div class="paragraph">
+From here on, use the shaded copy instead of the original scanline.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Draw_Scanline_Shaded</td>
@@ -655,6 +675,16 @@ The new indent is whatever was left on the other side.
 <td class="comment-1" rowspan="1">Set bit 6, as there's an indent.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="35021"></span>
+<div class="comments">
+<div class="paragraph">
+<span class="register">A</span> now holds the new indent, so finish the control byte around it.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Draw_Scanline_Mirror_Control_Byte</td>
 <td class="address-2"><span id="35021"></span>35021</td>
 <td class="instruction">OR %10000000</td>
@@ -763,6 +793,16 @@ The new indent is whatever was left on the other side.
 <td class="instruction">JP Z,<a href="34867.html#35059">Draw_Scanline_Mirrored</a></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="35047"></span>
+<div class="comments">
+<div class="paragraph">
+The bytes are read from left to right but written from right to left, so the whole scanline is mirrored.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Draw_Scanline_Mirror_Loop</td>
 <td class="address-2"><span id="35047"></span>35047</td>
 <td class="instruction">LD A,(HL)</td>
@@ -813,6 +853,16 @@ The new indent is whatever was left on the other side.
 <td class="asm-label"></td>
 <td class="address-1"><span id="35057"></span>35057</td>
 <td class="instruction">DJNZ <a href="34867.html#35047">Draw_Scanline_Mirror_Loop</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="35059"></span>
+<div class="comments">
+<div class="paragraph">
+From here on, use the mirrored copy instead.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Draw_Scanline_Mirrored</td>
@@ -914,17 +964,19 @@ Shift the scanline right by two pixels.
 <td class="asm-label"></td>
 <td class="address-1"><span id="35087"></span>35087</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-1" rowspan="4">Stash the drawing address on the stack, point <span class="register">DE</span> at <a href="35561.html#35586">Shifted_Scanline_Pixels</a> and set <span class="register">BC</span> to the number.</td>
+<td class="comment-1" rowspan="1">Stash the drawing address on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="35088"></span>35088</td>
 <td class="instruction">LD DE,35586</td>
+<td class="comment-1" rowspan="1">Point <span class="register">DE</span> at <a href="35561.html#35586">Shifted_Scanline_Pixels</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="35091"></span>35091</td>
 <td class="instruction">LD C,A</td>
+<td class="comment-1" rowspan="2">Set <span class="register">BC</span> to the number of pixel bytes.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -959,15 +1011,26 @@ Shift the scanline right by two pixels.
 <td class="instruction">LD (35582),A</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="35105"></span>
+<div class="comments">
+<div class="paragraph">
+The empty byte added here gives the pixels somewhere to go when they're shifted off the end.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Draw_Scanline_Shift_Two_Copy</td>
 <td class="address-2"><span id="35105"></span>35105</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-1" rowspan="4">Stash the buffer address on the stack. The jump to <a href="34867.html#35162">Draw_Scanline_Shift_Unused</a> is never taken, as the number isn't zero.</td>
+<td class="comment-1" rowspan="1">Stash the buffer address on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="35106"></span>35106</td>
 <td class="instruction">LD A,C</td>
+<td class="comment-1" rowspan="3">The jump to <a href="34867.html#35162">Draw_Scanline_Shift_Unused</a> is never taken, as the number isn't zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -989,12 +1052,13 @@ Shift the scanline right by two pixels.
 <td class="asm-label"></td>
 <td class="address-1"><span id="35113"></span>35113</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="4">Restore both addresses from the stack, and add an empty byte to the end of the buffer.</td>
+<td class="comment-1" rowspan="1">Restore the buffer address from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="35114"></span>35114</td>
 <td class="instruction">XOR A</td>
+<td class="comment-1" rowspan="2">Add an empty byte to the end of the buffer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1005,6 +1069,7 @@ Shift the scanline right by two pixels.
 <td class="asm-label"></td>
 <td class="address-1"><span id="35116"></span>35116</td>
 <td class="instruction">POP DE</td>
+<td class="comment-1" rowspan="1">Restore the drawing address from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1055,6 +1120,16 @@ Shift the scanline right by two pixels.
 <td class="comment-1" rowspan="1">Stash the buffer address on the stack.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="35130"></span>
+<div class="comments">
+<div class="paragraph">
+The carry flag takes the last pixel of each byte across to the next one.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Draw_Scanline_Shift_Two_First_Loop</td>
 <td class="address-2"><span id="35130"></span>35130</td>
 <td class="instruction">LD A,(HL)</td>
@@ -1095,6 +1170,16 @@ Shift the scanline right by two pixels.
 <td class="asm-label"></td>
 <td class="address-1"><span id="35138"></span>35138</td>
 <td class="instruction">XOR A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="35139"></span>
+<div class="comments">
+<div class="paragraph">
+Each pass only shifts by one pixel, so go through the row again.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Draw_Scanline_Shift_Two_Second_Loop</td>
@@ -1153,6 +1238,16 @@ Shift the scanline right by two pixels.
 <td class="asm-label"></td>
 <td class="address-1"><span id="35153"></span>35153</td>
 <td class="instruction">LD (35583),A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="35156"></span>
+<div class="comments">
+<div class="paragraph">
+The shift is finished, so use the shifted copy from here on.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Draw_Scanline_Shift_Two_Done</td>
@@ -1304,17 +1399,19 @@ Shift the scanline right by four pixels.
 <td class="asm-label"></td>
 <td class="address-1"><span id="35197"></span>35197</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-1" rowspan="4">Stash the drawing address on the stack, point <span class="register">DE</span> at <a href="35561.html#35586">Shifted_Scanline_Pixels</a> and set <span class="register">BC</span> to the number.</td>
+<td class="comment-1" rowspan="1">Stash the drawing address on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="35198"></span>35198</td>
 <td class="instruction">LD DE,35586</td>
+<td class="comment-1" rowspan="1">Point <span class="register">DE</span> at <a href="35561.html#35586">Shifted_Scanline_Pixels</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="35201"></span>35201</td>
 <td class="instruction">LD C,A</td>
+<td class="comment-1" rowspan="2">Set <span class="register">BC</span> to the number of pixel bytes.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1349,15 +1446,26 @@ Shift the scanline right by four pixels.
 <td class="instruction">LD (35582),A</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="35215"></span>
+<div class="comments">
+<div class="paragraph">
+As with the two pixel shift, leave an empty byte at the end for the pixels to move into.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Draw_Scanline_Shift_Four_Copy</td>
 <td class="address-2"><span id="35215"></span>35215</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-1" rowspan="4">Stash the buffer address on the stack. The jump to <a href="34867.html#35255">Draw_Scanline_Shift_Four_Unused</a> is never taken, as the number isn't zero.</td>
+<td class="comment-1" rowspan="1">Stash the buffer address on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="35216"></span>35216</td>
 <td class="instruction">LD A,C</td>
+<td class="comment-1" rowspan="3">The jump to <a href="34867.html#35255">Draw_Scanline_Shift_Four_Unused</a> is never taken, as the number isn't zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1379,12 +1487,13 @@ Shift the scanline right by four pixels.
 <td class="asm-label"></td>
 <td class="address-1"><span id="35223"></span>35223</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="4">Restore both addresses from the stack, and add an empty byte to the end of the buffer.</td>
+<td class="comment-1" rowspan="1">Restore the buffer address from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="35224"></span>35224</td>
 <td class="instruction">XOR A</td>
+<td class="comment-1" rowspan="2">Add an empty byte to the end of the buffer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1395,6 +1504,7 @@ Shift the scanline right by four pixels.
 <td class="asm-label"></td>
 <td class="address-1"><span id="35226"></span>35226</td>
 <td class="instruction">POP DE</td>
+<td class="comment-1" rowspan="1">Restore the drawing address from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1416,6 +1526,16 @@ Shift the scanline right by four pixels.
 <td class="asm-label"></td>
 <td class="address-1"><span id="35232"></span>35232</td>
 <td class="instruction">XOR A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="35233"></span>
+<div class="comments">
+<div class="paragraph">
+This shifts half a byte at a time, so it only needs to go through the row once.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Draw_Scanline_Shift_Four_Loop</td>
@@ -1464,6 +1584,16 @@ Shift the scanline right by four pixels.
 <td class="asm-label"></td>
 <td class="address-1"><span id="35246"></span>35246</td>
 <td class="instruction">LD (35583),A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="35249"></span>
+<div class="comments">
+<div class="paragraph">
+The shift is finished, so use the shifted copy from here on.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Draw_Scanline_Shift_Four_Done</td>
@@ -1615,17 +1745,19 @@ Move the scanline right by a whole byte and then shift it left by two pixels, wh
 <td class="asm-label"></td>
 <td class="address-1"><span id="35290"></span>35290</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-1" rowspan="4">Stash the drawing address on the stack, point <span class="register">DE</span> at <a href="35561.html#35586">Shifted_Scanline_Pixels</a> and set <span class="register">BC</span> to the number.</td>
+<td class="comment-1" rowspan="1">Stash the drawing address on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="35291"></span>35291</td>
 <td class="instruction">LD DE,35586</td>
+<td class="comment-1" rowspan="1">Point <span class="register">DE</span> at <a href="35561.html#35586">Shifted_Scanline_Pixels</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="35294"></span>35294</td>
 <td class="instruction">LD C,A</td>
+<td class="comment-1" rowspan="2">Set <span class="register">BC</span> to the number of pixel bytes.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1636,12 +1768,13 @@ Move the scanline right by a whole byte and then shift it left by two pixels, wh
 <td class="asm-label"></td>
 <td class="address-1"><span id="35297"></span>35297</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-1" rowspan="4">Stash the buffer address on the stack, and add an empty byte to the start of the buffer.</td>
+<td class="comment-1" rowspan="1">Stash the buffer address on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="35298"></span>35298</td>
 <td class="instruction">XOR A</td>
+<td class="comment-1" rowspan="3">Add an empty byte to the start of the buffer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1679,6 +1812,16 @@ Move the scanline right by a whole byte and then shift it left by two pixels, wh
 <td class="asm-label"></td>
 <td class="address-1"><span id="35309"></span>35309</td>
 <td class="instruction">LD (35582),A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="35312"></span>
+<div class="comments">
+<div class="paragraph">
+The copy goes after the empty byte, which is the same as moving it right by eight pixels.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Draw_Scanline_Shift_Six_Copy</td>
@@ -1798,6 +1941,16 @@ Move the scanline right by a whole byte and then shift it left by two pixels, wh
 <td class="instruction">XOR A</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="35344"></span>
+<div class="comments">
+<div class="paragraph">
+This shift goes left, so it works backwards from the last byte.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Draw_Scanline_Shift_Six_First_Loop</td>
 <td class="address-2"><span id="35344"></span>35344</td>
 <td class="instruction">LD A,(HL)</td>
@@ -1838,6 +1991,16 @@ Move the scanline right by a whole byte and then shift it left by two pixels, wh
 <td class="asm-label"></td>
 <td class="address-1"><span id="35352"></span>35352</td>
 <td class="instruction">XOR A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="35353"></span>
+<div class="comments">
+<div class="paragraph">
+Go through the row again for the second pixel.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Draw_Scanline_Shift_Six_Second_Loop</td>
@@ -1897,6 +2060,16 @@ Move the scanline right by a whole byte and then shift it left by two pixels, wh
 <td class="asm-label"></td>
 <td class="address-1"><span id="35367"></span>35367</td>
 <td class="instruction">LD (35583),A</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="35370"></span>
+<div class="comments">
+<div class="paragraph">
+The shift is finished, so use the shifted copy from here on.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Draw_Scanline_Shift_Six_Done</td>
@@ -2092,6 +2265,16 @@ Work out how many bytes to draw, leaving out an empty one at either end.
 <td class="comment-1" rowspan="1">Count the extra byte too.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="35419"></span>
+<div class="comments">
+<div class="paragraph">
+<span class="register">B</span> is now the number of bytes, including the extra one if the scanline was shifted.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Draw_Scanline_Merge_Skip_Empty</td>
 <td class="address-2"><span id="35419"></span>35419</td>
 <td class="instruction">INC HL</td>
@@ -2125,6 +2308,16 @@ Work out how many bytes to draw, leaving out an empty one at either end.
 <td class="comment-1" rowspan="1">Leave the last byte out.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="35429"></span>
+<div class="comments">
+<div class="paragraph">
+The last byte has been dealt with, so check the first one.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Draw_Scanline_Merge_Skip_First</td>
 <td class="address-2"><span id="35429"></span>35429</td>
 <td class="instruction">LD A,(35582)</td>
@@ -2155,6 +2348,16 @@ Work out how many bytes to draw, leaving out an empty one at either end.
 <td class="asm-label"></td>
 <td class="address-1"><span id="35438"></span>35438</td>
 <td class="instruction">DEC B</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="35439"></span>
+<div class="comments">
+<div class="paragraph">
+<span class="register">HL</span> now points at the first byte which has something in it.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Draw_Scanline_Merge_Test_Single</td>
@@ -2285,6 +2488,16 @@ The first and last bytes keep whatever is already in the fighter buffer beside t
 <td class="asm-label"></td>
 <td class="address-1"><span id="35467"></span>35467</td>
 <td class="instruction">LDIR</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="35469"></span>
+<div class="comments">
+<div class="paragraph">
+Only the last byte of the scanline is left to draw.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Draw_Scanline_Merge_Last</td>
@@ -2559,8 +2772,8 @@ Next: <a href="35537.html">35537</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/8833.html">Switch to hexadecimal</a>.</div>

@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Way Of The Exploding Fist: Routine at 38725. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/38725.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/38725.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/9745.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/9745.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/38725.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/9745.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Routine at 38725"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/38725.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/9745.html"
 }
 ]
 }
@@ -492,7 +492,7 @@ Nothing uses this. It copies the positions of both fighters to where <a href="39
 <span id="38843"></span>
 <div class="comments">
 <div class="paragraph">
-Updates one fighter. <span class="register">C</span> is 0 for player 1 or 64 for player 2.
+Updates one fighter. <span class="register">C</span> is 0 for 1UP or 64 for 2UP.
 </div>
 </div>
 </td>
@@ -1251,6 +1251,16 @@ Turn the controls in <span class="register">A</span> into a move. <span class="r
 <td class="comment-1" rowspan="1">Set bit 4 (fire). <a href="35615.html">Read_Controls</a> never sets bit 5, so this isn't used.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="39078"></span>
+<div class="comments">
+<div class="paragraph">
+Only the directions and fire are needed to look up the move.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Controls_To_Move_Fetch</td>
 <td class="address-2"><span id="39078"></span>39078</td>
 <td class="instruction">AND %00011111</td>
@@ -1354,8 +1364,8 @@ Next: <a href="39103.html">39103</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/9745.html">Switch to hexadecimal</a>.</div>

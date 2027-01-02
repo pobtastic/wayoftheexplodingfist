@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Way Of The Exploding Fist: Routine at 45719. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/45719.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/45719.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/B297.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/B297.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/45719.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/B297.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Routine at 45719"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/45719.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/B297.html"
 }
 ]
 }
@@ -185,6 +185,16 @@ Play one pair of bytes, by turning the speaker on and then off again.
 <td class="instruction">INC A</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="45735"></span>
+<div class="comments">
+<div class="paragraph">
+The length is never zero here, as that would be counted as 256 instead.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Play_Slow_Tone_On</td>
 <td class="address-2"><span id="45735"></span>45735</td>
 <td class="instruction">LD B,A</td>
@@ -207,6 +217,16 @@ Play one pair of bytes, by turning the speaker on and then off again.
 <td class="address-1"><span id="45741"></span>45741</td>
 <td class="instruction">OUT (254),A</td>
 <td class="comment-1" rowspan="1">Turn the speaker on.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="45743"></span>
+<div class="comments">
+<div class="paragraph">
+The speaker stays on while this counts down. It wastes more time than <a href="45659.html#45683">Play_Quick_Tone_On_Hold</a>, which makes the noise lower.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Play_Slow_Tone_On_Hold</td>
@@ -273,6 +293,16 @@ Play one pair of bytes, by turning the speaker on and then off again.
 <td class="instruction">INC A</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="45757"></span>
+<div class="comments">
+<div class="paragraph">
+The length is never zero here either.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Play_Slow_Tone_Off</td>
 <td class="address-2"><span id="45757"></span>45757</td>
 <td class="instruction">LD B,A</td>
@@ -295,6 +325,16 @@ Play one pair of bytes, by turning the speaker on and then off again.
 <td class="address-1"><span id="45763"></span>45763</td>
 <td class="instruction">OUT (254),A</td>
 <td class="comment-1" rowspan="1">Turn the speaker off.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="45765"></span>
+<div class="comments">
+<div class="paragraph">
+The speaker stays off while this counts down. It's slowed down to match <a href="45719.html#45743">Play_Slow_Tone_On_Hold</a>.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Play_Slow_Tone_Off_Hold</td>
@@ -380,8 +420,8 @@ Next: <a href="45783.html">45783</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/B297.html">Switch to hexadecimal</a>.</div>

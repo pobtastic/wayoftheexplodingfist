@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Way Of The Exploding Fist: Routine at 39200. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/39200.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/39200.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/9920.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/9920.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/39200.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/9920.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Routine at 39200"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/39200.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/9920.html"
 }
 ]
 }
@@ -625,6 +625,16 @@ Decide the fighter's next move. Being hit overrides everything else.
 <td class="instruction">JR NZ,<a href="39200.html#39389">Update_Move_Test_Change</a></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="39329"></span>
+<div class="comments">
+<div class="paragraph">
+The fighter has been hit, so drop whatever they were doing.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Update_Move_Fall</td>
 <td class="address-2"><span id="39329"></span>39329</td>
 <td class="instruction">LD D,E</td>
@@ -974,6 +984,16 @@ The low punch and both sweeps start with a crouch.
 <td class="instruction">JR NZ,<a href="39200.html#39419">Update_Move_Start</a></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="39416"></span>
+<div class="comments">
+<div class="paragraph">
+The move itself can start once the crouch has finished, if the player is still asking for it.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Update_Move_Crouch</td>
 <td class="address-2"><span id="39416"></span>39416</td>
 <td class="instruction">LD D,4</td>
@@ -1052,6 +1072,16 @@ The fighter is already in the middle of a move.
 <td class="asm-label"></td>
 <td class="address-1"><span id="39432"></span>39432</td>
 <td class="instruction">JR NZ,<a href="39200.html#39463">Update_Move_Test_Turning_Kick</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="39434"></span>
+<div class="comments">
+<div class="paragraph">
+One of the low moves has been requested, so check if the fighter is ready for it.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Update_Move_Low</td>
@@ -1628,6 +1658,16 @@ Moves of type 1 play through to the end, but the rest are pulled back as soon as
 <td class="instruction">LD (HL),1</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="39576"></span>
+<div class="comments">
+<div class="paragraph">
+Whichever type of move it was, it isn't being held any more.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Update_Move_Clear_Held</td>
 <td class="address-2"><span id="39576"></span>39576</td>
 <td class="instruction">LD HL,43529</td>
@@ -1955,6 +1995,16 @@ This compares the fighter's position with <a href="43526.html#43574">1UP_Unused_
 <td class="asm-label"></td>
 <td class="address-1"><span id="39649"></span>39649</td>
 <td class="instruction">JR NZ,<a href="39200.html#39668">Finish_Animation_Test</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="39651"></span>
+<div class="comments">
+<div class="paragraph">
+The fighter is walking, so compare the positions.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Finish_Animation_Unused_Test</td>
@@ -3307,8 +3357,8 @@ Next: <a href="39976.html">39976</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/9920.html">Switch to hexadecimal</a>.</div>

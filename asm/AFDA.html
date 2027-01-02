@@ -127,6 +127,16 @@ Turns a binary-coded decimal number into text at <a href="B024.html">Score_Buffe
 <td class="comment-1" rowspan="1">Point <span class="register">DE</span> at <a href="B024.html">Score_Buffer</a>.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="afdd"></span>
+<div class="comments">
+<div class="paragraph">
+Each pass turns one byte into two digits.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Score_Buffer_Loop</td>
 <td class="address-2"><span id="afdd"></span>AFDD</td>
 <td class="instruction">LD A,(HL)</td>
@@ -234,6 +244,9 @@ Scores are stored in hundreds, so add "00" to the end.
 <div class="paragraph">
 This entry point is used by the routines at <a href="98BF.html">Print_Player_Count</a> and <a href="AC3E.html">Start_1UP_Game</a>.
 </div>
+<div class="paragraph">
+The player count and the rank start from here, as they aren't in hundreds.
+</div>
 </div>
 </td>
 </tr>
@@ -269,6 +282,16 @@ Replace the leading zeroes with spaces.
 <td class="address-1"><span id="aff8"></span>AFF8</td>
 <td class="instruction">LD B,$07</td>
 <td class="comment-1" rowspan="1">Set a counter for 07 characters.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="affa"></span>
+<div class="comments">
+<div class="paragraph">
+Only 07 characters are tested, so a score of zero still shows its last "0".
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Score_Zero_To_Space_Loop</td>
@@ -360,8 +383,8 @@ Next: <a href="B00B.html">B00B</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/45018.html">Switch to decimal</a>.</div>

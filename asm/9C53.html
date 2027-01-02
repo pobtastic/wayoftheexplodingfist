@@ -151,7 +151,7 @@ Annotated by Stephen Jones; Spectrum Discovery Club.
 <td class="asm-label"></td>
 <td class="address-1"><span id="9c56"></span>9C56</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">In range 1-8.</td>
+<td class="comment-1" rowspan="1">In range 01-08.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -200,6 +200,16 @@ Annotated by Stephen Jones; Spectrum Discovery Club.
 <td class="comment-1" rowspan="1">High byte of port to read.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="9c64"></span>
+<div class="comments">
+<div class="paragraph">
+The one bit which is reset picks the row to read, so move it along to the right place.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Keyboard_Find_Row</td>
 <td class="address-2"><span id="9c64"></span>9C64</td>
 <td class="instruction">RRCA</td>
@@ -215,7 +225,17 @@ Annotated by Stephen Jones; Spectrum Discovery Club.
 <td class="asm-label"></td>
 <td class="address-1"><span id="9c67"></span>9C67</td>
 <td class="instruction">IN A,($FE)</td>
-<td class="comment-1" rowspan="1">Read port (<span class="register">A</span>=high, 254=low).</td>
+<td class="comment-1" rowspan="1">Read port (<span class="register">A</span>=high, FE=low).</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="9c69"></span>
+<div class="comments">
+<div class="paragraph">
+A pressed key reads as zero, so the carry flag ends up reset if the key is down.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Keyboard_Rotate_Loop</td>
@@ -254,8 +274,8 @@ Next: <a href="9C6E.html">9C6E</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/40019.html">Switch to decimal</a>.</div>

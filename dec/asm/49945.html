@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Way Of The Exploding Fist: Routine at 49945. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/49945.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/49945.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C319.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C319.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/49945.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C319.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Routine at 49945"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/49945.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C319.html"
 }
 ]
 }
@@ -150,6 +150,16 @@ Multiplies two bytes.
 <td class="asm-label"></td>
 <td class="address-1"><span id="49950"></span>49950</td>
 <td class="instruction">ADD A,D</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="49951"></span>
+<div class="comments">
+<div class="paragraph">
+The next bits are all tested in the same way. Each shift moves the lowest bit of the result into <span class="register">E</span>, where it replaces the bit which was just used.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Multiply_Second_Bit</td>
@@ -299,6 +309,16 @@ Multiplies two bytes.
 <td class="instruction">ADD A,D</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="49993"></span>
+<div class="comments">
+<div class="paragraph">
+All eight bits have been tested. After one more shift, the high byte of the result is in <span class="register">A</span> and the low byte is in <span class="register">E</span>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Multiply_Finish</td>
 <td class="address-2"><span id="49993"></span>49993</td>
 <td class="instruction">RRA</td>
@@ -339,8 +359,8 @@ Next: <a href="49999.html">49999</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/C319.html">Switch to hexadecimal</a>.</div>

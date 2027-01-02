@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Way Of The Exploding Fist: Routine at 38356. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/38356.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/38356.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/95D4.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/95D4.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/38356.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/95D4.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Routine at 38356"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/38356.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/95D4.html"
 }
 ]
 }
@@ -784,6 +784,16 @@ Copy nine pairs of bytes for this frame to <a href="43526.html#43546">1UP_Unused
 <td class="instruction">LD (38724),A</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="38513"></span>
+<div class="comments">
+<div class="paragraph">
+Each pass copies one pair. The values for a frame are 59 bytes apart, as there are 59 frames.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Advance_Animation_Copy_Loop</td>
 <td class="address-2"><span id="38513"></span>38513</td>
 <td class="instruction">LD B,57</td>
@@ -1492,6 +1502,16 @@ Start a new animation. <span class="register">HL</span> points to the next anima
 <td class="instruction">LD (HL),A</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="38679"></span>
+<div class="comments">
+<div class="paragraph">
+The number of steps left is ready for either direction.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Start_Animation_Set_Total</td>
 <td class="address-2"><span id="38679"></span>38679</td>
 <td class="instruction">INC HL</td>
@@ -1556,6 +1576,16 @@ The nine pairs are in three groups. Swap the first and last pair of each group. 
 <td class="address-1"><span id="38693"></span>38693</td>
 <td class="instruction">LD C,4</td>
 <td class="comment-1" rowspan="1">The last pair of each group is 4 bytes after the first.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="38695"></span>
+<div class="comments">
+<div class="paragraph">
+Each pass swaps one group. The middle pair of the group stays where it is.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Swap_Pairs_Loop</td>
@@ -1718,8 +1748,8 @@ Next: <a href="38725.html">38725</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/95D4.html">Switch to hexadecimal</a>.</div>

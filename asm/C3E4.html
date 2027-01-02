@@ -142,6 +142,16 @@ Copies the finished fighter buffer to the screen.
 <td class="instruction">LD C,A</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="c3ec"></span>
+<div class="comments">
+<div class="paragraph">
+Each pass copies one pixel row.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Copy_FighterBuffer_ToScreen_Loop</td>
 <td class="address-2"><span id="c3ec"></span>C3EC</td>
 <td class="instruction">PUSH BC</td>
@@ -245,6 +255,16 @@ Move the screen address down by one row.
 <td class="instruction">LD D,A</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="c404"></span>
+<div class="comments">
+<div class="paragraph">
+The screen address is ready for the next row.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Copy_FighterBuffer_ToScreen_Next_Row</td>
 <td class="address-2"><span id="c404"></span>C404</td>
 <td class="instruction">DJNZ <a href="C3E4.html#c3ec">Copy_FighterBuffer_ToScreen_Loop</a></td>
@@ -269,8 +289,8 @@ Next: <a href="C407.html">C407</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/50148.html">Switch to decimal</a>.</div>

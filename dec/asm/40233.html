@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Way Of The Exploding Fist: Routine at 40233. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/40233.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/40233.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/9D29.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/9D29.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/40233.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/9D29.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Routine at 40233"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/40233.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/9D29.html"
 }
 ]
 }
@@ -1411,7 +1411,7 @@ The attack landed.
 <td class="asm-label">1UP_Attack_Landed</td>
 <td class="address-2"><span id="40575"></span>40575</td>
 <td class="instruction">LD A,D</td>
-<td class="comment-1" rowspan="2">Write the move to *<a href="43526.html#43583">1UP_Last_Landed_Move</a>, which <a href="44854.html">Award_1UP_Points</a> uses to look up its score.</td>
+<td class="comment-1" rowspan="2">Write the move to *<a href="43526.html#43583">Last_Landed_Move</a>, which <a href="44854.html">Award_1UP_Points</a> uses to look up its score.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1561,6 +1561,16 @@ Choose how 2UP falls. It depends on which side they were hit from.
 <td class="asm-label"></td>
 <td class="address-1"><span id="40620"></span>40620</td>
 <td class="instruction">JR NZ,<a href="40233.html#40633">1UP_Attack_Fall_Backwards</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="40622"></span>
+<div class="comments">
+<div class="paragraph">
+Make 2UP double over.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">1UP_Attack_Double_Over</td>
@@ -1721,8 +1731,8 @@ Next: <a href="40658.html">40658</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/9D29.html">Switch to hexadecimal</a>.</div>

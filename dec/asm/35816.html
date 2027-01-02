@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<title>The Way Of The Exploding Fist: Game status buffer entry at 35816</title>
+<title>The Way Of The Exploding Fist: Game Status Buffer entry at 35816</title>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="The Way Of The Exploding Fist: Game status buffer entry at 35816. Complete ZX Spectrum RAM disassembly." />
-<meta property="og:title" content="The Way Of The Exploding Fist: Game status buffer entry at 35816" />
-<meta property="og:description" content="The Way Of The Exploding Fist: Game status buffer entry at 35816. Complete ZX Spectrum RAM disassembly." />
+<meta name="description" content="The Way Of The Exploding Fist: Game Status Buffer entry at 35816. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Way Of The Exploding Fist: Game Status Buffer entry at 35816" />
+<meta property="og:description" content="The Way Of The Exploding Fist: Game Status Buffer entry at 35816. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/35816.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/35816.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8BE8.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8BE8.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -25,9 +25,9 @@
 },
 {
 "@type": "TechArticle",
-"headline": "The Way Of The Exploding Fist: Game status buffer entry at 35816",
-"name": "The Way Of The Exploding Fist: Game status buffer entry at 35816",
-"description": "The Way Of The Exploding Fist: Game status buffer entry at 35816. Complete ZX Spectrum RAM disassembly.",
+"headline": "The Way Of The Exploding Fist: Game Status Buffer entry at 35816",
+"name": "The Way Of The Exploding Fist: Game Status Buffer entry at 35816",
+"description": "The Way Of The Exploding Fist: Game Status Buffer entry at 35816. Complete ZX Spectrum RAM disassembly.",
 "inLanguage": "en",
 "isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
 "author": {
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/35816.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8BE8.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -61,8 +61,8 @@
 ,{
 "@type": "ListItem",
 "position": 3,
-"name": "Game status buffer entry at 35816"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/35816.html"
+"name": "Game Status Buffer entry at 35816"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8BE8.html"
 }
 ]
 }
@@ -93,13 +93,13 @@ Next: <a href="35834.html">35834</a>
 </td>
 </tr>
 </table>
-<div class="description">35816: Player 2 Redefined Keys</div>
+<div class="description">35816: 2UP Redefined Keys</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-When player 2 is using the keyboard, these byte pairs will be populated with the corresponding keys.
+When 2UP is using the keyboard, these byte pairs will be populated with the corresponding keys.
 </div>
 </div>
 </td>
@@ -124,58 +124,58 @@ When player 2 is using the keyboard, these byte pairs will be populated with the
 </td>
 </tr>
 <tr>
-<td class="asm-label">Player_2_Up</td>
+<td class="asm-label">2UP_Up</td>
 <td class="address-1"><span id="35816"></span>35816</td>
 <td class="instruction">DEFB 0,0</td>
-<td class="comment-1" rowspan="1">Player 2 - "up" key.</td>
+<td class="comment-1" rowspan="1">2UP - "up" key.</td>
 </tr>
 <tr>
-<td class="asm-label">Player_2_Up_Right</td>
+<td class="asm-label">2UP_Up_Right</td>
 <td class="address-1"><span id="35818"></span>35818</td>
 <td class="instruction">DEFB 0,0</td>
-<td class="comment-1" rowspan="1">Player 2 - "up and right" key.</td>
+<td class="comment-1" rowspan="1">2UP - "up and right" key.</td>
 </tr>
 <tr>
-<td class="asm-label">Player_2_Right</td>
+<td class="asm-label">2UP_Right</td>
 <td class="address-1"><span id="35820"></span>35820</td>
 <td class="instruction">DEFB 0,0</td>
-<td class="comment-1" rowspan="1">Player 2 - "right" key.</td>
+<td class="comment-1" rowspan="1">2UP - "right" key.</td>
 </tr>
 <tr>
-<td class="asm-label">Player_2_Down_Right</td>
+<td class="asm-label">2UP_Down_Right</td>
 <td class="address-1"><span id="35822"></span>35822</td>
 <td class="instruction">DEFB 0,0</td>
-<td class="comment-1" rowspan="1">Player 2 - "down and right" key.</td>
+<td class="comment-1" rowspan="1">2UP - "down and right" key.</td>
 </tr>
 <tr>
-<td class="asm-label">Player_2_Down</td>
+<td class="asm-label">2UP_Down</td>
 <td class="address-1"><span id="35824"></span>35824</td>
 <td class="instruction">DEFB 0,0</td>
-<td class="comment-1" rowspan="1">Player 2 - "down" key.</td>
+<td class="comment-1" rowspan="1">2UP - "down" key.</td>
 </tr>
 <tr>
-<td class="asm-label">Player_2_Down_Left</td>
+<td class="asm-label">2UP_Down_Left</td>
 <td class="address-1"><span id="35826"></span>35826</td>
 <td class="instruction">DEFB 0,0</td>
-<td class="comment-1" rowspan="1">Player 2 - "down and left" key.</td>
+<td class="comment-1" rowspan="1">2UP - "down and left" key.</td>
 </tr>
 <tr>
-<td class="asm-label">Player_2_Left</td>
+<td class="asm-label">2UP_Left</td>
 <td class="address-1"><span id="35828"></span>35828</td>
 <td class="instruction">DEFB 0,0</td>
-<td class="comment-1" rowspan="1">Player 2 - "left" key.</td>
+<td class="comment-1" rowspan="1">2UP - "left" key.</td>
 </tr>
 <tr>
-<td class="asm-label">Player_2_Up_Left</td>
+<td class="asm-label">2UP_Up_Left</td>
 <td class="address-1"><span id="35830"></span>35830</td>
 <td class="instruction">DEFB 0,0</td>
-<td class="comment-1" rowspan="1">Player 2 - "up and left" key.</td>
+<td class="comment-1" rowspan="1">2UP - "up and left" key.</td>
 </tr>
 <tr>
-<td class="asm-label">Player_2_Fire</td>
+<td class="asm-label">2UP_Fire</td>
 <td class="address-1"><span id="35832"></span>35832</td>
 <td class="instruction">DEFB 0,0</td>
-<td class="comment-1" rowspan="1">Player 2 - "fire" key.</td>
+<td class="comment-1" rowspan="1">2UP - "fire" key.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -190,8 +190,8 @@ Next: <a href="35834.html">35834</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/8BE8.html">Switch to hexadecimal</a>.</div>

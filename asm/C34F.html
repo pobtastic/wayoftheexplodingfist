@@ -99,10 +99,10 @@ Next: <a href="C36E.html">C36E</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="C1A2.html">Draw_Player_1</a> and <a href="C1CC.html">Draw_Player_2</a>.
+Used by the routines at <a href="C1A2.html">Draw_1UP</a> and <a href="C1CC.html">Draw_2UP</a>.
 </div>
 <div class="paragraph">
-Draws every piece of a fighter's frame. See <a href="C4CC.html">Frame_0</a> for the format.
+Draws every piece of a fighter's frame. See <a href="C4CC.html">Graphics_FighterFrames</a> for the format.
 </div>
 </div>
 <table class="input">
@@ -199,6 +199,16 @@ Draws every piece of a fighter's frame. See <a href="C4CC.html">Frame_0</a> for 
 <td class="instruction">INC HL</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="c364"></span>
+<div class="comments">
+<div class="paragraph">
+Each pass draws one piece of the fighter.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Draw_Frame_Loop</td>
 <td class="address-2"><span id="c364"></span>C364</td>
 <td class="instruction">PUSH DE</td>
@@ -251,8 +261,8 @@ Next: <a href="C36E.html">C36E</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/49999.html">Switch to decimal</a>.</div>

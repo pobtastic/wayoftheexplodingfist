@@ -207,7 +207,7 @@ Set that this player should use the "redefined keys" for their input.
 <td class="asm-label"></td>
 <td class="address-1"><span id="8dc0"></span>8DC0</td>
 <td class="instruction">LD (HL),E</td>
-<td class="comment-1" rowspan="3">Set their controls to <a href="8BD4.html">Player_1_Up</a> or <a href="8BE8.html">Player_2_Up</a>.</td>
+<td class="comment-1" rowspan="3">Set their controls to <a href="8BD4.html">1UP_Up</a> or <a href="8BE8.html">2UP_Up</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -233,100 +233,100 @@ Ask for each key in turn.
 <td class="asm-label"></td>
 <td class="address-1"><span id="8dc3"></span>8DC3</td>
 <td class="instruction">LD HL,$8FBB</td>
-<td class="comment-1" rowspan="2">Point to <a href="8FBB.html">Text_Up</a> and call <a href="8D99.html#8dfc">Print_Key_Loop</a>.</td>
+<td class="comment-1" rowspan="2">Point to <a href="8FBB.html">Text_Up</a> and call <a href="8D99.html#8dfc">Redefine_Key</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8dc6"></span>8DC6</td>
-<td class="instruction">CALL <a href="8D99.html#8dfc">Print_Key_Loop</a></td>
+<td class="instruction">CALL <a href="8D99.html#8dfc">Redefine_Key</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8dc9"></span>8DC9</td>
 <td class="instruction">LD HL,$8FBE</td>
-<td class="comment-1" rowspan="2">Point to <a href="8FBE.html">Text_Up_Right</a> and call <a href="8D99.html#8dfc">Print_Key_Loop</a>.</td>
+<td class="comment-1" rowspan="2">Point to <a href="8FBE.html">Text_Up_Right</a> and call <a href="8D99.html#8dfc">Redefine_Key</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8dcc"></span>8DCC</td>
-<td class="instruction">CALL <a href="8D99.html#8dfc">Print_Key_Loop</a></td>
+<td class="instruction">CALL <a href="8D99.html#8dfc">Redefine_Key</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8dcf"></span>8DCF</td>
 <td class="instruction">LD HL,$8FC7</td>
-<td class="comment-1" rowspan="2">Point to <a href="8FC7.html">Text_Right</a> and call <a href="8D99.html#8dfc">Print_Key_Loop</a>.</td>
+<td class="comment-1" rowspan="2">Point to <a href="8FC7.html">Text_Right</a> and call <a href="8D99.html#8dfc">Redefine_Key</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8dd2"></span>8DD2</td>
-<td class="instruction">CALL <a href="8D99.html#8dfc">Print_Key_Loop</a></td>
+<td class="instruction">CALL <a href="8D99.html#8dfc">Redefine_Key</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8dd5"></span>8DD5</td>
 <td class="instruction">LD HL,$8FCD</td>
-<td class="comment-1" rowspan="2">Point to <a href="8FCD.html">Text_Down_Right</a> and call <a href="8D99.html#8dfc">Print_Key_Loop</a>.</td>
+<td class="comment-1" rowspan="2">Point to <a href="8FCD.html">Text_Down_Right</a> and call <a href="8D99.html#8dfc">Redefine_Key</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8dd8"></span>8DD8</td>
-<td class="instruction">CALL <a href="8D99.html#8dfc">Print_Key_Loop</a></td>
+<td class="instruction">CALL <a href="8D99.html#8dfc">Redefine_Key</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8ddb"></span>8DDB</td>
 <td class="instruction">LD HL,$8FD8</td>
-<td class="comment-1" rowspan="2">Point to <a href="8FD8.html">Text_Down</a> and call <a href="8D99.html#8dfc">Print_Key_Loop</a>.</td>
+<td class="comment-1" rowspan="2">Point to <a href="8FD8.html">Text_Down</a> and call <a href="8D99.html#8dfc">Redefine_Key</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8dde"></span>8DDE</td>
-<td class="instruction">CALL <a href="8D99.html#8dfc">Print_Key_Loop</a></td>
+<td class="instruction">CALL <a href="8D99.html#8dfc">Redefine_Key</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8de1"></span>8DE1</td>
 <td class="instruction">LD HL,$8FDD</td>
-<td class="comment-1" rowspan="2">Point to <a href="8FDD.html">Text_Down_Left</a> and call <a href="8D99.html#8dfc">Print_Key_Loop</a>.</td>
+<td class="comment-1" rowspan="2">Point to <a href="8FDD.html">Text_Down_Left</a> and call <a href="8D99.html#8dfc">Redefine_Key</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8de4"></span>8DE4</td>
-<td class="instruction">CALL <a href="8D99.html#8dfc">Print_Key_Loop</a></td>
+<td class="instruction">CALL <a href="8D99.html#8dfc">Redefine_Key</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8de7"></span>8DE7</td>
 <td class="instruction">LD HL,$8FE7</td>
-<td class="comment-1" rowspan="2">Point to <a href="8FE7.html">Text_Left</a> and call <a href="8D99.html#8dfc">Print_Key_Loop</a>.</td>
+<td class="comment-1" rowspan="2">Point to <a href="8FE7.html">Text_Left</a> and call <a href="8D99.html#8dfc">Redefine_Key</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8dea"></span>8DEA</td>
-<td class="instruction">CALL <a href="8D99.html#8dfc">Print_Key_Loop</a></td>
+<td class="instruction">CALL <a href="8D99.html#8dfc">Redefine_Key</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8ded"></span>8DED</td>
 <td class="instruction">LD HL,$8FEC</td>
-<td class="comment-1" rowspan="2">Point to <a href="8FEC.html">Text_Up_Left</a> and call <a href="8D99.html#8dfc">Print_Key_Loop</a>.</td>
+<td class="comment-1" rowspan="2">Point to <a href="8FEC.html">Text_Up_Left</a> and call <a href="8D99.html#8dfc">Redefine_Key</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8df0"></span>8DF0</td>
-<td class="instruction">CALL <a href="8D99.html#8dfc">Print_Key_Loop</a></td>
+<td class="instruction">CALL <a href="8D99.html#8dfc">Redefine_Key</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8df3"></span>8DF3</td>
 <td class="instruction">LD HL,$8FF4</td>
-<td class="comment-1" rowspan="2">Point to <a href="8FF4.html">Text_Fire</a> and call <a href="8D99.html#8dfc">Print_Key_Loop</a>.</td>
+<td class="comment-1" rowspan="2">Point to <a href="8FF4.html">Text_Fire</a> and call <a href="8D99.html#8dfc">Redefine_Key</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="8df6"></span>8DF6</td>
-<td class="instruction">CALL <a href="8D99.html#8dfc">Print_Key_Loop</a></td>
+<td class="instruction">CALL <a href="8D99.html#8dfc">Redefine_Key</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -345,7 +345,7 @@ Ask for one key, and write it to the player's redefined keys.
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_Key_Loop</td>
+<td class="asm-label">Redefine_Key</td>
 <td class="address-2"><span id="8dfc"></span>8DFC</td>
 <td class="instruction">PUSH DE</td>
 <td class="comment-1" rowspan="1">Stash the address for this key on the stack.</td>
@@ -486,6 +486,16 @@ Wait for a key to be pressed.
 <td class="address-1"><span id="8e25"></span>8E25</td>
 <td class="instruction">LD B,$08</td>
 <td class="comment-1" rowspan="1">Set a counter for the 08 half rows of the keyboard.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="8e27"></span>
+<div class="comments">
+<div class="paragraph">
+Each pass tests one half row, until a pressed key is found.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Get_Key_Loop</td>
@@ -671,8 +681,8 @@ Next: <a href="8E42.html">8E42</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/36249.html">Switch to decimal</a>.</div>

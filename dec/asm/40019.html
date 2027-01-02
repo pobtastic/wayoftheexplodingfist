@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Way Of The Exploding Fist: Routine at 40019. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/40019.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/40019.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/9C53.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/9C53.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/40019.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/9C53.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Routine at 40019"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/40019.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/9C53.html"
 }
 ]
 }
@@ -200,6 +200,16 @@ Annotated by Stephen Jones; Spectrum Discovery Club.
 <td class="comment-1" rowspan="1">High byte of port to read.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="40036"></span>
+<div class="comments">
+<div class="paragraph">
+The one bit which is reset picks the row to read, so move it along to the right place.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Keyboard_Find_Row</td>
 <td class="address-2"><span id="40036"></span>40036</td>
 <td class="instruction">RRCA</td>
@@ -216,6 +226,16 @@ Annotated by Stephen Jones; Spectrum Discovery Club.
 <td class="address-1"><span id="40039"></span>40039</td>
 <td class="instruction">IN A,(254)</td>
 <td class="comment-1" rowspan="1">Read port (<span class="register">A</span>=high, 254=low).</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="40041"></span>
+<div class="comments">
+<div class="paragraph">
+A pressed key reads as zero, so the carry flag ends up reset if the key is down.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Keyboard_Rotate_Loop</td>
@@ -254,8 +274,8 @@ Next: <a href="40046.html">40046</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/9C53.html">Switch to hexadecimal</a>.</div>

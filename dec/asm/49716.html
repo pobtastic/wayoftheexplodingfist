@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Way Of The Exploding Fist: Routine at 49716. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/49716.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/49716.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C234.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C234.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/49716.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C234.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Routine at 49716"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/49716.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C234.html"
 }
 ]
 }
@@ -278,6 +278,16 @@ Copy the background.
 <td class="comment-1" rowspan="1">Point <span class="register">DE</span> at <a href="63280.html">Fighter_Buffer</a>.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="49760"></span>
+<div class="comments">
+<div class="paragraph">
+Each pass copies one row of the background.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Fill_FighterBuffer_Copy_Loop</td>
 <td class="address-2"><span id="49760"></span>49760</td>
 <td class="instruction">PUSH BC</td>
@@ -447,6 +457,16 @@ The total may not divide by 8, so clear any odd bytes first.
 <td class="instruction">XOR A</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="49804"></span>
+<div class="comments">
+<div class="paragraph">
+There are between 1 and 7 of these.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Fill_FighterBuffer_Clear_Odd_Loop</td>
 <td class="address-2"><span id="49804"></span>49804</td>
 <td class="instruction">LD (HL),A</td>
@@ -543,6 +563,16 @@ Clear the rest 8 bytes at a time, working backwards with the stack pointer.
 <td class="comment-1" rowspan="1">Set <span class="register">HL</span> to 0000.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="49829"></span>
+<div class="comments">
+<div class="paragraph">
+Each value put on the stack clears two bytes, so this is much faster than clearing them one at a time.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Fill_FighterBuffer_Clear_Fast_Loop</td>
 <td class="address-2"><span id="49829"></span>49829</td>
 <td class="instruction">PUSH HL</td>
@@ -627,8 +657,8 @@ Next: <a href="49845.html">49845</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/C234.html">Switch to hexadecimal</a>.</div>

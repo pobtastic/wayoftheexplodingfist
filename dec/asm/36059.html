@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Way Of The Exploding Fist: Routine at 36059. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/36059.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/36059.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8CDB.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8CDB.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/36059.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8CDB.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Routine at 36059"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/36059.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/8CDB.html"
 }
 ]
 }
@@ -410,7 +410,7 @@ Set the keyboard controls for the player back to the defaults.
 <td class="asm-label">Game_Controls_Set_Default</td>
 <td class="address-2"><span id="36183"></span>36183</td>
 <td class="instruction">LD HL,(36457)</td>
-<td class="comment-1" rowspan="4">Compare *<a href="36457.html">Current_Player_Settings</a> with <a href="35794.html">Player_1_Controls</a>.</td>
+<td class="comment-1" rowspan="4">Compare *<a href="36457.html">Current_Player_Settings</a> with <a href="35794.html">1UP_Controls</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -431,13 +431,13 @@ Set the keyboard controls for the player back to the defaults.
 <td class="asm-label"></td>
 <td class="address-1"><span id="36192"></span>36192</td>
 <td class="instruction">JP NZ,<a href="36059.html#36204">Game_Controls_Set_Default_2UP</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="36059.html#36204">Game_Controls_Set_Default_2UP</a> if this is for player 2.</td>
+<td class="comment-1" rowspan="1">Jump to <a href="36059.html#36204">Game_Controls_Set_Default_2UP</a> if this is for 2UP.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="36195"></span>36195</td>
 <td class="instruction">LD HL,35834</td>
-<td class="comment-1" rowspan="2">Write <a href="35834.html">1UP_Default_Keys</a> to *<a href="35794.html">Player_1_Controls</a>.</td>
+<td class="comment-1" rowspan="2">Write <a href="35834.html">1UP_Default_Keys</a> to *<a href="35794.html">1UP_Controls</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -455,7 +455,7 @@ Set the keyboard controls for the player back to the defaults.
 <span id="36204"></span>
 <div class="comments">
 <div class="paragraph">
-Player 2 is being altered, so restore their default keys instead.
+2UP is being altered, so restore their default keys instead.
 </div>
 </div>
 </td>
@@ -464,7 +464,7 @@ Player 2 is being altered, so restore their default keys instead.
 <td class="asm-label">Game_Controls_Set_Default_2UP</td>
 <td class="address-2"><span id="36204"></span>36204</td>
 <td class="instruction">LD HL,35852</td>
-<td class="comment-1" rowspan="2">Write <a href="35852.html">2UP_Default_Keys</a> to *<a href="35814.html">Player_2_Controls</a>.</td>
+<td class="comment-1" rowspan="2">Write <a href="35852.html">2UP_Default_Keys</a> to *<a href="35814.html">2UP_Controls</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -619,8 +619,8 @@ Next: <a href="36249.html">36249</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/8CDB.html">Switch to hexadecimal</a>.</div>

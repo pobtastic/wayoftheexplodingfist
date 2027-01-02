@@ -236,6 +236,16 @@ The opponent has been hit, so wait a moment and then stand. A flying kick is end
 <td class="instruction">RET NZ</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="a0b8"></span>
+<div class="comments">
+<div class="paragraph">
+Either the wait is over, or the fighter needs to end a flying kick.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Computer_Player_Opponent_Hit</td>
 <td class="address-2"><span id="a0b8"></span>A0B8</td>
 <td class="instruction">LD A,$01</td>
@@ -375,6 +385,16 @@ The opponent is attacking. If the fighter is blocking, check it's the right bloc
 <td class="asm-label"></td>
 <td class="address-1"><span id="a0e2"></span>A0E2</td>
 <td class="instruction">JR NZ,<a href="A090.html#a0fc">Computer_Player_Not_Blocking</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a0e4"></span>
+<div class="comments">
+<div class="paragraph">
+The fighter is already blocking, but each block only stops some of the attacks.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Computer_Player_Check_Block</td>
@@ -892,6 +912,16 @@ Nothing was set, so either kick low or somersault forwards.
 <td class="asm-label"></td>
 <td class="address-1"><span id="a18a"></span>A18A</td>
 <td class="instruction">JR NZ,<a href="A090.html#a18e">Computer_Player_Store_Response</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="a18c"></span>
+<div class="comments">
+<div class="paragraph">
+Jump over the attack instead of kicking.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Computer_Player_Choose_Somersault</td>
@@ -2270,6 +2300,16 @@ The opponent isn't blocking, so choose an attack to suit the distance.
 <td class="instruction">JP Z,<a href="A090.html#a3da">Computer_Player_Attack_Behind</a></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="a358"></span>
+<div class="comments">
+<div class="paragraph">
+The move has been decided. A flying kick which was turned into a walk also ends up here.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Computer_Player_Store_Attack</td>
 <td class="address-2"><span id="a358"></span>A358</td>
 <td class="instruction">LD ($A5F1),A</td>
@@ -2801,8 +2841,8 @@ Next: <a href="A3FF.html">A3FF</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/41104.html">Switch to decimal</a>.</div>

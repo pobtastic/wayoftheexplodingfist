@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Way Of The Exploding Fist: Routine at 45469. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/45469.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/45469.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/B19D.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/B19D.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/45469.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/B19D.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Routine at 45469"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/45469.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/B19D.html"
 }
 ]
 }
@@ -281,10 +281,30 @@ The second part is slower. The lengths can also be up to 511 here, as the high b
 <td class="comment-1" rowspan="1">Set the counters for 2 rounds of 8 pulses.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="45503"></span>
+<div class="comments">
+<div class="paragraph">
+Each round counts the pulses down to zero again, so keep a copy of the counters.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Play_Pulse_Slow_Round</td>
 <td class="address-2"><span id="45503"></span>45503</td>
 <td class="instruction">PUSH DE</td>
 <td class="comment-1" rowspan="1">Stash the counters on the stack.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="45504"></span>
+<div class="comments">
+<div class="paragraph">
+Play one pulse, in the same way as <a href="45469.html#45473">Play_Pulse_Click</a>.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Play_Pulse_Slow_Click</td>
@@ -334,6 +354,16 @@ This loop has an extra instruction, so it's slower than <a href="45469.html#4547
 <td class="address-1"><span id="45513"></span>45513</td>
 <td class="instruction">CALL <a href="45636.html">Turn_Speaker_Off</a></td>
 <td class="comment-1" rowspan="1">Turn the speaker off, and fetch how long to leave it off for.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="45516"></span>
+<div class="comments">
+<div class="paragraph">
+Leave the speaker off for this long. This is slowed down to match <a href="45469.html#45507">Play_Pulse_Slow_On</a>.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Play_Pulse_Slow_Off</td>
@@ -407,10 +437,30 @@ The last part is the slowest, as it waits for longer on each count.
 <td class="comment-1" rowspan="1">Set the counters for another 2 rounds of 8 pulses.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="45532"></span>
+<div class="comments">
+<div class="paragraph">
+Each round needs its own copy of the counters here too.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Play_Pulse_Slowest_Round</td>
 <td class="address-2"><span id="45532"></span>45532</td>
 <td class="instruction">PUSH DE</td>
 <td class="comment-1" rowspan="1">Stash the counters on the stack.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="45533"></span>
+<div class="comments">
+<div class="paragraph">
+Play one pulse, in the same way as <a href="45469.html#45473">Play_Pulse_Click</a>.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Play_Pulse_Slowest_Click</td>
@@ -471,6 +521,16 @@ This loop has 3 extra instructions, which makes it the slowest.
 <td class="address-1"><span id="45544"></span>45544</td>
 <td class="instruction">CALL <a href="45636.html">Turn_Speaker_Off</a></td>
 <td class="comment-1" rowspan="1">Turn the speaker off, and fetch how long to leave it off for.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="45547"></span>
+<div class="comments">
+<div class="paragraph">
+Leave the speaker off for this long. This is slowed down to match <a href="45469.html#45536">Play_Pulse_Slowest_On</a>.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Play_Pulse_Slowest_Off</td>
@@ -557,8 +617,8 @@ Next: <a href="45563.html">45563</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/B19D.html">Switch to hexadecimal</a>.</div>

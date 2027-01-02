@@ -171,6 +171,16 @@ The four rows above the picture are left clear for the scores.
 <td class="comment-1" rowspan="1">Set a counter for the four blocks.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="5f8b"></span>
+<div class="comments">
+<div class="paragraph">
+Each pass draws one block, which is four rows of characters.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Create_Background_Loop</td>
 <td class="address-2"><span id="5f8b"></span>5F8B</td>
 <td class="instruction">PUSH BC</td>
@@ -300,6 +310,16 @@ Move the screen address down four rows, ready for the next block.
 <td class="instruction">LD H,A</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="5faf"></span>
+<div class="comments">
+<div class="paragraph">
+<span class="register">HL</span> is now where the next block starts, whichever third it's in.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Background_No_Boundary</td>
 <td class="address-2"><span id="5faf"></span>5FAF</td>
 <td class="instruction">LD ($5F02),HL</td>
@@ -406,6 +426,16 @@ Draw one block. Each byte of the positioning data is a tile number. If bit 7 is 
 <td class="asm-label"></td>
 <td class="address-1"><span id="5fc4"></span>5FC4</td>
 <td class="instruction">JR Z,<a href="5F80.html#5ff3">Background_Return</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="5fc6"></span>
+<div class="comments">
+<div class="paragraph">
+This isn't the end of the data, so there's a tile to draw.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Background_Process</td>
@@ -621,6 +651,16 @@ Draw the tile at *<a href="5F02.html#5f04">Background_Current_Tile</a>.
 <td class="instruction">LD HL,($5F04)</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="5ffb"></span>
+<div class="comments">
+<div class="paragraph">
+Each pass draws one pixel row of the tile.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Copy_Tile_Loop</td>
 <td class="address-2"><span id="5ffb"></span>5FFB</td>
 <td class="instruction">EX AF,AF'</td>
@@ -742,8 +782,8 @@ Next: <a href="6010.html">6010</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/24448.html">Switch to decimal</a>.</div>

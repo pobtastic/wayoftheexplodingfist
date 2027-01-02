@@ -241,7 +241,7 @@ Find the routine for this background.
 <td class="asm-label"></td>
 <td class="address-1"><span id="5f46"></span>5F46</td>
 <td class="instruction">LD HL,$5F0A</td>
-<td class="comment-1" rowspan="2">Point <span class="register">HL</span> at the entry for this background in <a href="5F02.html#5f0a">Copy_Background_1</a>.</td>
+<td class="comment-1" rowspan="2">Point <span class="register">HL</span> at the entry for this background in <a href="5F02.html#5f0a">Background_Routine_1</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -276,6 +276,16 @@ Find the routine for this background.
 <td class="comment-1" rowspan="1">Call <a href="5F22.html#5f52">Indirect_Jump</a>.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="5f51"></span>
+<div class="comments">
+<div class="paragraph">
+The background has been drawn by the time it gets here.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Change_Background_Return</td>
 <td class="address-1"><span id="5f51"></span>5F51</td>
 <td class="instruction">RET</td>
@@ -302,15 +312,15 @@ The routine it jumps to returns to <a href="5F22.html#5f51">Change_Background_Re
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">01</td>
-<td class="centre" colspan="1" rowspan="1"><a href="5F22.html#5f53">Set_Up_Background_One</a></td>
+<td class="centre" colspan="1" rowspan="1"><a href="5F22.html#5f53">Set_Up_Background_1</a></td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">02</td>
-<td class="centre" colspan="1" rowspan="1"><a href="5F22.html#5f62">Set_Up_Background_Two</a></td>
+<td class="centre" colspan="1" rowspan="1"><a href="5F22.html#5f62">Set_Up_Background_2</a></td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">03</td>
-<td class="centre" colspan="1" rowspan="1"><a href="5F22.html#5f71">Set_Up_Background_Three</a></td>
+<td class="centre" colspan="1" rowspan="1"><a href="5F22.html#5f71">Set_Up_Background_3</a></td>
 </tr>
 </table></td>
 </tr>
@@ -325,7 +335,7 @@ Set up background 01.
 </td>
 </tr>
 <tr>
-<td class="asm-label">Set_Up_Background_One</td>
+<td class="asm-label">Set_Up_Background_1</td>
 <td class="address-1"><span id="5f53"></span>5F53</td>
 <td class="instruction">LD HL,$602B</td>
 <td class="comment-1" rowspan="4">Copy the addresses for this background from <a href="602B.html">Background_1_Addresses</a> to <a href="5F10.html">Background_Data_Buffer</a>.</td>
@@ -368,7 +378,7 @@ Set up background 02.
 </td>
 </tr>
 <tr>
-<td class="asm-label">Set_Up_Background_Two</td>
+<td class="asm-label">Set_Up_Background_2</td>
 <td class="address-1"><span id="5f62"></span>5F62</td>
 <td class="instruction">LD HL,$603D</td>
 <td class="comment-1" rowspan="4">Copy the addresses for this background from <a href="603D.html">Background_2_Addresses</a> to <a href="5F10.html">Background_Data_Buffer</a>.</td>
@@ -411,7 +421,7 @@ Set up background 03.
 </td>
 </tr>
 <tr>
-<td class="asm-label">Set_Up_Background_Three</td>
+<td class="asm-label">Set_Up_Background_3</td>
 <td class="address-1"><span id="5f71"></span>5F71</td>
 <td class="instruction">LD HL,$604F</td>
 <td class="comment-1" rowspan="4">Copy the addresses for this background from <a href="604F.html">Background_3_Addresses</a> to <a href="5F10.html">Background_Data_Buffer</a>.</td>
@@ -456,8 +466,8 @@ Next: <a href="5F80.html">5F80</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/24354.html">Switch to decimal</a>.</div>

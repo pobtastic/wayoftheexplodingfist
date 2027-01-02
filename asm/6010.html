@@ -134,6 +134,16 @@ Colours in the whole screen. The data is packed in the same way as the positioni
 <td class="comment-1" rowspan="1">Point <span class="register">DE</span> at 5800 (attribute buffer).</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="6013"></span>
+<div class="comments">
+<div class="paragraph">
+Each pass deals with one attribute, and any repeats of it.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Background_Attributes_Loop</td>
 <td class="address-2"><span id="6013"></span>6013</td>
 <td class="instruction">LD A,(HL)</td>
@@ -164,6 +174,16 @@ Colours in the whole screen. The data is packed in the same way as the positioni
 <td class="asm-label"></td>
 <td class="address-1"><span id="6019"></span>6019</td>
 <td class="instruction">RET Z</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="601a"></span>
+<div class="comments">
+<div class="paragraph">
+This isn't the end of the data, so there's an attribute to write.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label">Background_Attributes_Write</td>
@@ -255,8 +275,8 @@ Next: <a href="602B.html">602B</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/24592.html">Switch to decimal</a>.</div>

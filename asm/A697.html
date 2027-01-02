@@ -158,6 +158,16 @@ Compares two scores, starting from their last (highest) bytes. <a href="A647.htm
 <td class="comment-1" rowspan="1">Set a counter for the 03 bytes of each score.</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="a6a0"></span>
+<div class="comments">
+<div class="paragraph">
+The highest byte matters the most, so that's compared first.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Is_HighScore_Loop</td>
 <td class="address-2"><span id="a6a0"></span>A6A0</td>
 <td class="instruction">LD A,(DE)</td>
@@ -235,6 +245,16 @@ See <a href="../reference/bugs.html#the_unbeaten_high_score">The Unbeaten High S
 <td class="instruction">CCF</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="a6b3"></span>
+<div class="comments">
+<div class="paragraph">
+If the score wasn't high enough then the carry flag is still set from the comparison.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Is_HighScore_Return</td>
 <td class="address-2"><span id="a6b3"></span>A6B3</td>
 <td class="instruction">POP HL</td>
@@ -264,8 +284,8 @@ Next: <a href="A6B6.html">A6B6</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../dec/asm/42647.html">Switch to decimal</a>.</div>

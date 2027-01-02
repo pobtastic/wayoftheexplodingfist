@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Way Of The Exploding Fist: Routine at 44854. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/44854.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/44854.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/AF36.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/AF36.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/44854.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/AF36.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Routine at 44854"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/44854.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/AF36.html"
 }
 ]
 }
@@ -127,7 +127,7 @@ Turns any points just awarded into score, and prints it.
 <td class="asm-label"></td>
 <td class="address-1"><span id="44862"></span>44862</td>
 <td class="instruction">LD HL,45067</td>
-<td class="comment-1" rowspan="6">Fetch the points for the move at *<a href="43526.html#43583">1UP_Last_Landed_Move</a> from <a href="45067.html">Move_Points</a>.</td>
+<td class="comment-1" rowspan="6">Fetch the points for the move at *<a href="43526.html#43583">Last_Landed_Move</a> from <a href="45067.html">Move_Points</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -336,7 +336,7 @@ Print 1UP's score.
 <td class="asm-label"></td>
 <td class="address-1"><span id="44931"></span>44931</td>
 <td class="instruction">LD HL,45067</td>
-<td class="comment-1" rowspan="6">Fetch the points for the move at *<a href="43526.html#43583">1UP_Last_Landed_Move</a> from <a href="45067.html">Move_Points</a>.</td>
+<td class="comment-1" rowspan="6">Fetch the points for the move at *<a href="43526.html#43583">Last_Landed_Move</a> from <a href="45067.html">Move_Points</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -547,6 +547,16 @@ Add the value in <span class="register">B</span> to the score at <span class="re
 <td class="instruction">LD B,16</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="45001"></span>
+<div class="comments">
+<div class="paragraph">
+Work up from the lowest byte, carrying over to the next one when it goes past 99.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label">Add_Score_Bytes</td>
 <td class="address-2"><span id="45001"></span>45001</td>
 <td class="instruction">LD A,(DE)</td>
@@ -638,8 +648,8 @@ Next: <a href="45018.html">45018</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/AF36.html">Switch to hexadecimal</a>.</div>

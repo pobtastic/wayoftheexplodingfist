@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Way Of The Exploding Fist: Routine at 49570. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/49570.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/49570.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C1A2.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C1A2.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/49570.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C1A2.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Routine at 49570"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/49570.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C1A2.html"
 }
 ]
 }
@@ -93,7 +93,7 @@ Next: <a href="49612.html">49612</a>
 </td>
 </tr>
 </table>
-<div class="description">49570: Draw Player 1</div>
+<div class="description">49570: Draw 1UP</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -102,13 +102,13 @@ Next: <a href="49612.html">49612</a>
 Used by the routines at <a href="48915.html">Draw_Sprites</a> and <a href="49409.html">Draw_Sprites_Separately</a>.
 </div>
 <div class="paragraph">
-Draws player 1 into the fighter buffer, using their position within it.
+Draws 1UP into the fighter buffer, using their position within it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Draw_Player_1</td>
+<td class="asm-label">Draw_1UP</td>
 <td class="address-2"><span id="49570"></span>49570</td>
 <td class="instruction">LD A,(50209)</td>
 <td class="comment-1" rowspan="2">Write *<a href="50209.html">Player_Shading</a> to *<a href="50193.html">Frame_Shading</a>.</td>
@@ -122,7 +122,7 @@ Draws player 1 into the fighter buffer, using their position within it.
 <td class="asm-label"></td>
 <td class="address-1"><span id="49576"></span>49576</td>
 <td class="instruction">LD A,(50207)</td>
-<td class="comment-1" rowspan="2">Write *<a href="50207.html">Player_1_Direction</a> to *<a href="50192.html">Frame_Direction</a>.</td>
+<td class="comment-1" rowspan="2">Write *<a href="50207.html">1UP_Drawn_Direction</a> to *<a href="50192.html">Frame_Direction</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -133,7 +133,7 @@ Draws player 1 into the fighter buffer, using their position within it.
 <td class="asm-label"></td>
 <td class="address-1"><span id="49582"></span>49582</td>
 <td class="instruction">LD A,(50228)</td>
-<td class="comment-1" rowspan="1">Fetch *<a href="50228.html">Player_1_Edge_Left</a>.</td>
+<td class="comment-1" rowspan="1">Fetch *<a href="50228.html">1UP_Edge_Left</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -145,7 +145,7 @@ Draws player 1 into the fighter buffer, using their position within it.
 <td class="asm-label"></td>
 <td class="address-1"><span id="49587"></span>49587</td>
 <td class="instruction">LD D,A</td>
-<td class="comment-1" rowspan="4">Subtract this from *<a href="50203.html">Player_1_Horizontal</a> and store the result in <span class="register">B</span>.</td>
+<td class="comment-1" rowspan="4">Subtract this from *<a href="50203.html">1UP_Horizontal</a> and store the result in <span class="register">B</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -166,7 +166,7 @@ Draws player 1 into the fighter buffer, using their position within it.
 <td class="asm-label"></td>
 <td class="address-1"><span id="49593"></span>49593</td>
 <td class="instruction">LD A,(50230)</td>
-<td class="comment-1" rowspan="5">Subtract *<a href="50230.html">Player_1_Top</a> from *<a href="50204.html">Player_1_Vertical</a> and store the result in <span class="register">C</span>.</td>
+<td class="comment-1" rowspan="5">Subtract *<a href="50230.html">1UP_Top</a> from *<a href="50204.html">1UP_Vertical</a> and store the result in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -192,7 +192,7 @@ Draws player 1 into the fighter buffer, using their position within it.
 <td class="asm-label"></td>
 <td class="address-1"><span id="49602"></span>49602</td>
 <td class="instruction">LD HL,(50216)</td>
-<td class="comment-1" rowspan="3">Call <a href="49999.html">Draw_Frame</a> to draw *<a href="50216.html">Player_1_Frame_Address</a> into <a href="63280.html">Fighter_Buffer</a>.</td>
+<td class="comment-1" rowspan="3">Call <a href="49999.html">Draw_Frame</a> to draw *<a href="50216.html">1UP_Frame_Address</a> into <a href="63280.html">Fighter_Buffer</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -223,8 +223,8 @@ Next: <a href="49612.html">49612</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/C1A2.html">Switch to hexadecimal</a>.</div>

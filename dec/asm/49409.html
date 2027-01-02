@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Way Of The Exploding Fist: Routine at 49409. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/49409.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/49409.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C101.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C101.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Way Of The Exploding Fist",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/49409.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C101.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Routine at 49409"
-,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/49409.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/asm/C101.html"
 }
 ]
 }
@@ -112,7 +112,7 @@ Draws each fighter in the fighter buffer on their own, as they're too far apart 
 <span id="49409"></span>
 <div class="comments">
 <div class="paragraph">
-Draw player 1.
+Draw 1UP.
 </div>
 </div>
 </td>
@@ -121,7 +121,7 @@ Draw player 1.
 <td class="asm-label">Draw_Sprites_Separately</td>
 <td class="address-2"><span id="49409"></span>49409</td>
 <td class="instruction">LD A,(50228)</td>
-<td class="comment-1" rowspan="8">Leave the fighter buffer width in <span class="register">H</span>. It's player 1's width divided by 4, with 2 added.</td>
+<td class="comment-1" rowspan="8">Leave the fighter buffer width in <span class="register">H</span>. It's 1UP's width divided by 4, with 2 added.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -173,7 +173,7 @@ Draw player 1.
 <td class="asm-label"></td>
 <td class="address-1"><span id="49430"></span>49430</td>
 <td class="instruction">LD A,(50230)</td>
-<td class="comment-1" rowspan="6">Write player 1's height to *<a href="50185.html">FighterBuffer_Height</a>, and leave it in <span class="register">L</span>.</td>
+<td class="comment-1" rowspan="6">Write 1UP's height to *<a href="50185.html">FighterBuffer_Height</a>, and leave it in <span class="register">L</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -259,8 +259,8 @@ Draw player 1.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49462"></span>49462</td>
-<td class="instruction">CALL <a href="49570.html">Draw_Player_1</a></td>
-<td class="comment-1" rowspan="1">Call <a href="49570.html">Draw_Player_1</a>.</td>
+<td class="instruction">CALL <a href="49570.html">Draw_1UP</a></td>
+<td class="comment-1" rowspan="1">Call <a href="49570.html">Draw_1UP</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -325,7 +325,7 @@ Draw player 1.
 <span id="49489"></span>
 <div class="comments">
 <div class="paragraph">
-Now do the same for player 2.
+Now do the same for 2UP.
 </div>
 </div>
 </td>
@@ -334,7 +334,7 @@ Now do the same for player 2.
 <td class="asm-label"></td>
 <td class="address-1"><span id="49489"></span>49489</td>
 <td class="instruction">LD A,(50232)</td>
-<td class="comment-1" rowspan="8">Leave the fighter buffer width in <span class="register">H</span>. It's player 2's width divided by 4, with 2 added.</td>
+<td class="comment-1" rowspan="8">Leave the fighter buffer width in <span class="register">H</span>. It's 2UP's width divided by 4, with 2 added.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -386,7 +386,7 @@ Now do the same for player 2.
 <td class="asm-label"></td>
 <td class="address-1"><span id="49510"></span>49510</td>
 <td class="instruction">LD A,(50234)</td>
-<td class="comment-1" rowspan="6">Write player 2's height to *<a href="50185.html">FighterBuffer_Height</a>, and leave it in <span class="register">L</span>.</td>
+<td class="comment-1" rowspan="6">Write 2UP's height to *<a href="50185.html">FighterBuffer_Height</a>, and leave it in <span class="register">L</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -472,8 +472,8 @@ Now do the same for player 2.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49542"></span>49542</td>
-<td class="instruction">CALL <a href="49612.html">Draw_Player_2</a></td>
-<td class="comment-1" rowspan="1">Call <a href="49612.html">Draw_Player_2</a>.</td>
+<td class="instruction">CALL <a href="49612.html">Draw_2UP</a></td>
+<td class="comment-1" rowspan="1">Call <a href="49612.html">Draw_2UP</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -552,8 +552,8 @@ Next: <a href="49570.html">49570</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Way Of The Exploding Fist RAM disassembly 20261227</div>
-<div class="copyright">&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Way Of The Exploding Fist RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/wayoftheexplodingfist/">Source code</a>.</div>
 <div><a href="../../asm/C101.html">Switch to hexadecimal</a>.</div>
