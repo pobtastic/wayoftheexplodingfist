@@ -1,23 +1,14 @@
-; Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
+; Copyright 2027 Paul Maddern (paul@arcadegeek.co.uk)
 
 [Page:Changelog]
 SectionType=BulletPoints
 
-[Changelog:20210528]
+[Changelog:20270102]
 -
 
-- Added POKEs:
-  - #POKE(extra_time,)
-  - #POKE(points_to_win_p1,)
-  - #POKE(points_to_win_p2,)
-  - #POKE(cpu_doesnt_score,)
-  - #POKE(win_on_draw,)
-  - #POKE(combat_without_time,)
-
-[Changelog:20210612]
--
-
-- Added background images/ script to decode and generate them.
+- Documented the remaining routines.
+- Added the bugs and sounds pages.
+- Added audio players for the music and sound effects.
 
 [Changelog:20210613]
 -
@@ -29,3 +20,19 @@ SectionType=BulletPoints
   - #FACT(records,)
   - #FACT(awards,)
   - #FACT(sequels,)
+
+[Changelog:20210612]
+-
+
+- Added background images/ script to decode and generate them.
+
+[Changelog:20210528]
+-
+
+- Added POKEs:
+  - #POKE(extra_time,)
+  - #POKE(points_to_win_p1,)
+  - #POKE(points_to_win_p2,)
+  - #POKE(cpu_doesnt_score,)
+  - #POKE(win_on_draw,)
+  - #POKE(combat_without_time,)

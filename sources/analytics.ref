@@ -1,4 +1,4 @@
-; Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
+; Copyright 2027 Paul Maddern (paul@arcadegeek.co.uk)
 
 [Template:Layout]
 <!DOCTYPE html>
@@ -17,12 +17,14 @@
 <meta property="og:type" content="article" />
 <# endif #>
 <# if(Game[Canonical]) #>
+<# if(SkoolKit.update(canonical=SkoolKit[path].replace('/%d.html' % entry[location], '/%04X.html' % entry[location]) if 'Asm-' in SkoolKit[page_id] else SkoolKit[path])) #>
+<# endif #>
 <# if(SkoolKit[page_id]=='GameIndex') #>
 <link rel="canonical" href="{Game[Canonical]}" />
 <meta property="og:url" content="{Game[Canonical]}" />
 <# else #>
-<link rel="canonical" href="{Game[Canonical]}{SkoolKit[path]}" />
-<meta property="og:url" content="{Game[Canonical]}{SkoolKit[path]}" />
+<link rel="canonical" href="{Game[Canonical]}{SkoolKit[canonical]}" />
+<meta property="og:url" content="{Game[Canonical]}{SkoolKit[canonical]}" />
 <# endif #>
 <# endif #>
 <# if(Game[OgImage]) #>
@@ -66,7 +68,7 @@
 <# if(SkoolKit[page_id]=='GameIndex') #>
       ,"url": "{Game[Canonical]}"
 <# else #>
-      ,"url": "{Game[Canonical]}{SkoolKit[path]}"
+      ,"url": "{Game[Canonical]}{SkoolKit[canonical]}"
 <# endif #>
 <# endif #>
 <# if(Game[OgImage]) #>
@@ -96,7 +98,7 @@
           "position": 3,
           "name": "{SkoolKit[title]}"
 <# if(Game[Canonical]) #>
-          ,"item": "{Game[Canonical]}{SkoolKit[path]}"
+          ,"item": "{Game[Canonical]}{SkoolKit[canonical]}"
 <# endif #>
         }}
 <# endif #>

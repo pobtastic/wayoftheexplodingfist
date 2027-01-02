@@ -1,4 +1,4 @@
-# Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
+# Copyright 2027 Paul Maddern (paul@arcadegeek.co.uk)
 GAME=wef
 SRCFILES=$(echo wef.skool {wef,analytics,bases,bugs,changelog,data,facts,graphics,pages,pokes,sounds}.ref wef.py COPYING)
 DECCONFIG="-D -a --ini ListRefs=2 -T dark -T wide"

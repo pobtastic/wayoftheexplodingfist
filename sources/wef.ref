@@ -1,4 +1,4 @@
-; Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
+; Copyright 2027 Paul Maddern (paul@arcadegeek.co.uk)
 
 ;
 ; SkoolKit ref file for The Way Of The Exploding Fist
@@ -17,8 +17,8 @@ GameDir=wayoftheexplodingfist
 [Game]
 Game=The Way Of The Exploding Fist
 Logo=#LOGO0,0(logo)
-Release=The Way Of The Exploding Fist RAM disassembly 20261227
-Copyright=&#169; 1985 Melbourne House &#169; 2026 ArcadeGeek LTD.
+Release=The Way Of The Exploding Fist RAM disassembly 20270102
+Copyright=&#169; 1985 Melbourne House &#169; 2027 ArcadeGeek LTD.
 Repository=https://github.com/pobtastic/wayoftheexplodingfist/
 Canonical=https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/
 GameIndexUrl=https://skoolkit.arcadegeek.co.uk/wayoftheexplodingfist/
@@ -31,8 +31,10 @@ Backgrounds=Backgrounds
 Sounds=Sounds
 
 [Titles+]
+Asm-g=Game Status Buffer entry at {entry[address]}
 Backgrounds=Backgrounds
 GameStatusBuffer=Game Status Buffer
+GraphicGlitches=Graphic Glitches
 MemoryMap=Memory Map
 Sounds=Sounds
 UnusedMap=Unused Addresses

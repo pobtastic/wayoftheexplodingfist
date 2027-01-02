@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
+# Copyright 2027 Paul Maddern (paul@arcadegeek.co.uk)
 set -e # Abort on errors
 
 if [[ -z $SKOOLKIT_HOME ]]; then

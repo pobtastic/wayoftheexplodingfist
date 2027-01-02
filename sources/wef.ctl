@@ -1,18 +1,19 @@
-; Copyright Melbourne House 1985, 2026 ArcadeGeek LTD.
+; Copyright Melbourne House 1985, 2027 ArcadeGeek LTD.
 ; Label naming is loosely based on Action_ActionName_SubAction e.g.
 ; Print_HighScore_Loop.
 > $4000 @start
 > $4000 @expand=#DEF(#BUG()(anchor,text) #LINK(Bugs#$anchor)($text))
 > $4000 @expand=#DEF(#FACT()(anchor,text) #LINK(Facts#$anchor)($text))
 > $4000 @expand=#DEF(#POKE()(anchor,text) #LINK(Pokes#$anchor)($text))
-> $4000 @expand=#DEF(#COLOUR(id)#LET(ink=$id&$07)#IF({ink}>=$00)(INK:#MAP({ink})(UNKNOWN,0:BLACK,1:BLUE,2:RED,3:MAGENTA,4:GREEN,5:CYAN,6:YELLOW,7:WHITE)), #LET(paper=$id>>$03&$07)#IF({paper}>=$00)(PAPER:#MAP({paper})(UNKNOWN,0:BLACK,1:BLUE,2:RED,3:MAGENTA,4:GREEN,5:CYAN,6:YELLOW,7:WHITE))#LET(bright=$id&$40)#IF({bright}>$00)( (BRIGHT))#LET(flash=$id&$80)#IF({flash}>$00)( (FLASH: ON)))
-> $4000 @expand=#DEF(#INK(id)#LET(bright=$id&$40)#LET(flash=$id&$80)#LET(ink=$id&$07)#IF({ink}>=$00)(#MAP({ink})(UNKNOWN,0:BLACK,1:BLUE,2:RED,3:MAGENTA,4:GREEN,5:CYAN,6:YELLOW,7:WHITE))#IF({bright}>$00)( (BRIGHT))#IF({flash}>$00)( (FLASH: ON)))
+> $4000 @expand=#DEF(#COLOUR(id)#LET(ink=$id&$07)#IF({ink}>=$00)(INK:#MAP({ink})(UNKNOWN,$00:BLACK,$01:BLUE,$02:RED,$03:MAGENTA,$04:GREEN,$05:CYAN,$06:YELLOW,$07:WHITE)), #LET(paper=$id>>$03&$07)#IF({paper}>=$00)(PAPER:#MAP({paper})(UNKNOWN,$00:BLACK,$01:BLUE,$02:RED,$03:MAGENTA,$04:GREEN,$05:CYAN,$06:YELLOW,$07:WHITE))#LET(bright=$id&$40)#IF({bright}>$00)( (BRIGHT))#LET(flash=$id&$80)#IF({flash}>$00)( (FLASH: ON)))
+> $4000 @expand=#DEF(#INK(id)#LET(bright=$id&$40)#LET(flash=$id&$80)#LET(ink=$id&$07)#IF({ink}>=$00)(#MAP({ink})(UNKNOWN,$00:BLACK,$01:BLUE,$02:RED,$03:MAGENTA,$04:GREEN,$05:CYAN,$06:YELLOW,$07:WHITE))#IF({bright}>$00)( (BRIGHT))#IF({flash}>$00)( (FLASH: ON)))
 > $4000 @expand=#DEF1(#SKOOLKID(addr,anchor=0)(name)#HTML(<a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/#IF({{mode[base]}}==16)(hex/)asm/#IF({{mode[base]}}==16)(#EVAL({addr},16,4),#EVAL({addr})).html#IF({anchor})(#CHR(35)#IF({{mode[base]}}==16)(#EVAL({anchor},16,4),#EVAL({anchor})))">){name}#HTML(</a>))
 > $4000 @set-handle-unsupported-macros=1
 
 b $4000 Loading Screen
 @ $4000 org=$4000
 @ $4000 label=Loading
+D $4000 Shown while the game is loading.
 N $4000 #UDGTABLE
 . { #SCR$02(loading) | The Way Of The Exploding Fist Loading Screen. }
 . UDGTABLE#
@@ -41,11 +42,11 @@ W $5F06,$02 Not used.
 W $5F08,$02 Address of the tiles for the block being drawn.
 N $5F0A The routine which sets up each background. #R$5F22 jumps to one of
 . these.
-@ $5F0A label=Copy_Background_1
+@ $5F0A label=Background_Routine_1
 W $5F0A,$02 Background #N$01: #R$5F53.
-@ $5F0C label=Copy_Background_2
+@ $5F0C label=Background_Routine_2
 W $5F0C,$02 Background #N$02: #R$5F62.
-@ $5F0E label=Copy_Background_3
+@ $5F0E label=Background_Routine_3
 W $5F0E,$02 Background #N$03: #R$5F71.
 
 g $5F10 Background Address Buffer
@@ -73,6 +74,7 @@ N $5F3C Find the routine for this background.
   $5F46,$04 Point #REGhl at the entry for this background in #R$5F0A.
   $5F4A,$04 Fetch the address of the routine into #REGhl.
   $5F4E,$03 Call #R$5F52.
+N $5F51 The background has been drawn by the time it gets here.
 @ $5F51 label=Change_Background_Return
   $5F51,$01 Return.
 N $5F52 The routine it jumps to returns to #R$5F51.
@@ -85,17 +87,17 @@ N $5F52 The routine it jumps to returns to #R$5F51.
 . { #N$03 | #R$5F71 }
 . TABLE#
 N $5F53 Set up background #N$01.
-@ $5F53 label=Set_Up_Background_One
+@ $5F53 label=Set_Up_Background_1
   $5F53,$0B Copy the addresses for this background from #R$602B to #R$5F10.
   $5F5E,$03 Call #R$5F80.
   $5F61,$01 Return.
 N $5F62 Set up background #N$02.
-@ $5F62 label=Set_Up_Background_Two
+@ $5F62 label=Set_Up_Background_2
   $5F62,$0B Copy the addresses for this background from #R$603D to #R$5F10.
   $5F6D,$03 Call #R$5F80.
   $5F70,$01 Return.
 N $5F71 Set up background #N$03.
-@ $5F71 label=Set_Up_Background_Three
+@ $5F71 label=Set_Up_Background_3
   $5F71,$0B Copy the addresses for this background from #R$604F to #R$5F10.
   $5F7C,$03 Call #R$5F80.
   $5F7F,$01 Return.
@@ -118,6 +120,7 @@ N $5F80 The four rows above the picture are left clear for the scores.
   $5F80,$06 Write #N$4080 (screen buffer) to *#R$5F02.
   $5F86,$03 Point #REGhl at the addresses in #R$5F10.
   $5F89,$02 Set a counter for the four blocks.
+N $5F8B Each pass draws one block, which is four rows of characters.
 @ $5F8B label=Create_Background_Loop
   $5F8B,$01 Stash the block counter on the stack.
   $5F8C,$08 Write the address of this block's tiles to *#R$5F08.
@@ -129,6 +132,7 @@ N $5FA0 Move the screen address down four rows, ready for the next block.
   $5FA0,$07 Add #N($0080,$04,$04) to *#R$5F02.
   $5FA7,$04 Jump to #R$5FAF if this is still in the same third of the screen.
   $5FAB,$04 Add #N$07 to the high byte, to move to the next third.
+N $5FAF #REGhl is now where the next block starts, whichever third it's in.
 @ $5FAF label=Background_No_Boundary
   $5FAF,$03 Write the new address to *#R$5F02.
   $5FB2,$02 Restore the position in the address buffer and the block counter
@@ -145,6 +149,7 @@ N $5FBE Draw one block. Each byte of the positioning data is a tile number. If
   $5FBE,$02 Fetch the next tile number.
   $5FC0,$06 Jump to #R$5FF3 if this byte and the next one are both zero, as this
 . is the end of the data.
+N $5FC6 This isn't the end of the data, so there's a tile to draw.
 @ $5FC6 label=Background_Process
   $5FC6,$04 Test bit 7 and then clear it, to leave the tile number.
   $5FCA,$01 Stash the result of the test on the stack.
@@ -174,6 +179,7 @@ N $5FF4 Draw the tile at *#R$5F04.
   $5FF4,$02 Stash the screen address and the positioning data pointer on the
 . stack.
   $5FF6,$05 Set a counter for #N$08 pixel rows, and point #REGhl at the tile.
+N $5FFB Each pass draws one pixel row of the tile.
 @ $5FFB label=Copy_Tile_Loop
   $5FFB,$01 Keep the counter in the shadow #REGaf register.
   $5FFC,$02 Copy one row of the tile to the screen.
@@ -202,10 +208,12 @@ D $6010 Colours in the whole screen. The data is packed in the same way as the
 . TABLE#
 R $6010 HL The attribute data, either #R$6061, #R$6B83 or #R$7766
   $6010,$03 Point #REGde at #N$5800 (attribute buffer).
+N $6013 Each pass deals with one attribute, and any repeats of it.
 @ $6013 label=Background_Attributes_Loop
   $6013,$02 Fetch the next attribute.
   $6015,$05 Return if this byte and the next one are both zero, as this is the
 . end of the data.
+N $601A This isn't the end of the data, so there's an attribute to write.
 @ $601A label=Background_Attributes_Write
   $601A,$04 Test bit 7 and then clear it, to leave the attribute.
   $601E,$02 Write the attribute, and move on to the next character.
@@ -221,7 +229,7 @@ N $6025 The attribute is repeated, so write the rest of the copies.
 w $602B Background 1 Address References
 @ $602B label=Background_1_Addresses
 D $602B The data blocks containing UDG, positioning and attribute data.
-N $602B #BACKGROUND1,$01(background_1)
+N $602B #BACKGROUND$01,$01(background_1)
   $602B,$04 Block #N$01.
   $602F,$04 Block #N$02.
   $6033,$04 Block #N$03.
@@ -232,7 +240,7 @@ N $602B #BACKGROUND1,$01(background_1)
 w $603D Background 2 Address References
 @ $603D label=Background_2_Addresses
 D $603D The data blocks containing UDG, positioning and attribute data.
-N $603D #BACKGROUND2,$01(background_2)
+N $603D #BACKGROUND$02,$01(background_2)
   $603D,$04 Block #N$01.
   $6041,$04 Block #N$02.
   $6045,$04 Block #N$03.
@@ -243,7 +251,7 @@ N $603D #BACKGROUND2,$01(background_2)
 w $604F Background 3 Address References
 @ $604F label=Background_3_Addresses
 D $604F The data blocks containing UDG, positioning and attribute data.
-N $604F #BACKGROUND3,$01(background_3)
+N $604F #BACKGROUND$03,$01(background_3)
   $604F,$04 Block #N$01.
   $6053,$04 Block #N$02.
   $6057,$04 Block #N$03.
@@ -260,49 +268,49 @@ D $6061 See #R$6010 for usage.
 b $6102 Background 1 Positioning Data Block 1
 @ $6102 label=Background_1_Positioning_Block_1
 D $6102 See #R$5F80 for usage.
-  $6102,$53 #CALL(position_data(#PC, $626A, position_1_1, 1))
+  $6102,$53 #CALL(position_data(#PC, $626A, position_1_1, $01))
   $6155,$02 Terminator.
 
 b $6157 Background 1 Positioning Data Block 2
 @ $6157 label=Background_1_Positioning_Block_2
 D $6157 See #R$5F80 for usage.
-  $6157,$80 #CALL(position_data(#PC, $648A, position_1_2, 1))
+  $6157,$80 #CALL(position_data(#PC, $648A, position_1_2, $01))
   $61D7,$02 Terminator.
 
 b $61D9 Background 1 Positioning Data Block 3
 @ $61D9 label=Background_1_Positioning_Block_3
 D $61D9 See #R$5F80 for usage.
-  $61D9,$72 #CALL(position_data(#PC, $685A, position_1_3, 1))
+  $61D9,$72 #CALL(position_data(#PC, $685A, position_1_3, $01))
   $624B,$02 Terminator.
 
 b $624D Background 1 Positioning Data Block 4
 @ $624D label=Background_1_Positioning_Block_4
 D $624D See #R$5F80 for usage.
-  $624D,$1B #CALL(position_data(#PC, $6AE2, position_1_4, 1))
+  $624D,$1B #CALL(position_data(#PC, $6AE2, position_1_4, $01))
   $6268,$02 Terminator.
 
 b $626A Graphics: Background 1 Tiles Block 1
 @ $626A label=Graphics_Background_1_Tiles_Block_1
 D $626A The tiles which are arranged by #R$6102.
-  $626A,$08 #UDG(#PC,attr=56)
+  $626A,$08 #UDG(#PC,attr=$38)
 L $626A,$08,$44
 
 b $648A Graphics: Background 1 Tiles Block 2
 @ $648A label=Graphics_Background_1_Tiles_Block_2
 D $648A The tiles which are arranged by #R$6157.
-  $648A,$08 #UDG(#PC,attr=56)
+  $648A,$08 #UDG(#PC,attr=$38)
 L $648A,$08,$7A
 
 b $685A Graphics: Background 1 Tiles Block 3
 @ $685A label=Graphics_Background_1_Tiles_Block_3
 D $685A The tiles which are arranged by #R$61D9.
-  $685A,$08 #UDG(#PC,attr=56)
+  $685A,$08 #UDG(#PC,attr=$38)
 L $685A,$08,$51
 
 b $6AE2 Graphics: Background 1 Tiles Block 4
 @ $6AE2 label=Graphics_Background_1_Tiles_Block_4
 D $6AE2 The tiles which are arranged by #R$624D.
-  $6AE2,$08 #UDG(#PC,attr=56)
+  $6AE2,$08 #UDG(#PC,attr=$38)
 L $6AE2,$08,$14
 
 u $6B82
@@ -317,49 +325,49 @@ D $6B83 See #R$6010 for usage.
 b $6C4B Background 2 Positioning Data Block 1
 @ $6C4B label=Background_2_Positioning_Block_1
 D $6C4B See #R$5F80 for usage.
-  $6C4B,$2C #CALL(position_data(#PC, $6DAE, position_2_1, 1))
+  $6C4B,$2C #CALL(position_data(#PC, $6DAE, position_2_1, $01))
   $6C77,$02 Terminator.
 
 b $6C79 Background 2 Positioning Data Block 2
 @ $6C79 label=Background_2_Positioning_Block_2
 D $6C79 See #R$5F80 for usage.
-  $6C79,$7C #CALL(position_data(#PC, $6E96, position_2_2, 1))
+  $6C79,$7C #CALL(position_data(#PC, $6E96, position_2_2, $01))
   $6CF5,$02 Terminator.
 
 b $6CF7 Background 2 Positioning Data Block 3
 @ $6CF7 label=Background_2_Positioning_Block_3
 D $6CF7 See #R$5F80 for usage.
-  $6CF7,$80 #CALL(position_data(#PC, $720E, position_2_3, 1))
+  $6CF7,$80 #CALL(position_data(#PC, $720E, position_2_3, $01))
   $6D77,$02 Terminator.
 
 b $6D79 Background 2 Positioning Data Block 4
 @ $6D79 label=Background_2_Positioning_Block_4
 D $6D79 See #R$5F80 for usage.
-  $6D79,$33 #CALL(position_data(#PC, $7606, position_2_4, 1))
+  $6D79,$33 #CALL(position_data(#PC, $7606, position_2_4, $01))
   $6DAC,$02 Terminator.
 
 b $6DAE Graphics: Background 2 Tiles Block 1
 @ $6DAE label=Graphics_Background_2_Tiles_Block_1
 D $6DAE The tiles which are arranged by #R$6C4B.
-  $6DAE,$08 #UDG(#PC,attr=56)
+  $6DAE,$08 #UDG(#PC,attr=$38)
 L $6DAE,$08,$1D
 
 b $6E96 Graphics: Background 2 Tiles Block 2
 @ $6E96 label=Graphics_Background_2_Tiles_Block_2
 D $6E96 The tiles which are arranged by #R$6C79.
-  $6E96,$08 #UDG(#PC,attr=56)
+  $6E96,$08 #UDG(#PC,attr=$38)
 L $6E96,$08,$6F
 
 b $720E Graphics: Background 2 Tiles Block 3
 @ $720E label=Graphics_Background_2_Tiles_Block_3
 D $720E The tiles which are arranged by #R$6CF7.
-  $720E,$08 #UDG(#PC,attr=56)
+  $720E,$08 #UDG(#PC,attr=$38)
 L $720E,$08,$7F
 
 b $7606 Graphics: Background 2 Tiles Block 4
 @ $7606 label=Graphics_Background_2_Tiles_Block_4
 D $7606 The tiles which are arranged by #R$6D79.
-  $7606,$08 #UDG(#PC,attr=56)
+  $7606,$08 #UDG(#PC,attr=$38)
 L $7606,$08,$2C
 
 b $7766 Background 3 Attribute Data
@@ -371,49 +379,49 @@ D $7766 See #R$6010 for usage.
 b $784F Background 3 Positioning Data Block 1
 @ $784F label=Background_3_Positioning_Block_1
 D $784F See #R$5F80 for usage.
-  $784F,$42 #CALL(position_data(#PC, $79B1, position_3_1, 1))
+  $784F,$42 #CALL(position_data(#PC, $79B1, position_3_1, $01))
   $7891,$02 Terminator.
 
 b $7893 Background 3 Positioning Data Block 2
 @ $7893 label=Background_3_Positioning_Block_2
 D $7893 See #R$5F80 for usage.
-  $7893,$7B #CALL(position_data(#PC, $7BB1, position_3_2, 1))
+  $7893,$7B #CALL(position_data(#PC, $7BB1, position_3_2, $01))
   $790E,$02 Terminator.
 
 b $7910 Background 3 Positioning Data Block 3
 @ $7910 label=Background_3_Positioning_Block_3
 D $7910 See #R$5F80 for usage.
-  $7910,$7F #CALL(position_data(#PC, $7D09, position_3_3, 1))
+  $7910,$7F #CALL(position_data(#PC, $7D09, position_3_3, $01))
   $798F,$02 Terminator.
 
 b $7991 Background 3 Positioning Data Block 4
 @ $7991 label=Background_3_Positioning_Block_4
 D $7991 See #R$5F80 for usage.
-  $7991,$1E #CALL(position_data(#PC, $7F39, position_3_4, 1))
+  $7991,$1E #CALL(position_data(#PC, $7F39, position_3_4, $01))
   $79AF,$02 Terminator.
 
 b $79B1 Graphics: Background 3 Tiles Block 1
 @ $79B1 label=Graphics_Background_3_Tiles_Block_1
 D $79B1 The tiles which are arranged by #R$784F.
-  $79B1,$08 #UDG(#PC,attr=56)
+  $79B1,$08 #UDG(#PC,attr=$38)
 L $79B1,$08,$40
 
 b $7BB1 Graphics: Background 3 Tiles Block 2
 @ $7BB1 label=Graphics_Background_3_Tiles_Block_2
 D $7BB1 The tiles which are arranged by #R$7893.
-  $7BB1,$08 #UDG(#PC,attr=56)
+  $7BB1,$08 #UDG(#PC,attr=$38)
 L $7BB1,$08,$2B
 
 b $7D09 Graphics: Background 3 Tiles Block 3
 @ $7D09 label=Graphics_Background_3_Tiles_Block_3
 D $7D09 The tiles which are arranged by #R$7910.
-  $7D09,$08 #UDG(#PC,attr=56)
+  $7D09,$08 #UDG(#PC,attr=$38)
 L $7D09,$08,$46
 
 b $7F39 Graphics: Background 3 Tiles Block 4
 @ $7F39 label=Graphics_Background_3_Tiles_Block_4
 D $7F39 The tiles which are arranged by #R$7991.
-  $7F39,$08 #UDG(#PC,attr=56)
+  $7F39,$08 #UDG(#PC,attr=$38)
 L $7F39,$08,$0E
 
 u $7FA9
@@ -425,9 +433,9 @@ D $8000 Once a background is unpacked and displayed, #N$4820-#N$5020 (screen
 . buffer) are copied to this shadow buffer to allow the background layer to be
 . drawn quickly (without rerunning the unpacking routines at #R$5F80).
 N $8000 #UDGTABLE
-. { #SHADOWBUFF1,$02{y=$50}(shadow-screen-1) }
-. { #SHADOWBUFF2,$02{y=$50}(shadow-screen-2) }
-. { #SHADOWBUFF3,$02{y=$50}(shadow-screen-3) }
+. { #SHADOWBUFF$01,$02{y=$50}(shadow-screen-1) }
+. { #SHADOWBUFF$02,$02{y=$50}(shadow-screen-2) }
+. { #SHADOWBUFF$03,$02{y=$50}(shadow-screen-3) }
 . UDGTABLE#
   $8000,$0800,$20
 
@@ -452,12 +460,14 @@ R $8803 HL Graphic
 N $8813 The graphic isn't shifted.
 @ $8813 label=Draw_Graphic_Not_Shifted
   $8813,$04 Write #N$00 to *#R$8B0A.
+N $8817 Every graphic starts with the same shading, so clear the flag.
 @ $8817 label=Draw_Graphic_Width
   $8817,$05 Write #N$00 to *#R$8AF3.
   $881C,$08 Write the graphic's width in bytes to *#R$8B1C and *#R$8B1B.
   $8824,$07 Jump to #R$8832 if *#R$8B0A is zero.
   $882B,$07 Add one to *#R$8B1C, as a shifted graphic can spread into another
 . byte.
+N $8832 The widths are ready, so move past the width byte to the scanlines.
 @ $8832 label=Draw_Graphic_First_Scanline
   $8832,$01 Point to the first scanline.
 E $8803 Continue on to #R$8833.
@@ -501,9 +511,11 @@ N $8882 2UP's clothes are shaded, to tell the fighters apart.
   $888A,$07 Copy the control byte to #R$8AF4.
   $8891,$02,b$01 Keep only bits 0-2, the number of pixel bytes.
   $8893,$05 Jump to #R$88A1 if there aren't any.
+N $8898 Each pass shades one byte.
 @ $8898 label=Draw_Scanline_Shade_Loop
   $8898,$07 Copy a pixel byte to the buffer, using #R$8AD1 to shade it.
   $889F,$02 Repeat for all of the pixel bytes.
+N $88A1 From here on, use the shaded copy instead of the original scanline.
 @ $88A1 label=Draw_Scanline_Shaded
   $88A1,$03 Point #REGhl at #R$8AF4.
   $88A4,$01 Restore the drawing address from the stack.
@@ -523,6 +535,7 @@ N $88BC The new indent is whatever was left on the other side.
   $88C1,$06 Move the new indent into bits 3-5.
   $88C7,$04 Jump to #R$88CD if it's zero.
   $88CB,$02,b$01 Set bit 6, as there's an indent.
+N $88CD #REGa now holds the new indent, so finish the control byte around it.
 @ $88CD label=Draw_Scanline_Mirror_Control_Byte
   $88CD,$02,b$01 Set bit 7.
   $88CF,$02 Store this in #REGb, and fetch the old control byte.
@@ -533,10 +546,13 @@ N $88BC The new indent is whatever was left on the other side.
   $88D9,$08 Point #REGhl at the first pixel byte, and #REGde at the last one in
 . the buffer.
   $88E1,$06 Jump to #R$88F3 if there aren't any pixel bytes.
+N $88E7 The bytes are read from left to right but written from right to left,
+. so the whole scanline is mirrored.
 @ $88E7 label=Draw_Scanline_Mirror_Loop
   $88E7,$07 Fetch a pixel byte, and reverse it using #R$B700.
   $88EE,$05 Write it to the buffer, and repeat from right to left for all of the
 . pixel bytes.
+N $88F3 From here on, use the mirrored copy instead.
 @ $88F3 label=Draw_Scanline_Mirrored
   $88F3,$04 Restore the drawing address from the stack, and point #REGhl at
 . #R$8B0B.
@@ -549,29 +565,37 @@ N $88FF Shift the scanline right by two pixels.
   $8907,$02,b$01 Keep only bits 0-2, the number of pixel bytes.
   $8909,$03 Jump to #R$895F if there aren't any.
   $890C,$03 Write the number to *#R$8B00.
-  $890F,$07 Stash the drawing address on the stack, point #REGde at #R$8B02 and
-. set #REGbc to the number.
+  $890F,$01 Stash the drawing address on the stack.
+  $8910,$03 Point #REGde at #R$8B02.
+  $8913,$03 Set #REGbc to the number of pixel bytes.
   $8916,$06 Jump to #R$8921 unless the first byte will be empty after the shift.
   $891C,$05 Write #N$01 to *#R$8AFE.
+N $8921 The empty byte added here gives the pixels somewhere to go when
+. they're shifted off the end.
 @ $8921 label=Draw_Scanline_Shift_Two_Copy
-  $8921,$06 Stash the buffer address on the stack. The jump to #R$895A is never
-. taken, as the number isn't zero.
+  $8921,$01 Stash the buffer address on the stack.
+  $8922,$05 The jump to #R$895A is never taken, as the number isn't zero.
   $8927,$02 Copy the pixel bytes to the buffer.
-  $8929,$04 Restore both addresses from the stack, and add an empty byte to the
-. end of the buffer.
+  $8929,$01 Restore the buffer address from the stack.
+  $892A,$02 Add an empty byte to the end of the buffer.
+  $892C,$01 Restore the drawing address from the stack.
   $892D,$06 Set both #REGb and #REGc to the number of bytes, including the extra
 . one.
   $8933,$06 Clear the carry flag. The jump to #R$8954 is never taken, as the
 . number isn't zero.
   $8939,$01 Stash the buffer address on the stack.
+N $893A The carry flag takes the last pixel of each byte across to the next
+. one.
 @ $893A label=Draw_Scanline_Shift_Two_First_Loop
   $893A,$06 Shift the whole row right by one pixel.
   $8940,$03 Restore the buffer address from the stack, reset the counter and
 . clear the carry flag.
+N $8943 Each pass only shifts by one pixel, so go through the row again.
 @ $8943 label=Draw_Scanline_Shift_Two_Second_Loop
   $8943,$06 Shift the whole row right by one more pixel.
   $8949,$06 Jump to #R$8954 if the last byte isn't empty.
   $894F,$05 Write #N$01 to *#R$8AFF.
+N $8954 The shift is finished, so use the shifted copy from here on.
 @ $8954 label=Draw_Scanline_Shift_Two_Done
   $8954,$03 Point #REGhl at #R$8B01.
   $8957,$03 Jump to #R$8A30.
@@ -591,22 +615,29 @@ N $896D Shift the scanline right by four pixels.
   $8975,$02,b$01 Keep only bits 0-2, the number of pixel bytes.
   $8977,$03 Jump to #R$89BC if there aren't any.
   $897A,$03 Write the number to *#R$8B00.
-  $897D,$07 Stash the drawing address on the stack, point #REGde at #R$8B02 and
-. set #REGbc to the number.
+  $897D,$01 Stash the drawing address on the stack.
+  $897E,$03 Point #REGde at #R$8B02.
+  $8981,$03 Set #REGbc to the number of pixel bytes.
   $8984,$06 Jump to #R$898F unless the first byte will be empty after the shift.
   $898A,$05 Write #N$01 to *#R$8AFE.
+N $898F As with the two pixel shift, leave an empty byte at the end for the
+. pixels to move into.
 @ $898F label=Draw_Scanline_Shift_Four_Copy
-  $898F,$06 Stash the buffer address on the stack. The jump to #R$89B7 is never
-. taken, as the number isn't zero.
+  $898F,$01 Stash the buffer address on the stack.
+  $8990,$05 The jump to #R$89B7 is never taken, as the number isn't zero.
   $8995,$02 Copy the pixel bytes to the buffer.
-  $8997,$04 Restore both addresses from the stack, and add an empty byte to the
-. end of the buffer.
+  $8997,$01 Restore the buffer address from the stack.
+  $8998,$02 Add an empty byte to the end of the buffer.
+  $899A,$01 Restore the drawing address from the stack.
   $899B,$06 Set #REGb to the number of bytes, including the extra one, and clear
 . #REGa.
+N $89A1 This shifts half a byte at a time, so it only needs to go through the
+. row once.
 @ $89A1 label=Draw_Scanline_Shift_Four_Loop
   $89A1,$05 Shift the whole row right by four pixels.
   $89A6,$06 Jump to #R$89B1 if the last byte isn't empty.
   $89AC,$05 Write #N$01 to *#R$8AFF.
+N $89B1 The shift is finished, so use the shifted copy from here on.
 @ $89B1 label=Draw_Scanline_Shift_Four_Done
   $89B1,$03 Point #REGhl at #R$8B01.
   $89B4,$03 Jump to #R$8A30.
@@ -627,12 +658,15 @@ N $89CA Move the scanline right by a whole byte and then shift it left by two
   $89D2,$02,b$01 Keep only bits 0-2, the number of pixel bytes.
   $89D4,$03 Jump to #R$895F if there aren't any.
   $89D7,$03 Write the number to *#R$8B00.
-  $89DA,$07 Stash the drawing address on the stack, point #REGde at #R$8B02 and
-. set #REGbc to the number.
-  $89E1,$04 Stash the buffer address on the stack, and add an empty byte to the
-. start of the buffer.
+  $89DA,$01 Stash the drawing address on the stack.
+  $89DB,$03 Point #REGde at #R$8B02.
+  $89DE,$03 Set #REGbc to the number of pixel bytes.
+  $89E1,$01 Stash the buffer address on the stack.
+  $89E2,$03 Add an empty byte to the start of the buffer.
   $89E5,$06 Jump to #R$89F0 unless the first byte will be empty after the shift.
   $89EB,$05 Write #N$01 to *#R$8AFE.
+N $89F0 The copy goes after the empty byte, which is the same as moving it
+. right by eight pixels.
 @ $89F0 label=Draw_Scanline_Shift_Six_Copy
   $89F0,$05 The jump to #R$895A is never taken, as the number isn't zero.
   $89F5,$02 Copy the pixel bytes to the buffer.
@@ -642,15 +676,18 @@ N $89CA Move the scanline right by a whole byte and then shift it left by two
   $89FF,$05 The jump to #R$8A2A is never taken, as the number isn't zero.
   $8A04,$09 Point #REGhl at the last byte in the buffer.
   $8A0D,$03 Stash this address on the stack twice, and clear the carry flag.
+N $8A10 This shift goes left, so it works backwards from the last byte.
 @ $8A10 label=Draw_Scanline_Shift_Six_First_Loop
   $8A10,$06 Shift the whole row left by one pixel.
   $8A16,$03 Restore the address from the stack, reset the counter and clear the
 . carry flag.
+N $8A19 Go through the row again for the second pixel.
 @ $8A19 label=Draw_Scanline_Shift_Six_Second_Loop
   $8A19,$06 Shift the whole row left by one more pixel.
   $8A1F,$01 Restore the address of the last byte from the stack.
   $8A20,$05 Jump to #R$8A2A if the last byte isn't empty.
   $8A25,$05 Write #N$01 to *#R$8AFF.
+N $8A2A The shift is finished, so use the shifted copy from here on.
 @ $8A2A label=Draw_Scanline_Shift_Six_Done
   $8A2A,$03 Point #REGhl at #R$8B01.
   $8A2D,$03 Jump to #R$8A30.
@@ -672,13 +709,17 @@ N $8A4B Work out how many bytes to draw, leaving out an empty one at either
   $8A52,$08 Store the number in #REGb, and jump to #R$8A5B if *#R$8B0A shows the
 . scanline wasn't shifted.
   $8A5A,$01 Count the extra byte too.
+N $8A5B #REGb is now the number of bytes, including the extra one if the
+. scanline was shifted.
 @ $8A5B label=Draw_Scanline_Merge_Skip_Empty
   $8A5B,$02 Point to the first pixel byte, and leave it out of the count.
   $8A5D,$07 Jump to #R$8A65 if *#R$8AFF shows the last byte isn't empty.
   $8A64,$01 Leave the last byte out.
+N $8A65 The last byte has been dealt with, so check the first one.
 @ $8A65 label=Draw_Scanline_Merge_Skip_First
   $8A65,$07 Jump to #R$8A6F if *#R$8AFE shows the first byte isn't empty.
   $8A6C,$03 Skip the first byte.
+N $8A6F #REGhl now points at the first byte which has something in it.
 @ $8A6F label=Draw_Scanline_Merge_Test_Single
   $8A6F,$05 Jump to #R$8AA5 if there's only one byte to draw.
 N $8A74 The first and last bytes keep whatever is already in the fighter
@@ -688,6 +729,7 @@ N $8A74 The first and last bytes keep whatever is already in the fighter
   $8A82,$02 Move on to the next byte.
   $8A84,$04 Jump to #R$8A8D if this is the last byte.
   $8A88,$05 Copy all of the bytes between the first and the last.
+N $8A8D Only the last byte of the scanline is left to draw.
 @ $8A8D label=Draw_Scanline_Merge_Last
   $8A8D,$0E Mask the byte in the fighter buffer using #R$B600, and merge in
 . the last pixel byte.
@@ -717,8 +759,8 @@ D $8AD1 Shades one byte of 2UP's clothes, using a different table for alternate
 . scanlines.
 R $8AD1 A Pixel byte
 R $8AD1 O:A Shaded pixel byte
-  $8AD1,$08 Stash the pixel byte on the stack, and jump to #R$8AE1 if *#R$8AF3
-. is zero.
+  $8AD1,$01 Stash the pixel byte on the stack.
+  $8AD2,$07 Jump to #R$8AE1 if *#R$8AF3 is zero.
   $8AD9,$07 Restore the pixel byte from the stack, and look it up in #R$B800.
   $8AE0,$01 Return.
 N $8AE1 Use the other table.
@@ -770,12 +812,12 @@ c $8B1F Read Controls
 D $8B1F Reads the keys or joystick a player is using.
 R $8B1F A Player number
 R $8B1F O:A Controls being pressed (bit 0 is up, bit 1 is down, bit 2 is left, bit 3 is right and bit 4 is fire)
-  $8B1F,$05 Jump to #R$8B2A if this is for player 2.
-  $8B24,$03 Point #REGhl at player 1's controls, using *#R$8BD2.
+  $8B1F,$05 Jump to #R$8B2A if this is for 2UP.
+  $8B24,$03 Point #REGhl at 1UP's controls, using *#R$8BD2.
   $8B27,$03 Jump to #R$8B2D.
-N $8B2A Player 2 has their own controls.
-@ $8B2A label=Read_Controls_Player_Two
-  $8B2A,$03 Point #REGhl at player 2's controls, using *#R$8BE6.
+N $8B2A 2UP has their own controls.
+@ $8B2A label=Read_Controls_2UP
+  $8B2A,$03 Point #REGhl at 2UP's controls, using *#R$8BE6.
 N $8B2D A Kempston joystick is read differently to the keyboard, so find out if
 . this is one.
 @ $8B2D label=Read_Controls_Test_Kempston
@@ -790,38 +832,48 @@ N $8B42 Test each control in turn. The diagonals have their own keys, which set
   $8B44,$02 Start with nothing pressed in #REGc.
   $8B46,$06 Jump to #R$8B4E if "up" isn't pressed.
   $8B4C,$02 Set bit 0.
+N $8B4E The keys for the diagonals come between the keys for the directions
+. they're made from.
 @ $8B4E label=Read_Controls_Up_Right
-  $8B4E,$08 Move on to the next control. Jump to #R$8B5A if "up and right" isn't
-. pressed.
+  $8B4E,$02 Move on to the next control.
+  $8B50,$06 Jump to #R$8B5A if "up and right" isn't pressed.
   $8B56,$04 Set bits 0 and 3.
+N $8B5A This is on its own, so it only sets one bit.
 @ $8B5A label=Read_Controls_Right
-  $8B5A,$08 Move on to the next control. Jump to #R$8B64 if "right" isn't
-. pressed.
+  $8B5A,$02 Move on to the next control.
+  $8B5C,$06 Jump to #R$8B64 if "right" isn't pressed.
   $8B62,$02 Set bit 3.
+N $8B64 This is the same as holding "down" and "right" together.
 @ $8B64 label=Read_Controls_Down_Right
-  $8B64,$08 Move on to the next control. Jump to #R$8B70 if "down and right"
-. isn't pressed.
+  $8B64,$02 Move on to the next control.
+  $8B66,$06 Jump to #R$8B70 if "down and right" isn't pressed.
   $8B6C,$04 Set bits 1 and 3.
+N $8B70 This is the key for crouching.
 @ $8B70 label=Read_Controls_Down
-  $8B70,$08 Move on to the next control. Jump to #R$8B7A if "down" isn't
-. pressed.
+  $8B70,$02 Move on to the next control.
+  $8B72,$06 Jump to #R$8B7A if "down" isn't pressed.
   $8B78,$02 Set bit 1.
+N $8B7A This is the same as holding "down" and "left" together.
 @ $8B7A label=Read_Controls_Down_Left
-  $8B7A,$08 Move on to the next control. Jump to #R$8B86 if "down and left"
-. isn't pressed.
+  $8B7A,$02 Move on to the next control.
+  $8B7C,$06 Jump to #R$8B86 if "down and left" isn't pressed.
   $8B82,$04 Set bits 1 and 2.
+N $8B86 The last of the four main directions.
 @ $8B86 label=Read_Controls_Left
-  $8B86,$08 Move on to the next control. Jump to #R$8B90 if "left" isn't
-. pressed.
+  $8B86,$02 Move on to the next control.
+  $8B88,$06 Jump to #R$8B90 if "left" isn't pressed.
   $8B8E,$02 Set bit 2.
+N $8B90 This is the same as holding "up" and "left" together.
 @ $8B90 label=Read_Controls_Up_Left
-  $8B90,$08 Move on to the next control. Jump to #R$8B9C if "up and left" isn't
-. pressed.
+  $8B90,$02 Move on to the next control.
+  $8B92,$06 Jump to #R$8B9C if "up and left" isn't pressed.
   $8B98,$04 Set bits 0 and 2.
+N $8B9C Fire is the last control. It can be held along with any direction.
 @ $8B9C label=Read_Controls_Fire
-  $8B9C,$08 Move on to the next control. Jump to #R$8BA6 if "fire" isn't
-. pressed.
+  $8B9C,$02 Move on to the next control.
+  $8B9E,$06 Jump to #R$8BA6 if "fire" isn't pressed.
   $8BA4,$02 Set bit 4.
+N $8BA6 All nine controls have been tested.
 @ $8BA6 label=Read_Controls_Return
   $8BA6,$01 Copy the result to #REGa.
   $8BA7,$01 Return.
@@ -842,76 +894,78 @@ N $8BC3 A pressed key reads as zero but a joystick reads as one, so make them
 @ $8BC3 label=Test_Control_Check
   $8BC3,$09 Jump to #R$8BCD if *#R$900D is set, keeping the reading in #REGa.
   $8BCC,$01 Flip all of the bits, as a pressed key reads as zero.
+N $8BCD A control which is being pressed is now a one, for both the keyboard
+. and the joystick.
 @ $8BCD label=Test_Control_Return
   $8BCD,$01 Keep only the bit for this control.
   $8BCE,$03 Restore #REGde, the result and the controls pointer from the stack.
   $8BD1,$01 Return.
 
-g $8BD2 Player 1 Controls
-@ $8BD2 label=Player_1_Controls
-D $8BD2 Points to the address containing the player 1 control address mappings.
-W $8BD2,$02 Player 1 control address mappings.
+g $8BD2 1UP Controls
+@ $8BD2 label=1UP_Controls
+D $8BD2 Points to the address containing the 1UP control address mappings.
+W $8BD2,$02 1UP control address mappings.
 
-g $8BD4 Player 1 Redefined Keys
-@ $8BD4 label=Player_1_Up
-D $8BD4 When player 1 is using the keyboard, these byte pairs will be populated
+g $8BD4 1UP Redefined Keys
+@ $8BD4 label=1UP_Up
+D $8BD4 When 1UP is using the keyboard, these byte pairs will be populated
 . with the corresponding keys.
 N $8BD4 #TABLE(default,centre,centre)
 . { =h MSB | =h LSB }
 . { Port | Bits }
 . TABLE#
 . See #R$8E3A.
-B $8BD4,$02 Player 1 - "up" key.
-@ $8BD6 label=Player_1_Up_Right
-B $8BD6,$02 Player 1 - "up and right" key.
-@ $8BD8 label=Player_1_Right
-B $8BD8,$02 Player 1 - "right" key.
-@ $8BDA label=Player_1_Down_Right
-B $8BDA,$02 Player 1 - "down and right" key.
-@ $8BDC label=Player_1_Down
-B $8BDC,$02 Player 1 - "down" key.
-@ $8BDE label=Player_1_Down_Left
-B $8BDE,$02 Player 1 - "down and left" key.
-@ $8BE0 label=Player_1_Left
-B $8BE0,$02 Player 1 - "left" key.
-@ $8BE2 label=Player_1_Up_Left
-B $8BE2,$02 Player 1 - "up and left" key.
-@ $8BE4 label=Player_1_Fire
-B $8BE4,$02 Player 1 - "fire" key.
+B $8BD4,$02 1UP - "up" key.
+@ $8BD6 label=1UP_Up_Right
+B $8BD6,$02 1UP - "up and right" key.
+@ $8BD8 label=1UP_Right
+B $8BD8,$02 1UP - "right" key.
+@ $8BDA label=1UP_Down_Right
+B $8BDA,$02 1UP - "down and right" key.
+@ $8BDC label=1UP_Down
+B $8BDC,$02 1UP - "down" key.
+@ $8BDE label=1UP_Down_Left
+B $8BDE,$02 1UP - "down and left" key.
+@ $8BE0 label=1UP_Left
+B $8BE0,$02 1UP - "left" key.
+@ $8BE2 label=1UP_Up_Left
+B $8BE2,$02 1UP - "up and left" key.
+@ $8BE4 label=1UP_Fire
+B $8BE4,$02 1UP - "fire" key.
 
-g $8BE6 Player 2 Controls
-@ $8BE6 label=Player_2_Controls
-D $8BE6 Points to the address containing the player 2 control address mappings.
-W $8BE6,$02 Player 2 control address mappings.
+g $8BE6 2UP Controls
+@ $8BE6 label=2UP_Controls
+D $8BE6 Points to the address containing the 2UP control address mappings.
+W $8BE6,$02 2UP control address mappings.
 
-g $8BE8 Player 2 Redefined Keys
-@ $8BE8 label=Player_2_Up
-D $8BE8 When player 2 is using the keyboard, these byte pairs will be populated
+g $8BE8 2UP Redefined Keys
+@ $8BE8 label=2UP_Up
+D $8BE8 When 2UP is using the keyboard, these byte pairs will be populated
 . with the corresponding keys.
 N $8BE8 #TABLE(default,centre,centre)
 . { =h MSB | =h LSB }
 . { Port | Bits }
 . TABLE#
 . See #R$8E3A.
-B $8BE8,$02 Player 2 - "up" key.
-@ $8BEA label=Player_2_Up_Right
-B $8BEA,$02 Player 2 - "up and right" key.
-@ $8BEC label=Player_2_Right
-B $8BEC,$02 Player 2 - "right" key.
-@ $8BEE label=Player_2_Down_Right
-B $8BEE,$02 Player 2 - "down and right" key.
-@ $8BF0 label=Player_2_Down
-B $8BF0,$02 Player 2 - "down" key.
-@ $8BF2 label=Player_2_Down_Left
-B $8BF2,$02 Player 2 - "down and left" key.
-@ $8BF4 label=Player_2_Left
-B $8BF4,$02 Player 2 - "left" key.
-@ $8BF6 label=Player_2_Up_Left
-B $8BF6,$02 Player 2 - "up and left" key.
-@ $8BF8 label=Player_2_Fire
-B $8BF8,$02 Player 2 - "fire" key.
+B $8BE8,$02 2UP - "up" key.
+@ $8BEA label=2UP_Up_Right
+B $8BEA,$02 2UP - "up and right" key.
+@ $8BEC label=2UP_Right
+B $8BEC,$02 2UP - "right" key.
+@ $8BEE label=2UP_Down_Right
+B $8BEE,$02 2UP - "down and right" key.
+@ $8BF0 label=2UP_Down
+B $8BF0,$02 2UP - "down" key.
+@ $8BF2 label=2UP_Down_Left
+B $8BF2,$02 2UP - "down and left" key.
+@ $8BF4 label=2UP_Left
+B $8BF4,$02 2UP - "left" key.
+@ $8BF6 label=2UP_Up_Left
+B $8BF6,$02 2UP - "up and left" key.
+@ $8BF8 label=2UP_Fire
+B $8BF8,$02 2UP - "fire" key.
 
-g $8BFA Player 1 Default Keys
+g $8BFA 1UP Default Keys
 @ $8BFA label=1UP_Default_Keys
 D $8BFA See #R$8E3A for key mappings.
 B $8BFA,$12,$02 #TABLE(default,centre,centre,centre,centre)
@@ -936,7 +990,7 @@ B $8BFA,$12,$02 #TABLE(default,centre,centre,centre,centre)
 . | "#CALL(get_key(#PEEK($8C0B), #PEEK($8C0A)))" }
 . TABLE#
 
-g $8C0C Player 2 Default Keys
+g $8C0C 2UP Default Keys
 @ $8C0C label=2UP_Default_Keys
 D $8C0C See #R$8E3A for key mappings.
 B $8C0C,$12,$02 #TABLE(default,centre,centre,centre,centre)
@@ -1037,13 +1091,13 @@ D $8C54 The main settings page, used for directing to the controls for 1UP and
   $8C72,$09 Point to #R$8EA6 and call #R$92E4.
   $8C7B,$09 Point to #R$8EB3 and call #R$92E4.
   $8C84,$09 Point to #R$8EC6 and call #R$92E4.
-N $8C8D Does the player want to change Player 1 input method?
+N $8C8D Does the player want to change 1UP's input method?
 @ $8C8D label=Game_Settings_1UP
   $8C8D,$05 Check if "1" key is pressed.
   $8C92,$03 Jump to #R$8C9E if it isn't.
   $8C95,$06 Write #R$8BD2 to *#R$8E69.
   $8C9B,$03 Jump to #R$8CDB.
-N $8C9E Does the player want to change Player 2 input method?
+N $8C9E Does the player want to change 2UP's input method?
 @ $8C9E label=Game_Settings_2UP
   $8C9E,$05 Check if "2" key is pressed.
   $8CA3,$03 Jump to #R$8CAF if it isn't.
@@ -1114,10 +1168,10 @@ N $8D46 Redefine keys for player.
 N $8D57 Set the keyboard controls for the player back to the defaults.
 @ $8D57 label=Game_Controls_Set_Default
   $8D57,$09 Compare *#R$8E69 with #R$8BD2.
-  $8D60,$03 Jump to #R$8D6C if this is for player 2.
+  $8D60,$03 Jump to #R$8D6C if this is for 2UP.
   $8D63,$06 Write #R$8BFA to *#R$8BD2.
   $8D69,$03 Jump to #R$8CDA.
-N $8D6C Player 2 is being altered, so restore their default keys instead.
+N $8D6C 2UP is being altered, so restore their default keys instead.
 @ $8D6C label=Game_Controls_Set_Default_2UP
   $8D6C,$06 Write #R$8C0C to *#R$8BE6.
   $8D72,$03 Jump to #R$8CDA.
@@ -1165,7 +1219,7 @@ N $8DC3 Ask for each key in turn.
   $8DF3,$06 Point to #R$8FF4 and call #R$8DFC.
   $8DF9,$03 Jump to #R$8CDA.
 N $8DFC Ask for one key, and write it to the player's redefined keys.
-@ $8DFC label=Print_Key_Loop
+@ $8DFC label=Redefine_Key
   $8DFC,$01 Stash the address for this key on the stack.
   $8DFD,$07 Call #R$92E4 to print which key to press.
   $8E04,$02 Restore the address from the stack, but leave it there.
@@ -1181,6 +1235,7 @@ N $8E22 Wait for a key to be pressed.
 @ $8E22 label=Get_Key
   $8E22,$03 Point #REGde at the ports in #R$8E3A.
   $8E25,$02 Set a counter for the #N$08 half rows of the keyboard.
+N $8E27 Each pass tests one half row, until a pressed key is found.
 @ $8E27 label=Get_Key_Loop
   $8E27,$03 Read this half row of the keyboard.
 M $8E2A,$03 Find out which keys are being pressed.
@@ -1217,6 +1272,7 @@ c $8E42 Short Delay
 @ $8E42 label=Settings_Delay
 D $8E42 Pauses briefly, so one key press isn't read twice.
   $8E42,$03 Set a counter of #N$EA60.
+N $8E45 This does nothing except waste time.
 @ $8E45 label=Settings_Delay_Loop
   $8E45,$06 Count down to zero.
   $8E4B,$01 Return.
@@ -1438,6 +1494,8 @@ N $90E4 Fetch the next note. The first two bytes are its pitch delay and the
 . rest.
 N $9103 This is a rest, so wait without making a sound.
   $9103,$03 Set a counter of #N$0AF4.
+N $9106 A rest always lasts for the same time, as the length of the note isn't
+. used.
 @ $9106 label=Intro_Music_Delay
   $9106,$05 Count down to zero.
   $910B,$02 Jump to #R$90E4.
@@ -1446,10 +1504,13 @@ N $910D Play the note, by turning the speaker on and off. The pitch is how long
 @ $910D label=Intro_Music_Play
   $910D,$01 Stash the pitch on the stack.
   $910E,$03 Turn the speaker on, using #REGh.
+N $9111 The speaker is on for the whole of this delay. A longer delay makes a
+. lower note.
 @ $9111 label=Intro_Music_On_Delay
   $9111,$05 Count the pitch down to zero.
   $9116,$03 Turn the speaker off, using #REGl.
   $9119,$02 Restore the pitch from the stack, but leave it there.
+N $911B The speaker is off for just as long as it was on.
 @ $911B label=Intro_Music_Off_Delay
   $911B,$05 Count the pitch down to zero again.
   $9120,$01 Restore the pitch from the stack.
@@ -1473,6 +1534,7 @@ N $9206 Copy the play area to the shadow buffer.
 . (screen buffer).
   $920B,$02 Set a counter for #N$40 pixel rows.
   $920D,$03 Point #REGde at #R$8000.
+N $9210 Each pass copies one pixel row.
 @ $9210 label=Draw_Background_Loop
   $9210,$03 Stash the screen address, the shadow buffer address and the counter
 . on the stack.
@@ -1495,6 +1557,7 @@ R $9229 O:HL Screen buffer address one pixel row below
   $922F,$04 Add #N$20 to the low byte, to move to the next character row.
   $9233,$02 Jump to #R$9239 if that's in the next third of the screen.
   $9235,$04 Subtract #N$08 from the high byte, to stay in the same third.
+N $9239 #REGhl is now one pixel row further down the screen.
 @ $9239 label=Screen_Address_One_Pixel_Below_Return
   $9239,$01 Return.
 
@@ -1510,6 +1573,7 @@ R $923A HL Screen buffer address
   $9243,$04 Add the start of the font, to point #REGhl at the character.
   $9247,$01 Restore the screen address from the stack.
   $9248,$02 Set a counter for #N$08 pixel rows.
+N $924A Each pass prints one pixel row of the character.
 @ $924A label=Print_Character_Loop
   $924A,$02 Copy one row to the screen.
   $924C,$01 Move on to the next row of the character.
@@ -1549,10 +1613,10 @@ R $9255 HL Screen coordinates
   $9289,$01 Return.
 N $928A Full yin-yang UDG.
 @ $928A label=Yin_Yang_UDG_Full
-B $928A,$20,$08 #UDGARRAY2,scale=4((#PC)-(#PC+28)-8)(full-yin-yang)
+B $928A,$20,$08 #UDGARRAY$02,scale=$04((#PC)-(#PC+$1C)-$08)(full-yin-yang)
 N $92AA Half yin-yang UDG.
 @ $92AA label=Yin_Yang_UDG_Half
-B $92AA,$20,$08 #UDGARRAY2,scale=4((#PC)-(#PC+28)-8)(half-yin-yang)
+B $92AA,$20,$08 #UDGARRAY$02,scale=$04((#PC)-(#PC+$1C)-$08)(half-yin-yang)
 N $92CA Print one tile.
 @ $92CA label=Yin_Yang_Copy_Line
   $92CA,$02 Stash the tile address and the screen coordinates on the stack.
@@ -1562,6 +1626,7 @@ N $92CA Print one tile.
   $92D5,$02 Restore the tile address from the stack into #REGhl, with the screen
 . address in #REGde.
   $92D7,$02 Set a counter for #N$08 pixel rows.
+N $92D9 Each pass prints one pixel row of the tile.
 @ $92D9 label=Yin_Yang_Copy_Loop
   $92D9,$03 Copy one row to the screen, and move on to the next one.
   $92DC,$05 Call #R$9229 to move the screen address down one pixel row.
@@ -1578,6 +1643,7 @@ R $92E4 HL X/Y position on screen
   $92EA,$05 Restore the position from the stack, and add the column to the
 . screen address.
   $92EF,$01 Restore the string pointer from the stack.
+N $92F0 Each pass prints one character.
 @ $92F0 label=Print_String_Loop
   $92F0,$03 Fetch a character, and return if it's the end of the string.
   $92F3,$02 Stash the screen address and the string pointer on the stack.
@@ -1602,10 +1668,12 @@ N $9309 Convert the time in #REGhl, and write the digits to the buffer at
 @ $9309 label=Process_Time
   $9309,$03 Stash #REGhl, #REGde and #REGbc on the stack.
   $930C,$03 Point #REGde at #R$92FF.
+N $930F Each pass works out one digit.
 @ $930F label=Process_Time_Loop
   $930F,$07 Fetch the amount for this digit into #REGbc, and stash the position
 . in the table on the stack.
   $9316,$02 Start from the character before "0".
+N $9318 The digit is the number of times the amount can be taken off.
 @ $9318 label=Process_Time_Character
   $9318,$01 Move on to the next character.
   $9319,$02 Keep a copy of the time in #REGde.
@@ -1626,6 +1694,7 @@ R $932C HL Remaining time
 N $932C The time is written here before it's printed.
 T $932C,$06,$05:$01 Five digits, and a terminator.
 S $9332,$04 Not used, as the buffer only needs six bytes.
+N $9336 The routine starts here, after its buffer.
 @ $9336 label=Process_Print_Time
   $9336,$01 Stash the screen position on the stack.
   $9337,$07 Call #R$9309 to write the digits to #R$932C.
@@ -1633,6 +1702,7 @@ S $9332,$04 Not used, as the buffer only needs six bytes.
   $9344,$01 Restore the screen position from the stack.
 N $9345 Replace the leading zeroes with spaces.
   $9345,$03 Point #REGde at #R$932C.
+N $9348 This also stops at the terminator, as that isn't "0" either.
 @ $9348 label=Time_Zero_To_Spaces
   $9348,$06 Jump to #R$9355 if this character isn't "0".
   $934E,$03 Replace it with a space.
@@ -1791,6 +1861,8 @@ N $9664 Copy nine pairs of bytes for this frame to #R$AA1A. The addresses are in
 . the ROM, so the values are meaningless, but nothing else uses them.
   $9664,$08 Point #REGde at #R$AA1A, and #REGhl at #N$3100 plus the frame.
   $966C,$05 Write #N$09 to *#R$9744.
+N $9671 Each pass copies one pair. The values for a frame are #N$3B bytes
+. apart, as there are #N$3B frames.
 @ $9671 label=Advance_Animation_Copy_Loop
   $9671,$03 Point #REGbc at #N$3900 plus the byte at #REGhl.
   $9674,$07 Copy the byte at #REGbc, and the one #N$0100 bytes after it.
@@ -1858,6 +1930,7 @@ N $96FC #REGbc now points at the first step to play, whichever the direction.
   $970C,$02 Set the number of steps left to #N($00), for playing backwards.
   $970E,$06 Jump to #R$9717 if the animation is playing backwards.
   $9714,$03 Set the number of steps left to one less than the total.
+N $9717 The number of steps left is ready for either direction.
 @ $9717 label=Start_Animation_Set_Total
   $9717,$02 Store the total number of steps (see #R$AA0F).
   $9719,$02 Point #REGhl at the high byte of the step pointer, and #REGde at the
@@ -1869,6 +1942,8 @@ N $971E The nine pairs are in three groups. Swap the first and last pair of each
   $971E,$02 Point #REGhl just before #R$AA1A.
   $9720,$05 Write #N$03 to *#R$9744.
   $9725,$02 The last pair of each group is #N$04 bytes after the first.
+N $9727 Each pass swaps one group. The middle pair of the group stays where it
+. is.
 @ $9727 label=Swap_Pairs_Loop
   $9727,$06 Point #REGde at the first pair, and #REGhl at the last pair.
   $972D,$05 Swap the first byte of each pair.
@@ -1941,7 +2016,7 @@ N $97AD Nothing uses this. It copies the positions of both fighters to where
   $97B3,$06 Write *#R$AA59 to *#R$AA76.
   $97B9,$01 Set #REGa to #N$00.
   $97BA,$01 Return.
-N $97BB Updates one fighter. #REGc is #N$00 for player 1 or #N$40 for player 2.
+N $97BB Updates one fighter. #REGc is #N$00 for 1UP or #N$40 for 2UP.
 @ $97BB label=Update_Fighter
   $97BB,$03 Call #R$9B93.
   $97BE,$03 Call #R$9920.
@@ -2062,6 +2137,7 @@ N $98A0 Turn the controls in #REGa into a move. #REGhl is left pointing at the
 @ $98A0 label=Controls_To_Move
   $98A0,$04 Jump to #R$98A6 if bit 5 isn't set.
   $98A4,$02 Set bit 4 (fire). #R$8B1F never sets bit 5, so this isn't used.
+N $98A6 Only the directions and fire are needed to look up the move.
 @ $98A6 label=Controls_To_Move_Fetch
   $98A6,$02,b$01 Keep only bits 0-4.
   $98A8,$07 Point #REGhl at the entry for these controls in #R$98DD.
@@ -2160,6 +2236,7 @@ N $9994 Decide the fighter's next move. Being hit overrides everything else.
 @ $9994 label=Update_Move
   $9994,$0D Jump to #R$99DD unless the requested move is a fall (#N($1A), #N$1B
 . or #N$16).
+N $99A1 The fighter has been hit, so drop whatever they were doing.
 @ $99A1 label=Update_Move_Fall
   $99A1,$01 Make the fall the current move.
   $99A2,$08 Put the fighter back on the ground, by writing #N$7A to their
@@ -2190,6 +2267,8 @@ N $99EC The low punch and both sweeps start with a crouch.
 @ $99EC label=Update_Move_Test_Low
   $99EC,$0C Jump to #R$99FB unless the requested move is #N($07), #N$10 or
 . #N$0A.
+N $99F8 The move itself can start once the crouch has finished, if the player
+. is still asking for it.
 @ $99F8 label=Update_Move_Crouch
   $99F8,$02 Start with move #N$04 (crouch).
   $99FA,$01 Return.
@@ -2201,6 +2280,8 @@ N $99FD The fighter is already in the middle of a move.
 @ $99FD label=Update_Move_Interrupt
   $99FD,$0D Jump to #R$9A27 unless the requested move is #N($07), #N$10 or
 . #N$0A.
+N $9A0A One of the low moves has been requested, so check if the fighter is
+. ready for it.
 @ $9A0A label=Update_Move_Low
   $9A0A,$05 Jump to #R$9A1B if the fighter isn't crouching (move #N$04).
   $9A0F,$0A Return if they haven't finished crouching (see #R$AA09).
@@ -2248,6 +2329,7 @@ N $9A8D Moves of type #N$01 play through to the end, but the rest are pulled
 @ $9A8D label=Update_Move_Pull_Back
   $9A8D,$03 Jump to #R$9A98 if the type isn't #N$00.
   $9A90,$08 Set the fighter's "pulling back" flag (see #R$AA16).
+N $9A98 Whichever type of move it was, it isn't being held any more.
 @ $9A98 label=Update_Move_Clear_Held
   $9A98,$08 Clear the fighter's "held" flag (see #R$AA09).
   $9AA0,$01 Return.
@@ -2277,6 +2359,7 @@ N $9AD7 Deal with an animation which has finished.
 N $9ADA This compares the fighter's position with #R$AA36 when they're walking,
 . but does nothing with the result.
   $9ADA,$09 Jump to #R$9AF4 unless the current move is #N$03 or #N$02 (walking).
+N $9AE3 The fighter is walking, so compare the positions.
 @ $9AE3 label=Finish_Animation_Unused_Test
   $9AE3,$07 Fetch the fighter's horizontal position (see #R$AA19).
   $9AEA,$0A Subtract it from the other value. #R$9AF4 is next either way.
@@ -2447,17 +2530,21 @@ R $9C53 O:F Carry flag reset if the key is being pressed
 N $9C53 Annotated by Stephen Jones; Spectrum Discovery Club.
   $9C53,$01 Key to test in #REGc.
   $9C54,$02,b$01 Keep only bits 0-2, for the row.
-  $9C56,$01 In range 1-8.
+  $9C56,$01 In range #N$01-#N$08.
   $9C57,$01 Place in #REGb.
   $9C58,$06 Divide #REGc by #N$08 to find position within row.
   $9C5E,$02 Only #N$05 keys per row.
   $9C60,$01 Subtract position.
   $9C61,$01 Put into #REGc.
   $9C62,$02 High byte of port to read.
+N $9C64 The one bit which is reset picks the row to read, so move it along to
+. the right place.
 @ $9C64 label=Keyboard_Find_Row
   $9C64,$01 Rotate into position.
   $9C65,$02 Repeat until we've found the relevant row.
-  $9C67,$02 Read port (#REGa=high, 254=low).
+  $9C67,$02 Read port (#REGa=high, #N$FE=low).
+N $9C69 A pressed key reads as zero, so the carry flag ends up reset if the
+. key is down.
 @ $9C69 label=Keyboard_Rotate_Loop
   $9C69,$01 Rotate bit out of result.
   $9C6A,$01 Loop counter.
@@ -2689,6 +2776,7 @@ N $9E8E Choose how 2UP falls. It depends on which side they were hit from.
 N $9EA1 2UP was hit from the front. Some moves make them double over instead of
 . knocking them backwards.
   $9EA1,$0D Jump to #R$9EB9 unless this is move #N($18), #N$07 or #N$0C.
+N $9EAE Make 2UP double over.
 @ $9EAE label=1UP_Attack_Double_Over
   $9EAE,$05 Write #N$1B to *#R$AA43.
 N $9EB3 #HTML(#AUDIO0(pulse.wav)(#INCLUDE(Pulse)))
@@ -2820,6 +2908,7 @@ N $A02B Choose how 1UP falls. It depends on which side they were hit from.
 N $A03E 1UP was hit from the front. Some moves make them double over instead of
 . knocking them backwards.
   $A03E,$0D Jump to #R$A056 unless this is move #N($18), #N$07 or #N$0C.
+N $A04B Make 1UP double over.
 @ $A04B label=2UP_Attack_Double_Over
   $A04B,$05 Write #N$1B to *#R$AA03.
 N $A050 #HTML(#AUDIO0(pulse.wav)(#INCLUDE(Pulse)))
@@ -2871,6 +2960,7 @@ N $A0AC The opponent has been hit, so wait a moment and then stand. A flying
 . kick is ended straight away.
   $A0AC,$07 Jump to #R$A0B8 if *#R$A5F5 is #N$0E (flying kick).
   $A0B3,$05 Decrease *#R$A616 by one, and return until it reaches zero.
+N $A0B8 Either the wait is over, or the fighter needs to end a flying kick.
 @ $A0B8 label=Computer_Player_Opponent_Hit
   $A0B8,$05 Write #N$01 (stand) to *#R$A5F6.
   $A0BD,$01 Return.
@@ -2883,6 +2973,8 @@ N $A0C5 See if the opponent is attacking.
 N $A0D9 The opponent is attacking. If the fighter is blocking, check it's the
 . right block.
   $A0D9,$0B Jump to #R$A0FC if *#R$A5F5 isn't a block (#N$13 or #N$14).
+N $A0E4 The fighter is already blocking, but each block only stops some of the
+. attacks.
 @ $A0E4 label=Computer_Player_Check_Block
   $A0E4,$0F Jump to #R$A13E if #R$A926 shows this block stops the opponent's
 . move.
@@ -2936,6 +3028,7 @@ N $A181 Nothing was set, so either kick low or somersault forwards.
   $A181,$07 Call #R$A3FF and jump to #R$A18C if bit 7 is set.
   $A188,$04 Jump to #R$A18E with #N$0B (low kick) unless the random number is
 . zero.
+N $A18C Jump over the attack instead of kicking.
 @ $A18C label=Computer_Player_Choose_Somersault
   $A18C,$02 Set #REGa to #N$09 (somersault forwards).
 N $A18E Make whichever move was chosen.
@@ -3097,6 +3190,8 @@ N $A325 The opponent isn't blocking, so choose an attack to suit the distance.
   $A349,$05 Jump to #R$A3A1 if it's #N$07 (low punch), as that needs a crouch
 . first.
   $A34E,$0A Jump to #R$A3DA if it's #N$0F or #N($10), which both strike behind.
+N $A358 The move has been decided. A flying kick which was turned into a walk
+. also ends up here.
 @ $A358 label=Computer_Player_Store_Attack
   $A358,$06 Write the move to *#R$A5F6 and *#R$A5F1.
   $A35E,$01 Return.
@@ -3266,6 +3361,7 @@ N $A513 This is never reached. It would sometimes use the other punch.
 N $A517 Use the short punch.
 @ $A517 label=Plan_Short_Punch_Choose
   $A517,$02 Set #REGa to #N$18 (short punch).
+N $A519 As the code above is never reached, this is always the short punch.
 @ $A519 label=Plan_Short_Punch_Store
   $A519,$06 Write #REGa to *#R$A5F6 and *#R$A5F1.
   $A51F,$04 Write #N$00 to *#R$A618, as the plan is finished.
@@ -3588,6 +3684,7 @@ R $A697 O:F Carry flag set if the score to beat is higher
   $A697,$05 Write #N$00 to *#R$A6B7.
   $A69C,$02 Stash both score addresses on the stack.
   $A69E,$02 Set a counter for the #N$03 bytes of each score.
+N $A6A0 The highest byte matters the most, so that's compared first.
 @ $A6A0 label=Is_HighScore_Loop
   $A6A0,$02 Compare this byte of both scores.
   $A6A2,$02 Jump to #R$A6B3 if the score to beat is higher.
@@ -3598,6 +3695,8 @@ N $A6AD See #BUG(the_unbeaten_high_score,The Unbeaten High Score).
   $A6AD,$02 Move on to the next byte of each score.
   $A6AF,$02 Repeat for all of the bytes.
   $A6B1,$02 Clear the carry flag.
+N $A6B3 If the score wasn't high enough then the carry flag is still set from
+. the comparison.
 @ $A6B3 label=Is_HighScore_Return
   $A6B3,$02 Restore both score addresses from the stack.
   $A6B5,$01 Return.
@@ -3780,7 +3879,7 @@ W $AA1A,$12,$06 Written by #R$95E1, but never used.
 @ $AA3C label=1UP_Bouts_Left
 B $AA3C,$01 Bouts left to win before moving up a rank.
   $AA3D,$02 Not used.
-@ $AA3F label=1UP_Last_Landed_Move
+@ $AA3F label=Last_Landed_Move
   $AA3F,$01 Last move to land, for looking up its score.
 
 g $AA40 2UP Last Computer Move
@@ -3918,40 +4017,40 @@ D $AADC Copies fighter data to #R$A5EC and back again. The fighter being worked
   $AAE7,$0B Copy #N$1A bytes from #R$AA40 to #R$A62B.
   $AAF2,$01 Return.
 
-N $AAF3 Copy both fighters back after working on player 1.
+N $AAF3 Copy both fighters back after working on 1UP.
 @ $AAF3 label=Workspace_Store_1UP
   $AAF3,$0B Copy #N$1A bytes from #R$A5F1 to #R$AA00.
   $AAFE,$0B Copy #N$1A bytes from #R$A62B to #R$AA40.
   $AB09,$01 Return.
 
-N $AB0A Fetch player 1's computer settings.
+N $AB0A Fetch 1UP's computer settings.
 @ $AB0A label=Workspace_Load_1UP_Settings
   $AB0A,$0B Copy #N$12 bytes from #R$AA8B to #R$A60B.
   $AB15,$01 Return.
 
-N $AB16 Copy player 1's computer settings back.
+N $AB16 Copy 1UP's computer settings back.
 @ $AB16 label=Workspace_Store_1UP_Settings
   $AB16,$0B Copy #N$12 bytes from #R$A60B to #R$AA8B.
   $AB21,$01 Return.
 
-N $AB22 Fetch both fighters, to work on player 2.
+N $AB22 Fetch both fighters, to work on 2UP.
 @ $AB22 label=Workspace_Load_2UP
   $AB22,$0B Copy #N$1A bytes from #R$AA40 to #R$A5F1.
   $AB2D,$0B Copy #N$1A bytes from #R$AA00 to #R$A62B.
   $AB38,$01 Return.
 
-N $AB39 Copy both fighters back after working on player 2.
+N $AB39 Copy both fighters back after working on 2UP.
 @ $AB39 label=Workspace_Store_2UP
   $AB39,$0B Copy #N$1A bytes from #R$A5F1 to #R$AA40.
   $AB44,$0B Copy #N$1A bytes from #R$A62B to #R$AA00.
   $AB4F,$01 Return.
 
-N $AB50 Fetch player 2's computer settings.
+N $AB50 Fetch 2UP's computer settings.
 @ $AB50 label=Workspace_Load_2UP_Settings
   $AB50,$0B Copy #N$12 bytes from #R$AA77 to #R$A60B.
   $AB5B,$01 Return.
 
-N $AB5C Copy player 2's computer settings back.
+N $AB5C Copy 2UP's computer settings back.
 @ $AB5C label=Workspace_Store_2UP_Settings
   $AB5C,$0B Copy #N$12 bytes from #R$A60B to #R$AA77.
   $AB67,$01 Return.
@@ -3980,8 +4079,9 @@ N $AB81 Do the same for 2UP.
 . { *#R$AA46 }
 . { *#R$AA06 }
 . LIST#
-N $AB93 Demo mode always uses background #N$02.
+N $AB93 The demo starts with background #N$02.
   $AB93,$04 Write #N$02 to *#R$AF34.
+N $AB97 Each bout of the demo has a different background to the one before.
 @ $AB97 label=Demo_Mode_Loop
   $AB97,$06 Call #R$9200 to draw the background in *#R$AF34.
 N $AB9D Print "#STR$B039".
@@ -4032,6 +4132,8 @@ c $AC05 Main Game Loop
 @ $AC05 label=Main_Game
 D $AC05 Runs the demo until a game is started, then plays it.
   $AC05,$04 Write #N$00 to *#R$9C2C, as nobody is playing yet.
+N $AC09 Nobody is playing, so clear the rank and the player count, and go back
+. to the demo.
 @ $AC09 label=Main_Game_Loop
   $AC09,$09 Point to #R$B060 and call #R$92E4.
   $AC12,$09 Point to #R$B060 and call #R$92E4.
@@ -4214,6 +4316,7 @@ N $AD8B The bonus is finished.
 N $AD91 2UP won the bout on points.
 @ $AD91 label=Play_1UP_Bout_Lost_On_Points
   $AD91,$03 Call #R$AE9B, which does nothing.
+N $AD94 2UP won the bout, so 1UP's game is over.
 @ $AD94 label=Play_1UP_Bout_Lost
   $AD94,$03 Call #R$AE9D.
   $AD97,$01 Set #REGa to #N$00.
@@ -4241,6 +4344,7 @@ N $ADB1 #HTML(#AUDIO0(intro-music.wav)(#INCLUDE(IntroMusic)))
   $ADB1,$03 Call #R$90D1.
   $ADB4,$03 Call #R$909E.
   $ADB7,$03 Call #R$AF0B.
+N $ADBA Each bout starts here, with a different background to the one before.
 @ $ADBA label=Start_2UP_Game_Loop
   $ADBA,$06 Call #R$9200 to draw the background in *#R$AF34.
   $ADC0,$03 Call #R$98BF.
@@ -4297,6 +4401,7 @@ c $AE26 Play Round
 D $AE26 Runs the fight until either #R$9C28 or #R$9C2B is set.
 R $AE26 O:F Sign flag set if a game was started or stopped
   $AE26,$03 Call #R$9CA8.
+N $AE29 Each pass moves and draws both fighters once.
 @ $AE29 label=Play_Round_Loop
   $AE29,$05 Call #R$9745 and return if a game was started or stopped.
 N $AE2E Choose which fighter is drawn on top. It depends on who's attacking, but
@@ -4305,11 +4410,11 @@ N $AE2E Choose which fighter is drawn on top. It depends on who's attacking, but
   $AE35,$07 Jump to #R$AE57 if *#R$AA04 is #N$11 (turning kick).
   $AE3C,$09 Jump to #R$AE51 if 1UP's move is an attack, according to #R$A90D.
   $AE45,$0C Jump to #R$AE57 if *#R$AA44 is an attack.
-N $AE51 Draw player 1 on top.
+N $AE51 Draw 1UP on top.
 @ $AE51 label=Play_Round_1UP_On_Top
   $AE51,$04 Write #N$00 to *#R$C427.
   $AE55,$02 Jump to #R$AE5C.
-N $AE57 Draw player 2 on top.
+N $AE57 Draw 2UP on top.
 @ $AE57 label=Play_Round_2UP_On_Top
   $AE57,$05 Write #N$01 to *#R$C427.
 N $AE5C Check if the round is over.
@@ -4343,6 +4448,7 @@ N $AE7A 1UP won.
 . { *#R$AA16 }
 . { *#R$C427 }
 . LIST#
+N $AE8E Keep going until 1UP's animation has finished.
 @ $AE8E label=Play_1UP_Victory_Loop
   $AE8E,$03 Call #R$95D4.
   $AE91,$03 Call #R$BF13.
@@ -4359,6 +4465,7 @@ N $AE9D 2UP won.
   $AEA2,$05 Write #N$7A to *#R$AA58.
   $AEA7,$07 Write #N$00 to *#R$AA4B and *#R$AA56.
   $AEAE,$04 Write #N$01 to *#R$C427.
+N $AEB2 Keep going until 2UP's animation has finished.
 @ $AEB2 label=Play_2UP_Victory_Loop
   $AEB2,$03 Call #R$95D4.
   $AEB5,$03 Call #R$BF13.
@@ -4413,9 +4520,8 @@ c $AF1A Count Delay
 @ $AF1A label=Count_Delay
 D $AF1A Counts a delay up to zero. A delay of zero waits for #N$10000 steps.
   $AF1A,$03 Start the delay from zero.
-N $AF1D The supplied delay is counted up from here.
+N $AF1D The delay in #REGbc is counted up from here, until it reaches zero.
 @ $AF1D label=Count_Delay_Loop
-R $AF1D BC Delay, counted up until it reaches zero
   $AF1D,$03 Read one byte through #REGix and ignore it.
   $AF20,$03 Add one to the low byte, and jump back to #R$AF1D until it reaches
 . zero.
@@ -4496,6 +4602,8 @@ N $AFC2 Add the value in #REGb to the score at #REGde. The score is binary-coded
 @ $AFC2 label=Add_Score
   $AFC2,$07 Jump to #R$AFC9 if the value isn't #N($0A), otherwise change it to
 . #N$10.
+N $AFC9 Work up from the lowest byte, carrying over to the next one when it
+. goes past 99.
 @ $AFC9 label=Add_Score_Bytes
   $AFC9,$05 Add the value to the first byte.
   $AFCE,$06 Add any carry to the second byte.
@@ -4508,6 +4616,7 @@ D $AFDA Turns a binary-coded decimal number into text at #R$B024.
 R $AFDA B Number of bytes
 R $AFDA HL Last byte of the number
   $AFDA,$03 Point #REGde at #R$B024.
+N $AFDD Each pass turns one byte into two digits.
 @ $AFDD label=Score_Buffer_Loop
   $AFDD,$01 Fetch the next byte, which holds two digits.
   $AFDE,$04 Move the first digit into bits 0-3.
@@ -4519,11 +4628,15 @@ R $AFDA HL Last byte of the number
 N $AFED Scores are stored in hundreds, so add "00" to the end.
 @ $AFED label=Score_Write_Zeroes
   $AFED,$06 Write "0" twice.
+N $AFF3 The player count and the rank start from here, as they aren't in
+. hundreds.
 @ $AFF3 label=Score_Zero_To_Space
   $AFF3,$02 Write a terminator.
 N $AFF5 Replace the leading zeroes with spaces.
   $AFF5,$03 Point #REGhl at #R$B024.
   $AFF8,$02 Set a counter for #N$07 characters.
+N $AFFA Only #N$07 characters are tested, so a score of zero still shows its
+. last "0".
 @ $AFFA label=Score_Zero_To_Space_Loop
   $AFFA,$04 Return if this character isn't "0".
   $AFFE,$03 Replace it with a space, and move on to the next character.
@@ -4724,8 +4837,11 @@ N $B1B0 Leave the speaker off for this long.
 N $B1BC The second part is slower. The lengths can also be up to #N$01FF here,
 . as the high byte isn't cleared.
   $B1BC,$03 Set the counters for #N$02 rounds of #N$08 pulses.
+N $B1BF Each round counts the pulses down to zero again, so keep a copy of the
+. counters.
 @ $B1BF label=Play_Pulse_Slow_Round
   $B1BF,$01 Stash the counters on the stack.
+N $B1C0 Play one pulse, in the same way as #R$B1A1.
 @ $B1C0 label=Play_Pulse_Slow_Click
   $B1C0,$03 Turn the speaker on, and fetch how long to leave it on for.
 N $B1C3 This loop has an extra instruction, so it's slower than #R$B1A6.
@@ -4733,6 +4849,8 @@ N $B1C3 This loop has an extra instruction, so it's slower than #R$B1A6.
   $B1C3,$02 Decrease the length by one.
   $B1C5,$04 Jump back to #R$B1C3 until it's zero.
   $B1C9,$03 Turn the speaker off, and fetch how long to leave it off for.
+N $B1CC Leave the speaker off for this long. This is slowed down to match
+. #R$B1C3.
 @ $B1CC label=Play_Pulse_Slow_Off
   $B1CC,$02 Decrease the length by one.
   $B1CE,$04 Jump back to #R$B1CC until it's zero.
@@ -4741,8 +4859,10 @@ N $B1C3 This loop has an extra instruction, so it's slower than #R$B1A6.
   $B1D6,$03 Repeat for all of the rounds.
 N $B1D9 The last part is the slowest, as it waits for longer on each count.
   $B1D9,$03 Set the counters for another #N$02 rounds of #N$08 pulses.
+N $B1DC Each round needs its own copy of the counters here too.
 @ $B1DC label=Play_Pulse_Slowest_Round
   $B1DC,$01 Stash the counters on the stack.
+N $B1DD Play one pulse, in the same way as #R$B1A1.
 @ $B1DD label=Play_Pulse_Slowest_Click
   $B1DD,$03 Turn the speaker on, and fetch how long to leave it on for.
 N $B1E0 This loop has #N$03 extra instructions, which makes it the slowest.
@@ -4751,6 +4871,8 @@ N $B1E0 This loop has #N$03 extra instructions, which makes it the slowest.
   $B1E1,$03 Waste some time, to slow the loop down.
   $B1E4,$04 Jump back to #R$B1E0 until it's zero.
   $B1E8,$03 Turn the speaker off, and fetch how long to leave it off for.
+N $B1EB Leave the speaker off for this long. This is slowed down to match
+. #R$B1E0.
 @ $B1EB label=Play_Pulse_Slowest_Off
   $B1EB,$01 Decrease the length by one.
   $B1EC,$03 Waste some time, to slow the loop down.
@@ -4835,22 +4957,27 @@ N $B261 Play one pair of bytes, by turning the speaker on and then off again.
   $B265,$03 Fetch how long to leave the speaker on for, and apply the mask to
 . it.
   $B268,$03 Use #N$01 instead if it's zero.
+N $B26B The length is never zero here, as that would be counted as #N$0100
+. instead.
 @ $B26B label=Play_Quick_Tone_On
   $B26B,$01 Store the length in #REGb.
   $B26C,$03 Fetch the speaker and border bits from *#R$B159.
   $B26F,$02,b$01 Keep only bits 0-4.
   $B271,$02 Turn the speaker on.
+N $B273 The speaker stays on while this counts down.
 @ $B273 label=Play_Quick_Tone_On_Hold
   $B273,$04 Waste some time, to set the speed of the noise.
   $B277,$02 Repeat until the speaker has been on for long enough.
   $B279,$03 Fetch how long to leave the speaker off for, and apply the mask to
 . it.
   $B27C,$03 Use #N$01 instead if it's zero.
+N $B27F The length is never zero here either.
 @ $B27F label=Play_Quick_Tone_Off
   $B27F,$01 Store the length in #REGb.
   $B280,$03 Fetch the speaker and border bits from *#R$B159.
   $B283,$02,b$01 Keep only bits 0-2.
   $B285,$02 Turn the speaker off.
+N $B287 The speaker stays off while this counts down.
 @ $B287 label=Play_Quick_Tone_Off_Hold
   $B287,$04 Waste some time, to set the speed of the noise.
   $B28B,$02 Repeat until the speaker has been off for long enough.
@@ -4875,22 +5002,29 @@ N $B29D Play one pair of bytes, by turning the speaker on and then off again.
   $B2A1,$03 Fetch how long to leave the speaker on for, and apply the mask to
 . it.
   $B2A4,$03 Use #N$01 instead if it's zero.
+N $B2A7 The length is never zero here, as that would be counted as #N$0100
+. instead.
 @ $B2A7 label=Play_Slow_Tone_On
   $B2A7,$01 Store the length in #REGb.
   $B2A8,$03 Fetch the speaker and border bits from *#R$B159.
   $B2AB,$02,b$01 Keep only bits 0-4.
   $B2AD,$02 Turn the speaker on.
+N $B2AF The speaker stays on while this counts down. It wastes more time than
+. #R$B273, which makes the noise lower.
 @ $B2AF label=Play_Slow_Tone_On_Hold
   $B2AF,$06 Waste some time, to set the speed of the noise.
   $B2B5,$02 Repeat until the speaker has been on for long enough.
   $B2B7,$03 Fetch how long to leave the speaker off for, and apply the mask to
 . it.
   $B2BA,$03 Use #N$01 instead if it's zero.
+N $B2BD The length is never zero here either.
 @ $B2BD label=Play_Slow_Tone_Off
   $B2BD,$01 Store the length in #REGb.
   $B2BE,$03 Fetch the speaker and border bits from *#R$B159.
   $B2C1,$02,b$01 Keep only bits 0-2.
   $B2C3,$02 Turn the speaker off.
+N $B2C5 The speaker stays off while this counts down. It's slowed down to
+. match #R$B2AF.
 @ $B2C5 label=Play_Slow_Tone_Off_Hold
   $B2C5,$06 Waste some time, to set the speed of the noise.
   $B2CB,$02 Repeat until the speaker has been off for long enough.
@@ -5006,31 +5140,31 @@ N $B500 The pixel right next to the fighter is always cleared, which gives them
 . { 00000001 | 11111100 }
 . { 00000000 | 11111111 }
 . TABLE#
-  $B500,$100
+  $B500,$0100
 
 b $B600 Right Mask
 @ $B600 label=Right_Mask
 D $B600 Does the same job as #R$B500, but for the fighter's right edge. #R$8833
 . looks up the last byte of each scanline here.
-  $B600,$100
+  $B600,$0100
 
 b $B700 Bit Reverse
 @ $B700 label=Bit_Reverse
 D $B700 #R$88A5 reverses a pixel byte through this table when the fighter faces
 . the other way.
-  $B700,$100
+  $B700,$0100
 
 b $B800 First Shading
 @ $B800 label=First_Shading
 D $B800 Used by #R$8AD1 to shade the first scanline, and every second one after
 . it. Solid areas become alternate pixels.
-  $B800,$100
+  $B800,$0100
 
 b $B900 Second Shading
 @ $B900 label=Second_Shading
 D $B900 Used by #R$8AD1 to shade the scanlines between those which use #R$B800.
 . The pixels are offset by one, for a chequered pattern.
-  $B900,$100
+  $B900,$0100
 
 b $BA00 Attack Reaches
 @ $BA00 label=Attack_Reaches
@@ -5091,61 +5225,61 @@ c $BF13 Draw Sprites
 D $BF13 Redraws both fighters. If they're close together then they're drawn
 . together in the fighter buffer, so that one can be in front of the other.
 . Otherwise #R$C101 draws them one at a time.
-  $BF13,$09 Copy player 2's frame number to *#R$C425.
-  $BF1C,$06 Copy player 2's horizontal position to *#R$C41D.
-  $BF22,$06 Copy player 2's vertical position to *#R$C41E.
+  $BF13,$09 Copy 2UP's frame number to *#R$C425.
+  $BF1C,$06 Copy 2UP's horizontal position to *#R$C41D.
+  $BF22,$06 Copy 2UP's vertical position to *#R$C41E.
   $BF28,$06 Copy *#R$AA57 to *#R$C420 for #R$C1CC.
-  $BF2E,$09 Copy player 1's frame number to *#R$C423.
-  $BF37,$06 Copy player 1's horizontal position to *#R$C41B.
-  $BF3D,$06 Copy player 1's vertical position to *#R$C41C.
+  $BF2E,$09 Copy 1UP's frame number to *#R$C423.
+  $BF37,$06 Copy 1UP's horizontal position to *#R$C41B.
+  $BF3D,$06 Copy 1UP's vertical position to *#R$C41C.
   $BF43,$06 Copy *#R$AA17 to *#R$C41F for #R$C1A2.
 N $BF49 Turn each frame number into the address of its graphics.
 @ $BF49 label=Draw_Sprites_Frames
-  $BF49,$0B Index player 1's frame in #R$C440.
+  $BF49,$0B Index 1UP's frame in #R$C440.
   $BF54,$0A Turn the word into the address of the frame, and write it to
 . *#R$C428.
-  $BF5E,$0B Index player 2's frame in the same table.
+  $BF5E,$0B Index 2UP's frame in the same table.
   $BF69,$0A Turn the word into the address of the frame, and write it to
 . *#R$C42A.
 N $BF73 Build the box around each fighter now and where it stood last time. Each
 . lower edge is #N$BE.
 @ $BF73 label=Draw_Sprites_Boxes
-  $BF73,$0B Compare player 1's left edge with where it was last time.
+  $BF73,$0B Compare 1UP's left edge with where it was last time.
   $BF7E,$04 Write whichever is further left to *#R$C434.
-  $BF82,$04 Point #REGix at player 1's frame.
-  $BF86,$0F Add the width of the frame to get player 1's right edge, and compare
+  $BF82,$04 Point #REGix at 1UP's frame.
+  $BF86,$0F Add the width of the frame to get 1UP's right edge, and compare
 . it with where it was last time.
   $BF95,$04 Write whichever is further right to *#R$C435.
-  $BF99,$0B Compare player 1's upper edge with where it was last time.
+  $BF99,$0B Compare 1UP's upper edge with where it was last time.
   $BFA4,$04 Write whichever is higher up to *#R$C436.
-  $BFA8,$0F Add the height of the frame to get player 1's lower edge, and
+  $BFA8,$0F Add the height of the frame to get 1UP's lower edge, and
 . compare it with where it was last time.
   $BFB7,$06 Ignore the result, and write #N$BE to *#R$C437.
-  $BFBD,$0B Compare player 2's left edge with where it was last time.
+  $BFBD,$0B Compare 2UP's left edge with where it was last time.
   $BFC8,$04 Write whichever is further left to *#R$C438.
-  $BFCC,$04 Point #REGiy at player 2's frame.
-  $BFD0,$0F Add the width of the frame to get player 2's right edge, and compare
+  $BFCC,$04 Point #REGiy at 2UP's frame.
+  $BFD0,$0F Add the width of the frame to get 2UP's right edge, and compare
 . it with where it was last time.
   $BFDF,$04 Write whichever is further right to *#R$C439.
-  $BFE3,$0B Compare player 2's upper edge with where it was last time.
+  $BFE3,$0B Compare 2UP's upper edge with where it was last time.
   $BFEE,$04 Write whichever is higher up to *#R$C43A.
-  $BFF2,$0F Add the height of the frame to get player 2's lower edge, and
+  $BFF2,$0F Add the height of the frame to get 2UP's lower edge, and
 . compare it with where it was last time.
   $C001,$06 Ignore the result, and write #N$BE to *#R$C43B.
 N $C007 Remember where both fighters are for the next draw.
 @ $C007 label=Draw_Sprites_Save_Edges
-  $C007,$0D Save player 1's left and right edges.
-  $C014,$0D Save player 1's upper and lower edges.
-  $C021,$0D Save player 2's left and right edges.
-  $C02E,$0D Save player 2's upper and lower edges.
+  $C007,$0D Save 1UP's left and right edges.
+  $C014,$0D Save 1UP's upper and lower edges.
+  $C021,$0D Save 2UP's left and right edges.
+  $C02E,$0D Save 2UP's upper and lower edges.
 N $C03B See if the fighters are close enough to be drawn together. Positions
 . are in units of two pixels, so this is when the gap between their boxes is no
 . more than #N$16 pixels.
 @ $C03B label=Draw_Sprites_Shared_Box
-  $C03B,$0D Jump to #R$C101 if player 2's right edge plus #N$0B is still left of
-. player 1.
-  $C048,$0D Jump to #R$C101 if player 1's right edge plus #N$0B is still left of
-. player 2.
+  $C03B,$0D Jump to #R$C101 if 2UP's right edge plus #N$0B is still left of
+. 1UP.
+  $C048,$0D Jump to #R$C101 if 1UP's right edge plus #N$0B is still left of
+. 2UP.
   $C055,$0B Compare the left edges of the two boxes.
   $C060,$04 Write whichever is further left to *#R$C434.
   $C064,$0B Compare the right edges.
@@ -5167,11 +5301,11 @@ N $C03B See if the fighters are close enough to be drawn together. Positions
   $C0C3,$03 Copy that rectangle of #R$8000 into the fighter buffer.
   $C0C6,$0C Draw both fighters relative to the shared left and upper edges.
   $C0D2,$07 Jump to #R$C0E2 if *#R$C427 is zero.
-  $C0D9,$06 Draw player 1 and then player 2, so player 2 is on top.
+  $C0D9,$06 Draw 1UP and then 2UP, so 2UP is on top.
   $C0DF,$03 Jump to #R$C0E8.
-N $C0E2 Player 1 is on top.
-@ $C0E2 label=Draw_Sprites_Player_One_On_Top
-  $C0E2,$06 Draw player 2 and then player 1.
+N $C0E2 1UP is on top.
+@ $C0E2 label=Draw_Sprites_1UP_On_Top
+  $C0E2,$06 Draw 2UP and then 1UP.
 N $C0E8 Copy the fighter buffer to the screen.
 @ $C0E8 label=Draw_Sprites_Copy
   $C0E8,$06 Turn the shared upper edge into a screen address.
@@ -5183,11 +5317,11 @@ c $C101 Draw Sprites Separately
 @ $C101 label=Draw_Sprites_Separately
 D $C101 Draws each fighter in the fighter buffer on their own, as they're too
 . far apart to be drawn together.
-N $C101 Draw player 1.
-  $C101,$0F Leave the fighter buffer width in #REGh. It's player 1's width
+N $C101 Draw 1UP.
+  $C101,$0F Leave the fighter buffer width in #REGh. It's 1UP's width
 . divided by #N($04), with #N$02 added.
   $C110,$06 Write the width to *#R$C40A and *#R$C40F.
-  $C116,$0C Write player 1's height to *#R$C409, and leave it in #REGl.
+  $C116,$0C Write 1UP's height to *#R$C409, and leave it in #REGl.
   $C122,$03 Fetch the left edge.
   $C125,$02,b$01 Round it down to a multiple of #N$04.
   $C127,$01 Store it in #REGb.
@@ -5198,11 +5332,11 @@ N $C101 Draw player 1.
   $C139,$06 Turn the upper edge into a screen address.
   $C13F,$0C Move right by the left edge divided by #N$04.
   $C14B,$06 Copy the fighter buffer at #R$F730 to that address.
-N $C151 Now do the same for player 2.
-  $C151,$0F Leave the fighter buffer width in #REGh. It's player 2's width
+N $C151 Now do the same for 2UP.
+  $C151,$0F Leave the fighter buffer width in #REGh. It's 2UP's width
 . divided by #N($04), with #N$02 added.
   $C160,$06 Write the width to *#R$C40A and *#R$C40F.
-  $C166,$0C Write player 2's height to *#R$C409, and leave it in #REGl.
+  $C166,$0C Write 2UP's height to *#R$C409, and leave it in #REGl.
   $C172,$03 Fetch the left edge.
   $C175,$02,b$01 Round it down to a multiple of #N$04.
   $C177,$01 Store it in #REGb.
@@ -5215,9 +5349,9 @@ N $C151 Now do the same for player 2.
   $C19B,$06 Copy the fighter buffer at #R$F730 to that address.
   $C1A1,$01 Return.
 
-c $C1A2 Draw Player 1
-@ $C1A2 label=Draw_Player_1
-D $C1A2 Draws player 1 into the fighter buffer, using their position within it.
+c $C1A2 Draw 1UP
+@ $C1A2 label=Draw_1UP
+D $C1A2 Draws 1UP into the fighter buffer, using their position within it.
   $C1A2,$06 Write *#R$C421 to *#R$C411.
   $C1A8,$06 Write *#R$C41F to *#R$C410.
   $C1AE,$03 Fetch *#R$C434.
@@ -5227,9 +5361,9 @@ D $C1A2 Draws player 1 into the fighter buffer, using their position within it.
   $C1C2,$09 Call #R$C34F to draw *#R$C428 into #R$F730.
   $C1CB,$01 Return.
 
-c $C1CC Draw Player 2
-@ $C1CC label=Draw_Player_2
-D $C1CC Draws player 2 into the fighter buffer, using their position within it.
+c $C1CC Draw 2UP
+@ $C1CC label=Draw_2UP
+D $C1CC Draws 2UP into the fighter buffer, using their position within it.
   $C1CC,$06 Write *#R$C422 to *#R$C411.
   $C1D2,$06 Write *#R$C420 to *#R$C410.
   $C1D8,$03 Fetch *#R$C438.
@@ -5267,6 +5401,7 @@ N $C203 Find which third of the screen the row is in.
   $C204,$02,b$01 Keep only bits 6-7.
   $C206,$03 Jump to #R$C21A if it's in the top third.
   $C209,$05 Jump to #R$C214 if it's in the middle third.
+N $C20E The row is in the bottom third of the screen.
 @ $C20E label=Screen_Bottom
   $C20E,$03 Start from #N$5000 (screen buffer), the bottom third.
   $C211,$03 Jump to #R$C21D.
@@ -5313,6 +5448,7 @@ N $C257 Copy the background.
   $C257,$02 Store the width in #REGc and the height in #REGb.
   $C259,$04 Point #REGhl at the right place in #R$8000.
   $C25D,$03 Point #REGde at #R$F730.
+N $C260 Each pass copies one row of the background.
 @ $C260 label=Fill_FighterBuffer_Copy_Loop
   $C260,$02 Stash the counters and the shadow buffer address on the stack.
   $C262,$04 Copy one row.
@@ -5332,6 +5468,7 @@ N $C282 The total may not divide by #N($08), so clear any odd bytes first.
   $C286,$02,b$01 Keep only bits 0-2.
   $C288,$02 Jump to #R$C291 if it divides exactly.
   $C28A,$02 Store the number of odd bytes in #REGb, and set #REGa to #N$00.
+N $C28C There are between #N$01 and #N$07 of these.
 @ $C28C label=Fill_FighterBuffer_Clear_Odd_Loop
   $C28C,$05 Clear a byte, and repeat for all of the odd bytes.
 N $C291 Clear the rest #N$08 bytes at a time, working backwards with the stack
@@ -5342,6 +5479,8 @@ N $C291 Clear the rest #N$08 bytes at a time, working backwards with the stack
   $C29D,$04 Write the stack pointer to *#R$C2B0.
   $C2A1,$01 Point the stack pointer at the end of the fighter buffer.
   $C2A2,$03 Set #REGhl to #N($0000,$04,$04).
+N $C2A5 Each value put on the stack clears two bytes, so this is much faster
+. than clearing them one at a time.
 @ $C2A5 label=Fill_FighterBuffer_Clear_Fast_Loop
   $C2A5,$06 Clear #N$08 bytes, and repeat until the fighter buffer is clear.
   $C2AB,$04 Restore the stack pointer from *#R$C2B0.
@@ -5389,6 +5528,7 @@ N $C2E7 The remainder is #N$01.
 N $C2EC There's no remainder.
 @ $C2EC label=Position_Graphic_No_Shift
   $C2EC,$02 Set #REGc to #N($00), as no shift is needed.
+N $C2EE #REGc now has the bit for the shift, if there is one.
 @ $C2EE label=Position_Graphic_Draw
   $C2EE,$07 Combine this with *#R$C40C, and write the result to *#R$C40E.
   $C2F5,$06 Write *#R$C40B to *#R$C407.
@@ -5418,6 +5558,9 @@ R $C319 E Second number
 R $C319 O:HL Result
   $C319,$01 Start with #N$00 as the high byte of the result.
   $C31A,$05 Add #REGd to the high byte if the first bit of #REGe is set.
+N $C31F The next bits are all tested in the same way. Each shift moves the
+. lowest bit of the result into #REGe, where it replaces the bit which was just
+. used.
 @ $C31F label=Multiply_Second_Bit
   $C31F,$06 Shift the result, and do the same for the second bit.
 @ $C325 label=Multiply_Third_Bit
@@ -5432,6 +5575,8 @@ R $C319 O:HL Result
   $C33D,$06 Shift the result, and do the same for the seventh bit.
 @ $C343 label=Multiply_Eighth_Bit
   $C343,$06 Shift the result, and do the same for the eighth bit.
+N $C349 All eight bits have been tested. After one more shift, the high byte
+. of the result is in #REGa and the low byte is in #REGe.
 @ $C349 label=Multiply_Finish
   $C349,$03 Shift the result one last time.
   $C34C,$02 Copy the result to #REGhl.
@@ -5449,6 +5594,7 @@ R $C34F HL Frame
   $C357,$03 Fetch the number of pieces into #REGb.
   $C35A,$05 Write the frame's width to *#R$C416.
   $C35F,$05 Write the frame's height to *#R$C417.
+N $C364 Each pass draws one piece of the fighter.
 @ $C364 label=Draw_Frame_Loop
   $C364,$02 Stash the fighter buffer address and the counter on the stack.
   $C366,$03 Call #R$C36E.
@@ -5488,6 +5634,8 @@ N $C3C3 The fighter is facing left, so measure the offset from the other side of
   $C3C8,$02 Fetch the graphic's width in bytes into #REGc.
   $C3CA,$0B Subtract the offset and the graphic's width from *#R$C416.
   $C3D5,$05 Add *#R$C412 and store the result in #REGb.
+N $C3DA #REGb and #REGc now hold the position of the piece, whichever way the
+. fighter is facing.
 @ $C3DA label=Draw_Frame_Piece_Draw
   $C3DA,$03 Call #R$C2B5.
   $C3DD,$06 Restore the graphic address from the stack, and add *#R$C418 to
@@ -5501,6 +5649,7 @@ R $C3E4 DE Screen buffer address
 R $C3E4 HL Fighter buffer
   $C3E4,$08 Fetch the height from *#R$C409 into #REGb, and the width from
 . *#R$C40A into #REGc.
+N $C3EC Each pass copies one pixel row.
 @ $C3EC label=Copy_FighterBuffer_ToScreen_Loop
   $C3EC,$02 Stash the counters and the screen address on the stack.
   $C3EE,$04 Copy one row.
@@ -5512,6 +5661,7 @@ N $C3F4 Move the screen address down by one row.
   $C3FA,$06 Move to the next character row, and jump to #R$C404 if it's in the
 . next third of the screen.
   $C400,$04 Stay in the same third of the screen.
+N $C404 The screen address is ready for the next row.
 @ $C404 label=Copy_FighterBuffer_ToScreen_Next_Row
   $C404,$02 Repeat for all of the rows.
   $C406,$01 Return.
@@ -5588,147 +5738,147 @@ g $C41A Fighter Buffer Top
 D $C41A The pixel row on the screen where the top of the fighter buffer goes.
   $C41A,$01
 
-g $C41B Player 1 Horizontal
-@ $C41B label=Player_1_Horizontal
-D $C41B Player 1's horizontal position, copied from #R$AA19.
+g $C41B 1UP Horizontal
+@ $C41B label=1UP_Horizontal
+D $C41B 1UP's horizontal position, copied from #R$AA19.
   $C41B,$01
 
-g $C41C Player 1 Vertical
-@ $C41C label=Player_1_Vertical
-D $C41C Player 1's vertical position, copied from #R$AA18.
+g $C41C 1UP Vertical
+@ $C41C label=1UP_Vertical
+D $C41C 1UP's vertical position, copied from #R$AA18.
   $C41C,$01
 
-g $C41D Player 2 Horizontal
-@ $C41D label=Player_2_Horizontal
-D $C41D Player 2's horizontal position, copied from #R$AA59.
+g $C41D 2UP Horizontal
+@ $C41D label=2UP_Horizontal
+D $C41D 2UP's horizontal position, copied from #R$AA59.
   $C41D,$01
 
-g $C41E Player 2 Vertical
-@ $C41E label=Player_2_Vertical
-D $C41E Player 2's vertical position, copied from #R$AA58.
+g $C41E 2UP Vertical
+@ $C41E label=2UP_Vertical
+D $C41E 2UP's vertical position, copied from #R$AA58.
   $C41E,$01
 
-g $C41F Player 1 Direction
-@ $C41F label=Player_1_Direction
+g $C41F 1UP Drawn Direction
+@ $C41F label=1UP_Drawn_Direction
 D $C41F Copied from *#R$AA17 (#N$00 is right, #N$01 is left).
   $C41F,$01
 
-g $C420 Player 2 Direction
-@ $C420 label=Player_2_Direction
+g $C420 2UP Drawn Direction
+@ $C420 label=2UP_Drawn_Direction
 D $C420 Copied from *#R$AA57 (#N$00 is right, #N$01 is left).
   $C420,$01
 
 g $C421 Player Shading
 @ $C421 label=Player_Shading
-D $C421 Player 2 is always shaded and player 1 never is.
-  $C421,$01 Player 1.
-@ $C422 label=Player_2_Shading
-  $C422,$01 Player 2.
+D $C421 2UP is always shaded and 1UP never is.
+  $C421,$01 1UP.
+@ $C422 label=2UP_Shading
+  $C422,$01 2UP.
 
-g $C423 Player 1 Frame
-@ $C423 label=Player_1_Frame
-D $C423 Player 1's frame number.
+g $C423 1UP Frame
+@ $C423 label=1UP_Frame
+D $C423 1UP's frame number.
 W $C423,$02
 
-g $C425 Player 2 Frame
-@ $C425 label=Player_2_Frame
-D $C425 Player 2's frame number.
+g $C425 2UP Frame
+@ $C425 label=2UP_Frame
+D $C425 2UP's frame number.
 W $C425,$02
 
 g $C427 Draw Order
 @ $C427 label=Draw_Order
-D $C427 Zero when #R$BF13 draws player 1 on top.
+D $C427 Zero when #R$BF13 draws 1UP on top.
   $C427,$01
 
-g $C428 Player 1 Frame Address
-@ $C428 label=Player_1_Frame_Address
-D $C428 The graphics #R$C1A2 draws for player 1.
+g $C428 1UP Frame Address
+@ $C428 label=1UP_Frame_Address
+D $C428 The graphics #R$C1A2 draws for 1UP.
 W $C428,$02
 
-g $C42A Player 2 Frame Address
-@ $C42A label=Player_2_Frame_Address
-D $C42A The graphics #R$C1CC draws for player 2.
+g $C42A 2UP Frame Address
+@ $C42A label=2UP_Frame_Address
+D $C42A The graphics #R$C1CC draws for 2UP.
 W $C42A,$02
 
-g $C42C Player 1 Saved Left
-@ $C42C label=Player_1_Saved_Left
-D $C42C Player 1's horizontal position from the previous draw.
+g $C42C 1UP Saved Left
+@ $C42C label=1UP_Saved_Left
+D $C42C 1UP's horizontal position from the previous draw.
   $C42C,$01
 
-g $C42D Player 1 Saved Right
-@ $C42D label=Player_1_Saved_Right
-D $C42D Player 1's right edge from the previous draw.
+g $C42D 1UP Saved Right
+@ $C42D label=1UP_Saved_Right
+D $C42D 1UP's right edge from the previous draw.
   $C42D,$01
 
-g $C42E Player 1 Saved Top
-@ $C42E label=Player_1_Saved_Top
-D $C42E Player 1's vertical position from the previous draw.
+g $C42E 1UP Saved Top
+@ $C42E label=1UP_Saved_Top
+D $C42E 1UP's vertical position from the previous draw.
   $C42E,$01
 
-g $C42F Player 1 Saved Bottom
-@ $C42F label=Player_1_Saved_Bottom
-D $C42F Player 1's lower edge from the previous draw.
+g $C42F 1UP Saved Bottom
+@ $C42F label=1UP_Saved_Bottom
+D $C42F 1UP's lower edge from the previous draw.
   $C42F,$01
 
-g $C430 Player 2 Saved Left
-@ $C430 label=Player_2_Saved_Left
-D $C430 Player 2's horizontal position from the previous draw.
+g $C430 2UP Saved Left
+@ $C430 label=2UP_Saved_Left
+D $C430 2UP's horizontal position from the previous draw.
   $C430,$01
 
-g $C431 Player 2 Saved Right
-@ $C431 label=Player_2_Saved_Right
-D $C431 Player 2's right edge from the previous draw.
+g $C431 2UP Saved Right
+@ $C431 label=2UP_Saved_Right
+D $C431 2UP's right edge from the previous draw.
   $C431,$01
 
-g $C432 Player 2 Saved Top
-@ $C432 label=Player_2_Saved_Top
-D $C432 Player 2's vertical position from the previous draw.
+g $C432 2UP Saved Top
+@ $C432 label=2UP_Saved_Top
+D $C432 2UP's vertical position from the previous draw.
   $C432,$01
 
-g $C433 Player 2 Saved Bottom
-@ $C433 label=Player_2_Saved_Bottom
-D $C433 Player 2's lower edge from the previous draw.
+g $C433 2UP Saved Bottom
+@ $C433 label=2UP_Saved_Bottom
+D $C433 2UP's lower edge from the previous draw.
   $C433,$01
 
-g $C434 Player 1 Left
-@ $C434 label=Player_1_Edge_Left
-D $C434 Player 1's left edge, then the shared left edge.
+g $C434 1UP Left
+@ $C434 label=1UP_Edge_Left
+D $C434 1UP's left edge, then the shared left edge.
   $C434,$01
 
-g $C435 Player 1 Right
-@ $C435 label=Player_1_Edge_Right
-D $C435 Player 1's right edge, then the shared right edge.
+g $C435 1UP Right
+@ $C435 label=1UP_Edge_Right
+D $C435 1UP's right edge, then the shared right edge.
   $C435,$01
 
-g $C436 Player 1 Top
-@ $C436 label=Player_1_Top
-D $C436 Player 1's upper edge, then the shared upper edge.
+g $C436 1UP Top
+@ $C436 label=1UP_Top
+D $C436 1UP's upper edge, then the shared upper edge.
   $C436,$01
 
-g $C437 Player 1 Bottom
-@ $C437 label=Player_1_Bottom
-D $C437 Player 1's lower edge. #R$BF13 writes #N$BE.
+g $C437 1UP Bottom
+@ $C437 label=1UP_Bottom
+D $C437 1UP's lower edge. #R$BF13 writes #N$BE.
   $C437,$01
 
-g $C438 Player 2 Left
-@ $C438 label=Player_2_Edge_Left
-D $C438 Player 2's left edge. The shared left edge is copied here while drawing.
+g $C438 2UP Left
+@ $C438 label=2UP_Edge_Left
+D $C438 2UP's left edge. The shared left edge is copied here while drawing.
   $C438,$01
 
-g $C439 Player 2 Right
-@ $C439 label=Player_2_Edge_Right
-D $C439 Player 2's right edge.
+g $C439 2UP Right
+@ $C439 label=2UP_Edge_Right
+D $C439 2UP's right edge.
   $C439,$01
 
-g $C43A Player 2 Top
-@ $C43A label=Player_2_Top
-D $C43A Player 2's upper edge. The shared upper edge is copied here while
+g $C43A 2UP Top
+@ $C43A label=2UP_Top
+D $C43A 2UP's upper edge. The shared upper edge is copied here while
 . drawing.
   $C43A,$01
 
-g $C43B Player 2 Bottom
-@ $C43B label=Player_2_Bottom
-D $C43B Player 2's lower edge. #R$BF13 writes #N$BE.
+g $C43B 2UP Bottom
+@ $C43B label=2UP_Bottom
+D $C43B 2UP's lower edge. #R$BF13 writes #N$BE.
   $C43B,$01
 
 u $C43C
@@ -5746,7 +5896,7 @@ u $C4B6
   $C4B6,$16
 
 b $C4CC Graphics: Fighter Frames
-@ $C4CC label=Frame_0
+@ $C4CC label=Graphics_FighterFrames
 D $C4CC The graphics for the #N$3B fighter frames. #R$C440 is used to find each
 . one. A frame starts with three bytes;
 . #TABLE(default,centre,centre)
@@ -5773,7 +5923,7 @@ D $C4CC The graphics for the #N$3B fighter frames. #R$C440 is used to find each
 . { 7 | Always set }
 . TABLE#
 . The eight bytes after each frame aren't used.
-N $C4CC #FIGHTER0,2(fighter_00)
+N $C4CC #FIGHTER$00,$02(fighter_00)
   $C4CC,$01 Piece count = #N(#PEEK(#PC)).
   $C4CD,$01 Width = #N(#PEEK(#PC)) two-pixel units.
   $C4CE,$01 Height = #N(#PEEK(#PC)) pixels.
@@ -5783,160 +5933,160 @@ W $C4D1,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C4D3,$01 Width = #N(#PEEK(#PC)) bytes.
   $C4D4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C4D5,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC4D5)
+  $C4D5,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC4D5)
   $C4D6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C4D7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC4D7)
+  $C4D7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC4D7)
   $C4D9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C4DA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC4DA)
+  $C4DA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC4DA)
   $C4DC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C4DD,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC4DD)
+  $C4DD,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC4DD)
   $C4DF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C4E0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC4E0)
+  $C4E0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC4E0)
   $C4E2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C4E3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC4E3)
+  $C4E3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC4E3)
   $C4E5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C4E6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC4E6)
+  $C4E6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC4E6)
   $C4E8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C4E9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC4E9)
+  $C4E9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC4E9)
   $C4EB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C4EC,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC4EC)
+  $C4EC,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC4EC)
   $C4EE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C4EF,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC4EF)
+  $C4EF,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC4EF)
   $C4F1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C4F2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC4F2)
+  $C4F2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC4F2)
   $C4F4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C4F5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC4F5)
+  $C4F5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC4F5)
   $C4F7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C4F8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC4F8)
+  $C4F8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC4F8)
   $C4FA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C4FB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC4FB)
+  $C4FB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC4FB)
   $C4FD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C4FE,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC4FE)
+  $C4FE,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC4FE)
   $C501,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C502,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC502)
+  $C502,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC502)
   $C505,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C506,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC506)
+  $C506,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC506)
   $C509,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C50A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC50A)
+  $C50A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC50A)
   $C50E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C50F,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC50F)
+  $C50F,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC50F)
   $C513,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C514,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC514)
+  $C514,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC514)
   $C518,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C519,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC519)
+  $C519,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC519)
   $C51D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C51E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC51E)
+  $C51E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC51E)
   $C521,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C522,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC522)
+  $C522,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC522)
   $C525,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C526,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC526)
+  $C526,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC526)
   $C528,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C529,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC529)
+  $C529,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC529)
   $C52B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C52C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC52C)
+  $C52C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC52C)
   $C52E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C52F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC52F)
+  $C52F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC52F)
   $C531,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C532,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC532)
+  $C532,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC532)
   $C534,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C535,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC535)
+  $C535,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC535)
   $C537,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C538,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC538)
+  $C538,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC538)
   $C53B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C53C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC53C)
+  $C53C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC53C)
   $C53F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C540,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC540)
+  $C540,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC540)
   $C543,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C544,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC544)
+  $C544,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC544)
   $C547,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C548,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC548)
+  $C548,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC548)
   $C54B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C54C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC54C)
+  $C54C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC54C)
   $C54F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C550,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC550)
+  $C550,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC550)
   $C553,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C554,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC554)
+  $C554,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC554)
   $C558,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C559,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC559)
+  $C559,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC559)
   $C55D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C55E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC55E)
+  $C55E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC55E)
   $C560,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C561,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC561)
+  $C561,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC561)
   $C563,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C564,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC564)
+  $C564,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC564)
   $C566,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C567,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC567)
+  $C567,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC567)
   $C569,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C56A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC56A)
+  $C56A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC56A)
   $C56C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C56D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC56D)
+  $C56D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC56D)
   $C56F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C570,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC570)
+  $C570,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC570)
   $C573,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C574,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC574)
+  $C574,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC574)
   $C577,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C578,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC578)
+  $C578,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC578)
   $C57C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C57D,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sC57D)
+  $C57D,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sC57D)
   $C582,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C583,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sC583)
+  $C583,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sC583)
   $C588,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C589,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sC589)
+  $C589,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sC589)
   $C58E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C58F,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sC58F)
+  $C58F,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sC58F)
   $C594,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C595,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sC595)
+  $C595,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sC595)
   $C59A,$01 Terminator.
   $C59B,$01 Horizontal offset = #N(#PEEK(#PC)).
   $C59C,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -5944,34 +6094,34 @@ W $C59D,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C59F,$01 Width = #N(#PEEK(#PC)) bytes.
   $C5A0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5A1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC5A1)
+  $C5A1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC5A1)
   $C5A3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5A4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC5A4)
+  $C5A4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC5A4)
   $C5A6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5A7,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC5A7)
+  $C5A7,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC5A7)
   $C5A8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5A9,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC5A9)
+  $C5A9,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC5A9)
   $C5AA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5AB,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC5AB)
+  $C5AB,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC5AB)
   $C5AC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5AD,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC5AD)
+  $C5AD,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC5AD)
   $C5AE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5AF,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC5AF)
+  $C5AF,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC5AF)
   $C5B0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5B1,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC5B1)
+  $C5B1,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC5B1)
   $C5B2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5B3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC5B3)
+  $C5B3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC5B3)
   $C5B5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5B6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC5B6)
+  $C5B6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC5B6)
   $C5B8,$01 Terminator.
   $C5B9,$01 Horizontal offset = #N(#PEEK(#PC)).
   $C5BA,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -5979,19 +6129,19 @@ W $C5BB,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C5BD,$01 Width = #N(#PEEK(#PC)) bytes.
   $C5BE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5BF,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC5BF)
+  $C5BF,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC5BF)
   $C5C0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5C1,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC5C1)
+  $C5C1,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC5C1)
   $C5C2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5C3,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC5C3)
+  $C5C3,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC5C3)
   $C5C4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5C5,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC5C5)
+  $C5C5,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC5C5)
   $C5C6,$01 Terminator.
   $C5C7,$08 Not used.
-N $C5CF #FIGHTER1,2(fighter_01)
+N $C5CF #FIGHTER$01,$02(fighter_01)
 @ $C5CF label=Frame_1
   $C5CF,$01 Piece count = #N(#PEEK(#PC)).
   $C5D0,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -6002,160 +6152,160 @@ W $C5D4,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C5D6,$01 Width = #N(#PEEK(#PC)) bytes.
   $C5D7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5D8,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC5D8)
+  $C5D8,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC5D8)
   $C5D9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5DA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC5DA)
+  $C5DA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC5DA)
   $C5DC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5DD,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC5DD)
+  $C5DD,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC5DD)
   $C5DF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5E0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC5E0)
+  $C5E0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC5E0)
   $C5E2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5E3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC5E3)
+  $C5E3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC5E3)
   $C5E5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5E6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC5E6)
+  $C5E6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC5E6)
   $C5E8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5E9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC5E9)
+  $C5E9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC5E9)
   $C5EB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5EC,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC5EC)
+  $C5EC,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC5EC)
   $C5EE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5EF,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC5EF)
+  $C5EF,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC5EF)
   $C5F1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5F2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC5F2)
+  $C5F2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC5F2)
   $C5F4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5F5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC5F5)
+  $C5F5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC5F5)
   $C5F7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5F8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC5F8)
+  $C5F8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC5F8)
   $C5FA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5FB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC5FB)
+  $C5FB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC5FB)
   $C5FD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C5FE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC5FE)
+  $C5FE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC5FE)
   $C600,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C601,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC601)
+  $C601,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC601)
   $C604,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C605,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC605)
+  $C605,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC605)
   $C608,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C609,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC609)
+  $C609,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC609)
   $C60D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C60E,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC60E)
+  $C60E,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC60E)
   $C612,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C613,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC613)
+  $C613,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC613)
   $C617,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C618,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC618)
+  $C618,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC618)
   $C61C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C61D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC61D)
+  $C61D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC61D)
   $C620,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C621,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC621)
+  $C621,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC621)
   $C624,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C625,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC625)
+  $C625,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC625)
   $C628,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C629,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC629)
+  $C629,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC629)
   $C62B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C62C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC62C)
+  $C62C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC62C)
   $C62E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C62F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC62F)
+  $C62F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC62F)
   $C631,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C632,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC632)
+  $C632,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC632)
   $C634,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C635,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC635)
+  $C635,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC635)
   $C637,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C638,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC638)
+  $C638,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC638)
   $C63A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C63B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC63B)
+  $C63B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC63B)
   $C63D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C63E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC63E)
+  $C63E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC63E)
   $C641,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C642,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC642)
+  $C642,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC642)
   $C645,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C646,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC646)
+  $C646,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC646)
   $C649,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C64A,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC64A)
+  $C64A,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC64A)
   $C64D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C64E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC64E)
+  $C64E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC64E)
   $C651,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C652,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC652)
+  $C652,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC652)
   $C656,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C657,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC657)
+  $C657,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC657)
   $C65B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C65C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC65C)
+  $C65C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC65C)
   $C65E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C65F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC65F)
+  $C65F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC65F)
   $C661,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C662,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC662)
+  $C662,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC662)
   $C664,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C665,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC665)
+  $C665,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC665)
   $C667,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C668,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC668)
+  $C668,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC668)
   $C66A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C66B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC66B)
+  $C66B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC66B)
   $C66D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C66E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC66E)
+  $C66E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC66E)
   $C670,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C671,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC671)
+  $C671,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC671)
   $C675,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C676,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC676)
+  $C676,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC676)
   $C67A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C67B,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC67B)
+  $C67B,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC67B)
   $C67F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C680,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC680)
+  $C680,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC680)
   $C684,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C685,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC685)
+  $C685,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC685)
   $C689,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C68A,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sC68A)
+  $C68A,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sC68A)
   $C68F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C690,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sC690)
+  $C690,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sC690)
   $C695,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C696,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sC696)
+  $C696,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sC696)
   $C69B,$01 Terminator.
   $C69C,$01 Horizontal offset = #N(#PEEK(#PC)).
   $C69D,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -6163,25 +6313,25 @@ W $C69E,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C6A0,$01 Width = #N(#PEEK(#PC)) bytes.
   $C6A1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6A2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC6A2)
+  $C6A2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC6A2)
   $C6A4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6A5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC6A5)
+  $C6A5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC6A5)
   $C6A7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6A8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC6A8)
+  $C6A8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC6A8)
   $C6AA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6AB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC6AB)
+  $C6AB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC6AB)
   $C6AD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6AE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC6AE)
+  $C6AE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC6AE)
   $C6B0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6B1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC6B1)
+  $C6B1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC6B1)
   $C6B3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6B4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC6B4)
+  $C6B4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC6B4)
   $C6B6,$01 Terminator.
   $C6B7,$01 Horizontal offset = #N(#PEEK(#PC)).
   $C6B8,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -6189,16 +6339,16 @@ W $C6B9,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C6BB,$01 Width = #N(#PEEK(#PC)) bytes.
   $C6BC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6BD,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC6BD)
+  $C6BD,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC6BD)
   $C6BE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6BF,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC6BF)
+  $C6BF,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC6BF)
   $C6C0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6C1,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC6C1)
+  $C6C1,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC6C1)
   $C6C2,$01 Terminator.
   $C6C3,$08 Not used.
-N $C6CB #FIGHTER2,2(fighter_02)
+N $C6CB #FIGHTER$02,$02(fighter_02)
 @ $C6CB label=Frame_2
   $C6CB,$01 Piece count = #N(#PEEK(#PC)).
   $C6CC,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -6209,160 +6359,160 @@ W $C6D0,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C6D2,$01 Width = #N(#PEEK(#PC)) bytes.
   $C6D3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6D4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC6D4)
+  $C6D4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC6D4)
   $C6D6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6D7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC6D7)
+  $C6D7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC6D7)
   $C6D9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6DA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC6DA)
+  $C6DA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC6DA)
   $C6DC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6DD,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC6DD)
+  $C6DD,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC6DD)
   $C6DF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6E0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC6E0)
+  $C6E0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC6E0)
   $C6E2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6E3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC6E3)
+  $C6E3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC6E3)
   $C6E5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6E6,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC6E6)
+  $C6E6,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC6E6)
   $C6E9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6EA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC6EA)
+  $C6EA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC6EA)
   $C6EC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6ED,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC6ED)
+  $C6ED,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC6ED)
   $C6EF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6F0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC6F0)
+  $C6F0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC6F0)
   $C6F2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6F3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC6F3)
+  $C6F3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC6F3)
   $C6F5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6F6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC6F6)
+  $C6F6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC6F6)
   $C6F8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6F9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC6F9)
+  $C6F9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC6F9)
   $C6FB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6FC,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC6FC)
+  $C6FC,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC6FC)
   $C6FE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C6FF,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC6FF)
+  $C6FF,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC6FF)
   $C702,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C703,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC703)
+  $C703,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC703)
   $C706,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C707,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC707)
+  $C707,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC707)
   $C70A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C70B,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC70B)
+  $C70B,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC70B)
   $C70F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C710,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC710)
+  $C710,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC710)
   $C714,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C715,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC715)
+  $C715,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC715)
   $C719,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C71A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC71A)
+  $C71A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC71A)
   $C71E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C71F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC71F)
+  $C71F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC71F)
   $C722,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C723,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC723)
+  $C723,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC723)
   $C726,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C727,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC727)
+  $C727,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC727)
   $C729,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C72A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC72A)
+  $C72A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC72A)
   $C72C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C72D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC72D)
+  $C72D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC72D)
   $C72F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C730,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC730)
+  $C730,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC730)
   $C732,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C733,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC733)
+  $C733,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC733)
   $C735,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C736,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC736)
+  $C736,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC736)
   $C738,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C739,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC739)
+  $C739,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC739)
   $C73C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C73D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC73D)
+  $C73D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC73D)
   $C740,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C741,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC741)
+  $C741,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC741)
   $C744,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C745,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC745)
+  $C745,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC745)
   $C748,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C749,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC749)
+  $C749,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC749)
   $C74C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C74D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC74D)
+  $C74D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC74D)
   $C750,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C751,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC751)
+  $C751,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC751)
   $C754,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C755,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC755)
+  $C755,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC755)
   $C758,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C759,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC759)
+  $C759,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC759)
   $C75B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C75C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC75C)
+  $C75C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC75C)
   $C75E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C75F,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC75F)
+  $C75F,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC75F)
   $C760,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C761,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC761)
+  $C761,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC761)
   $C762,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C763,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC763)
+  $C763,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC763)
   $C764,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C765,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC765)
+  $C765,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC765)
   $C766,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C767,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC767)
+  $C767,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC767)
   $C768,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C769,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC769)
+  $C769,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC769)
   $C76A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C76B,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC76B)
+  $C76B,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC76B)
   $C76C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C76D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC76D)
+  $C76D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC76D)
   $C76F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C770,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC770)
+  $C770,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC770)
   $C773,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C774,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC774)
+  $C774,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC774)
   $C777,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C778,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC778)
+  $C778,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC778)
   $C77B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C77C,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC77C)
+  $C77C,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC77C)
   $C780,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C781,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC781)
+  $C781,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC781)
   $C784,$01 Terminator.
   $C785,$01 Horizontal offset = #N(#PEEK(#PC)).
   $C786,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -6370,34 +6520,34 @@ W $C787,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C789,$01 Width = #N(#PEEK(#PC)) bytes.
   $C78A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C78B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC78B)
+  $C78B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC78B)
   $C78D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C78E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC78E)
+  $C78E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC78E)
   $C790,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C791,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC791)
+  $C791,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC791)
   $C793,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C794,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC794)
+  $C794,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC794)
   $C796,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C797,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC797)
+  $C797,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC797)
   $C799,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C79A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC79A)
+  $C79A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC79A)
   $C79C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C79D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC79D)
+  $C79D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC79D)
   $C79F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7A0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC7A0)
+  $C7A0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC7A0)
   $C7A2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7A3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC7A3)
+  $C7A3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC7A3)
   $C7A5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7A6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC7A6)
+  $C7A6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC7A6)
   $C7A8,$01 Terminator.
   $C7A9,$01 Horizontal offset = #N(#PEEK(#PC)).
   $C7AA,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -6405,19 +6555,19 @@ W $C7AB,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C7AD,$01 Width = #N(#PEEK(#PC)) bytes.
   $C7AE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7AF,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC7AF)
+  $C7AF,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC7AF)
   $C7B0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7B1,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC7B1)
+  $C7B1,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC7B1)
   $C7B2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7B3,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC7B3)
+  $C7B3,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC7B3)
   $C7B4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7B5,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC7B5)
+  $C7B5,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC7B5)
   $C7B6,$01 Terminator.
   $C7B7,$08 Not used.
-N $C7BF #FIGHTER3,2(fighter_03)
+N $C7BF #FIGHTER$03,$02(fighter_03)
 @ $C7BF label=Frame_3
   $C7BF,$01 Piece count = #N(#PEEK(#PC)).
   $C7C0,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -6428,160 +6578,160 @@ W $C7C4,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C7C6,$01 Width = #N(#PEEK(#PC)) bytes.
   $C7C7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7C8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC7C8)
+  $C7C8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC7C8)
   $C7CA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7CB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC7CB)
+  $C7CB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC7CB)
   $C7CD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7CE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC7CE)
+  $C7CE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC7CE)
   $C7D0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7D1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC7D1)
+  $C7D1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC7D1)
   $C7D3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7D4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC7D4)
+  $C7D4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC7D4)
   $C7D6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7D7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC7D7)
+  $C7D7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC7D7)
   $C7D9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7DA,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC7DA)
+  $C7DA,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC7DA)
   $C7DD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7DE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC7DE)
+  $C7DE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC7DE)
   $C7E0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7E1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC7E1)
+  $C7E1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC7E1)
   $C7E3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7E4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC7E4)
+  $C7E4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC7E4)
   $C7E6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7E7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC7E7)
+  $C7E7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC7E7)
   $C7E9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7EA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC7EA)
+  $C7EA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC7EA)
   $C7EC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7ED,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC7ED)
+  $C7ED,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC7ED)
   $C7EF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7F0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC7F0)
+  $C7F0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC7F0)
   $C7F2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7F3,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC7F3)
+  $C7F3,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC7F3)
   $C7F6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7F7,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC7F7)
+  $C7F7,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC7F7)
   $C7FA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C7FB,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC7FB)
+  $C7FB,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC7FB)
   $C7FF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C800,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC800)
+  $C800,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC800)
   $C804,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C805,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC805)
+  $C805,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC805)
   $C809,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C80A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC80A)
+  $C80A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC80A)
   $C80E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C80F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC80F)
+  $C80F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC80F)
   $C812,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C813,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC813)
+  $C813,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC813)
   $C816,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C817,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC817)
+  $C817,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC817)
   $C81A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C81B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC81B)
+  $C81B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC81B)
   $C81D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C81E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC81E)
+  $C81E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC81E)
   $C820,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C821,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC821)
+  $C821,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC821)
   $C823,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C824,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC824)
+  $C824,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC824)
   $C826,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C827,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC827)
+  $C827,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC827)
   $C829,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C82A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC82A)
+  $C82A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC82A)
   $C82C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C82D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC82D)
+  $C82D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC82D)
   $C830,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C831,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC831)
+  $C831,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC831)
   $C834,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C835,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC835)
+  $C835,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC835)
   $C838,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C839,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC839)
+  $C839,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC839)
   $C83C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C83D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC83D)
+  $C83D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC83D)
   $C840,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C841,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC841)
+  $C841,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC841)
   $C844,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C845,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC845)
+  $C845,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC845)
   $C848,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C849,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC849)
+  $C849,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC849)
   $C84C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C84D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC84D)
+  $C84D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC84D)
   $C84F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C850,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC850)
+  $C850,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC850)
   $C852,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C853,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC853)
+  $C853,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC853)
   $C855,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C856,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC856)
+  $C856,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC856)
   $C858,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C859,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC859)
+  $C859,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC859)
   $C85B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C85C,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC85C)
+  $C85C,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC85C)
   $C85D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C85E,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC85E)
+  $C85E,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC85E)
   $C85F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C860,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC860)
+  $C860,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC860)
   $C861,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C862,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC862)
+  $C862,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC862)
   $C864,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C865,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC865)
+  $C865,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC865)
   $C868,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C869,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC869)
+  $C869,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC869)
   $C86C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C86D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC86D)
+  $C86D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC86D)
   $C871,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C872,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC872)
+  $C872,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC872)
   $C876,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C877,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC877)
+  $C877,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC877)
   $C87B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C87C,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC87C)
+  $C87C,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC87C)
   $C880,$01 Terminator.
   $C881,$01 Horizontal offset = #N(#PEEK(#PC)).
   $C882,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -6589,37 +6739,37 @@ W $C883,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C885,$01 Width = #N(#PEEK(#PC)) bytes.
   $C886,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C887,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC887)
+  $C887,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC887)
   $C889,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C88A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC88A)
+  $C88A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC88A)
   $C88C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C88D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC88D)
+  $C88D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC88D)
   $C88F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C890,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC890)
+  $C890,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC890)
   $C891,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C892,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC892)
+  $C892,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC892)
   $C893,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C894,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC894)
+  $C894,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC894)
   $C895,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C896,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC896)
+  $C896,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC896)
   $C898,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C899,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC899)
+  $C899,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC899)
   $C89B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C89C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC89C)
+  $C89C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC89C)
   $C89E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C89F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC89F)
+  $C89F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC89F)
   $C8A1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C8A2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC8A2)
+  $C8A2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC8A2)
   $C8A4,$01 Terminator.
   $C8A5,$01 Horizontal offset = #N(#PEEK(#PC)).
   $C8A6,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -6627,16 +6777,16 @@ W $C8A7,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C8A9,$01 Width = #N(#PEEK(#PC)) bytes.
   $C8AA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C8AB,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC8AB)
+  $C8AB,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC8AB)
   $C8AC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C8AD,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC8AD)
+  $C8AD,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC8AD)
   $C8AE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C8AF,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sC8AF)
+  $C8AF,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sC8AF)
   $C8B0,$01 Terminator.
   $C8B1,$08 Not used.
-N $C8B9 #FIGHTER4,2(fighter_04)
+N $C8B9 #FIGHTER$04,$02(fighter_04)
 @ $C8B9 label=Frame_4
   $C8B9,$01 Piece count = #N(#PEEK(#PC)).
   $C8BA,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -6647,160 +6797,160 @@ W $C8BE,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C8C0,$01 Width = #N(#PEEK(#PC)) bytes.
   $C8C1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C8C2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC8C2)
+  $C8C2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC8C2)
   $C8C4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C8C5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC8C5)
+  $C8C5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC8C5)
   $C8C7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C8C8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC8C8)
+  $C8C8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC8C8)
   $C8CA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C8CB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC8CB)
+  $C8CB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC8CB)
   $C8CD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C8CE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC8CE)
+  $C8CE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC8CE)
   $C8D0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C8D1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC8D1)
+  $C8D1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC8D1)
   $C8D3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C8D4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC8D4)
+  $C8D4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC8D4)
   $C8D6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C8D7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC8D7)
+  $C8D7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC8D7)
   $C8D9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C8DA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC8DA)
+  $C8DA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC8DA)
   $C8DC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C8DD,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC8DD)
+  $C8DD,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC8DD)
   $C8DF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C8E0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC8E0)
+  $C8E0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC8E0)
   $C8E2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C8E3,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC8E3)
+  $C8E3,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC8E3)
   $C8E6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C8E7,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC8E7)
+  $C8E7,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC8E7)
   $C8EA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C8EB,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC8EB)
+  $C8EB,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC8EB)
   $C8EE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C8EF,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC8EF)
+  $C8EF,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC8EF)
   $C8F2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C8F3,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC8F3)
+  $C8F3,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC8F3)
   $C8F6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C8F7,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC8F7)
+  $C8F7,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC8F7)
   $C8FA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C8FB,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC8FB)
+  $C8FB,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC8FB)
   $C8FF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C900,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC900)
+  $C900,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC900)
   $C904,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C905,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC905)
+  $C905,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC905)
   $C909,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C90A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC90A)
+  $C90A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC90A)
   $C90E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C90F,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC90F)
+  $C90F,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC90F)
   $C913,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C914,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC914)
+  $C914,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC914)
   $C918,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C919,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC919)
+  $C919,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC919)
   $C91C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C91D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC91D)
+  $C91D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC91D)
   $C91F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C920,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC920)
+  $C920,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC920)
   $C922,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C923,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC923)
+  $C923,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC923)
   $C926,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C927,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC927)
+  $C927,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC927)
   $C92A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C92B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC92B)
+  $C92B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC92B)
   $C92E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C92F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC92F)
+  $C92F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC92F)
   $C932,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C933,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC933)
+  $C933,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC933)
   $C936,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C937,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC937)
+  $C937,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC937)
   $C93A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C93B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC93B)
+  $C93B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC93B)
   $C93E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C93F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC93F)
+  $C93F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC93F)
   $C942,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C943,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC943)
+  $C943,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC943)
   $C946,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C947,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC947)
+  $C947,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC947)
   $C94A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C94B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC94B)
+  $C94B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC94B)
   $C94E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C94F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC94F)
+  $C94F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC94F)
   $C952,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C953,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC953)
+  $C953,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC953)
   $C956,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C957,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC957)
+  $C957,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC957)
   $C95A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C95B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC95B)
+  $C95B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC95B)
   $C95E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C95F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC95F)
+  $C95F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC95F)
   $C961,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C962,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC962)
+  $C962,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC962)
   $C964,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C965,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC965)
+  $C965,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC965)
   $C967,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C968,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC968)
+  $C968,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC968)
   $C96A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C96B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC96B)
+  $C96B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC96B)
   $C96D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C96E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC96E)
+  $C96E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC96E)
   $C971,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C972,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC972)
+  $C972,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC972)
   $C976,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C977,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC977)
+  $C977,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC977)
   $C97B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C97C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC97C)
+  $C97C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC97C)
   $C97F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C980,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC980)
+  $C980,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC980)
   $C982,$01 Terminator.
   $C983,$08 Not used.
-N $C98B #FIGHTER5,2(fighter_05)
+N $C98B #FIGHTER$05,$02(fighter_05)
 @ $C98B label=Frame_5
   $C98B,$01 Piece count = #N(#PEEK(#PC)).
   $C98C,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -6811,157 +6961,157 @@ W $C990,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $C992,$01 Width = #N(#PEEK(#PC)) bytes.
   $C993,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C994,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC994)
+  $C994,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC994)
   $C996,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C997,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sC997)
+  $C997,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sC997)
   $C999,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C99A,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sC99A)
+  $C99A,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sC99A)
   $C9A0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C9A1,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sC9A1)
+  $C9A1,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sC9A1)
   $C9A7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C9A8,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sC9A8)
+  $C9A8,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sC9A8)
   $C9AE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C9AF,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sC9AF)
+  $C9AF,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sC9AF)
   $C9B5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C9B6,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sC9B6)
+  $C9B6,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sC9B6)
   $C9BC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C9BD,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC9BD)
+  $C9BD,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC9BD)
   $C9C1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C9C2,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC9C2)
+  $C9C2,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC9C2)
   $C9C6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C9C7,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC9C7)
+  $C9C7,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC9C7)
   $C9CB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C9CC,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sC9CC)
+  $C9CC,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sC9CC)
   $C9D0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C9D1,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sC9D1)
+  $C9D1,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sC9D1)
   $C9D4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C9D5,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sC9D5)
+  $C9D5,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sC9D5)
   $C9DC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C9DD,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sC9DD)
+  $C9DD,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sC9DD)
   $C9E4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C9E5,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sC9E5)
+  $C9E5,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sC9E5)
   $C9EB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C9EC,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sC9EC)
+  $C9EC,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sC9EC)
   $C9F2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C9F3,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sC9F3)
+  $C9F3,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sC9F3)
   $C9FA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $C9FB,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sC9FB)
+  $C9FB,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sC9FB)
   $CA02,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA03,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sCA03)
+  $CA03,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sCA03)
   $CA09,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA0A,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCA0A)
+  $CA0A,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCA0A)
   $CA0F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA10,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCA10)
+  $CA10,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCA10)
   $CA15,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA16,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCA16)
+  $CA16,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCA16)
   $CA1A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA1B,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCA1B)
+  $CA1B,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCA1B)
   $CA1F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA20,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCA20)
+  $CA20,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCA20)
   $CA24,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA25,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCA25)
+  $CA25,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCA25)
   $CA29,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA2A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCA2A)
+  $CA2A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCA2A)
   $CA2E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA2F,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCA2F)
+  $CA2F,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCA2F)
   $CA33,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA34,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCA34)
+  $CA34,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCA34)
   $CA37,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA38,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCA38)
+  $CA38,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCA38)
   $CA3B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA3C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCA3C)
+  $CA3C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCA3C)
   $CA3F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA40,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCA40)
+  $CA40,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCA40)
   $CA43,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA44,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCA44)
+  $CA44,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCA44)
   $CA47,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA48,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCA48)
+  $CA48,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCA48)
   $CA4B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA4C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCA4C)
+  $CA4C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCA4C)
   $CA4F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA50,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCA50)
+  $CA50,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCA50)
   $CA52,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA53,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCA53)
+  $CA53,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCA53)
   $CA55,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA56,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCA56)
+  $CA56,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCA56)
   $CA58,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA59,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCA59)
+  $CA59,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCA59)
   $CA5B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA5C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCA5C)
+  $CA5C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCA5C)
   $CA5E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA5F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCA5F)
+  $CA5F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCA5F)
   $CA61,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA62,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCA62)
+  $CA62,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sCA62)
   $CA63,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA64,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCA64)
+  $CA64,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sCA64)
   $CA65,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA66,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCA66)
+  $CA66,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCA66)
   $CA6A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA6B,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCA6B)
+  $CA6B,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCA6B)
   $CA6F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA70,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sCA70)
+  $CA70,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sCA70)
   $CA77,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA78,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sCA78)
+  $CA78,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sCA78)
   $CA7E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA7F,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sCA7F)
+  $CA7F,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sCA7F)
   $CA85,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA86,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCA86)
+  $CA86,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCA86)
   $CA8B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA8C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCA8C)
+  $CA8C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCA8C)
   $CA8E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CA8F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCA8F)
+  $CA8F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCA8F)
   $CA91,$01 Terminator.
   $CA92,$08 Not used.
-N $CA9A #FIGHTER6,2(fighter_06)
+N $CA9A #FIGHTER$06,$02(fighter_06)
 @ $CA9A label=Frame_6
   $CA9A,$01 Piece count = #N(#PEEK(#PC)).
   $CA9B,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -6972,163 +7122,163 @@ W $CA9F,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CAA1,$01 Width = #N(#PEEK(#PC)) bytes.
   $CAA2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAA3,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCAA3)
+  $CAA3,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sCAA3)
   $CAA4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAA5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCAA5)
+  $CAA5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCAA5)
   $CAA7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAA8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCAA8)
+  $CAA8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCAA8)
   $CAAA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAAB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCAAB)
+  $CAAB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCAAB)
   $CAAD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAAE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCAAE)
+  $CAAE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCAAE)
   $CAB0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAB1,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCAB1)
+  $CAB1,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCAB1)
   $CAB4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAB5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCAB5)
+  $CAB5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCAB5)
   $CAB7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAB8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCAB8)
+  $CAB8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCAB8)
   $CABA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CABB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCABB)
+  $CABB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCABB)
   $CABD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CABE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCABE)
+  $CABE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCABE)
   $CAC0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAC1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCAC1)
+  $CAC1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCAC1)
   $CAC3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAC4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCAC4)
+  $CAC4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCAC4)
   $CAC6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAC7,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCAC7)
+  $CAC7,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sCAC7)
   $CAC8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAC9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCAC9)
+  $CAC9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCAC9)
   $CACB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CACC,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCACC)
+  $CACC,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCACC)
   $CACF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAD0,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCAD0)
+  $CAD0,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCAD0)
   $CAD3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAD4,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCAD4)
+  $CAD4,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCAD4)
   $CAD7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAD8,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCAD8)
+  $CAD8,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCAD8)
   $CADB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CADC,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCADC)
+  $CADC,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCADC)
   $CADF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAE0,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCAE0)
+  $CAE0,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCAE0)
   $CAE3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAE4,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCAE4)
+  $CAE4,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCAE4)
   $CAE7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAE8,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCAE8)
+  $CAE8,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCAE8)
   $CAEB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAEC,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCAEC)
+  $CAEC,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCAEC)
   $CAEF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAF0,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCAF0)
+  $CAF0,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCAF0)
   $CAF3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAF4,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCAF4)
+  $CAF4,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCAF4)
   $CAF7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAF8,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCAF8)
+  $CAF8,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCAF8)
   $CAFB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAFC,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCAFC)
+  $CAFC,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCAFC)
   $CAFE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CAFF,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCAFF)
+  $CAFF,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCAFF)
   $CB01,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB02,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCB02)
+  $CB02,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCB02)
   $CB04,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB05,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCB05)
+  $CB05,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCB05)
   $CB07,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB08,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCB08)
+  $CB08,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCB08)
   $CB0A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB0B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCB0B)
+  $CB0B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCB0B)
   $CB0D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB0E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCB0E)
+  $CB0E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCB0E)
   $CB10,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB11,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCB11)
+  $CB11,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCB11)
   $CB14,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB15,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCB15)
+  $CB15,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCB15)
   $CB18,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB19,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCB19)
+  $CB19,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCB19)
   $CB1D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB1E,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCB1E)
+  $CB1E,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCB1E)
   $CB22,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB23,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCB23)
+  $CB23,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCB23)
   $CB27,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB28,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCB28)
+  $CB28,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCB28)
   $CB2C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB2D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCB2D)
+  $CB2D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCB2D)
   $CB31,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB32,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCB32)
+  $CB32,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCB32)
   $CB36,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB37,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCB37)
+  $CB37,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCB37)
   $CB3B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB3C,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCB3C)
+  $CB3C,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCB3C)
   $CB40,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB41,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCB41)
+  $CB41,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCB41)
   $CB45,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB46,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCB46)
+  $CB46,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCB46)
   $CB4A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB4B,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCB4B)
+  $CB4B,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCB4B)
   $CB4F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB50,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCB50)
+  $CB50,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCB50)
   $CB54,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB55,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCB55)
+  $CB55,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCB55)
   $CB59,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB5A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCB5A)
+  $CB5A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCB5A)
   $CB5E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB5F,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCB5F)
+  $CB5F,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCB5F)
   $CB63,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB64,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCB64)
+  $CB64,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCB64)
   $CB68,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB69,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCB69)
+  $CB69,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sCB69)
   $CB6A,$01 Terminator.
   $CB6B,$08 Not used.
-N $CB73 #FIGHTER7,2(fighter_07)
+N $CB73 #FIGHTER$07,$02(fighter_07)
 @ $CB73 label=Frame_7
   $CB73,$01 Piece count = #N(#PEEK(#PC)).
   $CB74,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -7139,160 +7289,160 @@ W $CB78,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CB7A,$01 Width = #N(#PEEK(#PC)) bytes.
   $CB7B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB7C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCB7C)
+  $CB7C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCB7C)
   $CB7E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB7F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCB7F)
+  $CB7F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCB7F)
   $CB81,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB82,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCB82)
+  $CB82,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCB82)
   $CB85,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB86,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCB86)
+  $CB86,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCB86)
   $CB88,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB89,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCB89)
+  $CB89,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCB89)
   $CB8C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB8D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCB8D)
+  $CB8D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCB8D)
   $CB90,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB91,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCB91)
+  $CB91,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCB91)
   $CB93,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB94,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCB94)
+  $CB94,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCB94)
   $CB96,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB97,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCB97)
+  $CB97,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCB97)
   $CB99,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB9A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCB9A)
+  $CB9A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCB9A)
   $CB9C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CB9D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCB9D)
+  $CB9D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCB9D)
   $CB9F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBA0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCBA0)
+  $CBA0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCBA0)
   $CBA2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBA3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCBA3)
+  $CBA3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCBA3)
   $CBA5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBA6,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCBA6)
+  $CBA6,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCBA6)
   $CBA9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBAA,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCBAA)
+  $CBAA,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCBAA)
   $CBAE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBAF,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCBAF)
+  $CBAF,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCBAF)
   $CBB3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBB4,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCBB4)
+  $CBB4,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCBB4)
   $CBB8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBB9,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCBB9)
+  $CBB9,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCBB9)
   $CBBD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBBE,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCBBE)
+  $CBBE,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCBBE)
   $CBC1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBC2,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCBC2)
+  $CBC2,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCBC2)
   $CBC5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBC6,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCBC6)
+  $CBC6,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCBC6)
   $CBC9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBCA,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCBCA)
+  $CBCA,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCBCA)
   $CBCD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBCE,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCBCE)
+  $CBCE,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCBCE)
   $CBD1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBD2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCBD2)
+  $CBD2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCBD2)
   $CBD4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBD5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCBD5)
+  $CBD5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCBD5)
   $CBD7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBD8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCBD8)
+  $CBD8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCBD8)
   $CBDA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBDB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCBDB)
+  $CBDB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCBDB)
   $CBDD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBDE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCBDE)
+  $CBDE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCBDE)
   $CBE0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBE1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCBE1)
+  $CBE1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCBE1)
   $CBE3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBE4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCBE4)
+  $CBE4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCBE4)
   $CBE6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBE7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCBE7)
+  $CBE7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCBE7)
   $CBE9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBEA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCBEA)
+  $CBEA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCBEA)
   $CBEC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBED,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCBED)
+  $CBED,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCBED)
   $CBEF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBF0,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCBF0)
+  $CBF0,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCBF0)
   $CBF3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBF4,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCBF4)
+  $CBF4,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCBF4)
   $CBF7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBF8,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCBF8)
+  $CBF8,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCBF8)
   $CBFB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CBFC,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCBFC)
+  $CBFC,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCBFC)
   $CBFF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC00,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCC00)
+  $CC00,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCC00)
   $CC03,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC04,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC04)
+  $CC04,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC04)
   $CC06,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC07,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC07)
+  $CC07,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC07)
   $CC09,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC0A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC0A)
+  $CC0A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC0A)
   $CC0C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC0D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC0D)
+  $CC0D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC0D)
   $CC0F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC10,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC10)
+  $CC10,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC10)
   $CC12,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC13,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC13)
+  $CC13,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC13)
   $CC15,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC16,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC16)
+  $CC16,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC16)
   $CC18,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC19,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC19)
+  $CC19,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC19)
   $CC1B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC1C,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCC1C)
+  $CC1C,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCC1C)
   $CC20,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC21,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCC21)
+  $CC21,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCC21)
   $CC26,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC27,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCC27)
+  $CC27,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCC27)
   $CC2C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC2D,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCC2D)
+  $CC2D,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCC2D)
   $CC32,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC33,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCC33)
+  $CC33,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCC33)
   $CC37,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC38,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCC38)
+  $CC38,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCC38)
   $CC3C,$01 Terminator.
   $CC3D,$01 Horizontal offset = #N(#PEEK(#PC)).
   $CC3E,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -7300,28 +7450,28 @@ W $CC3F,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CC41,$01 Width = #N(#PEEK(#PC)) bytes.
   $CC42,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC43,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC43)
+  $CC43,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC43)
   $CC45,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC46,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC46)
+  $CC46,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC46)
   $CC48,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC49,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC49)
+  $CC49,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC49)
   $CC4B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC4C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC4C)
+  $CC4C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC4C)
   $CC4E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC4F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC4F)
+  $CC4F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC4F)
   $CC51,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC52,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC52)
+  $CC52,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC52)
   $CC54,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC55,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC55)
+  $CC55,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC55)
   $CC57,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC58,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC58)
+  $CC58,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC58)
   $CC5A,$01 Terminator.
   $CC5B,$01 Horizontal offset = #N(#PEEK(#PC)).
   $CC5C,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -7329,28 +7479,28 @@ W $CC5D,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CC5F,$01 Width = #N(#PEEK(#PC)) bytes.
   $CC60,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC61,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCC61)
+  $CC61,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sCC61)
   $CC62,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC63,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCC63)
+  $CC63,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sCC63)
   $CC64,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC65,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC65)
+  $CC65,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC65)
   $CC67,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC68,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC68)
+  $CC68,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC68)
   $CC6A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC6B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC6B)
+  $CC6B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC6B)
   $CC6D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC6E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC6E)
+  $CC6E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC6E)
   $CC70,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC71,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC71)
+  $CC71,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC71)
   $CC73,$01 Terminator.
   $CC74,$08 Not used.
-N $CC7C #FIGHTER8,2(fighter_08)
+N $CC7C #FIGHTER$08,$02(fighter_08)
 @ $CC7C label=Frame_8
   $CC7C,$01 Piece count = #N(#PEEK(#PC)).
   $CC7D,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -7361,157 +7511,157 @@ W $CC81,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CC83,$01 Width = #N(#PEEK(#PC)) bytes.
   $CC84,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC85,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC85)
+  $CC85,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC85)
   $CC87,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC88,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC88)
+  $CC88,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC88)
   $CC8A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC8B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC8B)
+  $CC8B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC8B)
   $CC8D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC8E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC8E)
+  $CC8E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC8E)
   $CC90,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC91,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC91)
+  $CC91,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC91)
   $CC93,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC94,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC94)
+  $CC94,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC94)
   $CC96,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC97,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC97)
+  $CC97,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC97)
   $CC99,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC9A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC9A)
+  $CC9A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC9A)
   $CC9C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CC9D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCC9D)
+  $CC9D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCC9D)
   $CC9F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CCA0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCCA0)
+  $CCA0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCCA0)
   $CCA2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CCA3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCCA3)
+  $CCA3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCCA3)
   $CCA5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CCA6,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCCA6)
+  $CCA6,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCCA6)
   $CCA9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CCAA,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCCAA)
+  $CCAA,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCCAA)
   $CCAD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CCAE,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCCAE)
+  $CCAE,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCCAE)
   $CCB1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CCB2,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCCB2)
+  $CCB2,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCCB2)
   $CCB5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CCB6,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCCB6)
+  $CCB6,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCCB6)
   $CCBA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CCBB,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCCBB)
+  $CCBB,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCCBB)
   $CCC0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CCC1,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCCC1)
+  $CCC1,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCCC1)
   $CCC6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CCC7,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCCC7)
+  $CCC7,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCCC7)
   $CCCC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CCCD,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCCCD)
+  $CCCD,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCCCD)
   $CCD2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CCD3,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCCD3)
+  $CCD3,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCCD3)
   $CCD8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CCD9,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCCD9)
+  $CCD9,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCCD9)
   $CCDD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CCDE,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCCDE)
+  $CCDE,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCCDE)
   $CCE1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CCE2,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCCE2)
+  $CCE2,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCCE2)
   $CCE6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CCE7,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCCE7)
+  $CCE7,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCCE7)
   $CCEA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CCEB,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCCEB)
+  $CCEB,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCCEB)
   $CCEE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CCEF,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCCEF)
+  $CCEF,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCCEF)
   $CCF2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CCF3,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCCF3)
+  $CCF3,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCCF3)
   $CCF6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CCF7,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCCF7)
+  $CCF7,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCCF7)
   $CCFB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CCFC,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCCFC)
+  $CCFC,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCCFC)
   $CD00,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD01,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCD01)
+  $CD01,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCD01)
   $CD05,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD06,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCD06)
+  $CD06,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCD06)
   $CD08,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD09,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCD09)
+  $CD09,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCD09)
   $CD0B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD0C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCD0C)
+  $CD0C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCD0C)
   $CD0E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD0F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCD0F)
+  $CD0F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCD0F)
   $CD11,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD12,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCD12)
+  $CD12,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCD12)
   $CD14,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD15,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCD15)
+  $CD15,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCD15)
   $CD17,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD18,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCD18)
+  $CD18,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCD18)
   $CD1A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD1B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCD1B)
+  $CD1B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCD1B)
   $CD1D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD1E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCD1E)
+  $CD1E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCD1E)
   $CD20,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD21,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCD21)
+  $CD21,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCD21)
   $CD23,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD24,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCD24)
+  $CD24,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCD24)
   $CD26,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD27,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCD27)
+  $CD27,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCD27)
   $CD2A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD2B,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCD2B)
+  $CD2B,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCD2B)
   $CD2F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD30,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCD30)
+  $CD30,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCD30)
   $CD34,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD35,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCD35)
+  $CD35,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCD35)
   $CD3A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD3B,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCD3B)
+  $CD3B,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCD3B)
   $CD40,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD41,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCD41)
+  $CD41,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCD41)
   $CD45,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD46,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCD46)
+  $CD46,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCD46)
   $CD4A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD4B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCD4B)
+  $CD4B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCD4B)
   $CD4D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD4E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCD4E)
+  $CD4E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCD4E)
   $CD50,$01 Terminator.
   $CD51,$01 Horizontal offset = #N(#PEEK(#PC)).
   $CD52,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -7519,34 +7669,34 @@ W $CD53,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CD55,$01 Width = #N(#PEEK(#PC)) bytes.
   $CD56,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD57,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCD57)
+  $CD57,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCD57)
   $CD59,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD5A,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCD5A)
+  $CD5A,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCD5A)
   $CD5D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD5E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCD5E)
+  $CD5E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCD5E)
   $CD61,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD62,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCD62)
+  $CD62,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCD62)
   $CD65,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD66,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCD66)
+  $CD66,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCD66)
   $CD68,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD69,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCD69)
+  $CD69,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCD69)
   $CD6B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD6C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCD6C)
+  $CD6C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCD6C)
   $CD6E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD6F,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCD6F)
+  $CD6F,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sCD6F)
   $CD70,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD71,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCD71)
+  $CD71,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sCD71)
   $CD72,$01 Terminator.
   $CD73,$08 Not used.
-N $CD7B #FIGHTER9,2(fighter_09)
+N $CD7B #FIGHTER$09,$02(fighter_09)
 @ $CD7B label=Frame_9
   $CD7B,$01 Piece count = #N(#PEEK(#PC)).
   $CD7C,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -7557,28 +7707,28 @@ W $CD80,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CD82,$01 Width = #N(#PEEK(#PC)) bytes.
   $CD83,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD84,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCD84)
+  $CD84,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCD84)
   $CD86,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD87,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCD87)
+  $CD87,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCD87)
   $CD8C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD8D,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCD8D)
+  $CD8D,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCD8D)
   $CD92,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD93,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCD93)
+  $CD93,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCD93)
   $CD98,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD99,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCD99)
+  $CD99,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCD99)
   $CD9E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CD9F,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCD9F)
+  $CD9F,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCD9F)
   $CDA4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CDA5,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCDA5)
+  $CDA5,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCDA5)
   $CDA9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CDAA,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCDAA)
+  $CDAA,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sCDAA)
   $CDAB,$01 Terminator.
   $CDAC,$01 Horizontal offset = #N(#PEEK(#PC)).
   $CDAD,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -7586,136 +7736,136 @@ W $CDAE,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CDB0,$01 Width = #N(#PEEK(#PC)) bytes.
   $CDB1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CDB2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCDB2)
+  $CDB2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCDB2)
   $CDB4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CDB5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCDB5)
+  $CDB5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCDB5)
   $CDB7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CDB8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCDB8)
+  $CDB8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCDB8)
   $CDBA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CDBB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCDBB)
+  $CDBB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCDBB)
   $CDBD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CDBE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCDBE)
+  $CDBE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCDBE)
   $CDC0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CDC1,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCDC1)
+  $CDC1,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCDC1)
   $CDC4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CDC5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCDC5)
+  $CDC5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCDC5)
   $CDC7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CDC8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCDC8)
+  $CDC8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCDC8)
   $CDCA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CDCB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCDCB)
+  $CDCB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCDCB)
   $CDCD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CDCE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCDCE)
+  $CDCE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCDCE)
   $CDD0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CDD1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCDD1)
+  $CDD1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCDD1)
   $CDD3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CDD4,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCDD4)
+  $CDD4,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCDD4)
   $CDD7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CDD8,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCDD8)
+  $CDD8,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCDD8)
   $CDDB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CDDC,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCDDC)
+  $CDDC,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCDDC)
   $CDDF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CDE0,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCDE0)
+  $CDE0,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCDE0)
   $CDE4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CDE5,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCDE5)
+  $CDE5,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCDE5)
   $CDEA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CDEB,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCDEB)
+  $CDEB,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCDEB)
   $CDF0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CDF1,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCDF1)
+  $CDF1,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCDF1)
   $CDF6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CDF7,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCDF7)
+  $CDF7,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCDF7)
   $CDFC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CDFD,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCDFD)
+  $CDFD,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCDFD)
   $CE02,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE03,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCE03)
+  $CE03,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCE03)
   $CE07,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE08,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCE08)
+  $CE08,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCE08)
   $CE0C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE0D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCE0D)
+  $CE0D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCE0D)
   $CE11,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE12,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCE12)
+  $CE12,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCE12)
   $CE16,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE17,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCE17)
+  $CE17,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCE17)
   $CE1B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE1C,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCE1C)
+  $CE1C,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCE1C)
   $CE20,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE21,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCE21)
+  $CE21,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCE21)
   $CE24,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE25,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCE25)
+  $CE25,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCE25)
   $CE28,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE29,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCE29)
+  $CE29,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCE29)
   $CE2C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE2D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCE2D)
+  $CE2D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCE2D)
   $CE2F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE30,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCE30)
+  $CE30,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCE30)
   $CE32,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE33,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCE33)
+  $CE33,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCE33)
   $CE35,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE36,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCE36)
+  $CE36,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCE36)
   $CE38,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE39,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCE39)
+  $CE39,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCE39)
   $CE3B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE3C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCE3C)
+  $CE3C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCE3C)
   $CE3E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE3F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCE3F)
+  $CE3F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCE3F)
   $CE41,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE42,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCE42)
+  $CE42,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCE42)
   $CE44,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE45,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCE45)
+  $CE45,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sCE45)
   $CE46,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE47,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCE47)
+  $CE47,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sCE47)
   $CE48,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE49,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCE49)
+  $CE49,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCE49)
   $CE4B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE4C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCE4C)
+  $CE4C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCE4C)
   $CE4E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE4F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCE4F)
+  $CE4F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCE4F)
   $CE51,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE52,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCE52)
+  $CE52,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCE52)
   $CE54,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE55,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCE55)
+  $CE55,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCE55)
   $CE57,$01 Terminator.
   $CE58,$01 Horizontal offset = #N(#PEEK(#PC)).
   $CE59,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -7723,37 +7873,37 @@ W $CE5A,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CE5C,$01 Width = #N(#PEEK(#PC)) bytes.
   $CE5D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE5E,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCE5E)
+  $CE5E,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sCE5E)
   $CE5F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE60,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCE60)
+  $CE60,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sCE60)
   $CE61,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE62,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCE62)
+  $CE62,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCE62)
   $CE64,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE65,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCE65)
+  $CE65,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCE65)
   $CE67,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE68,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCE68)
+  $CE68,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sCE68)
   $CE69,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE6A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCE6A)
+  $CE6A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCE6A)
   $CE6C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE6D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCE6D)
+  $CE6D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCE6D)
   $CE6F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE70,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCE70)
+  $CE70,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCE70)
   $CE72,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE73,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCE73)
+  $CE73,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCE73)
   $CE75,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE76,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCE76)
+  $CE76,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCE76)
   $CE78,$01 Terminator.
   $CE79,$08 Not used.
-N $CE81 #FIGHTER10,2(fighter_10)
+N $CE81 #FIGHTER$0A,$02(fighter_10)
 @ $CE81 label=Frame_10
   $CE81,$01 Piece count = #N(#PEEK(#PC)).
   $CE82,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -7764,31 +7914,31 @@ W $CE86,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CE88,$01 Width = #N(#PEEK(#PC)) bytes.
   $CE89,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE8A,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCE8A)
+  $CE8A,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sCE8A)
   $CE8B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE8C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCE8C)
+  $CE8C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCE8C)
   $CE8F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE90,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCE90)
+  $CE90,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCE90)
   $CE95,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE96,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sCE96)
+  $CE96,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sCE96)
   $CE9D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CE9E,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sCE9E)
+  $CE9E,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sCE9E)
   $CEA5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CEA6,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sCEA6)
+  $CEA6,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sCEA6)
   $CEAD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CEAE,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sCEAE)
+  $CEAE,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sCEAE)
   $CEB5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CEB6,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCEB6)
+  $CEB6,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCEB6)
   $CEB9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CEBA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCEBA)
+  $CEBA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCEBA)
   $CEBC,$01 Terminator.
   $CEBD,$01 Horizontal offset = #N(#PEEK(#PC)).
   $CEBE,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -7796,124 +7946,124 @@ W $CEBF,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CEC1,$01 Width = #N(#PEEK(#PC)) bytes.
   $CEC2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CEC3,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCEC3)
+  $CEC3,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sCEC3)
   $CEC4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CEC5,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCEC5)
+  $CEC5,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sCEC5)
   $CEC6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CEC7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCEC7)
+  $CEC7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCEC7)
   $CEC9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CECA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCECA)
+  $CECA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCECA)
   $CECC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CECD,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCECD)
+  $CECD,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCECD)
   $CED0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CED1,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCED1)
+  $CED1,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCED1)
   $CED4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CED5,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCED5)
+  $CED5,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCED5)
   $CED8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CED9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCED9)
+  $CED9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCED9)
   $CEDB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CEDC,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCEDC)
+  $CEDC,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCEDC)
   $CEDE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CEDF,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCEDF)
+  $CEDF,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCEDF)
   $CEE1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CEE2,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCEE2)
+  $CEE2,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCEE2)
   $CEE5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CEE6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCEE6)
+  $CEE6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCEE6)
   $CEE8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CEE9,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCEE9)
+  $CEE9,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCEE9)
   $CEEC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CEED,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCEED)
+  $CEED,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCEED)
   $CEF0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CEF1,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCEF1)
+  $CEF1,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCEF1)
   $CEF5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CEF6,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCEF6)
+  $CEF6,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCEF6)
   $CEFB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CEFC,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sCEFC)
+  $CEFC,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sCEFC)
   $CF02,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF03,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sCF03)
+  $CF03,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sCF03)
   $CF09,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF0A,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sCF0A)
+  $CF0A,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sCF0A)
   $CF10,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF11,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sCF11)
+  $CF11,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sCF11)
   $CF17,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF18,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCF18)
+  $CF18,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCF18)
   $CF1D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF1E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCF1E)
+  $CF1E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCF1E)
   $CF21,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF22,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCF22)
+  $CF22,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCF22)
   $CF26,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF27,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCF27)
+  $CF27,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCF27)
   $CF2B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF2C,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCF2C)
+  $CF2C,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCF2C)
   $CF31,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF32,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCF32)
+  $CF32,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCF32)
   $CF37,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF38,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCF38)
+  $CF38,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCF38)
   $CF3D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF3E,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sCF3E)
+  $CF3E,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sCF3E)
   $CF44,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF45,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sCF45)
+  $CF45,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sCF45)
   $CF4B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF4C,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sCF4C)
+  $CF4C,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sCF4C)
   $CF52,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF53,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sCF53)
+  $CF53,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sCF53)
   $CF5A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF5B,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sCF5B)
+  $CF5B,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sCF5B)
   $CF62,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF63,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sCF63)
+  $CF63,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sCF63)
   $CF69,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF6A,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sCF6A)
+  $CF6A,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sCF6A)
   $CF70,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF71,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sCF71)
+  $CF71,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sCF71)
   $CF77,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF78,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCF78)
+  $CF78,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCF78)
   $CF7B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF7C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCF7C)
+  $CF7C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCF7C)
   $CF7F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF80,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCF80)
+  $CF80,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sCF80)
   $CF81,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF82,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sCF82)
+  $CF82,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sCF82)
   $CF83,$01 Terminator.
   $CF84,$08 Not used.
-N $CF8C #FIGHTER11,2(fighter_11)
+N $CF8C #FIGHTER$0B,$02(fighter_11)
 @ $CF8C label=Frame_11
   $CF8C,$01 Piece count = #N(#PEEK(#PC)).
   $CF8D,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -7924,160 +8074,160 @@ W $CF91,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $CF93,$01 Width = #N(#PEEK(#PC)) bytes.
   $CF94,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF95,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCF95)
+  $CF95,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCF95)
   $CF97,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF98,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCF98)
+  $CF98,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCF98)
   $CF9A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF9B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCF9B)
+  $CF9B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCF9B)
   $CF9D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CF9E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCF9E)
+  $CF9E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCF9E)
   $CFA0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFA1,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sCFA1)
+  $CFA1,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sCFA1)
   $CFA4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFA5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCFA5)
+  $CFA5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCFA5)
   $CFA7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFA8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCFA8)
+  $CFA8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCFA8)
   $CFAA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFAB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCFAB)
+  $CFAB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCFAB)
   $CFAD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFAE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCFAE)
+  $CFAE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCFAE)
   $CFB0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFB1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCFB1)
+  $CFB1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCFB1)
   $CFB3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFB4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCFB4)
+  $CFB4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCFB4)
   $CFB6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFB7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCFB7)
+  $CFB7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCFB7)
   $CFB9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFBA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCFBA)
+  $CFBA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCFBA)
   $CFBC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFBD,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCFBD)
+  $CFBD,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCFBD)
   $CFBF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFC0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sCFC0)
+  $CFC0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sCFC0)
   $CFC2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFC3,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCFC3)
+  $CFC3,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCFC3)
   $CFC8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFC9,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCFC9)
+  $CFC9,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCFC9)
   $CFCE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFCF,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sCFCF)
+  $CFCF,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sCFCF)
   $CFD4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFD5,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCFD5)
+  $CFD5,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCFD5)
   $CFD9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFDA,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCFDA)
+  $CFDA,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCFDA)
   $CFDE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFDF,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCFDF)
+  $CFDF,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCFDF)
   $CFE3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFE4,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCFE4)
+  $CFE4,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCFE4)
   $CFE8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFE9,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCFE9)
+  $CFE9,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCFE9)
   $CFED,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFEE,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCFEE)
+  $CFEE,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCFEE)
   $CFF2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFF3,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCFF3)
+  $CFF3,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCFF3)
   $CFF7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFF8,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCFF8)
+  $CFF8,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCFF8)
   $CFFC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $CFFD,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sCFFD)
+  $CFFD,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sCFFD)
   $D001,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D002,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD002)
+  $D002,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD002)
   $D005,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D006,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD006)
+  $D006,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD006)
   $D008,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D009,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD009)
+  $D009,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD009)
   $D00B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D00C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD00C)
+  $D00C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD00C)
   $D00E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D00F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD00F)
+  $D00F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD00F)
   $D011,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D012,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD012)
+  $D012,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD012)
   $D014,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D015,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD015)
+  $D015,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD015)
   $D017,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D018,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD018)
+  $D018,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD018)
   $D01A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D01B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD01B)
+  $D01B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD01B)
   $D01D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D01E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD01E)
+  $D01E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD01E)
   $D020,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D021,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD021)
+  $D021,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD021)
   $D023,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D024,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD024)
+  $D024,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD024)
   $D026,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D027,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD027)
+  $D027,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD027)
   $D029,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D02A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD02A)
+  $D02A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD02A)
   $D02C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D02D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD02D)
+  $D02D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD02D)
   $D02F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D030,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD030)
+  $D030,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD030)
   $D032,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D033,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD033)
+  $D033,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD033)
   $D035,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D036,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD036)
+  $D036,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD036)
   $D038,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D039,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD039)
+  $D039,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD039)
   $D03C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D03D,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sD03D)
+  $D03D,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sD03D)
   $D044,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D045,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sD045)
+  $D045,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sD045)
   $D04C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D04D,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sD04D)
+  $D04D,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sD04D)
   $D054,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D055,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sD055)
+  $D055,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sD055)
   $D05C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D05D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD05D)
+  $D05D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD05D)
   $D061,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D062,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD062)
+  $D062,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD062)
   $D066,$01 Terminator.
   $D067,$01 Horizontal offset = #N(#PEEK(#PC)).
   $D068,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -8085,43 +8235,43 @@ W $D069,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D06B,$01 Width = #N(#PEEK(#PC)) bytes.
   $D06C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D06D,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD06D)
+  $D06D,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD06D)
   $D06E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D06F,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD06F)
+  $D06F,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD06F)
   $D070,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D071,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD071)
+  $D071,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD071)
   $D072,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D073,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD073)
+  $D073,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD073)
   $D075,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D076,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD076)
+  $D076,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD076)
   $D07A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D07B,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD07B)
+  $D07B,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD07B)
   $D07F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D080,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD080)
+  $D080,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD080)
   $D084,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D085,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD085)
+  $D085,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD085)
   $D088,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D089,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD089)
+  $D089,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD089)
   $D08C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D08D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD08D)
+  $D08D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD08D)
   $D090,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D091,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD091)
+  $D091,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD091)
   $D094,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D095,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD095)
+  $D095,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD095)
   $D098,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D099,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD099)
+  $D099,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD099)
   $D09C,$01 Terminator.
   $D09D,$01 Horizontal offset = #N(#PEEK(#PC)).
   $D09E,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -8129,55 +8279,55 @@ W $D09F,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D0A1,$01 Width = #N(#PEEK(#PC)) bytes.
   $D0A2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0A3,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD0A3)
+  $D0A3,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD0A3)
   $D0A4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0A5,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD0A5)
+  $D0A5,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD0A5)
   $D0A6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0A7,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD0A7)
+  $D0A7,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD0A7)
   $D0A8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0A9,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD0A9)
+  $D0A9,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD0A9)
   $D0AA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0AB,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD0AB)
+  $D0AB,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD0AB)
   $D0AC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0AD,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD0AD)
+  $D0AD,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD0AD)
   $D0AE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0AF,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD0AF)
+  $D0AF,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD0AF)
   $D0B0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0B1,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD0B1)
+  $D0B1,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD0B1)
   $D0B2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0B3,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD0B3)
+  $D0B3,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD0B3)
   $D0B4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0B5,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD0B5)
+  $D0B5,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD0B5)
   $D0B6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0B7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD0B7)
+  $D0B7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD0B7)
   $D0B9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0BA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD0BA)
+  $D0BA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD0BA)
   $D0BC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0BD,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD0BD)
+  $D0BD,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD0BD)
   $D0BF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0C0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD0C0)
+  $D0C0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD0C0)
   $D0C2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0C3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD0C3)
+  $D0C3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD0C3)
   $D0C5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0C6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD0C6)
+  $D0C6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD0C6)
   $D0C8,$01 Terminator.
   $D0C9,$08 Not used.
-N $D0D1 #FIGHTER12,2(fighter_12)
+N $D0D1 #FIGHTER$0C,$02(fighter_12)
 @ $D0D1 label=Frame_12
   $D0D1,$01 Piece count = #N(#PEEK(#PC)).
   $D0D2,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -8188,136 +8338,136 @@ W $D0D6,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D0D8,$01 Width = #N(#PEEK(#PC)) bytes.
   $D0D9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0DA,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD0DA)
+  $D0DA,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD0DA)
   $D0DB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0DC,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD0DC)
+  $D0DC,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD0DC)
   $D0DD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0DE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD0DE)
+  $D0DE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD0DE)
   $D0E0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0E1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD0E1)
+  $D0E1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD0E1)
   $D0E3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0E4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD0E4)
+  $D0E4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD0E4)
   $D0E6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0E7,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD0E7)
+  $D0E7,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD0E7)
   $D0EA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0EB,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD0EB)
+  $D0EB,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD0EB)
   $D0EE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0EF,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD0EF)
+  $D0EF,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD0EF)
   $D0F2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0F3,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD0F3)
+  $D0F3,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD0F3)
   $D0F6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0F7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD0F7)
+  $D0F7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD0F7)
   $D0F9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0FA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD0FA)
+  $D0FA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD0FA)
   $D0FC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D0FD,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD0FD)
+  $D0FD,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD0FD)
   $D0FF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D100,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD100)
+  $D100,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD100)
   $D102,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D103,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD103)
+  $D103,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD103)
   $D106,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D107,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD107)
+  $D107,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD107)
   $D10A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D10B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD10B)
+  $D10B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD10B)
   $D10E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D10F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD10F)
+  $D10F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD10F)
   $D112,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D113,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD113)
+  $D113,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD113)
   $D116,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D117,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD117)
+  $D117,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD117)
   $D11A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D11B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD11B)
+  $D11B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD11B)
   $D11E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D11F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD11F)
+  $D11F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD11F)
   $D122,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D123,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD123)
+  $D123,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD123)
   $D126,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D127,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD127)
+  $D127,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD127)
   $D12A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D12B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD12B)
+  $D12B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD12B)
   $D12E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D12F,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD12F)
+  $D12F,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD12F)
   $D133,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D134,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD134)
+  $D134,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD134)
   $D138,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D139,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD139)
+  $D139,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD139)
   $D13D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D13E,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD13E)
+  $D13E,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD13E)
   $D142,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D143,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD143)
+  $D143,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD143)
   $D147,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D148,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD148)
+  $D148,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD148)
   $D14C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D14D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD14D)
+  $D14D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD14D)
   $D151,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D152,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD152)
+  $D152,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD152)
   $D156,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D157,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD157)
+  $D157,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD157)
   $D15A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D15B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD15B)
+  $D15B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD15B)
   $D15E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D15F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD15F)
+  $D15F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD15F)
   $D162,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D163,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD163)
+  $D163,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD163)
   $D167,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D168,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD168)
+  $D168,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD168)
   $D16C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D16D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD16D)
+  $D16D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD16D)
   $D171,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D172,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD172)
+  $D172,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD172)
   $D176,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D177,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD177)
+  $D177,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD177)
   $D17B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D17C,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD17C)
+  $D17C,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD17C)
   $D180,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D181,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD181)
+  $D181,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD181)
   $D185,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D186,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD186)
+  $D186,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD186)
   $D18A,$01 Terminator.
   $D18B,$08 Not used.
-N $D193 #FIGHTER13,2(fighter_13)
+N $D193 #FIGHTER$0D,$02(fighter_13)
 @ $D193 label=Frame_13
   $D193,$01 Piece count = #N(#PEEK(#PC)).
   $D194,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -8328,133 +8478,133 @@ W $D198,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D19A,$01 Width = #N(#PEEK(#PC)) bytes.
   $D19B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D19C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD19C)
+  $D19C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD19C)
   $D19E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D19F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD19F)
+  $D19F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD19F)
   $D1A1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1A2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD1A2)
+  $D1A2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD1A2)
   $D1A4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1A5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD1A5)
+  $D1A5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD1A5)
   $D1A7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1A8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD1A8)
+  $D1A8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD1A8)
   $D1AA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1AB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD1AB)
+  $D1AB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD1AB)
   $D1AD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1AE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD1AE)
+  $D1AE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD1AE)
   $D1B0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1B1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD1B1)
+  $D1B1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD1B1)
   $D1B3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1B4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD1B4)
+  $D1B4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD1B4)
   $D1B6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1B7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD1B7)
+  $D1B7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD1B7)
   $D1B9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1BA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD1BA)
+  $D1BA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD1BA)
   $D1BC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1BD,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD1BD)
+  $D1BD,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD1BD)
   $D1BF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1C0,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD1C0)
+  $D1C0,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD1C0)
   $D1C3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1C4,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD1C4)
+  $D1C4,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD1C4)
   $D1C9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1CA,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD1CA)
+  $D1CA,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD1CA)
   $D1CF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1D0,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD1D0)
+  $D1D0,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD1D0)
   $D1D5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1D6,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD1D6)
+  $D1D6,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD1D6)
   $D1DB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1DC,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD1DC)
+  $D1DC,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD1DC)
   $D1E1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1E2,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD1E2)
+  $D1E2,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD1E2)
   $D1E7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1E8,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD1E8)
+  $D1E8,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD1E8)
   $D1ED,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1EE,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD1EE)
+  $D1EE,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD1EE)
   $D1F1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1F2,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD1F2)
+  $D1F2,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD1F2)
   $D1F5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1F6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD1F6)
+  $D1F6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD1F6)
   $D1F8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1F9,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD1F9)
+  $D1F9,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD1F9)
   $D1FC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D1FD,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD1FD)
+  $D1FD,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD1FD)
   $D200,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D201,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD201)
+  $D201,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD201)
   $D204,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D205,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD205)
+  $D205,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD205)
   $D208,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D209,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD209)
+  $D209,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD209)
   $D20C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D20D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD20D)
+  $D20D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD20D)
   $D210,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D211,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD211)
+  $D211,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD211)
   $D214,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D215,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD215)
+  $D215,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD215)
   $D218,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D219,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD219)
+  $D219,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD219)
   $D21C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D21D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD21D)
+  $D21D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD21D)
   $D220,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D221,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD221)
+  $D221,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD221)
   $D226,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D227,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD227)
+  $D227,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD227)
   $D22C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D22D,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sD22D)
+  $D22D,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sD22D)
   $D234,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D235,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sD235)
+  $D235,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sD235)
   $D23C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D23D,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sD23D)
+  $D23D,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sD23D)
   $D244,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D245,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sD245)
+  $D245,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sD245)
   $D24C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D24D,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD24D)
+  $D24D,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD24D)
   $D252,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D253,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sD253)
+  $D253,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sD253)
   $D259,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D25A,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sD25A)
+  $D25A,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sD25A)
   $D260,$01 Terminator.
   $D261,$08 Not used.
-N $D269 #FIGHTER14,2(fighter_14)
+N $D269 #FIGHTER$0E,$02(fighter_14)
 @ $D269 label=Frame_14
   $D269,$01 Piece count = #N(#PEEK(#PC)).
   $D26A,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -8465,166 +8615,166 @@ W $D26E,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D270,$01 Width = #N(#PEEK(#PC)) bytes.
   $D271,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D272,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD272)
+  $D272,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD272)
   $D273,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D274,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD274)
+  $D274,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD274)
   $D276,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D277,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD277)
+  $D277,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD277)
   $D27A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D27B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD27B)
+  $D27B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD27B)
   $D27E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D27F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD27F)
+  $D27F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD27F)
   $D282,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D283,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD283)
+  $D283,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD283)
   $D286,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D287,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD287)
+  $D287,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD287)
   $D28A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D28B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD28B)
+  $D28B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD28B)
   $D28E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D28F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD28F)
+  $D28F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD28F)
   $D292,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D293,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD293)
+  $D293,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD293)
   $D296,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D297,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD297)
+  $D297,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD297)
   $D29A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D29B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD29B)
+  $D29B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD29B)
   $D29E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D29F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD29F)
+  $D29F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD29F)
   $D2A2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2A3,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD2A3)
+  $D2A3,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD2A3)
   $D2A6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2A7,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD2A7)
+  $D2A7,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD2A7)
   $D2AA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2AB,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD2AB)
+  $D2AB,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD2AB)
   $D2AE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2AF,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD2AF)
+  $D2AF,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD2AF)
   $D2B2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2B3,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD2B3)
+  $D2B3,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD2B3)
   $D2B6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2B7,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD2B7)
+  $D2B7,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD2B7)
   $D2BA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2BB,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD2BB)
+  $D2BB,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD2BB)
   $D2BE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2BF,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD2BF)
+  $D2BF,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD2BF)
   $D2C2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2C3,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD2C3)
+  $D2C3,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD2C3)
   $D2C6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2C7,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD2C7)
+  $D2C7,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD2C7)
   $D2CA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2CB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD2CB)
+  $D2CB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD2CB)
   $D2CD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2CE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD2CE)
+  $D2CE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD2CE)
   $D2D0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2D1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD2D1)
+  $D2D1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD2D1)
   $D2D3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2D4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD2D4)
+  $D2D4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD2D4)
   $D2D6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2D7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD2D7)
+  $D2D7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD2D7)
   $D2D9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2DA,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD2DA)
+  $D2DA,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD2DA)
   $D2DD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2DE,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD2DE)
+  $D2DE,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD2DE)
   $D2E1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2E2,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD2E2)
+  $D2E2,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD2E2)
   $D2E5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2E6,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD2E6)
+  $D2E6,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD2E6)
   $D2E9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2EA,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD2EA)
+  $D2EA,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD2EA)
   $D2ED,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2EE,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD2EE)
+  $D2EE,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD2EE)
   $D2F1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2F2,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD2F2)
+  $D2F2,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD2F2)
   $D2F5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2F6,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD2F6)
+  $D2F6,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD2F6)
   $D2FA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D2FB,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD2FB)
+  $D2FB,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD2FB)
   $D2FF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D300,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD300)
+  $D300,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD300)
   $D304,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D305,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD305)
+  $D305,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD305)
   $D309,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D30A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD30A)
+  $D30A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD30A)
   $D30E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D30F,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD30F)
+  $D30F,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD30F)
   $D313,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D314,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD314)
+  $D314,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD314)
   $D318,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D319,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD319)
+  $D319,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD319)
   $D31D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D31E,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD31E)
+  $D31E,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD31E)
   $D322,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D323,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD323)
+  $D323,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD323)
   $D327,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D328,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD328)
+  $D328,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD328)
   $D32C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D32D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD32D)
+  $D32D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD32D)
   $D331,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D332,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD332)
+  $D332,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD332)
   $D336,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D337,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD337)
+  $D337,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD337)
   $D33B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D33C,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD33C)
+  $D33C,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD33C)
   $D341,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D342,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD342)
+  $D342,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD342)
   $D347,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D348,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD348)
+  $D348,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD348)
   $D34D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D34E,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD34E)
+  $D34E,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD34E)
   $D353,$01 Terminator.
   $D354,$08 Not used.
-N $D35C #FIGHTER15,2(fighter_15)
+N $D35C #FIGHTER$0F,$02(fighter_15)
 @ $D35C label=Frame_15
   $D35C,$01 Piece count = #N(#PEEK(#PC)).
   $D35D,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -8635,118 +8785,118 @@ W $D361,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D363,$01 Width = #N(#PEEK(#PC)) bytes.
   $D364,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D365,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD365)
+  $D365,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD365)
   $D366,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D367,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD367)
+  $D367,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD367)
   $D369,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D36A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD36A)
+  $D36A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD36A)
   $D36C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D36D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD36D)
+  $D36D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD36D)
   $D36F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D370,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD370)
+  $D370,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD370)
   $D372,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D373,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD373)
+  $D373,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD373)
   $D375,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D376,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD376)
+  $D376,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD376)
   $D378,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D379,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD379)
+  $D379,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD379)
   $D37B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D37C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD37C)
+  $D37C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD37C)
   $D37E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D37F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD37F)
+  $D37F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD37F)
   $D381,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D382,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD382)
+  $D382,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD382)
   $D384,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D385,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD385)
+  $D385,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD385)
   $D387,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D388,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD388)
+  $D388,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD388)
   $D38B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D38C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD38C)
+  $D38C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD38C)
   $D38F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D390,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD390)
+  $D390,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD390)
   $D393,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D394,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD394)
+  $D394,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD394)
   $D397,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D398,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD398)
+  $D398,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD398)
   $D39B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D39C,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD39C)
+  $D39C,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD39C)
   $D3A0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D3A1,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD3A1)
+  $D3A1,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD3A1)
   $D3A5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D3A6,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD3A6)
+  $D3A6,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD3A6)
   $D3AB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D3AC,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD3AC)
+  $D3AC,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD3AC)
   $D3B1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D3B2,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD3B2)
+  $D3B2,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD3B2)
   $D3B7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D3B8,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD3B8)
+  $D3B8,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD3B8)
   $D3BD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D3BE,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD3BE)
+  $D3BE,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD3BE)
   $D3C3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D3C4,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD3C4)
+  $D3C4,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD3C4)
   $D3C9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D3CA,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD3CA)
+  $D3CA,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD3CA)
   $D3CF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D3D0,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD3D0)
+  $D3D0,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD3D0)
   $D3D5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D3D6,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD3D6)
+  $D3D6,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD3D6)
   $D3DB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D3DC,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD3DC)
+  $D3DC,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD3DC)
   $D3E1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D3E2,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD3E2)
+  $D3E2,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD3E2)
   $D3E7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D3E8,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD3E8)
+  $D3E8,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD3E8)
   $D3ED,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D3EE,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD3EE)
+  $D3EE,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD3EE)
   $D3F3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D3F4,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD3F4)
+  $D3F4,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD3F4)
   $D3F9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D3FA,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD3FA)
+  $D3FA,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD3FA)
   $D3FF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D400,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD400)
+  $D400,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD400)
   $D405,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D406,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD406)
+  $D406,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD406)
   $D40B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D40C,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD40C)
+  $D40C,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD40C)
   $D411,$01 Terminator.
   $D412,$08 Not used.
-N $D41A #FIGHTER16,2(fighter_16)
+N $D41A #FIGHTER$10,$02(fighter_16)
 @ $D41A label=Frame_16
   $D41A,$01 Piece count = #N(#PEEK(#PC)).
   $D41B,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -8757,100 +8907,100 @@ W $D41F,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D421,$01 Width = #N(#PEEK(#PC)) bytes.
   $D422,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D423,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD423)
+  $D423,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD423)
   $D425,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D426,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD426)
+  $D426,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD426)
   $D428,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D429,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD429)
+  $D429,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD429)
   $D42B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D42C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD42C)
+  $D42C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD42C)
   $D42E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D42F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD42F)
+  $D42F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD42F)
   $D431,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D432,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD432)
+  $D432,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD432)
   $D434,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D435,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD435)
+  $D435,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD435)
   $D437,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D438,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD438)
+  $D438,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD438)
   $D43A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D43B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD43B)
+  $D43B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD43B)
   $D43D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D43E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD43E)
+  $D43E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD43E)
   $D441,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D442,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD442)
+  $D442,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD442)
   $D445,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D446,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD446)
+  $D446,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD446)
   $D449,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D44A,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD44A)
+  $D44A,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD44A)
   $D44D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D44E,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD44E)
+  $D44E,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD44E)
   $D452,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D453,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD453)
+  $D453,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD453)
   $D457,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D458,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD458)
+  $D458,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD458)
   $D45C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D45D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD45D)
+  $D45D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD45D)
   $D461,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D462,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD462)
+  $D462,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD462)
   $D466,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D467,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD467)
+  $D467,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD467)
   $D46C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D46D,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD46D)
+  $D46D,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD46D)
   $D472,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D473,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD473)
+  $D473,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD473)
   $D478,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D479,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sD479)
+  $D479,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sD479)
   $D47F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D480,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sD480)
+  $D480,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sD480)
   $D486,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D487,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sD487)
+  $D487,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sD487)
   $D48D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D48E,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sD48E)
+  $D48E,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sD48E)
   $D494,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D495,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sD495)
+  $D495,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sD495)
   $D49C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D49D,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sD49D)
+  $D49D,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sD49D)
   $D4A4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D4A5,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sD4A5)
+  $D4A5,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sD4A5)
   $D4AC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D4AD,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sD4AD)
+  $D4AD,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sD4AD)
   $D4B4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D4B5,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sD4B5)
+  $D4B5,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sD4B5)
   $D4BC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D4BD,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sD4BD)
+  $D4BD,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sD4BD)
   $D4C4,$01 Terminator.
   $D4C5,$08 Not used.
-N $D4CD #FIGHTER17,2(fighter_17)
+N $D4CD #FIGHTER$11,$02(fighter_17)
 @ $D4CD label=Frame_17
   $D4CD,$01 Piece count = #N(#PEEK(#PC)).
   $D4CE,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -8861,163 +9011,163 @@ W $D4D2,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D4D4,$01 Width = #N(#PEEK(#PC)) bytes.
   $D4D5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D4D6,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD4D6)
+  $D4D6,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD4D6)
   $D4D7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D4D8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD4D8)
+  $D4D8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD4D8)
   $D4DA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D4DB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD4DB)
+  $D4DB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD4DB)
   $D4DD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D4DE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD4DE)
+  $D4DE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD4DE)
   $D4E0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D4E1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD4E1)
+  $D4E1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD4E1)
   $D4E3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D4E4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD4E4)
+  $D4E4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD4E4)
   $D4E6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D4E7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD4E7)
+  $D4E7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD4E7)
   $D4E9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D4EA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD4EA)
+  $D4EA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD4EA)
   $D4EC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D4ED,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD4ED)
+  $D4ED,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD4ED)
   $D4EF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D4F0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD4F0)
+  $D4F0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD4F0)
   $D4F2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D4F3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD4F3)
+  $D4F3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD4F3)
   $D4F5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D4F6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD4F6)
+  $D4F6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD4F6)
   $D4F8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D4F9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD4F9)
+  $D4F9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD4F9)
   $D4FB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D4FC,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD4FC)
+  $D4FC,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD4FC)
   $D4FE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D4FF,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD4FF)
+  $D4FF,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD4FF)
   $D502,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D503,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD503)
+  $D503,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD503)
   $D506,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D507,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD507)
+  $D507,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD507)
   $D50C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D50D,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD50D)
+  $D50D,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD50D)
   $D512,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D513,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD513)
+  $D513,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD513)
   $D518,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D519,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD519)
+  $D519,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD519)
   $D51E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D51F,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD51F)
+  $D51F,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD51F)
   $D524,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D525,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD525)
+  $D525,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD525)
   $D529,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D52A,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD52A)
+  $D52A,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD52A)
   $D52D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D52E,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD52E)
+  $D52E,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD52E)
   $D532,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D533,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD533)
+  $D533,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD533)
   $D537,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D538,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD538)
+  $D538,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD538)
   $D53B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D53C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD53C)
+  $D53C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD53C)
   $D53F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D540,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD540)
+  $D540,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD540)
   $D543,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D544,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD544)
+  $D544,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD544)
   $D547,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D548,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD548)
+  $D548,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD548)
   $D54B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D54C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD54C)
+  $D54C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD54C)
   $D54F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D550,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD550)
+  $D550,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD550)
   $D553,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D554,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD554)
+  $D554,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD554)
   $D556,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D557,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD557)
+  $D557,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD557)
   $D55A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D55B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD55B)
+  $D55B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD55B)
   $D55E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D55F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD55F)
+  $D55F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD55F)
   $D562,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D563,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD563)
+  $D563,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD563)
   $D566,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D567,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD567)
+  $D567,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD567)
   $D569,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D56A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD56A)
+  $D56A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD56A)
   $D56C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D56D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD56D)
+  $D56D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD56D)
   $D56F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D570,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD570)
+  $D570,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD570)
   $D572,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D573,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD573)
+  $D573,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD573)
   $D575,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D576,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD576)
+  $D576,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD576)
   $D578,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D579,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD579)
+  $D579,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD579)
   $D57B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D57C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD57C)
+  $D57C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD57C)
   $D57E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D57F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD57F)
+  $D57F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD57F)
   $D581,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D582,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD582)
+  $D582,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD582)
   $D587,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D588,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD588)
+  $D588,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD588)
   $D58D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D58E,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD58E)
+  $D58E,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD58E)
   $D593,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D594,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD594)
+  $D594,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD594)
   $D598,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D599,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD599)
+  $D599,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD599)
   $D59C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D59D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD59D)
+  $D59D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD59D)
   $D59F,$01 Terminator.
   $D5A0,$08 Not used.
-N $D5A8 #FIGHTER18,2(fighter_18)
+N $D5A8 #FIGHTER$12,$02(fighter_18)
 @ $D5A8 label=Frame_18
   $D5A8,$01 Piece count = #N(#PEEK(#PC)).
   $D5A9,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -9028,151 +9178,151 @@ W $D5AD,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D5AF,$01 Width = #N(#PEEK(#PC)) bytes.
   $D5B0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D5B1,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD5B1)
+  $D5B1,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD5B1)
   $D5B2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D5B3,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD5B3)
+  $D5B3,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD5B3)
   $D5B4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D5B5,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD5B5)
+  $D5B5,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD5B5)
   $D5B6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D5B7,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD5B7)
+  $D5B7,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD5B7)
   $D5B8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D5B9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD5B9)
+  $D5B9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD5B9)
   $D5BB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D5BC,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD5BC)
+  $D5BC,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD5BC)
   $D5BE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D5BF,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sD5BF)
+  $D5BF,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sD5BF)
   $D5C5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D5C6,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sD5C6)
+  $D5C6,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sD5C6)
   $D5CC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D5CD,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sD5CD)
+  $D5CD,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sD5CD)
   $D5D4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D5D5,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sD5D5)
+  $D5D5,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sD5D5)
   $D5DB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D5DC,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sD5DC)
+  $D5DC,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sD5DC)
   $D5E2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D5E3,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sD5E3)
+  $D5E3,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sD5E3)
   $D5E9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D5EA,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sD5EA)
+  $D5EA,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sD5EA)
   $D5F0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D5F1,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sD5F1)
+  $D5F1,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sD5F1)
   $D5F7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D5F8,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sD5F8)
+  $D5F8,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sD5F8)
   $D5FE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D5FF,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sD5FF)
+  $D5FF,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sD5FF)
   $D605,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D606,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD606)
+  $D606,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD606)
   $D60B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D60C,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD60C)
+  $D60C,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD60C)
   $D611,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D612,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD612)
+  $D612,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD612)
   $D617,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D618,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD618)
+  $D618,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD618)
   $D61C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D61D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD61D)
+  $D61D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD61D)
   $D621,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D622,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD622)
+  $D622,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD622)
   $D627,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D628,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD628)
+  $D628,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD628)
   $D62D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D62E,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD62E)
+  $D62E,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD62E)
   $D633,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D634,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD634)
+  $D634,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD634)
   $D639,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D63A,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD63A)
+  $D63A,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD63A)
   $D63F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D640,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD640)
+  $D640,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD640)
   $D645,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D646,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD646)
+  $D646,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD646)
   $D64B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D64C,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD64C)
+  $D64C,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD64C)
   $D650,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D651,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD651)
+  $D651,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD651)
   $D655,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D656,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD656)
+  $D656,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD656)
   $D65B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D65C,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD65C)
+  $D65C,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD65C)
   $D661,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D662,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD662)
+  $D662,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD662)
   $D667,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D668,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD668)
+  $D668,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD668)
   $D66D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D66E,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD66E)
+  $D66E,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD66E)
   $D673,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D674,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD674)
+  $D674,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD674)
   $D678,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D679,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD679)
+  $D679,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD679)
   $D67D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D67E,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD67E)
+  $D67E,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD67E)
   $D67F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D680,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD680)
+  $D680,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD680)
   $D681,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D682,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD682)
+  $D682,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD682)
   $D683,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D684,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD684)
+  $D684,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD684)
   $D688,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D689,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sD689)
+  $D689,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sD689)
   $D68F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D690,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sD690)
+  $D690,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sD690)
   $D697,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D698,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sD698)
+  $D698,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sD698)
   $D69E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D69F,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sD69F)
+  $D69F,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sD69F)
   $D6A5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D6A6,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD6A6)
+  $D6A6,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD6A6)
   $D6AB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D6AC,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD6AC)
+  $D6AC,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD6AC)
   $D6B1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D6B2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD6B2)
+  $D6B2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD6B2)
   $D6B4,$01 Terminator.
   $D6B5,$08 Not used.
-N $D6BD #FIGHTER19,2(fighter_19)
+N $D6BD #FIGHTER$13,$02(fighter_19)
 @ $D6BD label=Frame_19
   $D6BD,$01 Piece count = #N(#PEEK(#PC)).
   $D6BE,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -9183,160 +9333,160 @@ W $D6C2,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D6C4,$01 Width = #N(#PEEK(#PC)) bytes.
   $D6C5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D6C6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD6C6)
+  $D6C6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD6C6)
   $D6C8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D6C9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD6C9)
+  $D6C9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD6C9)
   $D6CB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D6CC,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD6CC)
+  $D6CC,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD6CC)
   $D6CE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D6CF,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD6CF)
+  $D6CF,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD6CF)
   $D6D1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D6D2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD6D2)
+  $D6D2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD6D2)
   $D6D4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D6D5,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD6D5)
+  $D6D5,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD6D5)
   $D6D8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D6D9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD6D9)
+  $D6D9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD6D9)
   $D6DB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D6DC,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD6DC)
+  $D6DC,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD6DC)
   $D6DE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D6DF,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD6DF)
+  $D6DF,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD6DF)
   $D6E1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D6E2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD6E2)
+  $D6E2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD6E2)
   $D6E4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D6E5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD6E5)
+  $D6E5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD6E5)
   $D6E7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D6E8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD6E8)
+  $D6E8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD6E8)
   $D6EA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D6EB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD6EB)
+  $D6EB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD6EB)
   $D6ED,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D6EE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD6EE)
+  $D6EE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD6EE)
   $D6F0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D6F1,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD6F1)
+  $D6F1,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD6F1)
   $D6F4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D6F5,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD6F5)
+  $D6F5,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD6F5)
   $D6F8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D6F9,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD6F9)
+  $D6F9,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD6F9)
   $D6FD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D6FE,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD6FE)
+  $D6FE,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD6FE)
   $D703,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D704,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD704)
+  $D704,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD704)
   $D709,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D70A,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD70A)
+  $D70A,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD70A)
   $D70F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D710,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD710)
+  $D710,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD710)
   $D714,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D715,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD715)
+  $D715,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD715)
   $D719,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D71A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD71A)
+  $D71A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD71A)
   $D71E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D71F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD71F)
+  $D71F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD71F)
   $D721,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D722,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD722)
+  $D722,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD722)
   $D724,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D725,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD725)
+  $D725,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD725)
   $D727,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D728,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD728)
+  $D728,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD728)
   $D72A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D72B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD72B)
+  $D72B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD72B)
   $D72D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D72E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD72E)
+  $D72E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD72E)
   $D730,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D731,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD731)
+  $D731,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD731)
   $D733,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D734,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD734)
+  $D734,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD734)
   $D736,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D737,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD737)
+  $D737,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD737)
   $D739,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D73A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD73A)
+  $D73A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD73A)
   $D73C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D73D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD73D)
+  $D73D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD73D)
   $D740,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D741,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD741)
+  $D741,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD741)
   $D744,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D745,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD745)
+  $D745,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD745)
   $D748,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D749,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD749)
+  $D749,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD749)
   $D74C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D74D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD74D)
+  $D74D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD74D)
   $D750,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D751,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD751)
+  $D751,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD751)
   $D755,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D756,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD756)
+  $D756,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD756)
   $D75A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D75B,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD75B)
+  $D75B,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD75B)
   $D75F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D760,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD760)
+  $D760,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD760)
   $D764,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D765,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD765)
+  $D765,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD765)
   $D769,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D76A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD76A)
+  $D76A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD76A)
   $D76E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D76F,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD76F)
+  $D76F,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD76F)
   $D773,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D774,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD774)
+  $D774,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD774)
   $D778,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D779,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD779)
+  $D779,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD779)
   $D77D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D77E,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD77E)
+  $D77E,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD77E)
   $D783,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D784,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD784)
+  $D784,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD784)
   $D789,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D78A,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD78A)
+  $D78A,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD78A)
   $D78F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D790,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD790)
+  $D790,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD790)
   $D795,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D796,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD796)
+  $D796,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD796)
   $D79A,$01 Terminator.
   $D79B,$01 Horizontal offset = #N(#PEEK(#PC)).
   $D79C,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -9344,16 +9494,16 @@ W $D79D,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D79F,$01 Width = #N(#PEEK(#PC)) bytes.
   $D7A0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D7A1,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD7A1)
+  $D7A1,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD7A1)
   $D7A2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D7A3,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD7A3)
+  $D7A3,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD7A3)
   $D7A4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D7A5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD7A5)
+  $D7A5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD7A5)
   $D7A7,$01 Terminator.
   $D7A8,$08 Not used.
-N $D7B0 #FIGHTER20,2(fighter_20)
+N $D7B0 #FIGHTER$14,$02(fighter_20)
 @ $D7B0 label=Frame_20
   $D7B0,$01 Piece count = #N(#PEEK(#PC)).
   $D7B1,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -9364,25 +9514,25 @@ W $D7B5,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D7B7,$01 Width = #N(#PEEK(#PC)) bytes.
   $D7B8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D7B9,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD7B9)
+  $D7B9,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD7B9)
   $D7BA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D7BB,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD7BB)
+  $D7BB,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD7BB)
   $D7BE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D7BF,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD7BF)
+  $D7BF,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD7BF)
   $D7C3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D7C4,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD7C4)
+  $D7C4,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD7C4)
   $D7C9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D7CA,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD7CA)
+  $D7CA,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD7CA)
   $D7CF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D7D0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD7D0)
+  $D7D0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD7D0)
   $D7D2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D7D3,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD7D3)
+  $D7D3,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD7D3)
   $D7D4,$01 Terminator.
   $D7D5,$01 Horizontal offset = #N(#PEEK(#PC)).
   $D7D6,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -9390,160 +9540,160 @@ W $D7D7,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D7D9,$01 Width = #N(#PEEK(#PC)) bytes.
   $D7DA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D7DB,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD7DB)
+  $D7DB,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD7DB)
   $D7DC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D7DD,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD7DD)
+  $D7DD,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD7DD)
   $D7DF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D7E0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD7E0)
+  $D7E0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD7E0)
   $D7E2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D7E3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD7E3)
+  $D7E3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD7E3)
   $D7E5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D7E6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD7E6)
+  $D7E6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD7E6)
   $D7E8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D7E9,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD7E9)
+  $D7E9,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD7E9)
   $D7EC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D7ED,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD7ED)
+  $D7ED,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD7ED)
   $D7F0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D7F1,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD7F1)
+  $D7F1,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD7F1)
   $D7F4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D7F5,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD7F5)
+  $D7F5,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD7F5)
   $D7F9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D7FA,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD7FA)
+  $D7FA,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD7FA)
   $D7FE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D7FF,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD7FF)
+  $D7FF,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD7FF)
   $D803,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D804,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD804)
+  $D804,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD804)
   $D807,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D808,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD808)
+  $D808,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD808)
   $D80C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D80D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD80D)
+  $D80D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD80D)
   $D811,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D812,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD812)
+  $D812,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD812)
   $D816,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D817,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD817)
+  $D817,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD817)
   $D81B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D81C,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD81C)
+  $D81C,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD81C)
   $D820,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D821,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD821)
+  $D821,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD821)
   $D825,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D826,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD826)
+  $D826,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD826)
   $D82A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D82B,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD82B)
+  $D82B,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD82B)
   $D82F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D830,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD830)
+  $D830,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD830)
   $D834,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D835,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD835)
+  $D835,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD835)
   $D839,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D83A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD83A)
+  $D83A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD83A)
   $D83E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D83F,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD83F)
+  $D83F,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD83F)
   $D843,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D844,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD844)
+  $D844,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD844)
   $D848,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D849,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD849)
+  $D849,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD849)
   $D84C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D84D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD84D)
+  $D84D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD84D)
   $D851,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D852,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD852)
+  $D852,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD852)
   $D856,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D857,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD857)
+  $D857,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD857)
   $D85B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D85C,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD85C)
+  $D85C,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD85C)
   $D860,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D861,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD861)
+  $D861,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD861)
   $D865,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D866,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD866)
+  $D866,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD866)
   $D869,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D86A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD86A)
+  $D86A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD86A)
   $D86C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D86D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD86D)
+  $D86D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD86D)
   $D86F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D870,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD870)
+  $D870,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD870)
   $D872,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D873,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD873)
+  $D873,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD873)
   $D875,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D876,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD876)
+  $D876,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD876)
   $D878,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D879,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD879)
+  $D879,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD879)
   $D87B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D87C,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD87C)
+  $D87C,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD87C)
   $D87D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D87E,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD87E)
+  $D87E,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD87E)
   $D87F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D880,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD880)
+  $D880,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD880)
   $D881,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D882,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD882)
+  $D882,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD882)
   $D883,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D884,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD884)
+  $D884,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD884)
   $D885,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D886,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD886)
+  $D886,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD886)
   $D888,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D889,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD889)
+  $D889,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD889)
   $D88B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D88C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD88C)
+  $D88C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD88C)
   $D88E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D88F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD88F)
+  $D88F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD88F)
   $D891,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D892,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD892)
+  $D892,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD892)
   $D893,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D894,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD894)
+  $D894,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD894)
   $D895,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D896,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD896)
+  $D896,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD896)
   $D897,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D898,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD898)
+  $D898,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD898)
   $D899,$01 Terminator.
   $D89A,$08 Not used.
-N $D8A2 #FIGHTER21,2(fighter_21)
+N $D8A2 #FIGHTER$15,$02(fighter_21)
 @ $D8A2 label=Frame_21
   $D8A2,$01 Piece count = #N(#PEEK(#PC)).
   $D8A3,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -9554,25 +9704,25 @@ W $D8A7,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D8A9,$01 Width = #N(#PEEK(#PC)) bytes.
   $D8AA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D8AB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD8AB)
+  $D8AB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD8AB)
   $D8AD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D8AE,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD8AE)
+  $D8AE,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD8AE)
   $D8B3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D8B4,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD8B4)
+  $D8B4,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD8B4)
   $D8B9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D8BA,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD8BA)
+  $D8BA,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD8BA)
   $D8BF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D8C0,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD8C0)
+  $D8C0,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD8C0)
   $D8C5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D8C6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD8C6)
+  $D8C6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD8C6)
   $D8C8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D8C9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD8C9)
+  $D8C9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD8C9)
   $D8CB,$01 Terminator.
   $D8CC,$01 Horizontal offset = #N(#PEEK(#PC)).
   $D8CD,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -9580,82 +9730,82 @@ W $D8CE,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D8D0,$01 Width = #N(#PEEK(#PC)) bytes.
   $D8D1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D8D2,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD8D2)
+  $D8D2,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD8D2)
   $D8D5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D8D6,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD8D6)
+  $D8D6,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD8D6)
   $D8D9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D8DA,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD8DA)
+  $D8DA,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD8DA)
   $D8DD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D8DE,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD8DE)
+  $D8DE,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD8DE)
   $D8E1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D8E2,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD8E2)
+  $D8E2,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD8E2)
   $D8E6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D8E7,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD8E7)
+  $D8E7,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD8E7)
   $D8EB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D8EC,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD8EC)
+  $D8EC,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD8EC)
   $D8F0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D8F1,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD8F1)
+  $D8F1,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD8F1)
   $D8F5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D8F6,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD8F6)
+  $D8F6,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD8F6)
   $D8FA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D8FB,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD8FB)
+  $D8FB,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD8FB)
   $D8FF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D900,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD900)
+  $D900,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD900)
   $D904,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D905,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD905)
+  $D905,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD905)
   $D909,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D90A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD90A)
+  $D90A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD90A)
   $D90E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D90F,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD90F)
+  $D90F,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD90F)
   $D913,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D914,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD914)
+  $D914,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD914)
   $D918,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D919,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD919)
+  $D919,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD919)
   $D91D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D91E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD91E)
+  $D91E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD91E)
   $D921,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D922,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD922)
+  $D922,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD922)
   $D926,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D927,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD927)
+  $D927,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD927)
   $D92B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D92C,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD92C)
+  $D92C,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD92C)
   $D930,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D931,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD931)
+  $D931,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD931)
   $D935,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D936,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD936)
+  $D936,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD936)
   $D93A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D93B,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD93B)
+  $D93B,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD93B)
   $D93F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D940,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD940)
+  $D940,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD940)
   $D944,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D945,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD945)
+  $D945,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD945)
   $D946,$01 Terminator.
   $D947,$08 Not used.
-N $D94F #FIGHTER22,2(fighter_22)
+N $D94F #FIGHTER$16,$02(fighter_22)
 @ $D94F label=Frame_22
   $D94F,$01 Piece count = #N(#PEEK(#PC)).
   $D950,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -9666,19 +9816,19 @@ W $D954,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D956,$01 Width = #N(#PEEK(#PC)) bytes.
   $D957,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D958,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD958)
+  $D958,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD958)
   $D95A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D95B,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD95B)
+  $D95B,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD95B)
   $D960,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D961,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD961)
+  $D961,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD961)
   $D966,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D967,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD967)
+  $D967,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD967)
   $D96C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D96D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD96D)
+  $D96D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD96D)
   $D970,$01 Terminator.
   $D971,$01 Horizontal offset = #N(#PEEK(#PC)).
   $D972,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -9686,118 +9836,118 @@ W $D973,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $D975,$01 Width = #N(#PEEK(#PC)) bytes.
   $D976,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D977,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sD977)
+  $D977,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sD977)
   $D978,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D979,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD979)
+  $D979,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD979)
   $D97B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D97C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD97C)
+  $D97C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD97C)
   $D97E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D97F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD97F)
+  $D97F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD97F)
   $D981,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D982,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD982)
+  $D982,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD982)
   $D984,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D985,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD985)
+  $D985,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD985)
   $D987,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D988,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD988)
+  $D988,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD988)
   $D98A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D98B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD98B)
+  $D98B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD98B)
   $D98D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D98E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD98E)
+  $D98E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD98E)
   $D990,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D991,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD991)
+  $D991,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD991)
   $D993,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D994,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sD994)
+  $D994,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sD994)
   $D997,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D998,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD998)
+  $D998,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD998)
   $D99A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D99B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD99B)
+  $D99B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD99B)
   $D99D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D99E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD99E)
+  $D99E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD99E)
   $D9A0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D9A1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD9A1)
+  $D9A1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD9A1)
   $D9A3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D9A4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD9A4)
+  $D9A4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD9A4)
   $D9A6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D9A7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD9A7)
+  $D9A7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD9A7)
   $D9A9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D9AA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD9AA)
+  $D9AA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD9AA)
   $D9AC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D9AD,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD9AD)
+  $D9AD,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD9AD)
   $D9AF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D9B0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sD9B0)
+  $D9B0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sD9B0)
   $D9B2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D9B3,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD9B3)
+  $D9B3,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD9B3)
   $D9B7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D9B8,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD9B8)
+  $D9B8,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD9B8)
   $D9BD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D9BE,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD9BE)
+  $D9BE,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD9BE)
   $D9C3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D9C4,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD9C4)
+  $D9C4,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD9C4)
   $D9C9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D9CA,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD9CA)
+  $D9CA,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD9CA)
   $D9CF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D9D0,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD9D0)
+  $D9D0,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD9D0)
   $D9D5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D9D6,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD9D6)
+  $D9D6,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD9D6)
   $D9DB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D9DC,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD9DC)
+  $D9DC,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD9DC)
   $D9E1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D9E2,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD9E2)
+  $D9E2,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD9E2)
   $D9E7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D9E8,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD9E8)
+  $D9E8,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD9E8)
   $D9ED,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D9EE,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sD9EE)
+  $D9EE,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sD9EE)
   $D9F3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D9F4,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD9F4)
+  $D9F4,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD9F4)
   $D9F8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D9F9,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD9F9)
+  $D9F9,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD9F9)
   $D9FD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $D9FE,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sD9FE)
+  $D9FE,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sD9FE)
   $DA02,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA03,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDA03)
+  $DA03,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDA03)
   $DA07,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA08,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDA08)
+  $DA08,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDA08)
   $DA0B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA0C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDA0C)
+  $DA0C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDA0C)
   $DA0E,$01 Terminator.
   $DA0F,$08 Not used.
-N $DA17 #FIGHTER23,2(fighter_23)
+N $DA17 #FIGHTER$17,$02(fighter_23)
 @ $DA17 label=Frame_23
   $DA17,$01 Piece count = #N(#PEEK(#PC)).
   $DA18,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -9808,22 +9958,22 @@ W $DA1C,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $DA1E,$01 Width = #N(#PEEK(#PC)) bytes.
   $DA1F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA20,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDA20)
+  $DA20,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDA20)
   $DA24,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA25,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDA25)
+  $DA25,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDA25)
   $DA29,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA2A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDA2A)
+  $DA2A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDA2A)
   $DA2E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA2F,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDA2F)
+  $DA2F,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDA2F)
   $DA33,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA34,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDA34)
+  $DA34,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDA34)
   $DA38,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA39,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDA39)
+  $DA39,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDA39)
   $DA3D,$01 Terminator.
   $DA3E,$01 Horizontal offset = #N(#PEEK(#PC)).
   $DA3F,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -9831,121 +9981,121 @@ W $DA40,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $DA42,$01 Width = #N(#PEEK(#PC)) bytes.
   $DA43,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA44,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDA44)
+  $DA44,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDA44)
   $DA46,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA47,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDA47)
+  $DA47,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDA47)
   $DA49,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA4A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDA4A)
+  $DA4A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDA4A)
   $DA4C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA4D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDA4D)
+  $DA4D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDA4D)
   $DA4F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA50,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDA50)
+  $DA50,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDA50)
   $DA52,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA53,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDA53)
+  $DA53,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDA53)
   $DA55,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA56,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDA56)
+  $DA56,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDA56)
   $DA58,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA59,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDA59)
+  $DA59,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDA59)
   $DA5B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA5C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDA5C)
+  $DA5C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDA5C)
   $DA5E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA5F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDA5F)
+  $DA5F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDA5F)
   $DA61,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA62,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDA62)
+  $DA62,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDA62)
   $DA64,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA65,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDA65)
+  $DA65,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDA65)
   $DA67,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA68,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDA68)
+  $DA68,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDA68)
   $DA6B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA6C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDA6C)
+  $DA6C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDA6C)
   $DA6F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA70,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDA70)
+  $DA70,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDA70)
   $DA73,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA74,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDA74)
+  $DA74,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDA74)
   $DA77,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA78,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDA78)
+  $DA78,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDA78)
   $DA7B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA7C,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDA7C)
+  $DA7C,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDA7C)
   $DA80,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA81,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDA81)
+  $DA81,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDA81)
   $DA85,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA86,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDA86)
+  $DA86,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDA86)
   $DA8A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA8B,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDA8B)
+  $DA8B,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDA8B)
   $DA8F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA90,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDA90)
+  $DA90,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDA90)
   $DA94,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA95,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDA95)
+  $DA95,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDA95)
   $DA99,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA9A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDA9A)
+  $DA9A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDA9A)
   $DA9E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DA9F,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDA9F)
+  $DA9F,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDA9F)
   $DAA3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DAA4,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDAA4)
+  $DAA4,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDAA4)
   $DAA8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DAA9,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDAA9)
+  $DAA9,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDAA9)
   $DAAD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DAAE,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDAAE)
+  $DAAE,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDAAE)
   $DAB2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DAB3,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDAB3)
+  $DAB3,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDAB3)
   $DAB7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DAB8,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDAB8)
+  $DAB8,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDAB8)
   $DABC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DABD,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDABD)
+  $DABD,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDABD)
   $DAC1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DAC2,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDAC2)
+  $DAC2,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDAC2)
   $DAC6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DAC7,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDAC7)
+  $DAC7,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDAC7)
   $DACB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DACC,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDACC)
+  $DACC,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDACC)
   $DACF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DAD0,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDAD0)
+  $DAD0,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDAD0)
   $DAD1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DAD2,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDAD2)
+  $DAD2,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDAD2)
   $DAD3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DAD4,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDAD4)
+  $DAD4,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDAD4)
   $DAD5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DAD6,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDAD6)
+  $DAD6,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDAD6)
   $DAD7,$01 Terminator.
   $DAD8,$08 Not used.
-N $DAE0 #FIGHTER24,2(fighter_24)
+N $DAE0 #FIGHTER$18,$02(fighter_24)
 @ $DAE0 label=Frame_24
   $DAE0,$01 Piece count = #N(#PEEK(#PC)).
   $DAE1,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -9956,160 +10106,160 @@ W $DAE5,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $DAE7,$01 Width = #N(#PEEK(#PC)) bytes.
   $DAE8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DAE9,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDAE9)
+  $DAE9,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDAE9)
   $DAEA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DAEB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDAEB)
+  $DAEB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDAEB)
   $DAED,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DAEE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDAEE)
+  $DAEE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDAEE)
   $DAF0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DAF1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDAF1)
+  $DAF1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDAF1)
   $DAF3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DAF4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDAF4)
+  $DAF4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDAF4)
   $DAF6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DAF7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDAF7)
+  $DAF7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDAF7)
   $DAF9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DAFA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDAFA)
+  $DAFA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDAFA)
   $DAFC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DAFD,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDAFD)
+  $DAFD,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDAFD)
   $DAFF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB00,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDB00)
+  $DB00,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDB00)
   $DB03,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB04,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sDB04)
+  $DB04,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sDB04)
   $DB09,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB0A,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDB0A)
+  $DB0A,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDB0A)
   $DB10,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB11,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDB11)
+  $DB11,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDB11)
   $DB17,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB18,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDB18)
+  $DB18,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDB18)
   $DB1E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB1F,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDB1F)
+  $DB1F,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDB1F)
   $DB25,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB26,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDB26)
+  $DB26,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDB26)
   $DB2C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB2D,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sDB2D)
+  $DB2D,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sDB2D)
   $DB32,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB33,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDB33)
+  $DB33,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDB33)
   $DB39,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB3A,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDB3A)
+  $DB3A,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDB3A)
   $DB40,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB41,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDB41)
+  $DB41,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDB41)
   $DB47,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB48,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDB48)
+  $DB48,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDB48)
   $DB4E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB4F,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDB4F)
+  $DB4F,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDB4F)
   $DB55,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB56,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDB56)
+  $DB56,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDB56)
   $DB5C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB5D,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDB5D)
+  $DB5D,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDB5D)
   $DB63,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB64,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDB64)
+  $DB64,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDB64)
   $DB6A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB6B,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDB6B)
+  $DB6B,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDB6B)
   $DB71,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB72,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sDB72)
+  $DB72,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sDB72)
   $DB77,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB78,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDB78)
+  $DB78,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDB78)
   $DB7C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB7D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDB7D)
+  $DB7D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDB7D)
   $DB81,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB82,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDB82)
+  $DB82,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDB82)
   $DB85,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB86,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDB86)
+  $DB86,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDB86)
   $DB89,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB8A,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDB8A)
+  $DB8A,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDB8A)
   $DB8D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB8E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDB8E)
+  $DB8E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDB8E)
   $DB90,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB91,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDB91)
+  $DB91,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDB91)
   $DB93,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB94,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDB94)
+  $DB94,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDB94)
   $DB96,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB97,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDB97)
+  $DB97,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDB97)
   $DB99,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB9A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDB9A)
+  $DB9A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDB9A)
   $DB9C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DB9D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDB9D)
+  $DB9D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDB9D)
   $DB9F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DBA0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDBA0)
+  $DBA0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDBA0)
   $DBA2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DBA3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDBA3)
+  $DBA3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDBA3)
   $DBA5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DBA6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDBA6)
+  $DBA6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDBA6)
   $DBA8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DBA9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDBA9)
+  $DBA9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDBA9)
   $DBAB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DBAC,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDBAC)
+  $DBAC,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDBAC)
   $DBAE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DBAF,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDBAF)
+  $DBAF,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDBAF)
   $DBB0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DBB1,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDBB1)
+  $DBB1,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDBB1)
   $DBB5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DBB6,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDBB6)
+  $DBB6,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDBB6)
   $DBBA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DBBB,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDBBB)
+  $DBBB,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDBBB)
   $DBC1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DBC2,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDBC2)
+  $DBC2,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDBC2)
   $DBC8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DBC9,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDBC9)
+  $DBC9,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDBC9)
   $DBCF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DBD0,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sDBD0)
+  $DBD0,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sDBD0)
   $DBD5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DBD6,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDBD6)
+  $DBD6,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDBD6)
   $DBD9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DBDA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDBDA)
+  $DBDA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDBDA)
   $DBDC,$01 Terminator.
   $DBDD,$08 Not used.
-N $DBE5 #FIGHTER25,2(fighter_25)
+N $DBE5 #FIGHTER$19,$02(fighter_25)
 @ $DBE5 label=Frame_25
   $DBE5,$01 Piece count = #N(#PEEK(#PC)).
   $DBE6,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -10120,157 +10270,157 @@ W $DBEA,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $DBEC,$01 Width = #N(#PEEK(#PC)) bytes.
   $DBED,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DBEE,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDBEE)
+  $DBEE,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDBEE)
   $DBEF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DBF0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDBF0)
+  $DBF0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDBF0)
   $DBF2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DBF3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDBF3)
+  $DBF3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDBF3)
   $DBF5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DBF6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDBF6)
+  $DBF6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDBF6)
   $DBF8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DBF9,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDBF9)
+  $DBF9,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDBF9)
   $DBFC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DBFD,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDBFD)
+  $DBFD,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDBFD)
   $DBFF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC00,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDC00)
+  $DC00,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDC00)
   $DC02,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC03,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDC03)
+  $DC03,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDC03)
   $DC05,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC06,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDC06)
+  $DC06,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDC06)
   $DC08,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC09,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC09)
+  $DC09,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC09)
   $DC0C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC0D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC0D)
+  $DC0D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC0D)
   $DC10,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC11,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC11)
+  $DC11,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC11)
   $DC14,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC15,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDC15)
+  $DC15,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDC15)
   $DC17,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC18,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC18)
+  $DC18,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC18)
   $DC1B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC1C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC1C)
+  $DC1C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC1C)
   $DC1F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC20,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC20)
+  $DC20,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC20)
   $DC23,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC24,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC24)
+  $DC24,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC24)
   $DC27,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC28,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC28)
+  $DC28,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC28)
   $DC2B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC2C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC2C)
+  $DC2C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC2C)
   $DC2F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC30,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC30)
+  $DC30,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC30)
   $DC33,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC34,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC34)
+  $DC34,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC34)
   $DC37,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC38,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC38)
+  $DC38,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC38)
   $DC3B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC3C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC3C)
+  $DC3C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC3C)
   $DC3F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC40,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC40)
+  $DC40,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC40)
   $DC43,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC44,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC44)
+  $DC44,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC44)
   $DC47,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC48,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDC48)
+  $DC48,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDC48)
   $DC4C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC4D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDC4D)
+  $DC4D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDC4D)
   $DC51,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC52,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDC52)
+  $DC52,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDC52)
   $DC56,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC57,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDC57)
+  $DC57,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDC57)
   $DC5B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC5C,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDC5C)
+  $DC5C,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDC5C)
   $DC60,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC61,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC61)
+  $DC61,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC61)
   $DC64,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC65,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC65)
+  $DC65,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC65)
   $DC68,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC69,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC69)
+  $DC69,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC69)
   $DC6C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC6D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC6D)
+  $DC6D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC6D)
   $DC70,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC71,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC71)
+  $DC71,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC71)
   $DC74,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC75,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDC75)
+  $DC75,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDC75)
   $DC77,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC78,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC78)
+  $DC78,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC78)
   $DC7B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC7C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC7C)
+  $DC7C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC7C)
   $DC7F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC80,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC80)
+  $DC80,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC80)
   $DC83,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC84,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC84)
+  $DC84,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC84)
   $DC87,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC88,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDC88)
+  $DC88,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDC88)
   $DC8C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC8D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC8D)
+  $DC8D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC8D)
   $DC90,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC91,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC91)
+  $DC91,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC91)
   $DC94,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC95,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC95)
+  $DC95,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC95)
   $DC98,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC99,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC99)
+  $DC99,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC99)
   $DC9C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DC9D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDC9D)
+  $DC9D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDC9D)
   $DCA0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCA1,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDCA1)
+  $DCA1,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDCA1)
   $DCA5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCA6,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDCA6)
+  $DCA6,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDCA6)
   $DCAA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCAB,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDCAB)
+  $DCAB,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDCAB)
   $DCAF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCB0,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDCB0)
+  $DCB0,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDCB0)
   $DCB4,$01 Terminator.
   $DCB5,$08 Not used.
-N $DCBD #FIGHTER26,2(fighter_26)
+N $DCBD #FIGHTER$1A,$02(fighter_26)
 @ $DCBD label=Frame_26
   $DCBD,$01 Piece count = #N(#PEEK(#PC)).
   $DCBE,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -10281,166 +10431,166 @@ W $DCC2,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $DCC4,$01 Width = #N(#PEEK(#PC)) bytes.
   $DCC5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCC6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDCC6)
+  $DCC6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDCC6)
   $DCC8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCC9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDCC9)
+  $DCC9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDCC9)
   $DCCB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCCC,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDCCC)
+  $DCCC,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDCCC)
   $DCCE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCCF,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDCCF)
+  $DCCF,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDCCF)
   $DCD1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCD2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDCD2)
+  $DCD2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDCD2)
   $DCD4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCD5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDCD5)
+  $DCD5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDCD5)
   $DCD7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCD8,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDCD8)
+  $DCD8,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDCD8)
   $DCDB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCDC,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDCDC)
+  $DCDC,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDCDC)
   $DCDE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCDF,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDCDF)
+  $DCDF,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDCDF)
   $DCE1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCE2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDCE2)
+  $DCE2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDCE2)
   $DCE4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCE5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDCE5)
+  $DCE5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDCE5)
   $DCE7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCE8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDCE8)
+  $DCE8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDCE8)
   $DCEA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCEB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDCEB)
+  $DCEB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDCEB)
   $DCED,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCEE,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDCEE)
+  $DCEE,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDCEE)
   $DCEF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCF0,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDCF0)
+  $DCF0,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDCF0)
   $DCF1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCF2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDCF2)
+  $DCF2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDCF2)
   $DCF4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCF5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDCF5)
+  $DCF5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDCF5)
   $DCF7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCF8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDCF8)
+  $DCF8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDCF8)
   $DCFA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCFB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDCFB)
+  $DCFB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDCFB)
   $DCFD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DCFE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDCFE)
+  $DCFE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDCFE)
   $DD00,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD01,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD01)
+  $DD01,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD01)
   $DD03,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD04,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD04)
+  $DD04,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD04)
   $DD06,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD07,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD07)
+  $DD07,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD07)
   $DD09,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD0A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD0A)
+  $DD0A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD0A)
   $DD0C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD0D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD0D)
+  $DD0D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD0D)
   $DD0F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD10,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD10)
+  $DD10,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD10)
   $DD12,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD13,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD13)
+  $DD13,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD13)
   $DD15,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD16,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD16)
+  $DD16,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD16)
   $DD18,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD19,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD19)
+  $DD19,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD19)
   $DD1B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD1C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD1C)
+  $DD1C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD1C)
   $DD1E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD1F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD1F)
+  $DD1F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD1F)
   $DD21,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD22,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD22)
+  $DD22,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD22)
   $DD24,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD25,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD25)
+  $DD25,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD25)
   $DD27,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD28,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD28)
+  $DD28,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD28)
   $DD2A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD2B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD2B)
+  $DD2B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD2B)
   $DD2D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD2E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD2E)
+  $DD2E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD2E)
   $DD30,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD31,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD31)
+  $DD31,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD31)
   $DD33,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD34,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD34)
+  $DD34,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD34)
   $DD36,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD37,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD37)
+  $DD37,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD37)
   $DD39,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD3A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD3A)
+  $DD3A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD3A)
   $DD3C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD3D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD3D)
+  $DD3D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD3D)
   $DD3F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD40,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDD40)
+  $DD40,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDD40)
   $DD41,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD42,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDD42)
+  $DD42,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDD42)
   $DD43,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD44,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDD44)
+  $DD44,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDD44)
   $DD45,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD46,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDD46)
+  $DD46,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDD46)
   $DD47,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD48,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDD48)
+  $DD48,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDD48)
   $DD49,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD4A,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDD4A)
+  $DD4A,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDD4A)
   $DD4B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD4C,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDD4C)
+  $DD4C,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDD4C)
   $DD4D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD4E,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDD4E)
+  $DD4E,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDD4E)
   $DD4F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD50,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD50)
+  $DD50,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD50)
   $DD52,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD53,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD53)
+  $DD53,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD53)
   $DD55,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD56,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD56)
+  $DD56,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD56)
   $DD58,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD59,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD59)
+  $DD59,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD59)
   $DD5B,$01 Terminator.
   $DD5C,$08 Not used.
-N $DD64 #FIGHTER27,2(fighter_27)
+N $DD64 #FIGHTER$1B,$02(fighter_27)
 @ $DD64 label=Frame_27
   $DD64,$01 Piece count = #N(#PEEK(#PC)).
   $DD65,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -10451,166 +10601,166 @@ W $DD69,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $DD6B,$01 Width = #N(#PEEK(#PC)) bytes.
   $DD6C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD6D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD6D)
+  $DD6D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD6D)
   $DD6F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD70,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD70)
+  $DD70,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD70)
   $DD72,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD73,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD73)
+  $DD73,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD73)
   $DD75,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD76,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD76)
+  $DD76,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD76)
   $DD78,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD79,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD79)
+  $DD79,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD79)
   $DD7B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD7C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD7C)
+  $DD7C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD7C)
   $DD7E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD7F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD7F)
+  $DD7F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD7F)
   $DD81,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD82,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD82)
+  $DD82,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD82)
   $DD84,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD85,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD85)
+  $DD85,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD85)
   $DD87,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD88,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD88)
+  $DD88,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD88)
   $DD8A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD8B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD8B)
+  $DD8B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD8B)
   $DD8D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD8E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD8E)
+  $DD8E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD8E)
   $DD90,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD91,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDD91)
+  $DD91,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDD91)
   $DD93,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD94,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDD94)
+  $DD94,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDD94)
   $DD97,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD98,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDD98)
+  $DD98,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDD98)
   $DD9B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DD9C,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDD9C)
+  $DD9C,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDD9C)
   $DDA0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDA1,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDDA1)
+  $DDA1,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDDA1)
   $DDA5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDA6,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDDA6)
+  $DDA6,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDDA6)
   $DDAA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDAB,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDDAB)
+  $DDAB,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDDAB)
   $DDAF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDB0,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDDB0)
+  $DDB0,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDDB0)
   $DDB4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDB5,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDDB5)
+  $DDB5,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDDB5)
   $DDB9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDBA,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDDBA)
+  $DDBA,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDDBA)
   $DDBE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDBF,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDDBF)
+  $DDBF,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDDBF)
   $DDC3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDC4,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDDC4)
+  $DDC4,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDDC4)
   $DDC7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDC8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDDC8)
+  $DDC8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDDC8)
   $DDCA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDCB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDDCB)
+  $DDCB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDDCB)
   $DDCD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDCE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDDCE)
+  $DDCE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDDCE)
   $DDD0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDD1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDDD1)
+  $DDD1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDDD1)
   $DDD3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDD4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDDD4)
+  $DDD4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDDD4)
   $DDD6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDD7,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDDD7)
+  $DDD7,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDDD7)
   $DDDA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDDB,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDDDB)
+  $DDDB,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDDDB)
   $DDDE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDDF,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDDDF)
+  $DDDF,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDDDF)
   $DDE2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDE3,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDDE3)
+  $DDE3,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDDE3)
   $DDE6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDE7,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDDE7)
+  $DDE7,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDDE7)
   $DDEA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDEB,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDDEB)
+  $DDEB,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDDEB)
   $DDEE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDEF,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDDEF)
+  $DDEF,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDDEF)
   $DDF2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDF3,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDDF3)
+  $DDF3,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDDF3)
   $DDF6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDF7,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDDF7)
+  $DDF7,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDDF7)
   $DDFA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDFB,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDDFB)
+  $DDFB,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDDFB)
   $DDFE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DDFF,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDDFF)
+  $DDFF,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDDFF)
   $DE02,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE03,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDE03)
+  $DE03,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDE03)
   $DE06,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE07,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDE07)
+  $DE07,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDE07)
   $DE0A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE0B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDE0B)
+  $DE0B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDE0B)
   $DE0E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE0F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDE0F)
+  $DE0F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDE0F)
   $DE12,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE13,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDE13)
+  $DE13,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDE13)
   $DE16,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE17,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDE17)
+  $DE17,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDE17)
   $DE1A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE1B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDE1B)
+  $DE1B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDE1B)
   $DE1E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE1F,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDE1F)
+  $DE1F,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDE1F)
   $DE23,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE24,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDE24)
+  $DE24,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDE24)
   $DE28,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE29,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDE29)
+  $DE29,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDE29)
   $DE2D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE2E,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDE2E)
+  $DE2E,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDE2E)
   $DE32,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE33,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDE33)
+  $DE33,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDE33)
   $DE36,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE37,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDE37)
+  $DE37,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDE37)
   $DE3A,$01 Terminator.
   $DE3B,$08 Not used.
-N $DE43 #FIGHTER28,2(fighter_28)
+N $DE43 #FIGHTER$1C,$02(fighter_28)
 @ $DE43 label=Frame_28
   $DE43,$01 Piece count = #N(#PEEK(#PC)).
   $DE44,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -10621,154 +10771,154 @@ W $DE48,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $DE4A,$01 Width = #N(#PEEK(#PC)) bytes.
   $DE4B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE4C,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDE4C)
+  $DE4C,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDE4C)
   $DE4D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE4E,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDE4E)
+  $DE4E,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDE4E)
   $DE4F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE50,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDE50)
+  $DE50,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDE50)
   $DE52,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE53,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDE53)
+  $DE53,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDE53)
   $DE55,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE56,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDE56)
+  $DE56,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDE56)
   $DE59,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE5A,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDE5A)
+  $DE5A,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDE5A)
   $DE5D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE5E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDE5E)
+  $DE5E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDE5E)
   $DE61,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE62,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDE62)
+  $DE62,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDE62)
   $DE64,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE65,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDE65)
+  $DE65,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDE65)
   $DE67,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE68,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDE68)
+  $DE68,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDE68)
   $DE6A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE6B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDE6B)
+  $DE6B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDE6B)
   $DE6D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE6E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDE6E)
+  $DE6E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDE6E)
   $DE70,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE71,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDE71)
+  $DE71,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDE71)
   $DE74,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE75,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDE75)
+  $DE75,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDE75)
   $DE78,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE79,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDE79)
+  $DE79,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDE79)
   $DE7C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE7D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDE7D)
+  $DE7D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDE7D)
   $DE80,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE81,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDE81)
+  $DE81,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDE81)
   $DE84,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE85,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDE85)
+  $DE85,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDE85)
   $DE88,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE89,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDE89)
+  $DE89,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDE89)
   $DE8D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE8E,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDE8E)
+  $DE8E,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDE8E)
   $DE92,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE93,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDE93)
+  $DE93,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDE93)
   $DE97,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE98,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDE98)
+  $DE98,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDE98)
   $DE9C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DE9D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDE9D)
+  $DE9D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDE9D)
   $DEA1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DEA2,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDEA2)
+  $DEA2,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDEA2)
   $DEA6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DEA7,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDEA7)
+  $DEA7,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDEA7)
   $DEAB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DEAC,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDEAC)
+  $DEAC,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDEAC)
   $DEB0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DEB1,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDEB1)
+  $DEB1,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDEB1)
   $DEB5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DEB6,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDEB6)
+  $DEB6,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDEB6)
   $DEBA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DEBB,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDEBB)
+  $DEBB,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDEBB)
   $DEBF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DEC0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDEC0)
+  $DEC0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDEC0)
   $DEC2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DEC3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDEC3)
+  $DEC3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDEC3)
   $DEC5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DEC6,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDEC6)
+  $DEC6,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDEC6)
   $DEC7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DEC8,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDEC8)
+  $DEC8,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDEC8)
   $DEC9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DECA,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDECA)
+  $DECA,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDECA)
   $DECB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DECC,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDECC)
+  $DECC,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDECC)
   $DECD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DECE,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDECE)
+  $DECE,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDECE)
   $DECF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DED0,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDED0)
+  $DED0,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDED0)
   $DED1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DED2,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDED2)
+  $DED2,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDED2)
   $DED3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DED4,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDED4)
+  $DED4,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDED4)
   $DED5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DED6,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDED6)
+  $DED6,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDED6)
   $DED7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DED8,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDED8)
+  $DED8,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDED8)
   $DED9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DEDA,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDEDA)
+  $DEDA,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDEDA)
   $DEDB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DEDC,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDEDC)
+  $DEDC,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDEDC)
   $DEDD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DEDE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDEDE)
+  $DEDE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDEDE)
   $DEE0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DEE1,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDEE1)
+  $DEE1,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDEE1)
   $DEE4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DEE5,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDEE5)
+  $DEE5,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDEE5)
   $DEE9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DEEA,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDEEA)
+  $DEEA,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDEEA)
   $DEEE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DEEF,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDEEF)
+  $DEEF,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDEEF)
   $DEF1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DEF2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDEF2)
+  $DEF2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDEF2)
   $DEF4,$01 Terminator.
   $DEF5,$08 Not used.
-N $DEFD #FIGHTER29,2(fighter_29)
+N $DEFD #FIGHTER$1D,$02(fighter_29)
 @ $DEFD label=Frame_29
   $DEFD,$01 Piece count = #N(#PEEK(#PC)).
   $DEFE,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -10779,145 +10929,145 @@ W $DF02,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $DF04,$01 Width = #N(#PEEK(#PC)) bytes.
   $DF05,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF06,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDF06)
+  $DF06,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDF06)
   $DF07,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF08,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDF08)
+  $DF08,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDF08)
   $DF09,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF0A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDF0A)
+  $DF0A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDF0A)
   $DF0C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF0D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDF0D)
+  $DF0D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDF0D)
   $DF0F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF10,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDF10)
+  $DF10,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDF10)
   $DF12,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF13,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDF13)
+  $DF13,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDF13)
   $DF15,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF16,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDF16)
+  $DF16,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDF16)
   $DF18,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF19,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDF19)
+  $DF19,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDF19)
   $DF1B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF1C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sDF1C)
+  $DF1C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sDF1C)
   $DF1F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF20,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sDF20)
+  $DF20,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sDF20)
   $DF25,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF26,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDF26)
+  $DF26,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDF26)
   $DF2C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF2D,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDF2D)
+  $DF2D,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDF2D)
   $DF33,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF34,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDF34)
+  $DF34,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDF34)
   $DF3A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF3B,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDF3B)
+  $DF3B,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDF3B)
   $DF41,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF42,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDF42)
+  $DF42,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDF42)
   $DF48,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF49,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDF49)
+  $DF49,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDF49)
   $DF4F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF50,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sDF50)
+  $DF50,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sDF50)
   $DF55,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF56,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sDF56)
+  $DF56,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sDF56)
   $DF5B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF5C,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sDF5C)
+  $DF5C,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sDF5C)
   $DF61,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF62,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sDF62)
+  $DF62,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sDF62)
   $DF67,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF68,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDF68)
+  $DF68,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDF68)
   $DF6C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF6D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDF6D)
+  $DF6D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDF6D)
   $DF71,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF72,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDF72)
+  $DF72,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDF72)
   $DF74,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF75,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDF75)
+  $DF75,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDF75)
   $DF77,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF78,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDF78)
+  $DF78,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDF78)
   $DF7A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF7B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDF7B)
+  $DF7B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDF7B)
   $DF7D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF7E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDF7E)
+  $DF7E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDF7E)
   $DF80,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF81,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDF81)
+  $DF81,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDF81)
   $DF83,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF84,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDF84)
+  $DF84,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDF84)
   $DF86,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF87,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDF87)
+  $DF87,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDF87)
   $DF89,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF8A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDF8A)
+  $DF8A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDF8A)
   $DF8C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF8D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDF8D)
+  $DF8D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDF8D)
   $DF8F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF90,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDF90)
+  $DF90,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDF90)
   $DF92,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF93,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDF93)
+  $DF93,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDF93)
   $DF95,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF96,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDF96)
+  $DF96,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDF96)
   $DF98,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF99,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDF99)
+  $DF99,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDF99)
   $DF9B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF9C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDF9C)
+  $DF9C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDF9C)
   $DF9E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DF9F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDF9F)
+  $DF9F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDF9F)
   $DFA1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFA2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDFA2)
+  $DFA2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDFA2)
   $DFA4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFA5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDFA5)
+  $DFA5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDFA5)
   $DFA7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFA8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDFA8)
+  $DFA8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDFA8)
   $DFAA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFAB,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sDFAB)
+  $DFAB,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sDFAB)
   $DFAF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFB0,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sDFB0)
+  $DFB0,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sDFB0)
   $DFB6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFB7,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sDFB7)
+  $DFB7,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sDFB7)
   $DFBC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFBD,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sDFBD)
+  $DFBD,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sDFBD)
   $DFC2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFC3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDFC3)
+  $DFC3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDFC3)
   $DFC5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFC6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDFC6)
+  $DFC6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDFC6)
   $DFC8,$01 Terminator.
   $DFC9,$01 Horizontal offset = #N(#PEEK(#PC)).
   $DFCA,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -10925,49 +11075,49 @@ W $DFCB,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $DFCD,$01 Width = #N(#PEEK(#PC)) bytes.
   $DFCE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFCF,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDFCF)
+  $DFCF,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDFCF)
   $DFD1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFD2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDFD2)
+  $DFD2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDFD2)
   $DFD4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFD5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDFD5)
+  $DFD5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDFD5)
   $DFD7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFD8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDFD8)
+  $DFD8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDFD8)
   $DFDA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFDB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDFDB)
+  $DFDB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDFDB)
   $DFDD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFDE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDFDE)
+  $DFDE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDFDE)
   $DFE0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFE1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDFE1)
+  $DFE1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDFE1)
   $DFE3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFE4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDFE4)
+  $DFE4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDFE4)
   $DFE6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFE7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDFE7)
+  $DFE7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDFE7)
   $DFE9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFEA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDFEA)
+  $DFEA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDFEA)
   $DFEC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFED,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sDFED)
+  $DFED,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sDFED)
   $DFEF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFF0,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDFF0)
+  $DFF0,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDFF0)
   $DFF1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFF2,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDFF2)
+  $DFF2,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDFF2)
   $DFF3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $DFF4,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sDFF4)
+  $DFF4,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sDFF4)
   $DFF5,$01 Terminator.
   $DFF6,$08 Not used.
-N $DFFE #FIGHTER30,2(fighter_30)
+N $DFFE #FIGHTER$1E,$02(fighter_30)
 @ $DFFE label=Frame_30
   $DFFE,$01 Piece count = #N(#PEEK(#PC)).
   $DFFF,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -10978,142 +11128,142 @@ W $E003,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E005,$01 Width = #N(#PEEK(#PC)) bytes.
   $E006,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E007,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE007)
+  $E007,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE007)
   $E009,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E00A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE00A)
+  $E00A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE00A)
   $E00C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E00D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE00D)
+  $E00D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE00D)
   $E00F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E010,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE010)
+  $E010,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE010)
   $E012,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E013,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE013)
+  $E013,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE013)
   $E017,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E018,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE018)
+  $E018,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE018)
   $E01C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E01D,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE01D)
+  $E01D,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE01D)
   $E022,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E023,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE023)
+  $E023,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE023)
   $E028,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E029,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE029)
+  $E029,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE029)
   $E02E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E02F,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE02F)
+  $E02F,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE02F)
   $E034,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E035,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE035)
+  $E035,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE035)
   $E03A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E03B,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE03B)
+  $E03B,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE03B)
   $E041,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E042,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE042)
+  $E042,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE042)
   $E048,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E049,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE049)
+  $E049,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE049)
   $E04F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E050,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE050)
+  $E050,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE050)
   $E056,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E057,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE057)
+  $E057,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE057)
   $E05D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E05E,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE05E)
+  $E05E,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE05E)
   $E064,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E065,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE065)
+  $E065,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE065)
   $E069,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E06A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE06A)
+  $E06A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE06A)
   $E06E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E06F,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE06F)
+  $E06F,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE06F)
   $E073,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E074,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE074)
+  $E074,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE074)
   $E078,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E079,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE079)
+  $E079,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE079)
   $E07D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E07E,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE07E)
+  $E07E,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE07E)
   $E082,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E083,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE083)
+  $E083,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE083)
   $E087,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E088,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE088)
+  $E088,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE088)
   $E08C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E08D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE08D)
+  $E08D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE08D)
   $E091,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E092,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE092)
+  $E092,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE092)
   $E096,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E097,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE097)
+  $E097,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE097)
   $E09A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E09B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE09B)
+  $E09B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE09B)
   $E09E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E09F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE09F)
+  $E09F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE09F)
   $E0A2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E0A3,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE0A3)
+  $E0A3,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE0A3)
   $E0A6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E0A7,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE0A7)
+  $E0A7,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE0A7)
   $E0AA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E0AB,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE0AB)
+  $E0AB,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE0AB)
   $E0AE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E0AF,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE0AF)
+  $E0AF,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE0AF)
   $E0B1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E0B2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE0B2)
+  $E0B2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE0B2)
   $E0B4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E0B5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE0B5)
+  $E0B5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE0B5)
   $E0B7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E0B8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE0B8)
+  $E0B8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE0B8)
   $E0BA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E0BB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE0BB)
+  $E0BB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE0BB)
   $E0BD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E0BE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE0BE)
+  $E0BE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE0BE)
   $E0C0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E0C1,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE0C1)
+  $E0C1,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE0C1)
   $E0C6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E0C7,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE0C7)
+  $E0C7,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE0C7)
   $E0CD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E0CE,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE0CE)
+  $E0CE,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE0CE)
   $E0D4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E0D5,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE0D5)
+  $E0D5,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE0D5)
   $E0DA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E0DB,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE0DB)
+  $E0DB,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE0DB)
   $E0E0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E0E1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE0E1)
+  $E0E1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE0E1)
   $E0E3,$01 Terminator.
   $E0E4,$08 Not used.
-N $E0EC #FIGHTER31,2(fighter_31)
+N $E0EC #FIGHTER$1F,$02(fighter_31)
 @ $E0EC label=Frame_31
   $E0EC,$01 Piece count = #N(#PEEK(#PC)).
   $E0ED,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -11124,145 +11274,145 @@ W $E0F1,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E0F3,$01 Width = #N(#PEEK(#PC)) bytes.
   $E0F4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E0F5,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE0F5)
+  $E0F5,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE0F5)
   $E0F6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E0F7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE0F7)
+  $E0F7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE0F7)
   $E0F9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E0FA,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE0FA)
+  $E0FA,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE0FA)
   $E0FD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E0FE,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE0FE)
+  $E0FE,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE0FE)
   $E101,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E102,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE102)
+  $E102,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE102)
   $E104,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E105,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE105)
+  $E105,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE105)
   $E107,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E108,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE108)
+  $E108,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE108)
   $E10B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E10C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE10C)
+  $E10C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE10C)
   $E10F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E110,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE110)
+  $E110,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE110)
   $E113,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E114,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE114)
+  $E114,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE114)
   $E117,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E118,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE118)
+  $E118,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE118)
   $E11B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E11C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE11C)
+  $E11C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE11C)
   $E11E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E11F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE11F)
+  $E11F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE11F)
   $E121,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E122,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE122)
+  $E122,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE122)
   $E124,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E125,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE125)
+  $E125,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE125)
   $E129,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E12A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE12A)
+  $E12A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE12A)
   $E12E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E12F,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE12F)
+  $E12F,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE12F)
   $E133,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E134,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE134)
+  $E134,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE134)
   $E138,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E139,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE139)
+  $E139,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE139)
   $E13D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E13E,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE13E)
+  $E13E,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE13E)
   $E142,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E143,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE143)
+  $E143,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE143)
   $E146,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E147,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE147)
+  $E147,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE147)
   $E14A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E14B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE14B)
+  $E14B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE14B)
   $E14E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E14F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE14F)
+  $E14F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE14F)
   $E152,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E153,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE153)
+  $E153,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE153)
   $E156,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E157,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE157)
+  $E157,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE157)
   $E159,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E15A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE15A)
+  $E15A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE15A)
   $E15C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E15D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE15D)
+  $E15D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE15D)
   $E15F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E160,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE160)
+  $E160,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE160)
   $E162,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E163,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE163)
+  $E163,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE163)
   $E165,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E166,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE166)
+  $E166,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE166)
   $E168,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E169,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE169)
+  $E169,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE169)
   $E16B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E16C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE16C)
+  $E16C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE16C)
   $E16E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E16F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE16F)
+  $E16F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE16F)
   $E171,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E172,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE172)
+  $E172,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE172)
   $E174,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E175,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE175)
+  $E175,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE175)
   $E176,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E177,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE177)
+  $E177,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE177)
   $E178,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E179,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE179)
+  $E179,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE179)
   $E17A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E17B,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE17B)
+  $E17B,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE17B)
   $E17C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E17D,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE17D)
+  $E17D,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE17D)
   $E17E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E17F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE17F)
+  $E17F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE17F)
   $E182,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E183,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE183)
+  $E183,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE183)
   $E187,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E188,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE188)
+  $E188,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE188)
   $E18C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E18D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE18D)
+  $E18D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE18D)
   $E191,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E192,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE192)
+  $E192,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE192)
   $E196,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E197,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE197)
+  $E197,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE197)
   $E19B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E19C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE19C)
+  $E19C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE19C)
   $E19E,$01 Terminator.
   $E19F,$01 Horizontal offset = #N(#PEEK(#PC)).
   $E1A0,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -11270,49 +11420,49 @@ W $E1A1,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E1A3,$01 Width = #N(#PEEK(#PC)) bytes.
   $E1A4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E1A5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE1A5)
+  $E1A5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE1A5)
   $E1A7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E1A8,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE1A8)
+  $E1A8,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE1A8)
   $E1A9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E1AA,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE1AA)
+  $E1AA,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE1AA)
   $E1AB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E1AC,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE1AC)
+  $E1AC,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE1AC)
   $E1AD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E1AE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE1AE)
+  $E1AE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE1AE)
   $E1B0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E1B1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE1B1)
+  $E1B1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE1B1)
   $E1B3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E1B4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE1B4)
+  $E1B4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE1B4)
   $E1B6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E1B7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE1B7)
+  $E1B7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE1B7)
   $E1B9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E1BA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE1BA)
+  $E1BA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE1BA)
   $E1BC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E1BD,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE1BD)
+  $E1BD,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE1BD)
   $E1BF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E1C0,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE1C0)
+  $E1C0,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE1C0)
   $E1C1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E1C2,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE1C2)
+  $E1C2,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE1C2)
   $E1C3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E1C4,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE1C4)
+  $E1C4,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE1C4)
   $E1C5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E1C6,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE1C6)
+  $E1C6,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE1C6)
   $E1C7,$01 Terminator.
   $E1C8,$08 Not used.
-N $E1D0 #FIGHTER32,2(fighter_32)
+N $E1D0 #FIGHTER$20,$02(fighter_32)
 @ $E1D0 label=Frame_32
   $E1D0,$01 Piece count = #N(#PEEK(#PC)).
   $E1D1,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -11323,19 +11473,19 @@ W $E1D5,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E1D7,$01 Width = #N(#PEEK(#PC)) bytes.
   $E1D8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E1D9,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE1D9)
+  $E1D9,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE1D9)
   $E1DC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E1DD,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE1DD)
+  $E1DD,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE1DD)
   $E1E1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E1E2,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE1E2)
+  $E1E2,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE1E2)
   $E1E6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E1E7,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE1E7)
+  $E1E7,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE1E7)
   $E1EB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E1EC,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE1EC)
+  $E1EC,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE1EC)
   $E1F0,$01 Terminator.
   $E1F1,$01 Horizontal offset = #N(#PEEK(#PC)).
   $E1F2,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -11343,133 +11493,133 @@ W $E1F3,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E1F5,$01 Width = #N(#PEEK(#PC)) bytes.
   $E1F6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E1F7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE1F7)
+  $E1F7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE1F7)
   $E1F9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E1FA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE1FA)
+  $E1FA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE1FA)
   $E1FC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E1FD,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE1FD)
+  $E1FD,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE1FD)
   $E201,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E202,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE202)
+  $E202,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE202)
   $E206,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E207,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE207)
+  $E207,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE207)
   $E20A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E20B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE20B)
+  $E20B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE20B)
   $E20E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E20F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE20F)
+  $E20F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE20F)
   $E212,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E213,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE213)
+  $E213,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE213)
   $E216,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E217,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE217)
+  $E217,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE217)
   $E21A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E21B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE21B)
+  $E21B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE21B)
   $E21E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E21F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE21F)
+  $E21F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE21F)
   $E222,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E223,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE223)
+  $E223,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE223)
   $E226,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E227,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE227)
+  $E227,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE227)
   $E22A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E22B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE22B)
+  $E22B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE22B)
   $E22E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E22F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE22F)
+  $E22F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE22F)
   $E232,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E233,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE233)
+  $E233,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE233)
   $E236,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E237,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE237)
+  $E237,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE237)
   $E23A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E23B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE23B)
+  $E23B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE23B)
   $E23E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E23F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE23F)
+  $E23F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE23F)
   $E242,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E243,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE243)
+  $E243,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE243)
   $E246,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E247,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE247)
+  $E247,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE247)
   $E24A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E24B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE24B)
+  $E24B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE24B)
   $E24E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E24F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE24F)
+  $E24F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE24F)
   $E252,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E253,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE253)
+  $E253,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE253)
   $E255,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E256,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE256)
+  $E256,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE256)
   $E258,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E259,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE259)
+  $E259,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE259)
   $E25B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E25C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE25C)
+  $E25C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE25C)
   $E25E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E25F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE25F)
+  $E25F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE25F)
   $E261,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E262,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE262)
+  $E262,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE262)
   $E264,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E265,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE265)
+  $E265,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE265)
   $E267,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E268,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE268)
+  $E268,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE268)
   $E26A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E26B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE26B)
+  $E26B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE26B)
   $E26D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E26E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE26E)
+  $E26E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE26E)
   $E270,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E271,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE271)
+  $E271,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE271)
   $E273,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E274,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE274)
+  $E274,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE274)
   $E276,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E277,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE277)
+  $E277,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE277)
   $E279,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E27A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE27A)
+  $E27A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE27A)
   $E27C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E27D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE27D)
+  $E27D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE27D)
   $E27F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E280,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE280)
+  $E280,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE280)
   $E282,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E283,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE283)
+  $E283,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE283)
   $E285,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E286,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE286)
+  $E286,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE286)
   $E288,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E289,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE289)
+  $E289,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE289)
   $E28A,$01 Terminator.
   $E28B,$08 Not used.
-N $E293 #FIGHTER33,2(fighter_33)
+N $E293 #FIGHTER$21,$02(fighter_33)
 @ $E293 label=Frame_33
   $E293,$01 Piece count = #N(#PEEK(#PC)).
   $E294,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -11480,154 +11630,154 @@ W $E298,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E29A,$01 Width = #N(#PEEK(#PC)) bytes.
   $E29B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E29C,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE29C)
+  $E29C,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE29C)
   $E29D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E29E,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE29E)
+  $E29E,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE29E)
   $E29F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2A0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE2A0)
+  $E2A0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE2A0)
   $E2A2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2A3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE2A3)
+  $E2A3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE2A3)
   $E2A5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2A6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE2A6)
+  $E2A6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE2A6)
   $E2A8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2A9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE2A9)
+  $E2A9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE2A9)
   $E2AB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2AC,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE2AC)
+  $E2AC,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE2AC)
   $E2AE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2AF,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE2AF)
+  $E2AF,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE2AF)
   $E2B1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2B2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE2B2)
+  $E2B2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE2B2)
   $E2B4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2B5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE2B5)
+  $E2B5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE2B5)
   $E2B7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2B8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE2B8)
+  $E2B8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE2B8)
   $E2BA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2BB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE2BB)
+  $E2BB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE2BB)
   $E2BD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2BE,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE2BE)
+  $E2BE,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE2BE)
   $E2C1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2C2,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE2C2)
+  $E2C2,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE2C2)
   $E2C5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2C6,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE2C6)
+  $E2C6,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE2C6)
   $E2C9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2CA,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE2CA)
+  $E2CA,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE2CA)
   $E2CD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2CE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE2CE)
+  $E2CE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE2CE)
   $E2D0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2D1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE2D1)
+  $E2D1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE2D1)
   $E2D3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2D4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE2D4)
+  $E2D4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE2D4)
   $E2D6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2D7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE2D7)
+  $E2D7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE2D7)
   $E2D9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2DA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE2DA)
+  $E2DA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE2DA)
   $E2DC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2DD,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE2DD)
+  $E2DD,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE2DD)
   $E2DF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2E0,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE2E0)
+  $E2E0,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE2E0)
   $E2E3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2E4,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE2E4)
+  $E2E4,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE2E4)
   $E2E7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2E8,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE2E8)
+  $E2E8,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE2E8)
   $E2EB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2EC,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE2EC)
+  $E2EC,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE2EC)
   $E2EF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2F0,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE2F0)
+  $E2F0,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE2F0)
   $E2F3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2F4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE2F4)
+  $E2F4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE2F4)
   $E2F6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2F7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE2F7)
+  $E2F7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE2F7)
   $E2F9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2FA,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE2FA)
+  $E2FA,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE2FA)
   $E2FB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2FC,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE2FC)
+  $E2FC,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE2FC)
   $E2FD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E2FE,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE2FE)
+  $E2FE,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE2FE)
   $E2FF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E300,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE300)
+  $E300,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE300)
   $E301,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E302,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE302)
+  $E302,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE302)
   $E303,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E304,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE304)
+  $E304,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE304)
   $E305,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E306,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE306)
+  $E306,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE306)
   $E307,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E308,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE308)
+  $E308,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE308)
   $E309,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E30A,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE30A)
+  $E30A,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE30A)
   $E30B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E30C,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE30C)
+  $E30C,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE30C)
   $E30D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E30E,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE30E)
+  $E30E,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE30E)
   $E30F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E310,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE310)
+  $E310,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE310)
   $E311,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E312,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE312)
+  $E312,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE312)
   $E313,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E314,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE314)
+  $E314,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE314)
   $E315,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E316,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE316)
+  $E316,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE316)
   $E319,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E31A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE31A)
+  $E31A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE31A)
   $E31E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E31F,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE31F)
+  $E31F,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE31F)
   $E323,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E324,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE324)
+  $E324,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE324)
   $E329,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E32A,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE32A)
+  $E32A,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE32A)
   $E32D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E32E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE32E)
+  $E32E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE32E)
   $E330,$01 Terminator.
   $E331,$08 Not used.
-N $E339 #FIGHTER34,2(fighter_34)
+N $E339 #FIGHTER$22,$02(fighter_34)
 @ $E339 label=Frame_34
   $E339,$01 Piece count = #N(#PEEK(#PC)).
   $E33A,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -11638,166 +11788,166 @@ W $E33E,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E340,$01 Width = #N(#PEEK(#PC)) bytes.
   $E341,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E342,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE342)
+  $E342,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE342)
   $E344,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E345,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE345)
+  $E345,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE345)
   $E347,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E348,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE348)
+  $E348,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE348)
   $E34A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E34B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE34B)
+  $E34B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE34B)
   $E34D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E34E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE34E)
+  $E34E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE34E)
   $E350,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E351,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE351)
+  $E351,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE351)
   $E353,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E354,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE354)
+  $E354,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE354)
   $E356,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E357,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE357)
+  $E357,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE357)
   $E359,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E35A,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE35A)
+  $E35A,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE35A)
   $E35D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E35E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE35E)
+  $E35E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE35E)
   $E361,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E362,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE362)
+  $E362,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE362)
   $E365,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E366,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE366)
+  $E366,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE366)
   $E369,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E36A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE36A)
+  $E36A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE36A)
   $E36E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E36F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE36F)
+  $E36F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE36F)
   $E372,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E373,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE373)
+  $E373,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE373)
   $E376,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E377,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE377)
+  $E377,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE377)
   $E37A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E37B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE37B)
+  $E37B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE37B)
   $E37E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E37F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE37F)
+  $E37F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE37F)
   $E382,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E383,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE383)
+  $E383,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE383)
   $E388,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E389,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE389)
+  $E389,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE389)
   $E38E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E38F,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE38F)
+  $E38F,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE38F)
   $E395,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E396,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE396)
+  $E396,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE396)
   $E39C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E39D,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE39D)
+  $E39D,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE39D)
   $E3A2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E3A3,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE3A3)
+  $E3A3,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE3A3)
   $E3A8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E3A9,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE3A9)
+  $E3A9,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE3A9)
   $E3AE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E3AF,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE3AF)
+  $E3AF,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE3AF)
   $E3B4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E3B5,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE3B5)
+  $E3B5,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE3B5)
   $E3B9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E3BA,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE3BA)
+  $E3BA,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE3BA)
   $E3BE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E3BF,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE3BF)
+  $E3BF,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE3BF)
   $E3C3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E3C4,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE3C4)
+  $E3C4,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE3C4)
   $E3C9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E3CA,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE3CA)
+  $E3CA,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE3CA)
   $E3CF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E3D0,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE3D0)
+  $E3D0,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE3D0)
   $E3D5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E3D6,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE3D6)
+  $E3D6,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE3D6)
   $E3DA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E3DB,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE3DB)
+  $E3DB,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE3DB)
   $E3DF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E3E0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE3E0)
+  $E3E0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE3E0)
   $E3E2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E3E3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE3E3)
+  $E3E3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE3E3)
   $E3E5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E3E6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE3E6)
+  $E3E6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE3E6)
   $E3E8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E3E9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE3E9)
+  $E3E9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE3E9)
   $E3EB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E3EC,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE3EC)
+  $E3EC,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE3EC)
   $E3EE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E3EF,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE3EF)
+  $E3EF,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE3EF)
   $E3F1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E3F2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE3F2)
+  $E3F2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE3F2)
   $E3F4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E3F5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE3F5)
+  $E3F5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE3F5)
   $E3F7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E3F8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE3F8)
+  $E3F8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE3F8)
   $E3FA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E3FB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE3FB)
+  $E3FB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE3FB)
   $E3FD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E3FE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE3FE)
+  $E3FE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE3FE)
   $E400,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E401,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE401)
+  $E401,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE401)
   $E403,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E404,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE404)
+  $E404,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE404)
   $E407,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E408,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE408)
+  $E408,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE408)
   $E40D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E40E,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sE40E)
+  $E40E,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sE40E)
   $E415,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E416,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sE416)
+  $E416,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sE416)
   $E41D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E41E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE41E)
+  $E41E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE41E)
   $E421,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E422,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE422)
+  $E422,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE422)
   $E425,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E426,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE426)
+  $E426,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE426)
   $E427,$01 Terminator.
   $E428,$08 Not used.
-N $E430 #FIGHTER35,2(fighter_35)
+N $E430 #FIGHTER$23,$02(fighter_35)
 @ $E430 label=Frame_35
   $E430,$01 Piece count = #N(#PEEK(#PC)).
   $E431,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -11808,163 +11958,163 @@ W $E435,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E437,$01 Width = #N(#PEEK(#PC)) bytes.
   $E438,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E439,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE439)
+  $E439,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE439)
   $E43B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E43C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE43C)
+  $E43C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE43C)
   $E43E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E43F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE43F)
+  $E43F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE43F)
   $E441,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E442,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE442)
+  $E442,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE442)
   $E444,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E445,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE445)
+  $E445,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE445)
   $E447,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E448,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE448)
+  $E448,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE448)
   $E44A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E44B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE44B)
+  $E44B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE44B)
   $E44D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E44E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE44E)
+  $E44E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE44E)
   $E450,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E451,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE451)
+  $E451,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE451)
   $E453,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E454,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE454)
+  $E454,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE454)
   $E456,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E457,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE457)
+  $E457,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE457)
   $E459,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E45A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE45A)
+  $E45A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE45A)
   $E45C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E45D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE45D)
+  $E45D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE45D)
   $E45F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E460,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE460)
+  $E460,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE460)
   $E462,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E463,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE463)
+  $E463,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE463)
   $E465,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E466,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE466)
+  $E466,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE466)
   $E468,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E469,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE469)
+  $E469,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE469)
   $E46C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E46D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE46D)
+  $E46D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE46D)
   $E470,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E471,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE471)
+  $E471,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE471)
   $E474,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E475,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE475)
+  $E475,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE475)
   $E478,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E479,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE479)
+  $E479,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE479)
   $E47C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E47D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE47D)
+  $E47D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE47D)
   $E480,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E481,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE481)
+  $E481,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE481)
   $E484,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E485,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE485)
+  $E485,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE485)
   $E488,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E489,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE489)
+  $E489,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE489)
   $E48C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E48D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE48D)
+  $E48D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE48D)
   $E490,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E491,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE491)
+  $E491,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE491)
   $E494,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E495,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE495)
+  $E495,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE495)
   $E498,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E499,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE499)
+  $E499,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE499)
   $E49C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E49D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE49D)
+  $E49D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE49D)
   $E4A0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E4A1,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE4A1)
+  $E4A1,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE4A1)
   $E4A5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E4A6,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE4A6)
+  $E4A6,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE4A6)
   $E4AA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E4AB,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE4AB)
+  $E4AB,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE4AB)
   $E4AF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E4B0,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE4B0)
+  $E4B0,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE4B0)
   $E4B4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E4B5,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE4B5)
+  $E4B5,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE4B5)
   $E4BA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E4BB,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE4BB)
+  $E4BB,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE4BB)
   $E4C0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E4C1,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE4C1)
+  $E4C1,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE4C1)
   $E4C6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E4C7,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE4C7)
+  $E4C7,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE4C7)
   $E4CC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E4CD,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE4CD)
+  $E4CD,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE4CD)
   $E4D2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E4D3,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE4D3)
+  $E4D3,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE4D3)
   $E4D7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E4D8,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE4D8)
+  $E4D8,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE4D8)
   $E4DC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E4DD,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE4DD)
+  $E4DD,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE4DD)
   $E4E1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E4E2,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE4E2)
+  $E4E2,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE4E2)
   $E4E6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E4E7,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE4E7)
+  $E4E7,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE4E7)
   $E4EB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E4EC,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE4EC)
+  $E4EC,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE4EC)
   $E4F0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E4F1,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE4F1)
+  $E4F1,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE4F1)
   $E4F5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E4F6,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE4F6)
+  $E4F6,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE4F6)
   $E4FB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E4FC,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE4FC)
+  $E4FC,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE4FC)
   $E501,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E502,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE502)
+  $E502,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE502)
   $E507,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E508,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE508)
+  $E508,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE508)
   $E50D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E50E,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE50E)
+  $E50E,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE50E)
   $E513,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E514,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE514)
+  $E514,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE514)
   $E519,$01 Terminator.
   $E51A,$08 Not used.
-N $E522 #FIGHTER36,2(fighter_36)
+N $E522 #FIGHTER$24,$02(fighter_36)
 @ $E522 label=Frame_36
   $E522,$01 Piece count = #N(#PEEK(#PC)).
   $E523,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -11975,142 +12125,142 @@ W $E527,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E529,$01 Width = #N(#PEEK(#PC)) bytes.
   $E52A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E52B,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE52B)
+  $E52B,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE52B)
   $E52C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E52D,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE52D)
+  $E52D,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE52D)
   $E52E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E52F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE52F)
+  $E52F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE52F)
   $E531,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E532,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE532)
+  $E532,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE532)
   $E536,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E537,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE537)
+  $E537,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE537)
   $E53C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E53D,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE53D)
+  $E53D,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE53D)
   $E542,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E543,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE543)
+  $E543,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE543)
   $E549,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E54A,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE54A)
+  $E54A,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE54A)
   $E550,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E551,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE551)
+  $E551,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE551)
   $E557,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E558,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE558)
+  $E558,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE558)
   $E55E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E55F,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE55F)
+  $E55F,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE55F)
   $E564,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E565,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE565)
+  $E565,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE565)
   $E56A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E56B,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE56B)
+  $E56B,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE56B)
   $E570,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E571,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE571)
+  $E571,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE571)
   $E575,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E576,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE576)
+  $E576,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE576)
   $E57A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E57B,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE57B)
+  $E57B,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE57B)
   $E57F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E580,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE580)
+  $E580,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE580)
   $E584,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E585,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE585)
+  $E585,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE585)
   $E589,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E58A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE58A)
+  $E58A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE58A)
   $E58E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E58F,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE58F)
+  $E58F,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE58F)
   $E593,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E594,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE594)
+  $E594,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE594)
   $E598,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E599,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE599)
+  $E599,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE599)
   $E59D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E59E,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE59E)
+  $E59E,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE59E)
   $E5A2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E5A3,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE5A3)
+  $E5A3,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE5A3)
   $E5A7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E5A8,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE5A8)
+  $E5A8,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE5A8)
   $E5AC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E5AD,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE5AD)
+  $E5AD,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE5AD)
   $E5B1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E5B2,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE5B2)
+  $E5B2,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE5B2)
   $E5B6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E5B7,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE5B7)
+  $E5B7,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE5B7)
   $E5BB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E5BC,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE5BC)
+  $E5BC,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE5BC)
   $E5C0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E5C1,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE5C1)
+  $E5C1,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE5C1)
   $E5C5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E5C6,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE5C6)
+  $E5C6,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE5C6)
   $E5CA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E5CB,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE5CB)
+  $E5CB,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE5CB)
   $E5CF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E5D0,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE5D0)
+  $E5D0,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE5D0)
   $E5D4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E5D5,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE5D5)
+  $E5D5,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE5D5)
   $E5D9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E5DA,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE5DA)
+  $E5DA,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE5DA)
   $E5DE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E5DF,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE5DF)
+  $E5DF,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE5DF)
   $E5E2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E5E3,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE5E3)
+  $E5E3,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE5E3)
   $E5E6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E5E7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE5E7)
+  $E5E7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE5E7)
   $E5E9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E5EA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE5EA)
+  $E5EA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE5EA)
   $E5EC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E5ED,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE5ED)
+  $E5ED,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE5ED)
   $E5F3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E5F4,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sE5F4)
+  $E5F4,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sE5F4)
   $E5FB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E5FC,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sE5FC)
+  $E5FC,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sE5FC)
   $E603,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E604,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sE604)
+  $E604,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sE604)
   $E60B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E60C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE60C)
+  $E60C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE60C)
   $E60F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E610,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE610)
+  $E610,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE610)
   $E612,$01 Terminator.
   $E613,$08 Not used.
-N $E61B #FIGHTER37,2(fighter_37)
+N $E61B #FIGHTER$25,$02(fighter_37)
 @ $E61B label=Frame_37
   $E61B,$01 Piece count = #N(#PEEK(#PC)).
   $E61C,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -12121,160 +12271,160 @@ W $E620,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E622,$01 Width = #N(#PEEK(#PC)) bytes.
   $E623,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E624,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE624)
+  $E624,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE624)
   $E626,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E627,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE627)
+  $E627,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE627)
   $E629,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E62A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE62A)
+  $E62A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE62A)
   $E62C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E62D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE62D)
+  $E62D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE62D)
   $E62F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E630,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE630)
+  $E630,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE630)
   $E632,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E633,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE633)
+  $E633,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE633)
   $E635,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E636,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE636)
+  $E636,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE636)
   $E638,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E639,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE639)
+  $E639,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE639)
   $E63B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E63C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE63C)
+  $E63C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE63C)
   $E63E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E63F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE63F)
+  $E63F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE63F)
   $E641,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E642,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE642)
+  $E642,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE642)
   $E644,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E645,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE645)
+  $E645,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE645)
   $E648,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E649,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE649)
+  $E649,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE649)
   $E64D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E64E,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE64E)
+  $E64E,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE64E)
   $E652,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E653,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE653)
+  $E653,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE653)
   $E657,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E658,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE658)
+  $E658,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE658)
   $E65C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E65D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE65D)
+  $E65D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE65D)
   $E661,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E662,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE662)
+  $E662,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE662)
   $E666,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E667,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE667)
+  $E667,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE667)
   $E66B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E66C,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE66C)
+  $E66C,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE66C)
   $E671,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E672,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE672)
+  $E672,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE672)
   $E677,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E678,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE678)
+  $E678,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE678)
   $E67D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E67E,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE67E)
+  $E67E,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE67E)
   $E683,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E684,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE684)
+  $E684,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE684)
   $E689,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E68A,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE68A)
+  $E68A,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE68A)
   $E68F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E690,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE690)
+  $E690,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE690)
   $E693,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E694,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE694)
+  $E694,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE694)
   $E697,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E698,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE698)
+  $E698,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE698)
   $E69C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E69D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE69D)
+  $E69D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE69D)
   $E6A0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E6A1,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE6A1)
+  $E6A1,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE6A1)
   $E6A4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E6A5,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE6A5)
+  $E6A5,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE6A5)
   $E6A8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E6A9,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE6A9)
+  $E6A9,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE6A9)
   $E6AC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E6AD,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE6AD)
+  $E6AD,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE6AD)
   $E6B0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E6B1,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE6B1)
+  $E6B1,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE6B1)
   $E6B4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E6B5,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE6B5)
+  $E6B5,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE6B5)
   $E6B8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E6B9,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE6B9)
+  $E6B9,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE6B9)
   $E6BC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E6BD,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE6BD)
+  $E6BD,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE6BD)
   $E6C0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E6C1,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE6C1)
+  $E6C1,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE6C1)
   $E6C4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E6C5,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE6C5)
+  $E6C5,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE6C5)
   $E6C9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E6CA,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE6CA)
+  $E6CA,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE6CA)
   $E6CE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E6CF,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE6CF)
+  $E6CF,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE6CF)
   $E6D3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E6D4,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE6D4)
+  $E6D4,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE6D4)
   $E6D8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E6D9,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE6D9)
+  $E6D9,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE6D9)
   $E6DD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E6DE,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE6DE)
+  $E6DE,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE6DE)
   $E6E2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E6E3,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE6E3)
+  $E6E3,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE6E3)
   $E6E7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E6E8,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE6E8)
+  $E6E8,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE6E8)
   $E6EC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E6ED,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE6ED)
+  $E6ED,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE6ED)
   $E6F2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E6F3,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE6F3)
+  $E6F3,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE6F3)
   $E6F8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E6F9,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE6F9)
+  $E6F9,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE6F9)
   $E6FE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E6FF,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE6FF)
+  $E6FF,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE6FF)
   $E704,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E705,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE705)
+  $E705,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE705)
   $E709,$01 Terminator.
   $E70A,$08 Not used.
-N $E712 #FIGHTER38,2(fighter_38)
+N $E712 #FIGHTER$26,$02(fighter_38)
 @ $E712 label=Frame_38
   $E712,$01 Piece count = #N(#PEEK(#PC)).
   $E713,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -12285,130 +12435,130 @@ W $E717,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E719,$01 Width = #N(#PEEK(#PC)) bytes.
   $E71A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E71B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE71B)
+  $E71B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE71B)
   $E71D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E71E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE71E)
+  $E71E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE71E)
   $E720,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E721,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE721)
+  $E721,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE721)
   $E723,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E724,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE724)
+  $E724,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE724)
   $E726,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E727,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE727)
+  $E727,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE727)
   $E729,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E72A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE72A)
+  $E72A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE72A)
   $E72C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E72D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE72D)
+  $E72D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE72D)
   $E72F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E730,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE730)
+  $E730,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE730)
   $E732,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E733,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE733)
+  $E733,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE733)
   $E735,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E736,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE736)
+  $E736,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE736)
   $E738,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E739,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE739)
+  $E739,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE739)
   $E73B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E73C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE73C)
+  $E73C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE73C)
   $E73F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E740,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE740)
+  $E740,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE740)
   $E743,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E744,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE744)
+  $E744,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE744)
   $E747,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E748,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE748)
+  $E748,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE748)
   $E74B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E74C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE74C)
+  $E74C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE74C)
   $E74F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E750,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE750)
+  $E750,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE750)
   $E754,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E755,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE755)
+  $E755,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE755)
   $E759,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E75A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE75A)
+  $E75A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE75A)
   $E75E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E75F,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE75F)
+  $E75F,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE75F)
   $E763,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E764,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE764)
+  $E764,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE764)
   $E768,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E769,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE769)
+  $E769,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE769)
   $E76E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E76F,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE76F)
+  $E76F,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE76F)
   $E774,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E775,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE775)
+  $E775,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE775)
   $E77A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E77B,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE77B)
+  $E77B,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE77B)
   $E780,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E781,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE781)
+  $E781,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE781)
   $E784,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E785,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE785)
+  $E785,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE785)
   $E788,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E789,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE789)
+  $E789,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE789)
   $E78C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E78D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE78D)
+  $E78D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE78D)
   $E790,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E791,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE791)
+  $E791,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE791)
   $E794,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E795,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE795)
+  $E795,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE795)
   $E798,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E799,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE799)
+  $E799,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE799)
   $E79C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E79D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE79D)
+  $E79D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE79D)
   $E7A1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E7A2,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE7A2)
+  $E7A2,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE7A2)
   $E7A6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E7A7,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE7A7)
+  $E7A7,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE7A7)
   $E7AB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E7AC,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE7AC)
+  $E7AC,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE7AC)
   $E7B0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E7B1,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE7B1)
+  $E7B1,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE7B1)
   $E7B5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E7B6,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE7B6)
+  $E7B6,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE7B6)
   $E7BA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E7BB,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE7BB)
+  $E7BB,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE7BB)
   $E7BF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E7C0,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE7C0)
+  $E7C0,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE7C0)
   $E7C5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E7C6,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE7C6)
+  $E7C6,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE7C6)
   $E7CB,$01 Terminator.
   $E7CC,$08 Not used.
-N $E7D4 #FIGHTER39,2(fighter_39)
+N $E7D4 #FIGHTER$27,$02(fighter_39)
 @ $E7D4 label=Frame_39
   $E7D4,$01 Piece count = #N(#PEEK(#PC)).
   $E7D5,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -12419,109 +12569,109 @@ W $E7D9,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E7DB,$01 Width = #N(#PEEK(#PC)) bytes.
   $E7DC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E7DD,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE7DD)
+  $E7DD,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE7DD)
   $E7DE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E7DF,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE7DF)
+  $E7DF,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE7DF)
   $E7E0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E7E1,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE7E1)
+  $E7E1,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE7E1)
   $E7E4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E7E5,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE7E5)
+  $E7E5,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE7E5)
   $E7E8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E7E9,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE7E9)
+  $E7E9,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE7E9)
   $E7EC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E7ED,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE7ED)
+  $E7ED,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE7ED)
   $E7EF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E7F0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE7F0)
+  $E7F0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE7F0)
   $E7F2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E7F3,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE7F3)
+  $E7F3,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE7F3)
   $E7F6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E7F7,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE7F7)
+  $E7F7,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE7F7)
   $E7FA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E7FB,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE7FB)
+  $E7FB,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE7FB)
   $E7FE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E7FF,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE7FF)
+  $E7FF,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE7FF)
   $E802,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E803,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE803)
+  $E803,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE803)
   $E807,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E808,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE808)
+  $E808,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE808)
   $E80C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E80D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE80D)
+  $E80D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE80D)
   $E811,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E812,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE812)
+  $E812,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE812)
   $E816,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E817,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE817)
+  $E817,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE817)
   $E81B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E81C,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE81C)
+  $E81C,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE81C)
   $E820,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E821,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE821)
+  $E821,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE821)
   $E825,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E826,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE826)
+  $E826,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE826)
   $E82A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E82B,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE82B)
+  $E82B,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE82B)
   $E830,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E831,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE831)
+  $E831,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE831)
   $E836,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E837,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE837)
+  $E837,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE837)
   $E83D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E83E,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE83E)
+  $E83E,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE83E)
   $E844,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E845,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE845)
+  $E845,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE845)
   $E84B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E84C,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE84C)
+  $E84C,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE84C)
   $E852,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E853,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE853)
+  $E853,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE853)
   $E859,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E85A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE85A)
+  $E85A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE85A)
   $E85E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E85F,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE85F)
+  $E85F,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE85F)
   $E864,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E865,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE865)
+  $E865,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE865)
   $E86A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E86B,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE86B)
+  $E86B,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE86B)
   $E86F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E870,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sE870)
+  $E870,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sE870)
   $E877,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E878,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sE878)
+  $E878,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sE878)
   $E87F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E880,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sE880)
+  $E880,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sE880)
   $E887,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E888,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE888)
+  $E888,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE888)
   $E88D,$01 Terminator.
   $E88E,$08 Not used.
-N $E896 #FIGHTER40,2(fighter_40)
+N $E896 #FIGHTER$28,$02(fighter_40)
 @ $E896 label=Frame_40
   $E896,$01 Piece count = #N(#PEEK(#PC)).
   $E897,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -12532,40 +12682,40 @@ W $E89B,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E89D,$01 Width = #N(#PEEK(#PC)) bytes.
   $E89E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E89F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE89F)
+  $E89F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE89F)
   $E8A2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E8A3,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE8A3)
+  $E8A3,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE8A3)
   $E8A8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E8A9,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE8A9)
+  $E8A9,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE8A9)
   $E8AF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E8B0,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sE8B0)
+  $E8B0,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sE8B0)
   $E8B7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E8B8,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sE8B8)
+  $E8B8,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sE8B8)
   $E8BF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E8C0,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sE8C0)
+  $E8C0,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sE8C0)
   $E8C7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E8C8,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sE8C8)
+  $E8C8,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sE8C8)
   $E8CF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E8D0,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sE8D0)
+  $E8D0,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sE8D0)
   $E8D7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E8D8,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sE8D8)
+  $E8D8,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sE8D8)
   $E8DF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E8E0,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sE8E0)
+  $E8E0,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sE8E0)
   $E8E7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E8E8,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sE8E8)
+  $E8E8,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sE8E8)
   $E8EF,$01 Terminator.
   $E8F0,$08 Not used.
-N $E8F8 #FIGHTER41,2(fighter_41)
+N $E8F8 #FIGHTER$29,$02(fighter_41)
 @ $E8F8 label=Frame_41
   $E8F8,$01 Piece count = #N(#PEEK(#PC)).
   $E8F9,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -12576,181 +12726,181 @@ W $E8FD,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E8FF,$01 Width = #N(#PEEK(#PC)) bytes.
   $E900,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E901,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE901)
+  $E901,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE901)
   $E903,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E904,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE904)
+  $E904,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE904)
   $E906,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E907,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE907)
+  $E907,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE907)
   $E909,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E90A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE90A)
+  $E90A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE90A)
   $E90C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E90D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE90D)
+  $E90D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE90D)
   $E90F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E910,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE910)
+  $E910,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE910)
   $E912,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E913,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE913)
+  $E913,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE913)
   $E915,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E916,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE916)
+  $E916,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE916)
   $E918,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E919,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE919)
+  $E919,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE919)
   $E91B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E91C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE91C)
+  $E91C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE91C)
   $E91E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E91F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE91F)
+  $E91F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE91F)
   $E922,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E923,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE923)
+  $E923,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE923)
   $E926,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E927,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE927)
+  $E927,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE927)
   $E92A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E92B,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE92B)
+  $E92B,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE92B)
   $E92F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E930,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE930)
+  $E930,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE930)
   $E934,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E935,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE935)
+  $E935,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE935)
   $E939,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E93A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE93A)
+  $E93A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE93A)
   $E93E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E93F,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE93F)
+  $E93F,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE93F)
   $E943,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E944,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE944)
+  $E944,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE944)
   $E947,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E948,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE948)
+  $E948,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE948)
   $E94B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E94C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE94C)
+  $E94C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE94C)
   $E94E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E94F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE94F)
+  $E94F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE94F)
   $E951,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E952,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE952)
+  $E952,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE952)
   $E954,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E955,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE955)
+  $E955,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE955)
   $E957,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E958,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE958)
+  $E958,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE958)
   $E95A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E95B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE95B)
+  $E95B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE95B)
   $E95D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E95E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE95E)
+  $E95E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE95E)
   $E961,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E962,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE962)
+  $E962,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE962)
   $E965,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E966,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE966)
+  $E966,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE966)
   $E969,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E96A,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE96A)
+  $E96A,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE96A)
   $E96D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E96E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE96E)
+  $E96E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE96E)
   $E971,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E972,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE972)
+  $E972,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE972)
   $E975,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E976,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE976)
+  $E976,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE976)
   $E979,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E97A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE97A)
+  $E97A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE97A)
   $E97C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E97D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE97D)
+  $E97D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE97D)
   $E97F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E980,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE980)
+  $E980,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE980)
   $E982,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E983,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE983)
+  $E983,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE983)
   $E985,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E986,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE986)
+  $E986,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE986)
   $E987,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E988,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE988)
+  $E988,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE988)
   $E98A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E98B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE98B)
+  $E98B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE98B)
   $E98D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E98E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE98E)
+  $E98E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE98E)
   $E990,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E991,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE991)
+  $E991,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE991)
   $E993,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E994,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE994)
+  $E994,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE994)
   $E996,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E997,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE997)
+  $E997,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE997)
   $E999,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E99A,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE99A)
+  $E99A,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE99A)
   $E99B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E99C,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE99C)
+  $E99C,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE99C)
   $E99D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E99E,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE99E)
+  $E99E,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE99E)
   $E99F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E9A0,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE9A0)
+  $E9A0,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE9A0)
   $E9A1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E9A2,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE9A2)
+  $E9A2,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE9A2)
   $E9A3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E9A4,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE9A4)
+  $E9A4,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE9A4)
   $E9A5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E9A6,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE9A6)
+  $E9A6,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE9A6)
   $E9AA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E9AB,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE9AB)
+  $E9AB,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE9AB)
   $E9AF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E9B0,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE9B0)
+  $E9B0,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE9B0)
   $E9B4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E9B5,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE9B5)
+  $E9B5,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE9B5)
   $E9B9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E9BA,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE9BA)
+  $E9BA,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE9BA)
   $E9BE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E9BF,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE9BF)
+  $E9BF,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE9BF)
   $E9C2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E9C3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE9C3)
+  $E9C3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE9C3)
   $E9C5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E9C6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sE9C6)
+  $E9C6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sE9C6)
   $E9C8,$01 Terminator.
   $E9C9,$08 Not used.
-N $E9D1 #FIGHTER42,2(fighter_42)
+N $E9D1 #FIGHTER$2A,$02(fighter_42)
 @ $E9D1 label=Frame_42
   $E9D1,$01 Piece count = #N(#PEEK(#PC)).
   $E9D2,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -12761,136 +12911,136 @@ W $E9D6,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $E9D8,$01 Width = #N(#PEEK(#PC)) bytes.
   $E9D9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E9DA,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sE9DA)
+  $E9DA,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sE9DA)
   $E9DB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E9DC,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sE9DC)
+  $E9DC,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sE9DC)
   $E9DF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E9E0,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE9E0)
+  $E9E0,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE9E0)
   $E9E4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E9E5,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sE9E5)
+  $E9E5,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sE9E5)
   $E9E9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E9EA,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sE9EA)
+  $E9EA,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sE9EA)
   $E9EF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E9F0,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE9F0)
+  $E9F0,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE9F0)
   $E9F6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E9F7,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE9F7)
+  $E9F7,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE9F7)
   $E9FD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $E9FE,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sE9FE)
+  $E9FE,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sE9FE)
   $EA04,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA05,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sEA05)
+  $EA05,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sEA05)
   $EA0B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA0C,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sEA0C)
+  $EA0C,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sEA0C)
   $EA12,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA13,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sEA13)
+  $EA13,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sEA13)
   $EA18,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA19,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sEA19)
+  $EA19,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sEA19)
   $EA1E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA1F,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sEA1F)
+  $EA1F,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sEA1F)
   $EA24,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA25,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sEA25)
+  $EA25,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sEA25)
   $EA2A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA2B,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sEA2B)
+  $EA2B,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sEA2B)
   $EA30,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA31,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sEA31)
+  $EA31,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sEA31)
   $EA36,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA37,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sEA37)
+  $EA37,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sEA37)
   $EA3C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA3D,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sEA3D)
+  $EA3D,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sEA3D)
   $EA42,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA43,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEA43)
+  $EA43,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEA43)
   $EA47,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA48,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEA48)
+  $EA48,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEA48)
   $EA4B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA4C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEA4C)
+  $EA4C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEA4C)
   $EA4F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA50,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEA50)
+  $EA50,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEA50)
   $EA53,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA54,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEA54)
+  $EA54,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEA54)
   $EA57,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA58,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEA58)
+  $EA58,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEA58)
   $EA5B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA5C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEA5C)
+  $EA5C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEA5C)
   $EA5E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA5F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEA5F)
+  $EA5F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEA5F)
   $EA61,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA62,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEA62)
+  $EA62,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEA62)
   $EA64,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA65,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEA65)
+  $EA65,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEA65)
   $EA67,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA68,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEA68)
+  $EA68,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEA68)
   $EA6B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA6C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEA6C)
+  $EA6C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEA6C)
   $EA6F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA70,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEA70)
+  $EA70,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEA70)
   $EA73,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA74,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEA74)
+  $EA74,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEA74)
   $EA77,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA78,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEA78)
+  $EA78,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEA78)
   $EA7B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA7C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEA7C)
+  $EA7C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEA7C)
   $EA7E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA7F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEA7F)
+  $EA7F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEA7F)
   $EA82,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA83,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEA83)
+  $EA83,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEA83)
   $EA87,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA88,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEA88)
+  $EA88,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEA88)
   $EA8C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA8D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEA8D)
+  $EA8D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEA8D)
   $EA91,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA92,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEA92)
+  $EA92,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEA92)
   $EA96,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA97,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEA97)
+  $EA97,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEA97)
   $EA9B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EA9C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEA9C)
+  $EA9C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEA9C)
   $EA9F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EAA0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEAA0)
+  $EAA0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEAA0)
   $EAA2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EAA3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEAA3)
+  $EAA3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEAA3)
   $EAA5,$01 Terminator.
   $EAA6,$08 Not used.
-N $EAAE #FIGHTER43,2(fighter_43)
+N $EAAE #FIGHTER$2B,$02(fighter_43)
 @ $EAAE label=Frame_43
   $EAAE,$01 Piece count = #N(#PEEK(#PC)).
   $EAAF,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -12901,97 +13051,97 @@ W $EAB3,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $EAB5,$01 Width = #N(#PEEK(#PC)) bytes.
   $EAB6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EAB7,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sEAB7)
+  $EAB7,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sEAB7)
   $EAB8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EAB9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEAB9)
+  $EAB9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEAB9)
   $EABB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EABC,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEABC)
+  $EABC,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEABC)
   $EABE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EABF,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEABF)
+  $EABF,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEABF)
   $EAC1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EAC2,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sEAC2)
+  $EAC2,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sEAC2)
   $EAC7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EAC8,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEAC8)
+  $EAC8,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEAC8)
   $EACC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EACD,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sEACD)
+  $EACD,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sEACD)
   $EAD2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EAD3,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sEAD3)
+  $EAD3,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sEAD3)
   $EAD9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EADA,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sEADA)
+  $EADA,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sEADA)
   $EAE0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EAE1,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sEAE1)
+  $EAE1,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sEAE1)
   $EAE7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EAE8,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sEAE8)
+  $EAE8,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sEAE8)
   $EAEF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EAF0,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sEAF0)
+  $EAF0,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sEAF0)
   $EAF7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EAF8,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sEAF8)
+  $EAF8,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sEAF8)
   $EAFF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB00,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sEB00)
+  $EB00,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sEB00)
   $EB07,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB08,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sEB08)
+  $EB08,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sEB08)
   $EB0E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB0F,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sEB0F)
+  $EB0F,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sEB0F)
   $EB15,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB16,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sEB16)
+  $EB16,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sEB16)
   $EB1D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB1E,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sEB1E)
+  $EB1E,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sEB1E)
   $EB25,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB26,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sEB26)
+  $EB26,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sEB26)
   $EB2B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB2C,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sEB2C)
+  $EB2C,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sEB2C)
   $EB31,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB32,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEB32)
+  $EB32,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEB32)
   $EB36,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB37,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEB37)
+  $EB37,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEB37)
   $EB3B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB3C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEB3C)
+  $EB3C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEB3C)
   $EB3F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB40,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEB40)
+  $EB40,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEB40)
   $EB43,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB44,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEB44)
+  $EB44,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEB44)
   $EB46,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB47,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sEB47)
+  $EB47,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sEB47)
   $EB4D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB4E,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sEB4E)
+  $EB4E,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sEB4E)
   $EB55,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB56,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sEB56)
+  $EB56,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sEB56)
   $EB5C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB5D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEB5D)
+  $EB5D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEB5D)
   $EB61,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB62,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sEB62)
+  $EB62,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sEB62)
   $EB63,$01 Terminator.
   $EB64,$08 Not used.
-N $EB6C #FIGHTER44,2(fighter_44)
+N $EB6C #FIGHTER$2C,$02(fighter_44)
 @ $EB6C label=Frame_44
   $EB6C,$01 Piece count = #N(#PEEK(#PC)).
   $EB6D,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -13002,55 +13152,55 @@ W $EB71,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $EB73,$01 Width = #N(#PEEK(#PC)) bytes.
   $EB74,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB75,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEB75)
+  $EB75,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEB75)
   $EB77,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB78,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEB78)
+  $EB78,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEB78)
   $EB7A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB7B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEB7B)
+  $EB7B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEB7B)
   $EB7D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB7E,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEB7E)
+  $EB7E,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEB7E)
   $EB82,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB83,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sEB83)
+  $EB83,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sEB83)
   $EB8A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB8B,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sEB8B)
+  $EB8B,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sEB8B)
   $EB92,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB93,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sEB93)
+  $EB93,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sEB93)
   $EB9A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EB9B,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sEB9B)
+  $EB9B,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sEB9B)
   $EBA2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EBA3,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sEBA3)
+  $EBA3,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sEBA3)
   $EBAA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EBAB,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sEBAB)
+  $EBAB,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sEBAB)
   $EBB1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EBB2,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sEBB2)
+  $EBB2,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sEBB2)
   $EBB8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EBB9,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sEBB9)
+  $EBB9,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sEBB9)
   $EBBF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EBC0,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sEBC0)
+  $EBC0,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sEBC0)
   $EBC6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EBC7,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sEBC7)
+  $EBC7,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sEBC7)
   $EBCD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EBCE,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sEBCE)
+  $EBCE,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sEBCE)
   $EBD4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EBD5,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sEBD5)
+  $EBD5,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sEBD5)
   $EBDA,$01 Terminator.
   $EBDB,$08 Not used.
-N $EBE3 #FIGHTER45,2(fighter_45)
+N $EBE3 #FIGHTER$2D,$02(fighter_45)
 @ $EBE3 label=Frame_45
   $EBE3,$01 Piece count = #N(#PEEK(#PC)).
   $EBE4,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -13061,151 +13211,151 @@ W $EBE8,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $EBEA,$01 Width = #N(#PEEK(#PC)) bytes.
   $EBEB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EBEC,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEBEC)
+  $EBEC,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEBEC)
   $EBEE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EBEF,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEBEF)
+  $EBEF,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEBEF)
   $EBF1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EBF2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEBF2)
+  $EBF2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEBF2)
   $EBF4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EBF5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEBF5)
+  $EBF5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEBF5)
   $EBF7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EBF8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEBF8)
+  $EBF8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEBF8)
   $EBFA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EBFB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEBFB)
+  $EBFB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEBFB)
   $EBFD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EBFE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEBFE)
+  $EBFE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEBFE)
   $EC00,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC01,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEC01)
+  $EC01,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEC01)
   $EC03,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC04,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEC04)
+  $EC04,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEC04)
   $EC06,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC07,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEC07)
+  $EC07,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEC07)
   $EC09,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC0A,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEC0A)
+  $EC0A,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEC0A)
   $EC0D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC0E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEC0E)
+  $EC0E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEC0E)
   $EC11,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC12,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEC12)
+  $EC12,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEC12)
   $EC15,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC16,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEC16)
+  $EC16,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEC16)
   $EC19,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC1A,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEC1A)
+  $EC1A,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEC1A)
   $EC1D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC1E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEC1E)
+  $EC1E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEC1E)
   $EC21,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC22,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEC22)
+  $EC22,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEC22)
   $EC25,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC26,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEC26)
+  $EC26,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEC26)
   $EC29,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC2A,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEC2A)
+  $EC2A,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEC2A)
   $EC2D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC2E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEC2E)
+  $EC2E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEC2E)
   $EC31,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC32,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEC32)
+  $EC32,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEC32)
   $EC35,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC36,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEC36)
+  $EC36,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEC36)
   $EC39,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC3A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEC3A)
+  $EC3A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEC3A)
   $EC3E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC3F,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEC3F)
+  $EC3F,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEC3F)
   $EC43,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC44,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEC44)
+  $EC44,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEC44)
   $EC48,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC49,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sEC49)
+  $EC49,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sEC49)
   $EC4E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC4F,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sEC4F)
+  $EC4F,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sEC4F)
   $EC54,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC55,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sEC55)
+  $EC55,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sEC55)
   $EC5A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC5B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEC5B)
+  $EC5B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEC5B)
   $EC5E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC5F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEC5F)
+  $EC5F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEC5F)
   $EC62,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC63,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEC63)
+  $EC63,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEC63)
   $EC66,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC67,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEC67)
+  $EC67,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEC67)
   $EC69,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC6A,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEC6A)
+  $EC6A,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEC6A)
   $EC6D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC6E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEC6E)
+  $EC6E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEC6E)
   $EC71,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC72,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEC72)
+  $EC72,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEC72)
   $EC75,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC76,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEC76)
+  $EC76,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEC76)
   $EC79,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC7A,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEC7A)
+  $EC7A,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEC7A)
   $EC7D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC7E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEC7E)
+  $EC7E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEC7E)
   $EC81,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC82,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEC82)
+  $EC82,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEC82)
   $EC86,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC87,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEC87)
+  $EC87,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEC87)
   $EC8B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC8C,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEC8C)
+  $EC8C,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEC8C)
   $EC90,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC91,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEC91)
+  $EC91,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEC91)
   $EC95,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC96,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEC96)
+  $EC96,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEC96)
   $EC9A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EC9B,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEC9B)
+  $EC9B,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEC9B)
   $EC9F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ECA0,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sECA0)
+  $ECA0,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sECA0)
   $ECA5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ECA6,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sECA6)
+  $ECA6,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sECA6)
   $ECAB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ECAC,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sECAC)
+  $ECAC,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sECAC)
   $ECB0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ECB1,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sECB1)
+  $ECB1,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sECB1)
   $ECB5,$01 Terminator.
   $ECB6,$08 Not used.
-N $ECBE #FIGHTER46,2(fighter_46)
+N $ECBE #FIGHTER$2E,$02(fighter_46)
 @ $ECBE label=Frame_46
   $ECBE,$01 Piece count = #N(#PEEK(#PC)).
   $ECBF,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -13216,133 +13366,133 @@ W $ECC3,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $ECC5,$01 Width = #N(#PEEK(#PC)) bytes.
   $ECC6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ECC7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sECC7)
+  $ECC7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sECC7)
   $ECC9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ECCA,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sECCA)
+  $ECCA,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sECCA)
   $ECCD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ECCE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sECCE)
+  $ECCE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sECCE)
   $ECD0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ECD1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sECD1)
+  $ECD1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sECD1)
   $ECD3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ECD4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sECD4)
+  $ECD4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sECD4)
   $ECD6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ECD7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sECD7)
+  $ECD7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sECD7)
   $ECD9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ECDA,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sECDA)
+  $ECDA,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sECDA)
   $ECDD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ECDE,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sECDE)
+  $ECDE,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sECDE)
   $ECE1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ECE2,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sECE2)
+  $ECE2,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sECE2)
   $ECE5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ECE6,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sECE6)
+  $ECE6,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sECE6)
   $ECE9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ECEA,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sECEA)
+  $ECEA,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sECEA)
   $ECED,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ECEE,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sECEE)
+  $ECEE,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sECEE)
   $ECF1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ECF2,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sECF2)
+  $ECF2,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sECF2)
   $ECF5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ECF6,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sECF6)
+  $ECF6,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sECF6)
   $ECF9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ECFA,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sECFA)
+  $ECFA,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sECFA)
   $ECFD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ECFE,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sECFE)
+  $ECFE,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sECFE)
   $ED01,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED02,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED02)
+  $ED02,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED02)
   $ED05,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED06,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED06)
+  $ED06,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED06)
   $ED09,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED0A,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED0A)
+  $ED0A,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED0A)
   $ED0D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED0E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED0E)
+  $ED0E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED0E)
   $ED11,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED12,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED12)
+  $ED12,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED12)
   $ED15,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED16,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED16)
+  $ED16,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED16)
   $ED19,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED1A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sED1A)
+  $ED1A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sED1A)
   $ED1C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED1D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED1D)
+  $ED1D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED1D)
   $ED20,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED21,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED21)
+  $ED21,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED21)
   $ED24,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED25,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED25)
+  $ED25,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED25)
   $ED28,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED29,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED29)
+  $ED29,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED29)
   $ED2C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED2D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED2D)
+  $ED2D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED2D)
   $ED30,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED31,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED31)
+  $ED31,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED31)
   $ED34,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED35,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED35)
+  $ED35,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED35)
   $ED38,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED39,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED39)
+  $ED39,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED39)
   $ED3C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED3D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED3D)
+  $ED3D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED3D)
   $ED40,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED41,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED41)
+  $ED41,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED41)
   $ED44,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED45,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED45)
+  $ED45,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED45)
   $ED48,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED49,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED49)
+  $ED49,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED49)
   $ED4C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED4D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED4D)
+  $ED4D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED4D)
   $ED50,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED51,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED51)
+  $ED51,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED51)
   $ED54,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED55,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED55)
+  $ED55,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED55)
   $ED58,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED59,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED59)
+  $ED59,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED59)
   $ED5C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED5D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED5D)
+  $ED5D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED5D)
   $ED60,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED61,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED61)
+  $ED61,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED61)
   $ED64,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED65,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED65)
+  $ED65,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED65)
   $ED68,$01 Terminator.
   $ED69,$08 Not used.
-N $ED71 #FIGHTER47,2(fighter_47)
+N $ED71 #FIGHTER$2F,$02(fighter_47)
 @ $ED71 label=Frame_47
   $ED71,$01 Piece count = #N(#PEEK(#PC)).
   $ED72,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -13353,121 +13503,121 @@ W $ED76,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $ED78,$01 Width = #N(#PEEK(#PC)) bytes.
   $ED79,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED7A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sED7A)
+  $ED7A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sED7A)
   $ED7C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED7D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sED7D)
+  $ED7D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sED7D)
   $ED7F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED80,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sED80)
+  $ED80,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sED80)
   $ED82,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED83,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sED83)
+  $ED83,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sED83)
   $ED85,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED86,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sED86)
+  $ED86,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sED86)
   $ED88,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED89,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sED89)
+  $ED89,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sED89)
   $ED8B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED8C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sED8C)
+  $ED8C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sED8C)
   $ED8E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED8F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sED8F)
+  $ED8F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sED8F)
   $ED91,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED92,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sED92)
+  $ED92,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sED92)
   $ED94,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED95,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED95)
+  $ED95,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED95)
   $ED98,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED99,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED99)
+  $ED99,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED99)
   $ED9C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $ED9D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sED9D)
+  $ED9D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sED9D)
   $EDA0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDA1,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDA1)
+  $EDA1,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDA1)
   $EDA4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDA5,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDA5)
+  $EDA5,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDA5)
   $EDA8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDA9,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDA9)
+  $EDA9,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDA9)
   $EDAC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDAD,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDAD)
+  $EDAD,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDAD)
   $EDB0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDB1,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDB1)
+  $EDB1,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDB1)
   $EDB4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDB5,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDB5)
+  $EDB5,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDB5)
   $EDB8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDB9,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDB9)
+  $EDB9,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDB9)
   $EDBC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDBD,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDBD)
+  $EDBD,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDBD)
   $EDC0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDC1,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDC1)
+  $EDC1,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDC1)
   $EDC4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDC5,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDC5)
+  $EDC5,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDC5)
   $EDC8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDC9,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDC9)
+  $EDC9,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDC9)
   $EDCC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDCD,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDCD)
+  $EDCD,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDCD)
   $EDD0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDD1,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDD1)
+  $EDD1,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDD1)
   $EDD4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDD5,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDD5)
+  $EDD5,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDD5)
   $EDD8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDD9,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDD9)
+  $EDD9,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDD9)
   $EDDC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDDD,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDDD)
+  $EDDD,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDDD)
   $EDE0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDE1,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDE1)
+  $EDE1,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDE1)
   $EDE4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDE5,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDE5)
+  $EDE5,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDE5)
   $EDE8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDE9,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDE9)
+  $EDE9,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDE9)
   $EDEC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDED,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDED)
+  $EDED,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDED)
   $EDF0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDF1,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDF1)
+  $EDF1,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDF1)
   $EDF4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDF5,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDF5)
+  $EDF5,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDF5)
   $EDF8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDF9,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDF9)
+  $EDF9,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDF9)
   $EDFC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EDFD,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEDFD)
+  $EDFD,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEDFD)
   $EE00,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE01,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEE01)
+  $EE01,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEE01)
   $EE05,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE06,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEE06)
+  $EE06,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEE06)
   $EE0A,$01 Terminator.
   $EE0B,$08 Not used.
-N $EE13 #FIGHTER48,2(fighter_48)
+N $EE13 #FIGHTER$30,$02(fighter_48)
 @ $EE13 label=Frame_48
   $EE13,$01 Piece count = #N(#PEEK(#PC)).
   $EE14,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -13478,160 +13628,160 @@ W $EE18,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $EE1A,$01 Width = #N(#PEEK(#PC)) bytes.
   $EE1B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE1C,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sEE1C)
+  $EE1C,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sEE1C)
   $EE1D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE1E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE1E)
+  $EE1E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE1E)
   $EE20,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE21,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE21)
+  $EE21,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE21)
   $EE23,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE24,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE24)
+  $EE24,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE24)
   $EE26,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE27,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE27)
+  $EE27,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE27)
   $EE29,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE2A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE2A)
+  $EE2A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE2A)
   $EE2C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE2D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE2D)
+  $EE2D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE2D)
   $EE2F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE30,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE30)
+  $EE30,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE30)
   $EE32,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE33,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE33)
+  $EE33,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE33)
   $EE35,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE36,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE36)
+  $EE36,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE36)
   $EE38,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE39,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE39)
+  $EE39,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE39)
   $EE3B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE3C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE3C)
+  $EE3C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE3C)
   $EE3E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE3F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE3F)
+  $EE3F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE3F)
   $EE41,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE42,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE42)
+  $EE42,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE42)
   $EE44,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE45,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEE45)
+  $EE45,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEE45)
   $EE48,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE49,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEE49)
+  $EE49,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEE49)
   $EE4C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE4D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEE4D)
+  $EE4D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEE4D)
   $EE50,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE51,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEE51)
+  $EE51,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEE51)
   $EE55,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE56,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEE56)
+  $EE56,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEE56)
   $EE5A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE5B,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEE5B)
+  $EE5B,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEE5B)
   $EE5F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE60,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEE60)
+  $EE60,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEE60)
   $EE64,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE65,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEE65)
+  $EE65,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEE65)
   $EE68,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE69,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEE69)
+  $EE69,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEE69)
   $EE6C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE6D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE6D)
+  $EE6D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE6D)
   $EE6F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE70,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE70)
+  $EE70,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE70)
   $EE72,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE73,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE73)
+  $EE73,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE73)
   $EE75,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE76,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE76)
+  $EE76,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE76)
   $EE78,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE79,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE79)
+  $EE79,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE79)
   $EE7B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE7C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE7C)
+  $EE7C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE7C)
   $EE7E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE7F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE7F)
+  $EE7F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE7F)
   $EE81,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE82,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE82)
+  $EE82,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE82)
   $EE84,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE85,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE85)
+  $EE85,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE85)
   $EE87,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE88,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE88)
+  $EE88,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE88)
   $EE8A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE8B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE8B)
+  $EE8B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE8B)
   $EE8D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE8E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE8E)
+  $EE8E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE8E)
   $EE90,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE91,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE91)
+  $EE91,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE91)
   $EE93,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE94,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE94)
+  $EE94,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE94)
   $EE96,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE97,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE97)
+  $EE97,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE97)
   $EE99,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE9A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE9A)
+  $EE9A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE9A)
   $EE9C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EE9D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEE9D)
+  $EE9D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEE9D)
   $EE9F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EEA0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEEA0)
+  $EEA0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEEA0)
   $EEA2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EEA3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEEA3)
+  $EEA3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEEA3)
   $EEA5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EEA6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEEA6)
+  $EEA6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEEA6)
   $EEA8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EEA9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEEA9)
+  $EEA9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEEA9)
   $EEAB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EEAC,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEEAC)
+  $EEAC,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEEAC)
   $EEAE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EEAF,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEEAF)
+  $EEAF,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEEAF)
   $EEB1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EEB2,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEEB2)
+  $EEB2,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEEB2)
   $EEB5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EEB6,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEEB6)
+  $EEB6,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEEB6)
   $EEBA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EEBB,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEEBB)
+  $EEBB,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEEBB)
   $EEBF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EEC0,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEEC0)
+  $EEC0,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEEC0)
   $EEC4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EEC5,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEEC5)
+  $EEC5,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEEC5)
   $EEC9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EECA,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEECA)
+  $EECA,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEECA)
   $EECD,$01 Terminator.
   $EECE,$01 Horizontal offset = #N(#PEEK(#PC)).
   $EECF,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -13639,19 +13789,19 @@ W $EED0,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $EED2,$01 Width = #N(#PEEK(#PC)) bytes.
   $EED3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EED4,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sEED4)
+  $EED4,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sEED4)
   $EED5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EED6,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sEED6)
+  $EED6,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sEED6)
   $EED7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EED8,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sEED8)
+  $EED8,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sEED8)
   $EED9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EEDA,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sEEDA)
+  $EEDA,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sEEDA)
   $EEDB,$01 Terminator.
   $EEDC,$08 Not used.
-N $EEE4 #FIGHTER49,2(fighter_49)
+N $EEE4 #FIGHTER$31,$02(fighter_49)
 @ $EEE4 label=Frame_49
   $EEE4,$01 Piece count = #N(#PEEK(#PC)).
   $EEE5,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -13662,160 +13812,160 @@ W $EEE9,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $EEEB,$01 Width = #N(#PEEK(#PC)) bytes.
   $EEEC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EEED,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEEED)
+  $EEED,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEEED)
   $EEEF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EEF0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEEF0)
+  $EEF0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEEF0)
   $EEF2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EEF3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEEF3)
+  $EEF3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEEF3)
   $EEF5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EEF6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEEF6)
+  $EEF6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEEF6)
   $EEF8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EEF9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEEF9)
+  $EEF9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEEF9)
   $EEFB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EEFC,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEEFC)
+  $EEFC,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEEFC)
   $EEFE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EEFF,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEEFF)
+  $EEFF,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEEFF)
   $EF01,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF02,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF02)
+  $EF02,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF02)
   $EF04,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF05,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF05)
+  $EF05,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF05)
   $EF07,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF08,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF08)
+  $EF08,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF08)
   $EF0A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF0B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF0B)
+  $EF0B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF0B)
   $EF0D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF0E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF0E)
+  $EF0E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF0E)
   $EF10,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF11,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF11)
+  $EF11,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF11)
   $EF13,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF14,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF14)
+  $EF14,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF14)
   $EF16,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF17,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEF17)
+  $EF17,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEF17)
   $EF1A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF1B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEF1B)
+  $EF1B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEF1B)
   $EF1E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF1F,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEF1F)
+  $EF1F,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEF1F)
   $EF23,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF24,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEF24)
+  $EF24,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEF24)
   $EF28,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF29,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEF29)
+  $EF29,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEF29)
   $EF2D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF2E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEF2E)
+  $EF2E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEF2E)
   $EF31,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF32,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEF32)
+  $EF32,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEF32)
   $EF35,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF36,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEF36)
+  $EF36,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEF36)
   $EF39,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF3A,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEF3A)
+  $EF3A,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEF3A)
   $EF3D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF3E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF3E)
+  $EF3E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF3E)
   $EF40,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF41,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF41)
+  $EF41,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF41)
   $EF43,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF44,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF44)
+  $EF44,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF44)
   $EF46,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF47,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF47)
+  $EF47,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF47)
   $EF49,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF4A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF4A)
+  $EF4A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF4A)
   $EF4C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF4D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF4D)
+  $EF4D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF4D)
   $EF4F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF50,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF50)
+  $EF50,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF50)
   $EF52,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF53,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF53)
+  $EF53,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF53)
   $EF55,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF56,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF56)
+  $EF56,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF56)
   $EF58,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF59,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF59)
+  $EF59,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF59)
   $EF5B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF5C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF5C)
+  $EF5C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF5C)
   $EF5E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF5F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF5F)
+  $EF5F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF5F)
   $EF61,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF62,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF62)
+  $EF62,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF62)
   $EF64,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF65,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF65)
+  $EF65,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF65)
   $EF67,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF68,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF68)
+  $EF68,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF68)
   $EF6A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF6B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF6B)
+  $EF6B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF6B)
   $EF6D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF6E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF6E)
+  $EF6E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF6E)
   $EF70,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF71,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF71)
+  $EF71,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF71)
   $EF73,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF74,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF74)
+  $EF74,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF74)
   $EF76,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF77,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF77)
+  $EF77,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF77)
   $EF79,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF7A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF7A)
+  $EF7A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF7A)
   $EF7C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF7D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF7D)
+  $EF7D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF7D)
   $EF7F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF80,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEF80)
+  $EF80,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEF80)
   $EF82,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF83,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEF83)
+  $EF83,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEF83)
   $EF87,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF88,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEF88)
+  $EF88,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEF88)
   $EF8C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF8D,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sEF8D)
+  $EF8D,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sEF8D)
   $EF92,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF93,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sEF93)
+  $EF93,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sEF93)
   $EF98,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF99,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEF99)
+  $EF99,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEF99)
   $EF9D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EF9E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEF9E)
+  $EF9E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEF9E)
   $EFA1,$01 Terminator.
   $EFA2,$01 Horizontal offset = #N(#PEEK(#PC)).
   $EFA3,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -13823,16 +13973,16 @@ W $EFA4,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $EFA6,$01 Width = #N(#PEEK(#PC)) bytes.
   $EFA7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EFA8,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sEFA8)
+  $EFA8,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sEFA8)
   $EFA9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EFAA,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sEFAA)
+  $EFAA,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sEFAA)
   $EFAB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EFAC,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sEFAC)
+  $EFAC,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sEFAC)
   $EFAD,$01 Terminator.
   $EFAE,$08 Not used.
-N $EFB6 #FIGHTER50,2(fighter_50)
+N $EFB6 #FIGHTER$32,$02(fighter_50)
 @ $EFB6 label=Frame_50
   $EFB6,$01 Piece count = #N(#PEEK(#PC)).
   $EFB7,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -13843,160 +13993,160 @@ W $EFBB,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $EFBD,$01 Width = #N(#PEEK(#PC)) bytes.
   $EFBE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EFBF,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEFBF)
+  $EFBF,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEFBF)
   $EFC1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EFC2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEFC2)
+  $EFC2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEFC2)
   $EFC4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EFC5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEFC5)
+  $EFC5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEFC5)
   $EFC7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EFC8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEFC8)
+  $EFC8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEFC8)
   $EFCA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EFCB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEFCB)
+  $EFCB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEFCB)
   $EFCD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EFCE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEFCE)
+  $EFCE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEFCE)
   $EFD0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EFD1,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEFD1)
+  $EFD1,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEFD1)
   $EFD4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EFD5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEFD5)
+  $EFD5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEFD5)
   $EFD7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EFD8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEFD8)
+  $EFD8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEFD8)
   $EFDA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EFDB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEFDB)
+  $EFDB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEFDB)
   $EFDD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EFDE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEFDE)
+  $EFDE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEFDE)
   $EFE0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EFE1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEFE1)
+  $EFE1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEFE1)
   $EFE3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EFE4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEFE4)
+  $EFE4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEFE4)
   $EFE6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EFE7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sEFE7)
+  $EFE7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sEFE7)
   $EFE9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EFEA,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEFEA)
+  $EFEA,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEFEA)
   $EFED,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EFEE,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEFEE)
+  $EFEE,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEFEE)
   $EFF1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EFF2,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sEFF2)
+  $EFF2,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sEFF2)
   $EFF5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EFF6,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEFF6)
+  $EFF6,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEFF6)
   $EFFA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $EFFB,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sEFFB)
+  $EFFB,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sEFFB)
   $EFFF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F000,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF000)
+  $F000,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF000)
   $F004,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F005,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF005)
+  $F005,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF005)
   $F009,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F00A,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF00A)
+  $F00A,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF00A)
   $F00D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F00E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF00E)
+  $F00E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF00E)
   $F011,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F012,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF012)
+  $F012,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF012)
   $F014,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F015,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF015)
+  $F015,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF015)
   $F017,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F018,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF018)
+  $F018,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF018)
   $F01A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F01B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF01B)
+  $F01B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF01B)
   $F01D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F01E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF01E)
+  $F01E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF01E)
   $F020,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F021,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF021)
+  $F021,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF021)
   $F023,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F024,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF024)
+  $F024,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF024)
   $F027,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F028,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF028)
+  $F028,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF028)
   $F02B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F02C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF02C)
+  $F02C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF02C)
   $F02F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F030,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF030)
+  $F030,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF030)
   $F033,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F034,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF034)
+  $F034,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF034)
   $F037,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F038,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF038)
+  $F038,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF038)
   $F03B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F03C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF03C)
+  $F03C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF03C)
   $F03F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F040,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF040)
+  $F040,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF040)
   $F043,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F044,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF044)
+  $F044,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF044)
   $F047,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F048,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF048)
+  $F048,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF048)
   $F04B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F04C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF04C)
+  $F04C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF04C)
   $F04F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F050,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF050)
+  $F050,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF050)
   $F053,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F054,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF054)
+  $F054,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF054)
   $F057,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F058,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF058)
+  $F058,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF058)
   $F05B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F05C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF05C)
+  $F05C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF05C)
   $F05F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F060,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF060)
+  $F060,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF060)
   $F063,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F064,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF064)
+  $F064,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF064)
   $F067,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F068,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF068)
+  $F068,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF068)
   $F06C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F06D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF06D)
+  $F06D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF06D)
   $F071,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F072,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF072)
+  $F072,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF072)
   $F076,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F077,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF077)
+  $F077,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF077)
   $F07B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F07C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF07C)
+  $F07C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF07C)
   $F07F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F080,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF080)
+  $F080,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF080)
   $F083,$01 Terminator.
   $F084,$01 Horizontal offset = #N(#PEEK(#PC)).
   $F085,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -14004,19 +14154,19 @@ W $F086,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F088,$01 Width = #N(#PEEK(#PC)) bytes.
   $F089,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F08A,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sF08A)
+  $F08A,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sF08A)
   $F08B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F08C,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sF08C)
+  $F08C,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sF08C)
   $F08D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F08E,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sF08E)
+  $F08E,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sF08E)
   $F08F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F090,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sF090)
+  $F090,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sF090)
   $F091,$01 Terminator.
   $F092,$08 Not used.
-N $F09A #FIGHTER51,2(fighter_51)
+N $F09A #FIGHTER$33,$02(fighter_51)
 @ $F09A label=Frame_51
   $F09A,$01 Piece count = #N(#PEEK(#PC)).
   $F09B,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -14027,157 +14177,157 @@ W $F09F,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F0A1,$01 Width = #N(#PEEK(#PC)) bytes.
   $F0A2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0A3,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sF0A3)
+  $F0A3,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sF0A3)
   $F0A4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0A5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF0A5)
+  $F0A5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF0A5)
   $F0A7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0A8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF0A8)
+  $F0A8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF0A8)
   $F0AA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0AB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF0AB)
+  $F0AB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF0AB)
   $F0AD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0AE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF0AE)
+  $F0AE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF0AE)
   $F0B0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0B1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF0B1)
+  $F0B1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF0B1)
   $F0B3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0B4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF0B4)
+  $F0B4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF0B4)
   $F0B6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0B7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF0B7)
+  $F0B7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF0B7)
   $F0B9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0BA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF0BA)
+  $F0BA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF0BA)
   $F0BC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0BD,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF0BD)
+  $F0BD,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF0BD)
   $F0BF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0C0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF0C0)
+  $F0C0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF0C0)
   $F0C2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0C3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF0C3)
+  $F0C3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF0C3)
   $F0C5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0C6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF0C6)
+  $F0C6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF0C6)
   $F0C8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0C9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF0C9)
+  $F0C9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF0C9)
   $F0CB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0CC,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF0CC)
+  $F0CC,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF0CC)
   $F0CF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0D0,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF0D0)
+  $F0D0,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF0D0)
   $F0D3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0D4,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF0D4)
+  $F0D4,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF0D4)
   $F0D8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0D9,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF0D9)
+  $F0D9,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF0D9)
   $F0DD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0DE,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF0DE)
+  $F0DE,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF0DE)
   $F0E2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0E3,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF0E3)
+  $F0E3,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF0E3)
   $F0E6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0E7,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF0E7)
+  $F0E7,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF0E7)
   $F0EA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0EB,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF0EB)
+  $F0EB,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF0EB)
   $F0EE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0EF,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF0EF)
+  $F0EF,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF0EF)
   $F0F2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0F3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF0F3)
+  $F0F3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF0F3)
   $F0F5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0F6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF0F6)
+  $F0F6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF0F6)
   $F0F8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0F9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF0F9)
+  $F0F9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF0F9)
   $F0FB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0FC,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF0FC)
+  $F0FC,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF0FC)
   $F0FE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F0FF,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF0FF)
+  $F0FF,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF0FF)
   $F101,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F102,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF102)
+  $F102,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF102)
   $F104,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F105,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF105)
+  $F105,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF105)
   $F107,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F108,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF108)
+  $F108,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF108)
   $F10A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F10B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF10B)
+  $F10B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF10B)
   $F10D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F10E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF10E)
+  $F10E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF10E)
   $F110,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F111,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF111)
+  $F111,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF111)
   $F113,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F114,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF114)
+  $F114,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF114)
   $F116,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F117,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF117)
+  $F117,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF117)
   $F119,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F11A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF11A)
+  $F11A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF11A)
   $F11C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F11D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF11D)
+  $F11D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF11D)
   $F11F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F120,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF120)
+  $F120,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF120)
   $F122,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F123,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF123)
+  $F123,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF123)
   $F125,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F126,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF126)
+  $F126,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF126)
   $F128,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F129,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF129)
+  $F129,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF129)
   $F12B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F12C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF12C)
+  $F12C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF12C)
   $F12E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F12F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF12F)
+  $F12F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF12F)
   $F131,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F132,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF132)
+  $F132,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF132)
   $F134,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F135,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF135)
+  $F135,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF135)
   $F137,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F138,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF138)
+  $F138,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF138)
   $F13A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F13B,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF13B)
+  $F13B,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF13B)
   $F13F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F140,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF140)
+  $F140,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF140)
   $F144,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F145,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF145)
+  $F145,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF145)
   $F149,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F14A,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF14A)
+  $F14A,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF14A)
   $F14D,$01 Terminator.
   $F14E,$01 Horizontal offset = #N(#PEEK(#PC)).
   $F14F,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -14185,16 +14335,16 @@ W $F150,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F152,$01 Width = #N(#PEEK(#PC)) bytes.
   $F153,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F154,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sF154)
+  $F154,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sF154)
   $F155,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F156,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sF156)
+  $F156,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sF156)
   $F157,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F158,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sF158)
+  $F158,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sF158)
   $F159,$01 Terminator.
   $F15A,$08 Not used.
-N $F162 #FIGHTER52,2(fighter_52)
+N $F162 #FIGHTER$34,$02(fighter_52)
 @ $F162 label=Frame_52
   $F162,$01 Piece count = #N(#PEEK(#PC)).
   $F163,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -14205,121 +14355,121 @@ W $F167,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F169,$01 Width = #N(#PEEK(#PC)) bytes.
   $F16A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F16B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF16B)
+  $F16B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF16B)
   $F16D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F16E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF16E)
+  $F16E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF16E)
   $F170,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F171,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF171)
+  $F171,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF171)
   $F173,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F174,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF174)
+  $F174,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF174)
   $F176,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F177,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF177)
+  $F177,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF177)
   $F179,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F17A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF17A)
+  $F17A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF17A)
   $F17C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F17D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF17D)
+  $F17D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF17D)
   $F17F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F180,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF180)
+  $F180,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF180)
   $F182,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F183,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF183)
+  $F183,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF183)
   $F186,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F187,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF187)
+  $F187,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF187)
   $F18A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F18B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF18B)
+  $F18B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF18B)
   $F18E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F18F,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF18F)
+  $F18F,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF18F)
   $F192,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F193,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF193)
+  $F193,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF193)
   $F197,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F198,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF198)
+  $F198,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF198)
   $F19C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F19D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF19D)
+  $F19D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF19D)
   $F1A1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F1A2,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF1A2)
+  $F1A2,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF1A2)
   $F1A7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F1A8,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF1A8)
+  $F1A8,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF1A8)
   $F1AD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F1AE,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF1AE)
+  $F1AE,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF1AE)
   $F1B3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F1B4,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF1B4)
+  $F1B4,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF1B4)
   $F1B9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F1BA,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF1BA)
+  $F1BA,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF1BA)
   $F1BF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F1C0,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF1C0)
+  $F1C0,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF1C0)
   $F1C4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F1C5,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF1C5)
+  $F1C5,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF1C5)
   $F1C9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F1CA,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF1CA)
+  $F1CA,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF1CA)
   $F1CE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F1CF,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF1CF)
+  $F1CF,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF1CF)
   $F1D4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F1D5,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF1D5)
+  $F1D5,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF1D5)
   $F1DA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F1DB,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF1DB)
+  $F1DB,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF1DB)
   $F1E0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F1E1,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF1E1)
+  $F1E1,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF1E1)
   $F1E6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F1E7,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF1E7)
+  $F1E7,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF1E7)
   $F1EC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F1ED,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF1ED)
+  $F1ED,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF1ED)
   $F1F2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F1F3,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF1F3)
+  $F1F3,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF1F3)
   $F1F8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F1F9,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF1F9)
+  $F1F9,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF1F9)
   $F1FE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F1FF,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF1FF)
+  $F1FF,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF1FF)
   $F204,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F205,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF205)
+  $F205,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF205)
   $F20A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F20B,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF20B)
+  $F20B,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF20B)
   $F210,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F211,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF211)
+  $F211,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF211)
   $F216,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F217,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF217)
+  $F217,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF217)
   $F21C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F21D,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF21D)
+  $F21D,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF21D)
   $F222,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F223,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF223)
+  $F223,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF223)
   $F228,$01 Terminator.
   $F229,$08 Not used.
-N $F231 #FIGHTER53,2(fighter_53)
+N $F231 #FIGHTER$35,$02(fighter_53)
 @ $F231 label=Frame_53
   $F231,$01 Piece count = #N(#PEEK(#PC)).
   $F232,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -14330,166 +14480,166 @@ W $F236,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F238,$01 Width = #N(#PEEK(#PC)) bytes.
   $F239,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F23A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF23A)
+  $F23A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF23A)
   $F23C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F23D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF23D)
+  $F23D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF23D)
   $F23F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F240,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF240)
+  $F240,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF240)
   $F242,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F243,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF243)
+  $F243,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF243)
   $F245,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F246,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF246)
+  $F246,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF246)
   $F248,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F249,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF249)
+  $F249,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF249)
   $F24B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F24C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF24C)
+  $F24C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF24C)
   $F24E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F24F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF24F)
+  $F24F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF24F)
   $F251,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F252,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF252)
+  $F252,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF252)
   $F254,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F255,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF255)
+  $F255,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF255)
   $F257,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F258,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF258)
+  $F258,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF258)
   $F25A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F25B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF25B)
+  $F25B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF25B)
   $F25D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F25E,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF25E)
+  $F25E,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF25E)
   $F261,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F262,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF262)
+  $F262,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF262)
   $F265,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F266,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF266)
+  $F266,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF266)
   $F269,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F26A,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF26A)
+  $F26A,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF26A)
   $F26D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F26E,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF26E)
+  $F26E,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF26E)
   $F272,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F273,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF273)
+  $F273,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF273)
   $F277,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F278,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF278)
+  $F278,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF278)
   $F27C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F27D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF27D)
+  $F27D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF27D)
   $F281,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F282,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF282)
+  $F282,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF282)
   $F286,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F287,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF287)
+  $F287,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF287)
   $F28B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F28C,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF28C)
+  $F28C,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF28C)
   $F290,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F291,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF291)
+  $F291,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF291)
   $F295,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F296,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF296)
+  $F296,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF296)
   $F29A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F29B,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF29B)
+  $F29B,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF29B)
   $F29F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2A0,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF2A0)
+  $F2A0,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF2A0)
   $F2A4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2A5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF2A5)
+  $F2A5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF2A5)
   $F2A7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2A8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF2A8)
+  $F2A8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF2A8)
   $F2AA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2AB,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF2AB)
+  $F2AB,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF2AB)
   $F2AE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2AF,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF2AF)
+  $F2AF,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF2AF)
   $F2B2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2B3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF2B3)
+  $F2B3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF2B3)
   $F2B5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2B6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF2B6)
+  $F2B6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF2B6)
   $F2B8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2B9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF2B9)
+  $F2B9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF2B9)
   $F2BB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2BC,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF2BC)
+  $F2BC,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF2BC)
   $F2BE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2BF,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF2BF)
+  $F2BF,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF2BF)
   $F2C1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2C2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF2C2)
+  $F2C2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF2C2)
   $F2C4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2C5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF2C5)
+  $F2C5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF2C5)
   $F2C7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2C8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF2C8)
+  $F2C8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF2C8)
   $F2CA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2CB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF2CB)
+  $F2CB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF2CB)
   $F2CD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2CE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF2CE)
+  $F2CE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF2CE)
   $F2D0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2D1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF2D1)
+  $F2D1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF2D1)
   $F2D3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2D4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF2D4)
+  $F2D4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF2D4)
   $F2D6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2D7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF2D7)
+  $F2D7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF2D7)
   $F2D9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2DA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF2DA)
+  $F2DA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF2DA)
   $F2DC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2DD,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF2DD)
+  $F2DD,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF2DD)
   $F2DF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2E0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF2E0)
+  $F2E0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF2E0)
   $F2E2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2E3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF2E3)
+  $F2E3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF2E3)
   $F2E5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2E6,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF2E6)
+  $F2E6,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF2E6)
   $F2EA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2EB,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF2EB)
+  $F2EB,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF2EB)
   $F2EF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2F0,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF2F0)
+  $F2F0,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF2F0)
   $F2F4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2F5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF2F5)
+  $F2F5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF2F5)
   $F2F7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F2F8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF2F8)
+  $F2F8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF2F8)
   $F2FA,$01 Terminator.
   $F2FB,$08 Not used.
-N $F303 #FIGHTER54,2(fighter_54)
+N $F303 #FIGHTER$36,$02(fighter_54)
 @ $F303 label=Frame_54
   $F303,$01 Piece count = #N(#PEEK(#PC)).
   $F304,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -14500,166 +14650,166 @@ W $F308,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F30A,$01 Width = #N(#PEEK(#PC)) bytes.
   $F30B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F30C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF30C)
+  $F30C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF30C)
   $F30E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F30F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF30F)
+  $F30F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF30F)
   $F311,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F312,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF312)
+  $F312,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF312)
   $F314,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F315,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF315)
+  $F315,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF315)
   $F317,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F318,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF318)
+  $F318,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF318)
   $F31A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F31B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF31B)
+  $F31B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF31B)
   $F31D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F31E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF31E)
+  $F31E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF31E)
   $F320,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F321,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF321)
+  $F321,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF321)
   $F323,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F324,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF324)
+  $F324,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF324)
   $F326,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F327,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF327)
+  $F327,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF327)
   $F329,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F32A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF32A)
+  $F32A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF32A)
   $F32C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F32D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF32D)
+  $F32D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF32D)
   $F32F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F330,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF330)
+  $F330,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF330)
   $F333,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F334,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF334)
+  $F334,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF334)
   $F337,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F338,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF338)
+  $F338,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF338)
   $F33B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F33C,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF33C)
+  $F33C,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF33C)
   $F340,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F341,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF341)
+  $F341,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF341)
   $F345,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F346,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF346)
+  $F346,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF346)
   $F34A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F34B,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF34B)
+  $F34B,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF34B)
   $F34F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F350,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF350)
+  $F350,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF350)
   $F354,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F355,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF355)
+  $F355,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF355)
   $F359,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F35A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF35A)
+  $F35A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF35A)
   $F35E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F35F,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF35F)
+  $F35F,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF35F)
   $F363,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F364,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF364)
+  $F364,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF364)
   $F368,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F369,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF369)
+  $F369,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF369)
   $F36D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F36E,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF36E)
+  $F36E,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF36E)
   $F372,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F373,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF373)
+  $F373,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF373)
   $F377,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F378,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF378)
+  $F378,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF378)
   $F37B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F37C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF37C)
+  $F37C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF37C)
   $F37E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F37F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF37F)
+  $F37F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF37F)
   $F381,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F382,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF382)
+  $F382,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF382)
   $F384,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F385,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF385)
+  $F385,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF385)
   $F387,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F388,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF388)
+  $F388,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF388)
   $F38B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F38C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF38C)
+  $F38C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF38C)
   $F38E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F38F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF38F)
+  $F38F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF38F)
   $F391,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F392,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF392)
+  $F392,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF392)
   $F394,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F395,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF395)
+  $F395,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF395)
   $F397,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F398,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF398)
+  $F398,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF398)
   $F39A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F39B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF39B)
+  $F39B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF39B)
   $F39D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F39E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF39E)
+  $F39E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF39E)
   $F3A0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3A1,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF3A1)
+  $F3A1,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF3A1)
   $F3A3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3A4,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF3A4)
+  $F3A4,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF3A4)
   $F3A6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3A7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF3A7)
+  $F3A7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF3A7)
   $F3A9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3AA,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF3AA)
+  $F3AA,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF3AA)
   $F3AC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3AD,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF3AD)
+  $F3AD,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF3AD)
   $F3AF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3B0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF3B0)
+  $F3B0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF3B0)
   $F3B2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3B3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF3B3)
+  $F3B3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF3B3)
   $F3B5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3B6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF3B6)
+  $F3B6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF3B6)
   $F3B8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3B9,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF3B9)
+  $F3B9,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF3B9)
   $F3BC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3BD,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF3BD)
+  $F3BD,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF3BD)
   $F3C0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3C1,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF3C1)
+  $F3C1,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF3C1)
   $F3C4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3C5,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF3C5)
+  $F3C5,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF3C5)
   $F3C8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3C9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF3C9)
+  $F3C9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF3C9)
   $F3CB,$01 Terminator.
   $F3CC,$08 Not used.
-N $F3D4 #FIGHTER55,2(fighter_55)
+N $F3D4 #FIGHTER$37,$02(fighter_55)
 @ $F3D4 label=Frame_55
   $F3D4,$01 Piece count = #N(#PEEK(#PC)).
   $F3D5,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -14670,166 +14820,166 @@ W $F3D9,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F3DB,$01 Width = #N(#PEEK(#PC)) bytes.
   $F3DC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3DD,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF3DD)
+  $F3DD,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF3DD)
   $F3DF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3E0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF3E0)
+  $F3E0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF3E0)
   $F3E2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3E3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF3E3)
+  $F3E3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF3E3)
   $F3E5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3E6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF3E6)
+  $F3E6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF3E6)
   $F3E8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3E9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF3E9)
+  $F3E9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF3E9)
   $F3EB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3EC,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF3EC)
+  $F3EC,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF3EC)
   $F3EE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3EF,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF3EF)
+  $F3EF,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF3EF)
   $F3F1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3F2,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF3F2)
+  $F3F2,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF3F2)
   $F3F4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3F5,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF3F5)
+  $F3F5,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF3F5)
   $F3F7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3F8,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF3F8)
+  $F3F8,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF3F8)
   $F3FA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3FB,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF3FB)
+  $F3FB,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF3FB)
   $F3FD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F3FE,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF3FE)
+  $F3FE,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF3FE)
   $F400,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F401,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF401)
+  $F401,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF401)
   $F403,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F404,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF404)
+  $F404,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF404)
   $F407,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F408,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF408)
+  $F408,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF408)
   $F40B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F40C,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF40C)
+  $F40C,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF40C)
   $F410,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F411,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF411)
+  $F411,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF411)
   $F415,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F416,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF416)
+  $F416,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF416)
   $F41A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F41B,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF41B)
+  $F41B,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF41B)
   $F41F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F420,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF420)
+  $F420,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF420)
   $F424,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F425,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF425)
+  $F425,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF425)
   $F429,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F42A,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF42A)
+  $F42A,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF42A)
   $F42E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F42F,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF42F)
+  $F42F,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF42F)
   $F433,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F434,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF434)
+  $F434,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF434)
   $F438,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F439,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF439)
+  $F439,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF439)
   $F43D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F43E,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF43E)
+  $F43E,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF43E)
   $F442,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F443,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF443)
+  $F443,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF443)
   $F447,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F448,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF448)
+  $F448,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF448)
   $F44C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F44D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF44D)
+  $F44D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF44D)
   $F451,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F452,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF452)
+  $F452,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF452)
   $F456,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F457,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF457)
+  $F457,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF457)
   $F45B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F45C,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF45C)
+  $F45C,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF45C)
   $F460,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F461,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF461)
+  $F461,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF461)
   $F465,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F466,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF466)
+  $F466,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF466)
   $F469,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F46A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF46A)
+  $F46A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF46A)
   $F46C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F46D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF46D)
+  $F46D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF46D)
   $F46F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F470,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF470)
+  $F470,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF470)
   $F472,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F473,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF473)
+  $F473,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF473)
   $F475,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F476,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF476)
+  $F476,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF476)
   $F478,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F479,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF479)
+  $F479,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF479)
   $F47B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F47C,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF47C)
+  $F47C,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF47C)
   $F47E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F47F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF47F)
+  $F47F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF47F)
   $F481,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F482,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF482)
+  $F482,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF482)
   $F484,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F485,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF485)
+  $F485,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF485)
   $F487,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F488,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF488)
+  $F488,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF488)
   $F48A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F48B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF48B)
+  $F48B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF48B)
   $F48D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F48E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF48E)
+  $F48E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF48E)
   $F490,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F491,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF491)
+  $F491,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF491)
   $F493,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F494,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF494)
+  $F494,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF494)
   $F497,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F498,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF498)
+  $F498,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF498)
   $F49C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F49D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF49D)
+  $F49D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF49D)
   $F4A1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F4A2,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF4A2)
+  $F4A2,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF4A2)
   $F4A6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F4A7,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF4A7)
+  $F4A7,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF4A7)
   $F4A9,$01 Terminator.
   $F4AA,$08 Not used.
-N $F4B2 #FIGHTER56,2(fighter_56)
+N $F4B2 #FIGHTER$38,$02(fighter_56)
 @ $F4B2 label=Frame_56
   $F4B2,$01 Piece count = #N(#PEEK(#PC)).
   $F4B3,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -14840,145 +14990,145 @@ W $F4B7,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F4B9,$01 Width = #N(#PEEK(#PC)) bytes.
   $F4BA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F4BB,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sF4BB)
+  $F4BB,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sF4BB)
   $F4BC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F4BD,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF4BD)
+  $F4BD,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF4BD)
   $F4BF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F4C0,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF4C0)
+  $F4C0,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF4C0)
   $F4C2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F4C3,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF4C3)
+  $F4C3,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF4C3)
   $F4C5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F4C6,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF4C6)
+  $F4C6,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF4C6)
   $F4C8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F4C9,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF4C9)
+  $F4C9,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF4C9)
   $F4CB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F4CC,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF4CC)
+  $F4CC,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF4CC)
   $F4CE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F4CF,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF4CF)
+  $F4CF,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF4CF)
   $F4D1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F4D2,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF4D2)
+  $F4D2,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF4D2)
   $F4D5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F4D6,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF4D6)
+  $F4D6,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF4D6)
   $F4DA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F4DB,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF4DB)
+  $F4DB,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF4DB)
   $F4DF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F4E0,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF4E0)
+  $F4E0,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF4E0)
   $F4E4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F4E5,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF4E5)
+  $F4E5,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF4E5)
   $F4E9,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F4EA,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF4EA)
+  $F4EA,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF4EA)
   $F4EE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F4EF,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF4EF)
+  $F4EF,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF4EF)
   $F4F3,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F4F4,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF4F4)
+  $F4F4,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF4F4)
   $F4F8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F4F9,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF4F9)
+  $F4F9,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF4F9)
   $F4FD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F4FE,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF4FE)
+  $F4FE,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF4FE)
   $F502,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F503,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF503)
+  $F503,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF503)
   $F507,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F508,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF508)
+  $F508,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF508)
   $F50C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F50D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF50D)
+  $F50D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF50D)
   $F511,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F512,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF512)
+  $F512,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF512)
   $F516,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F517,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF517)
+  $F517,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF517)
   $F51B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F51C,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF51C)
+  $F51C,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF51C)
   $F520,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F521,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF521)
+  $F521,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF521)
   $F525,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F526,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF526)
+  $F526,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF526)
   $F52A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F52B,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF52B)
+  $F52B,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF52B)
   $F52E,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F52F,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF52F)
+  $F52F,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF52F)
   $F531,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F532,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF532)
+  $F532,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF532)
   $F534,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F535,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF535)
+  $F535,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF535)
   $F537,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F538,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF538)
+  $F538,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF538)
   $F53A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F53B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF53B)
+  $F53B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF53B)
   $F53D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F53E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF53E)
+  $F53E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF53E)
   $F540,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F541,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF541)
+  $F541,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF541)
   $F543,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F544,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF544)
+  $F544,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF544)
   $F546,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F547,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF547)
+  $F547,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF547)
   $F549,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F54A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF54A)
+  $F54A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF54A)
   $F54C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F54D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF54D)
+  $F54D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF54D)
   $F54F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F550,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF550)
+  $F550,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF550)
   $F552,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F553,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF553)
+  $F553,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF553)
   $F555,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F556,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF556)
+  $F556,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF556)
   $F558,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F559,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF559)
+  $F559,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF559)
   $F55C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F55D,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF55D)
+  $F55D,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF55D)
   $F561,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F562,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF562)
+  $F562,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF562)
   $F566,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F567,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF567)
+  $F567,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF567)
   $F569,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F56A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF56A)
+  $F56A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF56A)
   $F56C,$01 Terminator.
   $F56D,$08 Not used.
-N $F575 #FIGHTER57,2(fighter_57)
+N $F575 #FIGHTER$39,$02(fighter_57)
 @ $F575 label=Frame_57
   $F575,$01 Piece count = #N(#PEEK(#PC)).
   $F576,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -14989,97 +15139,97 @@ W $F57A,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F57C,$01 Width = #N(#PEEK(#PC)) bytes.
   $F57D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F57E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF57E)
+  $F57E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF57E)
   $F580,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F581,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF581)
+  $F581,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF581)
   $F583,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F584,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF584)
+  $F584,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF584)
   $F586,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F587,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF587)
+  $F587,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF587)
   $F589,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F58A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF58A)
+  $F58A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF58A)
   $F58C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F58D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF58D)
+  $F58D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF58D)
   $F58F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F590,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF590)
+  $F590,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF590)
   $F592,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F593,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF593)
+  $F593,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF593)
   $F595,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F596,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF596)
+  $F596,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF596)
   $F598,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F599,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF599)
+  $F599,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF599)
   $F59D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F59E,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF59E)
+  $F59E,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF59E)
   $F5A2,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F5A3,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF5A3)
+  $F5A3,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF5A3)
   $F5A7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F5A8,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF5A8)
+  $F5A8,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF5A8)
   $F5AC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F5AD,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF5AD)
+  $F5AD,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF5AD)
   $F5B1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F5B2,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF5B2)
+  $F5B2,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF5B2)
   $F5B6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F5B7,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF5B7)
+  $F5B7,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF5B7)
   $F5BB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F5BC,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF5BC)
+  $F5BC,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF5BC)
   $F5C0,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F5C1,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF5C1)
+  $F5C1,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF5C1)
   $F5C5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F5C6,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF5C6)
+  $F5C6,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF5C6)
   $F5CB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F5CC,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF5CC)
+  $F5CC,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF5CC)
   $F5D1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F5D2,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF5D2)
+  $F5D2,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF5D2)
   $F5D7,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F5D8,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sF5D8)
+  $F5D8,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sF5D8)
   $F5DE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F5DF,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sF5DF)
+  $F5DF,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sF5DF)
   $F5E5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F5E6,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sF5E6)
+  $F5E6,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sF5E6)
   $F5EC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F5ED,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sF5ED)
+  $F5ED,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sF5ED)
   $F5F4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F5F5,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sF5F5)
+  $F5F5,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sF5F5)
   $F5FC,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F5FD,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sF5FD)
+  $F5FD,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sF5FD)
   $F604,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F605,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sF605)
+  $F605,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sF605)
   $F60C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F60D,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sF60D)
+  $F60D,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sF60D)
   $F614,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F615,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sF615)
+  $F615,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sF615)
   $F61C,$01 Terminator.
   $F61D,$08 Not used.
-N $F625 #FIGHTER58,2(fighter_58)
+N $F625 #FIGHTER$3A,$02(fighter_58)
 @ $F625 label=Frame_58
   $F625,$01 Piece count = #N(#PEEK(#PC)).
   $F626,$01 Width = #N(#PEEK(#PC)) two-pixel units.
@@ -15090,31 +15240,31 @@ W $F62A,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F62C,$01 Width = #N(#PEEK(#PC)) bytes.
   $F62D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F62E,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sF62E)
+  $F62E,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sF62E)
   $F62F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F630,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF630)
+  $F630,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF630)
   $F633,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F634,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF634)
+  $F634,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF634)
   $F639,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F63A,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sF63A)
+  $F63A,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sF63A)
   $F641,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F642,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sF642)
+  $F642,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sF642)
   $F649,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F64A,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sF64A)
+  $F64A,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sF64A)
   $F651,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F652,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sF652)
+  $F652,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sF652)
   $F659,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F65A,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF65A)
+  $F65A,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF65A)
   $F65D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F65E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF65E)
+  $F65E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF65E)
   $F660,$01 Terminator.
   $F661,$01 Horizontal offset = #N(#PEEK(#PC)).
   $F662,$01 Vertical offset = #N(#PEEK(#PC)).
@@ -15122,121 +15272,121 @@ W $F663,$02 Length = #N(#PEEK(#PC)+#PEEK(#PC+$01)*$100) bytes.
   $F665,$01 Width = #N(#PEEK(#PC)) bytes.
   $F666,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F667,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sF667)
+  $F667,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sF667)
   $F668,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F669,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sF669)
+  $F669,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sF669)
   $F66A,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F66B,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF66B)
+  $F66B,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF66B)
   $F66D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F66E,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF66E)
+  $F66E,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF66E)
   $F670,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F671,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF671)
+  $F671,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF671)
   $F674,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F675,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF675)
+  $F675,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF675)
   $F678,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F679,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF679)
+  $F679,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF679)
   $F67C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F67D,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF67D)
+  $F67D,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF67D)
   $F67F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F680,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF680)
+  $F680,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF680)
   $F682,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F683,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF683)
+  $F683,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF683)
   $F685,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F686,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF686)
+  $F686,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF686)
   $F689,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F68A,$02,$02 #UDGARRAY2,scale=4((#PC)-(#PC+$01)){0,0,$40,$04}(sF68A)
+  $F68A,$02,$02 #UDGARRAY$02,scale=$04((#PC)-(#PC+$01)){$00,$00,$40,$04}(sF68A)
   $F68C,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F68D,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF68D)
+  $F68D,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF68D)
   $F690,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F691,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF691)
+  $F691,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF691)
   $F694,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F695,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF695)
+  $F695,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF695)
   $F699,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F69A,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF69A)
+  $F69A,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF69A)
   $F69F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F6A0,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sF6A0)
+  $F6A0,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sF6A0)
   $F6A6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F6A7,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sF6A7)
+  $F6A7,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sF6A7)
   $F6AD,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F6AE,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sF6AE)
+  $F6AE,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sF6AE)
   $F6B4,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F6B5,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sF6B5)
+  $F6B5,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sF6B5)
   $F6BB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F6BC,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF6BC)
+  $F6BC,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF6BC)
   $F6C1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F6C2,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF6C2)
+  $F6C2,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF6C2)
   $F6C5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F6C6,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF6C6)
+  $F6C6,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF6C6)
   $F6CA,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F6CB,$04,$04 #UDGARRAY4,scale=4((#PC)-(#PC+$03)){0,0,$80,$04}(sF6CB)
+  $F6CB,$04,$04 #UDGARRAY$04,scale=$04((#PC)-(#PC+$03)){$00,$00,$80,$04}(sF6CB)
   $F6CF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F6D0,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF6D0)
+  $F6D0,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF6D0)
   $F6D5,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F6D6,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF6D6)
+  $F6D6,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF6D6)
   $F6DB,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F6DC,$05,$05 #UDGARRAY5,scale=4((#PC)-(#PC+$04)){0,0,$A0,$04}(sF6DC)
+  $F6DC,$05,$05 #UDGARRAY$05,scale=$04((#PC)-(#PC+$04)){$00,$00,$A0,$04}(sF6DC)
   $F6E1,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F6E2,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sF6E2)
+  $F6E2,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sF6E2)
   $F6E8,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F6E9,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sF6E9)
+  $F6E9,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sF6E9)
   $F6EF,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F6F0,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sF6F0)
+  $F6F0,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sF6F0)
   $F6F6,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F6F7,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sF6F7)
+  $F6F7,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sF6F7)
   $F6FE,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F6FF,$07,$07 #UDGARRAY7,scale=4((#PC)-(#PC+$06)){0,0,$E0,$04}(sF6FF)
+  $F6FF,$07,$07 #UDGARRAY$07,scale=$04((#PC)-(#PC+$06)){$00,$00,$E0,$04}(sF6FF)
   $F706,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F707,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sF707)
+  $F707,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sF707)
   $F70D,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F70E,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sF70E)
+  $F70E,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sF70E)
   $F714,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F715,$06,$06 #UDGARRAY6,scale=4((#PC)-(#PC+$05)){0,0,$C0,$04}(sF715)
+  $F715,$06,$06 #UDGARRAY$06,scale=$04((#PC)-(#PC+$05)){$00,$00,$C0,$04}(sF715)
   $F71B,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F71C,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF71C)
+  $F71C,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF71C)
   $F71F,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F720,$03,$03 #UDGARRAY3,scale=4((#PC)-(#PC+$02)){0,0,$60,$04}(sF720)
+  $F720,$03,$03 #UDGARRAY$03,scale=$04((#PC)-(#PC+$02)){$00,$00,$60,$04}(sF720)
   $F723,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F724,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sF724)
+  $F724,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sF724)
   $F725,$01 Pixel bytes = #N(#PEEK(#PC)&$07).#IF(#PEEK(#PC)&$40)( Indent =
 . #N((#PEEK(#PC)/$08)&$07).)
-  $F726,$01,$01 #UDGARRAY1,scale=4((#PC)){0,0,$20,$04}(sF726)
+  $F726,$01,$01 #UDGARRAY$01,scale=$04((#PC)){$00,$00,$20,$04}(sF726)
   $F727,$01 Terminator.
 
 u $F728

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
+# Copyright 2027 Paul Maddern (paul@arcadegeek.co.uk)
 import sys
 import os
 import argparse
@@ -145,7 +145,7 @@ class ExplodingFist:
                 f'@ ${addr:04X} label={label}_Addresses',
                 f'D ${addr:04X} The data blocks containing UDG, positioning '
                 'and attribute data.',
-                f'N ${addr:04X} #BACKGROUND{number},$01(background_{number})',
+                f'N ${addr:04X} #BACKGROUND${number:02X},$01(background_{number})',
                 *(f'  ${addr + block * 4:04X},$04 Block #N${block + 1:02X}.'
                   for block in range(4)),
                 f'@ ${addr + 0x10:04X} label={label}_Attribute_Data',
@@ -162,7 +162,7 @@ class ExplodingFist:
                     positions, f'{name} Positioning Data Block {block}',
                     f'{label}_Positioning_Block_{block}', 0x5F80,
                     f' #CALL(position_data(#PC, ${tiles:04X}, '
-                    f'position_{number}_{block}, 1))')
+                    f'position_{number}_{block}, $01))')
                 count = max(self.unpack(positions)) + 1
                 blocks[tiles] = (tiles + count * 8, [
                     f'b ${tiles:04X} Graphics: {name} Tiles Block {block}',
@@ -170,7 +170,7 @@ class ExplodingFist:
                     f'{block}',
                     f'D ${tiles:04X} The tiles which are arranged by '
                     f'#R${positions:04X}.',
-                    f'  ${tiles:04X},$08 #UDG(#PC,attr=56)',
+                    f'  ${tiles:04X},$08 #UDG(#PC,attr=$38)',
                     f'L ${tiles:04X},$08,${count:02X}'
                 ])
         lines = []
@@ -370,8 +370,8 @@ class ExplodingFist:
                     udgs += f'-(#PC+${count - 1:02X})'
                 lines.append(
                     f'  ${addr:04X},${count:02X},${count:02X} '
-                    f'#UDGARRAY{count},scale=4({udgs})'
-                    f'{{0,0,${count * 0x20:02X},$04}}(s{addr:04X})')
+                    f'#UDGARRAY${count:02X},scale=$04({udgs})'
+                    f'{{$00,$00,${count * 0x20:02X},$04}}(s{addr:04X})')
             addr += count
         lines.append(f'  ${addr:04X},$01 Terminator.')
         return addr + 1, lines
@@ -396,14 +396,14 @@ class ExplodingFist:
             f'  ${table_end:04X},${frames[0] - table_end:02X}',
             '',
             f'b ${frames[0]:04X} Graphics: Fighter Frames',
-            f'@ ${frames[0]:04X} label=Frame_0',
+            f'@ ${frames[0]:04X} label=Graphics_FighterFrames',
             *wrap(f'D ${frames[0]:04X} The graphics for the #N${FRAMES:02X} '
                   f'fighter frames. #R${FRAME_TABLE:04X} is used to find each '
                   'one. A frame starts with three bytes;'),
             *FRAME_FORMAT
         ]
         for frame, addr in enumerate(frames):
-            lines.append(f'N ${addr:04X} #FIGHTER{frame},2'
+            lines.append(f'N ${addr:04X} #FIGHTER${frame:02X},$02'
                          f'(fighter_{frame:02})')
             if frame:
                 lines.append(f'@ ${addr:04X} label=Frame_{frame}')

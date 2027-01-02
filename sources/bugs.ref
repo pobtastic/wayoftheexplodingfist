@@ -1,4 +1,4 @@
-; Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
+; Copyright 2027 Paul Maddern (paul@arcadegeek.co.uk)
 
 [Bug:the_kick_behind:The Kick Behind]
 When both fighters are facing the same way, the kick behind (move #N$0F) can't
@@ -45,8 +45,8 @@ The short punch (move #N$18) makes no sound when it hits an opponent from
 behind. Every other attack does.
 
 The table at #R$A073 has the sound effect for each move, and the entry for the
-short punch is #N$00, which means no sound. The entry after it is #N$06, but
-that's for move #N$19, which isn't an attack. It looks like the #N$06 is one
+short punch is #N($00), which means no sound. The entry after it is #N($06), but
+that's for move #N($19), which isn't an attack. It looks like the #N$06 is one
 place too late.
 
 This is hard to notice, as a short punch from the front does make a sound. The

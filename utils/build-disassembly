@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Copyright 2027 Paul Maddern (paul@arcadegeek.co.uk)
+set -e # Abort on errors
+
+GAME_HOME=$(cd "$(dirname "$0")/.." && pwd)
+DISASSEMBLY_ARCHIVE=${DISASSEMBLY_ARCHIVE:-$GAME_HOME/dist}
+
+if (($# < 2)); then
+  echo "Usage: $(basename "$0") VERSION SKOOLKIT_VERSION"
+  echo ""
+  echo "  Attempts to build a specific version of The Way Of The Exploding Fist"
+  echo "  disassembly using a specific version of SkoolKit."
+  echo ""
+  echo "  VERSION must be one of:"
+  echo ""
+  for f in "$DISASSEMBLY_ARCHIVE"/wef-disassembly-*.tar.xz; do
+    [[ -f $f ]] && basename "$f" .tar.xz | sed 's/^wef-disassembly-/    /'
+  done | sort -r
+  echo ""
+  echo "  Environment variables:"
+  echo "    DISASSEMBLY_ARCHIVE - directory containing disassembly release tarballs"
+  echo "                          (default: $DISASSEMBLY_ARCHIVE)"
+  echo "    SKOOLKIT_ARCHIVE - directory containing SkoolKit release tarballs"
+  echo "    SKOOLKIT_HOME - SkoolKit source directory (for tools/publish.py)"
+  exit 1
+fi
+
+if [[ -z $SKOOLKIT_ARCHIVE ]]; then
+  echo "SKOOLKIT_ARCHIVE is not set; aborting"
+  exit 1
+fi
+
+if [[ ! -f $SKOOLKIT_HOME/tools/publish.py ]]; then
+  echo "SKOOLKIT_HOME=$SKOOLKIT_HOME: tools/publish.py not found"
+  exit 1
+fi
+
+D_VERSION=$1
+SK_VERSION=$2
+D_DIR=wef-disassembly-$D_VERSION
+SK_DIR=skoolkit-$SK_VERSION
+D_TARBALL=$(cd "$DISASSEMBLY_ARCHIVE" && pwd)/$D_DIR.tar.xz
+SK_TARBALL=$(cd "$SKOOLKIT_ARCHIVE" && pwd)/$SK_DIR.tar.xz
+
+for f in "$D_TARBALL" "$SK_TARBALL"; do
+  if [[ ! -f $f ]]; then
+    echo "$f: file not found"
+    exit 1
+  fi
+done
+
+odir=wayoftheexplodingfist-$D_VERSION-$SK_VERSION
+rm -rf "$odir"
+mkdir "$odir"
+cd "$odir"
+
+tar xf "$SK_TARBALL"
+tar xf "$D_TARBALL"
+cp -p "$D_DIR"/sources/* "$SK_DIR"
+
+cd "$SK_DIR"
+OPTS="-t -a --ini ListRefs=2 -T dark -T wide -d ../html"
+INIT="Config/InitModule=$SKOOLKIT_HOME/tools:publish"
+./skool2html.py $OPTS -H -c "$INIT" -c Config/GameDir=wayoftheexplodingfist --var pub=2 wef.skool
+./skool2html.py $OPTS -D -c "$INIT" -c Config/GameDir=wayoftheexplodingfist/dec --var pub=4 wef.skool
+echo "Built $odir/html/wayoftheexplodingfist/index.html"
